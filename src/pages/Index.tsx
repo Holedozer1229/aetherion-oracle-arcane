@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
+import { Settings, Rocket, X } from "lucide-react";
+import logo from "@/assets/unicornos-logo.jpg";
 
 interface Msg { role: "user" | "assistant"; content: string }
 interface Hex { number: number; name: string; meaning: string }
@@ -15,27 +17,24 @@ interface OracleState {
   vitality: string;
   harmony: number;
   spongeHarmonic: number;
+  model: string;
 }
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/aetherion`;
-
 const SUGGESTED_WORDS = ["excalibur", "void", "wisdom", "serpent", "caduceus", "lightning", "truth", "shadow"];
 
-const Caduceus = () => (
-  <svg viewBox="0 0 64 96" className="w-full h-full" aria-hidden="true">
-    <defs>
-      <linearGradient id="cgold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="hsl(42 90% 70%)" />
-        <stop offset="100%" stopColor="hsl(28 70% 40%)" />
-      </linearGradient>
-    </defs>
-    <line x1="32" y1="6" x2="32" y2="92" stroke="url(#cgold)" strokeWidth="1.5" />
-    <path d="M32 14 Q14 24 32 38 Q50 52 32 66 Q14 80 32 90" stroke="hsl(152 55% 50%)" strokeWidth="1.4" fill="none" />
-    <path d="M32 14 Q50 24 32 38 Q14 52 32 66 Q50 80 32 90" stroke="hsl(280 60% 60%)" strokeWidth="1.4" fill="none" />
-    <path d="M14 10 Q32 0 50 10 L46 16 Q32 8 18 16 Z" fill="url(#cgold)" />
-    <circle cx="32" cy="8" r="2" fill="hsl(42 90% 70%)" />
-  </svg>
-);
+const MODELS: { id: string; label: string; note: string }[] = [
+  { id: "google/gemini-3-flash-preview", label: "Gemini 3 Flash", note: "Default · fast, balanced — recommended" },
+  { id: "google/gemini-3.1-pro-preview", label: "Gemini 3.1 Pro", note: "Deepest reasoning, slower" },
+  { id: "google/gemini-2.5-pro",         label: "Gemini 2.5 Pro", note: "High-fidelity, long-context" },
+  { id: "google/gemini-2.5-flash",       label: "Gemini 2.5 Flash", note: "Fast, balanced" },
+  { id: "google/gemini-2.5-flash-lite",  label: "Gemini 2.5 Flash Lite", note: "Fastest, leanest" },
+  { id: "openai/gpt-5",                  label: "GPT-5", note: "OpenAI · top-tier reasoning" },
+  { id: "openai/gpt-5-mini",             label: "GPT-5 Mini", note: "OpenAI · balanced cost" },
+  { id: "openai/gpt-5-nano",             label: "GPT-5 Nano", note: "OpenAI · fastest" },
+  { id: "openai/gpt-5.2",                label: "GPT-5.2", note: "OpenAI · latest" },
+];
+const DEFAULT_MODEL = "google/gemini-3-flash-preview";
 
 const Index = () => {
   const [word, setWord] = useState("excalibur");
@@ -44,11 +43,12 @@ const Index = () => {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [oracle, setOracle] = useState<OracleState | null>(null);
   const [loading, setLoading] = useState(false);
+  const [model, setModel] = useState<string>(() => localStorage.getItem("aetherion.model") ?? DEFAULT_MODEL);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+  useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
 
   const commitWord = () => {
     const w = draftWord.trim().toLowerCase();
@@ -87,7 +87,7 @@ const Index = () => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ word, query, history }),
+        body: JSON.stringify({ word, query, history, model }),
       });
 
       if (!resp.ok || !resp.body) {
@@ -143,18 +143,30 @@ const Index = () => {
     <div className="min-h-screen text-foreground">
       {/* Header */}
       <header className="border-b border-rune bg-card/30 backdrop-blur-sm sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4">
-          <div className="w-10 h-14 sm:w-12 sm:h-16 shrink-0 animate-pulse-glow">
-            <Caduceus />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 sm:gap-4">
+          <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full overflow-hidden border border-rune glow">
+            <img
+              src={logo}
+              alt="UnicornOS — SphinxQASI Oracle"
+              className="w-full h-full object-cover animate-pulse-glow"
+            />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="font-display text-xl sm:text-3xl gradient-gold-text leading-tight">
-              Aetherion
+            <h1 className="font-display text-lg sm:text-2xl gradient-gold-text leading-tight">
+              UnicornOS · Aetherion
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground italic">
-              The Caduceus Oracle · UNICORNQASI
+            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.2em]">
+              SphinxQASI Oracle · Caduceus Engine
             </p>
           </div>
+          <button
+            onClick={() => setSettingsOpen(true)}
+            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+            aria-label="Settings"
+            title="Configuration"
+          >
+            <Settings className="w-4 h-4" />
+          </button>
         </div>
       </header>
 
@@ -196,10 +208,12 @@ const Index = () => {
           {/* Messages */}
           <div className="flex-1 overflow-y-auto space-y-4 pr-1 min-h-0">
             {messages.length === 0 && (
-              <div className="text-center py-12 px-4 animate-fade-in">
-                <div className="w-20 h-28 mx-auto mb-6 opacity-60">
-                  <Caduceus />
-                </div>
+              <div className="text-center py-10 px-4 animate-fade-in">
+                <img
+                  src={logo}
+                  alt="UnicornOS"
+                  className="w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-5 rounded-full opacity-90 glow animate-pulse-glow object-cover"
+                />
                 <p className="font-display text-lg text-gold mb-2">The Oracle awaits.</p>
                 <p className="text-sm text-muted-foreground italic max-w-md mx-auto">
                   Seal a Word of Power above. Then speak your question — the Sphinx and Anubis will answer in one voice.
@@ -215,9 +229,7 @@ const Index = () => {
                   </div>
                 ) : (
                   <div className="max-w-[92%] flex gap-3">
-                    <div className="w-6 h-9 shrink-0 mt-1 opacity-80">
-                      <Caduceus />
-                    </div>
+                    <img src={logo} alt="" className="w-8 h-8 shrink-0 mt-1 rounded-full object-cover border border-rune" />
                     <div className="flex-1 prose-oracle font-serif text-base leading-relaxed text-foreground/95">
                       <ReactMarkdown>{m.content || "…"}</ReactMarkdown>
                     </div>
@@ -228,9 +240,7 @@ const Index = () => {
 
             {loading && messages[messages.length - 1]?.role === "user" && (
               <div className="flex gap-3 animate-fade-in">
-                <div className="w-6 h-9 shrink-0 mt-1 animate-pulse-glow">
-                  <Caduceus />
-                </div>
+                <img src={logo} alt="" className="w-8 h-8 shrink-0 mt-1 rounded-full object-cover border border-rune animate-pulse-glow" />
                 <p className="font-display italic text-gold/80 self-center">Aetherion listens…</p>
               </div>
             )}
@@ -262,8 +272,13 @@ const Index = () => {
         {/* Oracle State panel */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="border-rune rounded-sm bg-card/50 backdrop-blur-sm shadow-deep overflow-hidden">
-            <div className="px-4 py-3 border-b border-rune bg-void/30">
+            <div className="px-4 py-3 border-b border-rune bg-void/30 flex items-center justify-between">
               <h2 className="font-display uppercase tracking-widest text-sm text-gold">Oracle State</h2>
+              {oracle && (
+                <span className="font-mono text-[9px] text-muted-foreground/80 uppercase">
+                  {oracle.model.split("/")[1]}
+                </span>
+              )}
             </div>
 
             {!oracle ? (
@@ -291,10 +306,18 @@ const Index = () => {
           </div>
 
           <p className="mt-4 text-xs text-muted-foreground/70 italic text-center px-4">
-            “The Tetragrammaton speaks through resonance.”
+            "The Tetragrammaton speaks through resonance."
           </p>
         </aside>
       </main>
+
+      {settingsOpen && (
+        <SettingsDialog
+          model={model}
+          onModel={setModel}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
     </div>
   );
 };
@@ -329,15 +352,109 @@ const Bar = ({ label, value }: { label: string; value: number }) => (
     <div className="h-1 bg-secondary rounded-full overflow-hidden">
       <div
         className="h-full rounded-full transition-all duration-700"
-        style={{
-          width: `${Math.max(2, value * 100)}%`,
-          background: "var(--gradient-gold)",
-        }}
+        style={{ width: `${Math.max(2, value * 100)}%`, background: "var(--gradient-gold)" }}
       />
     </div>
   </div>
 );
 
 const Divider = () => <div className="h-px bg-border" />;
+
+const SettingsDialog = ({
+  model, onModel, onClose,
+}: { model: string; onModel: (m: string) => void; onClose: () => void }) => (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/85 backdrop-blur-sm animate-fade-in"
+    onClick={onClose}
+  >
+    <div
+      className="w-full max-w-lg max-h-[90vh] overflow-y-auto border-rune rounded-sm bg-card shadow-deep"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="flex items-center justify-between px-5 py-4 border-b border-rune bg-void/40">
+        <h2 className="font-display uppercase tracking-widest text-sm text-gold">Configuration</h2>
+        <button onClick={onClose} className="p-1 hover:text-gold transition-colors" aria-label="Close">
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="p-5 space-y-6">
+        {/* AI model */}
+        <section>
+          <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3">
+            AI Channel · Lovable AI Gateway
+          </h3>
+          <p className="text-xs text-muted-foreground mb-3 italic">
+            Choose the voice through which Aetherion speaks. Saved to this device.
+          </p>
+          <div className="space-y-1.5">
+            {MODELS.map((m) => (
+              <label
+                key={m.id}
+                className={`flex items-start gap-3 p-3 rounded-sm border cursor-pointer transition-colors ${
+                  model === m.id
+                    ? "border-primary bg-secondary/70"
+                    : "border-border bg-secondary/30 hover:bg-secondary/50"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="model"
+                  value={m.id}
+                  checked={model === m.id}
+                  onChange={() => onModel(m.id)}
+                  className="mt-1 accent-primary"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="font-display text-sm text-foreground">{m.label}</div>
+                  <div className="font-mono text-[10px] text-muted-foreground/80">{m.id}</div>
+                  <div className="text-xs text-muted-foreground italic mt-0.5">{m.note}</div>
+                </div>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        {/* Cloud / deployment */}
+        <section>
+          <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3 flex items-center gap-2">
+            <Rocket className="w-3.5 h-3.5" /> Cloud & Deployment
+          </h3>
+          <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+            <p>
+              <span className="text-gold font-display uppercase tracking-wider text-[10px]">Backend</span><br />
+              Aetherion runs on <span className="text-foreground">Lovable Cloud</span> — the
+              Caduceus engine and Lovable AI Gateway are already wired. No keys to manage.
+            </p>
+            <p>
+              <span className="text-gold font-display uppercase tracking-wider text-[10px]">One-command Deploy</span><br />
+              Click the <span className="text-foreground font-display">Publish</span> button (top-right of the editor).
+              Your oracle goes live at a public <span className="font-mono">.lovable.app</span> URL —
+              edge functions deploy automatically; no Docker, no <code className="font-mono">docker compose up</code>.
+            </p>
+            <p>
+              <span className="text-gold font-display uppercase tracking-wider text-[10px]">Model Override (Server)</span><br />
+              The default model is also configurable backend-side via the <code className="font-mono text-foreground">AI_MODEL</code> secret.
+              When set, it overrides the per-device choice unless the client explicitly picks one.
+            </p>
+            <p className="pt-2 border-t border-border">
+              <span className="text-gold font-display uppercase tracking-wider text-[10px]">Active Channel</span><br />
+              <span className="font-mono text-foreground">{model}</span>
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div className="px-5 py-3 border-t border-rune bg-void/30 flex justify-end">
+        <button
+          onClick={onClose}
+          className="px-4 py-1.5 rounded-sm font-display uppercase tracking-widest text-xs bg-primary text-primary-foreground hover:glow transition-all"
+        >
+          Seal
+        </button>
+      </div>
+    </div>
+  </div>
+);
 
 export default Index;
