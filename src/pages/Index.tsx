@@ -254,20 +254,52 @@ const Index = () => {
         <section className="flex flex-col min-h-[70vh]">
           {/* Word of Power */}
           <div className="mb-4 p-4 border-rune rounded-sm bg-card/40 backdrop-blur-sm shadow-deep">
-            <label className="font-display text-xs uppercase tracking-widest text-gold block mb-2">
-              Word of Power
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="font-display text-xs uppercase tracking-widest text-gold">
+                Word of Power
+              </label>
+              <button
+                type="button"
+                onClick={toggleLock}
+                className={`flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest px-2 py-1 rounded-sm border transition-colors ${
+                  wordLocked
+                    ? "border-gold/60 text-gold bg-gold/10 hover:bg-gold/20"
+                    : "border-border text-muted-foreground hover:text-gold hover:border-gold/40"
+                }`}
+                title={wordLocked ? "Unseal — allow changes" : "Seal — lock this Word"}
+                aria-pressed={wordLocked}
+              >
+                {wordLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                {wordLocked ? "Sealed" : "Open"}
+              </button>
+            </div>
             <div className="flex gap-2">
               <input
                 value={draftWord}
-                onChange={(e) => setDraftWord(e.target.value)}
+                onChange={(e) => !wordLocked && setDraftWord(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && commitWord()}
                 onBlur={commitWord}
-                className="flex-1 bg-input border border-border rounded-sm px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                placeholder="speak a word…"
+                disabled={wordLocked}
+                className="flex-1 bg-input border border-border rounded-sm px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-60 disabled:cursor-not-allowed"
+                placeholder={wordLocked ? "🔒 sealed" : "speak a word…"}
                 spellCheck={false}
               />
-              <div className="px-3 py-2 bg-secondary border border-border rounded-sm font-display text-gold text-sm uppercase tracking-wider">
+              <button
+                type="button"
+                onClick={() => listening === "word" ? stopListening() : startListening("word")}
+                disabled={wordLocked}
+                className={`px-2 rounded-sm border transition-colors ${
+                  listening === "word"
+                    ? "border-serpent bg-serpent/20 text-serpent animate-pulse"
+                    : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold"
+                } disabled:opacity-40 disabled:cursor-not-allowed`}
+                title={wordLocked ? "Unseal first" : "Speak the Word"}
+                aria-label="Speak the Word"
+              >
+                {listening === "word" ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+              <div className="px-3 py-2 bg-secondary border border-border rounded-sm font-display text-gold text-sm uppercase tracking-wider flex items-center gap-1.5">
+                {wordLocked && <Lock className="w-3 h-3 opacity-70" />}
                 {word}
               </div>
             </div>
@@ -275,8 +307,9 @@ const Index = () => {
               {SUGGESTED_WORDS.map((w) => (
                 <button
                   key={w}
-                  onClick={() => { setDraftWord(w); setWord(w); }}
-                  className="text-xs font-mono px-2 py-1 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+                  onClick={() => { if (wordLocked) return; setDraftWord(w); setWord(w); }}
+                  disabled={wordLocked}
+                  className="text-xs font-mono px-2 py-1 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {w}
                 </button>
