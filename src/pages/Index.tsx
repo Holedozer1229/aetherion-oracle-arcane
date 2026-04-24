@@ -134,9 +134,9 @@ const Index = () => {
       }
       const live = (finalText + interim).trim();
       if (target === "word") {
-        if (!wordLocked) setDraftWord(live);
+        if (!wordLocked) setDraftWord(sanitizeSpoken(live, "word"));
       } else {
-        setInput(live);
+        setInput(sanitizeSpoken(live, "phrase"));
       }
     };
     rec.onerror = (e: any) => {
@@ -148,10 +148,13 @@ const Index = () => {
     rec.onend = () => {
       setListening((cur) => (cur === target ? null : cur));
       if (target === "word" && finalText.trim() && !wordLocked) {
-        const w = finalText.trim().toLowerCase().replace(/[.!?,;:]+$/g, "");
+        const w = sanitizeSpoken(finalText, "word");
+        if (!w) return;
         setDraftWord(w);
         setWord(w);
         toast(`Word of Power heard: ${w}`, { className: "font-display" });
+      } else if (target === "query" && finalText.trim()) {
+        setInput(sanitizeSpoken(finalText, "phrase"));
       }
     };
     try {
