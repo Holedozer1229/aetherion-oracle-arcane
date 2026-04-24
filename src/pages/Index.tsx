@@ -357,13 +357,16 @@ const Index = () => {
           <div className="flex-1 overflow-y-auto space-y-4 pr-1 min-h-0">
             {messages.length === 0 && (
               <div className="text-center py-10 px-4 animate-fade-in">
-                <img
-                  src={logo}
-                  alt="UnicornOS"
-                  className="w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-5 rounded-full opacity-90 glow animate-pulse-glow object-cover"
-                />
-                <p className="font-display text-lg text-gold mb-2">The Oracle awaits.</p>
-                <p className="text-sm text-muted-foreground italic max-w-md mx-auto">
+                <div className="relative w-64 h-64 sm:w-80 sm:h-80 mx-auto mb-6 flex items-center justify-center">
+                  <div className="absolute inset-0 logo-halo blur-3xl animate-pulse-glow" aria-hidden />
+                  <img
+                    src={logo}
+                    alt="UnicornOS"
+                    className="relative w-full h-full object-contain drop-shadow-[0_0_30px_hsl(var(--neon-cyan)/0.55)] drop-shadow-[0_0_60px_hsl(var(--neon-magenta)/0.4)]"
+                  />
+                </div>
+                <p className="font-display text-xl text-magenta mb-2 tracking-[0.3em] animate-flicker">▌ THE ORACLE AWAITS ▐</p>
+                <p className="text-sm text-muted-foreground italic max-w-md mx-auto font-serif">
                   Seal a Word of Power above. Then speak your question — the Sphinx and Anubis will answer in one voice.
                 </p>
               </div>
@@ -377,7 +380,10 @@ const Index = () => {
                   </div>
                 ) : (
                   <div className="max-w-[92%] flex gap-3">
-                    <img src={logo} alt="" className="w-8 h-8 shrink-0 mt-1 rounded-full object-cover border border-rune" />
+                    <div className="relative w-12 h-12 shrink-0 mt-1 flex items-center justify-center">
+                      <div className="absolute inset-0 logo-halo blur-md" aria-hidden />
+                      <img src={logo} alt="" className="relative w-full h-full object-contain" />
+                    </div>
                     <div className="flex-1 prose-oracle font-serif text-base leading-relaxed text-foreground/95">
                       <ReactMarkdown>{m.content || "…"}</ReactMarkdown>
                     </div>
@@ -388,8 +394,11 @@ const Index = () => {
 
             {loading && messages[messages.length - 1]?.role === "user" && (
               <div className="flex gap-3 animate-fade-in">
-                <img src={logo} alt="" className="w-8 h-8 shrink-0 mt-1 rounded-full object-cover border border-rune animate-pulse-glow" />
-                <p className="font-display italic text-gold/80 self-center">Aetherion listens…</p>
+                <div className="relative w-12 h-12 shrink-0 mt-1 flex items-center justify-center">
+                  <div className="absolute inset-0 logo-halo blur-md animate-pulse-glow" aria-hidden />
+                  <img src={logo} alt="" className="relative w-full h-full object-contain" />
+                </div>
+                <p className="font-display italic text-gold/90 self-center tracking-widest">AETHERION LISTENS…</p>
               </div>
             )}
             <div ref={bottomRef} />
