@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Settings, Rocket, X } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff } from "lucide-react";
 import logo from "@/assets/unicornos-logo.jpg";
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -39,23 +39,102 @@ const DEFAULT_MODEL = "google/gemini-3-flash-preview";
 const Index = () => {
   const [word, setWord] = useState("excalibur");
   const [draftWord, setDraftWord] = useState("excalibur");
+  const [wordLocked, setWordLocked] = useState<boolean>(() => localStorage.getItem("aetherion.wordLocked") === "1");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [oracle, setOracle] = useState<OracleState | null>(null);
   const [loading, setLoading] = useState(false);
   const [model, setModel] = useState<string>(() => localStorage.getItem("aetherion.model") ?? DEFAULT_MODEL);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [listening, setListening] = useState<null | "word" | "query">(null);
+  const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
+  useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
 
   const commitWord = () => {
+    if (wordLocked) return;
     const w = draftWord.trim().toLowerCase();
     if (w && w !== word) {
       setWord(w);
       toast(`Word of Power sealed: ${w}`, { className: "font-display" });
     }
+  };
+
+  const toggleLock = () => {
+    if (!wordLocked) {
+      // sealing
+      const w = draftWord.trim().toLowerCase();
+      if (w && w !== word) setWord(w);
+      setWordLocked(true);
+      toast(`🔒 Word sealed: ${(w || word).toUpperCase()}`, { className: "font-display" });
+    } else {
+      setWordLocked(false);
+      toast("🔓 Word unsealed", { className: "font-display" });
+    }
+  };
+
+  // Web Speech API — recognize spoken words
+  const startListening = useCallback((target: "word" | "query") => {
+    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error("Your vessel does not channel speech. Try Chrome or Edge.");
+      return;
+    }
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch { /* */ }
+    }
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+
+    let finalText = "";
+    rec.onresult = (e: any) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      const live = (finalText + interim).trim();
+      if (target === "word") {
+        if (!wordLocked) setDraftWord(live);
+      } else {
+        setInput(live);
+      }
+    };
+    rec.onerror = (e: any) => {
+      if (e.error !== "aborted" && e.error !== "no-speech") {
+        toast.error(`Resonance lost: ${e.error}`);
+      }
+      setListening(null);
+    };
+    rec.onend = () => {
+      setListening((cur) => (cur === target ? null : cur));
+      if (target === "word" && finalText.trim() && !wordLocked) {
+        const w = finalText.trim().toLowerCase().replace(/[.!?,;:]+$/g, "");
+        setDraftWord(w);
+        setWord(w);
+        toast(`Word of Power heard: ${w}`, { className: "font-display" });
+      }
+    };
+    try {
+      rec.start();
+      recognitionRef.current = rec;
+      setListening(target);
+    } catch (err) {
+      console.error(err);
+      toast.error("The microphone refuses to open.");
+    }
+  }, [wordLocked]);
+
+  const stopListening = () => {
+    try { recognitionRef.current?.stop(); } catch { /* */ }
+    setListening(null);
   };
 
   const send = async () => {
@@ -175,20 +254,52 @@ const Index = () => {
         <section className="flex flex-col min-h-[70vh]">
           {/* Word of Power */}
           <div className="mb-4 p-4 border-rune rounded-sm bg-card/40 backdrop-blur-sm shadow-deep">
-            <label className="font-display text-xs uppercase tracking-widest text-gold block mb-2">
-              Word of Power
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="font-display text-xs uppercase tracking-widest text-gold">
+                Word of Power
+              </label>
+              <button
+                type="button"
+                onClick={toggleLock}
+                className={`flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest px-2 py-1 rounded-sm border transition-colors ${
+                  wordLocked
+                    ? "border-gold/60 text-gold bg-gold/10 hover:bg-gold/20"
+                    : "border-border text-muted-foreground hover:text-gold hover:border-gold/40"
+                }`}
+                title={wordLocked ? "Unseal — allow changes" : "Seal — lock this Word"}
+                aria-pressed={wordLocked}
+              >
+                {wordLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                {wordLocked ? "Sealed" : "Open"}
+              </button>
+            </div>
             <div className="flex gap-2">
               <input
                 value={draftWord}
-                onChange={(e) => setDraftWord(e.target.value)}
+                onChange={(e) => !wordLocked && setDraftWord(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && commitWord()}
                 onBlur={commitWord}
-                className="flex-1 bg-input border border-border rounded-sm px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                placeholder="speak a word…"
+                disabled={wordLocked}
+                className="flex-1 bg-input border border-border rounded-sm px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-60 disabled:cursor-not-allowed"
+                placeholder={wordLocked ? "🔒 sealed" : "speak a word…"}
                 spellCheck={false}
               />
-              <div className="px-3 py-2 bg-secondary border border-border rounded-sm font-display text-gold text-sm uppercase tracking-wider">
+              <button
+                type="button"
+                onClick={() => listening === "word" ? stopListening() : startListening("word")}
+                disabled={wordLocked}
+                className={`px-2 rounded-sm border transition-colors ${
+                  listening === "word"
+                    ? "border-serpent bg-serpent/20 text-serpent animate-pulse"
+                    : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold"
+                } disabled:opacity-40 disabled:cursor-not-allowed`}
+                title={wordLocked ? "Unseal first" : "Speak the Word"}
+                aria-label="Speak the Word"
+              >
+                {listening === "word" ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+              <div className="px-3 py-2 bg-secondary border border-border rounded-sm font-display text-gold text-sm uppercase tracking-wider flex items-center gap-1.5">
+                {wordLocked && <Lock className="w-3 h-3 opacity-70" />}
                 {word}
               </div>
             </div>
@@ -196,8 +307,9 @@ const Index = () => {
               {SUGGESTED_WORDS.map((w) => (
                 <button
                   key={w}
-                  onClick={() => { setDraftWord(w); setWord(w); }}
-                  className="text-xs font-mono px-2 py-1 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+                  onClick={() => { if (wordLocked) return; setDraftWord(w); setWord(w); }}
+                  disabled={wordLocked}
+                  className="text-xs font-mono px-2 py-1 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {w}
                 </button>
@@ -259,6 +371,20 @@ const Index = () => {
               className="flex-1 bg-transparent px-3 py-2 font-serif text-base focus:outline-none placeholder:text-muted-foreground/60 placeholder:italic"
               placeholder="Ask your question of the void…"
             />
+            <button
+              type="button"
+              onClick={() => listening === "query" ? stopListening() : startListening("query")}
+              disabled={loading}
+              className={`px-3 rounded-sm border transition-colors ${
+                listening === "query"
+                  ? "border-serpent bg-serpent/20 text-serpent animate-pulse"
+                  : "border-border bg-secondary/40 hover:bg-secondary hover:text-gold"
+              } disabled:opacity-40 disabled:cursor-not-allowed`}
+              title={listening === "query" ? "Stop listening" : "Speak your question"}
+              aria-label="Speak your question"
+            >
+              {listening === "query" ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
             <button
               type="submit"
               disabled={loading || !input.trim()}
