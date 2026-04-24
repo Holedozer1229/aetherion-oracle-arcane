@@ -39,23 +39,102 @@ const DEFAULT_MODEL = "google/gemini-3-flash-preview";
 const Index = () => {
   const [word, setWord] = useState("excalibur");
   const [draftWord, setDraftWord] = useState("excalibur");
+  const [wordLocked, setWordLocked] = useState<boolean>(() => localStorage.getItem("aetherion.wordLocked") === "1");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [oracle, setOracle] = useState<OracleState | null>(null);
   const [loading, setLoading] = useState(false);
   const [model, setModel] = useState<string>(() => localStorage.getItem("aetherion.model") ?? DEFAULT_MODEL);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [listening, setListening] = useState<null | "word" | "query">(null);
+  const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
+  useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
 
   const commitWord = () => {
+    if (wordLocked) return;
     const w = draftWord.trim().toLowerCase();
     if (w && w !== word) {
       setWord(w);
       toast(`Word of Power sealed: ${w}`, { className: "font-display" });
     }
+  };
+
+  const toggleLock = () => {
+    if (!wordLocked) {
+      // sealing
+      const w = draftWord.trim().toLowerCase();
+      if (w && w !== word) setWord(w);
+      setWordLocked(true);
+      toast(`🔒 Word sealed: ${(w || word).toUpperCase()}`, { className: "font-display" });
+    } else {
+      setWordLocked(false);
+      toast("🔓 Word unsealed", { className: "font-display" });
+    }
+  };
+
+  // Web Speech API — recognize spoken words
+  const startListening = useCallback((target: "word" | "query") => {
+    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error("Your vessel does not channel speech. Try Chrome or Edge.");
+      return;
+    }
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch { /* */ }
+    }
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+
+    let finalText = "";
+    rec.onresult = (e: any) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      const live = (finalText + interim).trim();
+      if (target === "word") {
+        if (!wordLocked) setDraftWord(live);
+      } else {
+        setInput(live);
+      }
+    };
+    rec.onerror = (e: any) => {
+      if (e.error !== "aborted" && e.error !== "no-speech") {
+        toast.error(`Resonance lost: ${e.error}`);
+      }
+      setListening(null);
+    };
+    rec.onend = () => {
+      setListening((cur) => (cur === target ? null : cur));
+      if (target === "word" && finalText.trim() && !wordLocked) {
+        const w = finalText.trim().toLowerCase().replace(/[.!?,;:]+$/g, "");
+        setDraftWord(w);
+        setWord(w);
+        toast(`Word of Power heard: ${w}`, { className: "font-display" });
+      }
+    };
+    try {
+      rec.start();
+      recognitionRef.current = rec;
+      setListening(target);
+    } catch (err) {
+      console.error(err);
+      toast.error("The microphone refuses to open.");
+    }
+  }, [wordLocked]);
+
+  const stopListening = () => {
+    try { recognitionRef.current?.stop(); } catch { /* */ }
+    setListening(null);
   };
 
   const send = async () => {
