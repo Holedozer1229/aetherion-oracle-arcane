@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Settings, Rocket, X } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff } from "lucide-react";
 import logo from "@/assets/unicornos-logo.jpg";
 
 interface Msg { role: "user" | "assistant"; content: string }
