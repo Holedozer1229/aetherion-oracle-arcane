@@ -372,6 +372,20 @@ const Index = () => {
               placeholder="Ask your question of the void…"
             />
             <button
+              type="button"
+              onClick={() => listening === "query" ? stopListening() : startListening("query")}
+              disabled={loading}
+              className={`px-3 rounded-sm border transition-colors ${
+                listening === "query"
+                  ? "border-serpent bg-serpent/20 text-serpent animate-pulse"
+                  : "border-border bg-secondary/40 hover:bg-secondary hover:text-gold"
+              } disabled:opacity-40 disabled:cursor-not-allowed`}
+              title={listening === "query" ? "Stop listening" : "Speak your question"}
+              aria-label="Speak your question"
+            >
+              {listening === "query" ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
+            <button
               type="submit"
               disabled={loading || !input.trim()}
               className="px-5 py-2 rounded-sm font-display uppercase tracking-widest text-sm bg-primary text-primary-foreground hover:glow disabled:opacity-40 disabled:cursor-not-allowed transition-all"
