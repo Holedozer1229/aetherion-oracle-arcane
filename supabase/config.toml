@@ -1,1 +1,4 @@
 project_id = "zdnulzxymjdtidlqnjoe"
+
+[functions.aetherion]
+verify_jwt = false
