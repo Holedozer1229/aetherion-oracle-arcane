@@ -36,6 +36,38 @@ const MODELS: { id: string; label: string; note: string }[] = [
 ];
 const DEFAULT_MODEL = "google/gemini-3-flash-preview";
 
+// Filler words stripped from spoken input before it becomes a Word of Power or message.
+const FILLER_WORDS = new Set([
+  "uh","uhh","uhm","um","umm","er","err","ah","ahh","eh","hm","hmm","mhm","mm","mmm",
+  "like","so","well","okay","ok","right","just","actually","basically","literally",
+  "you","know","i","mean","sort","of","kind","please","thanks","thank","hey","hi","hello",
+  "the","a","an",
+]);
+
+// Strip leading/trailing punctuation, collapse whitespace, drop filler words.
+// `mode: "word"` keeps a single token (the most resonant non-filler word).
+// `mode: "phrase"` keeps full sentence ordering minus filler words and stray punctuation.
+function sanitizeSpoken(raw: string, mode: "word" | "phrase"): string {
+  if (!raw) return "";
+  // Normalize quotes/dashes, drop most punctuation but keep apostrophes inside words.
+  const cleaned = raw
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[^\p{L}\p{N}'\s-]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return "";
+  const tokens = cleaned.split(" ").filter(Boolean);
+  const meaningful = tokens.filter((t) => !FILLER_WORDS.has(t.replace(/^[-']+|[-']+$/g, "")));
+  const finalTokens = meaningful.length ? meaningful : tokens;
+  if (mode === "word") {
+    // Pick the longest meaningful token — best signal for a Word of Power.
+    return finalTokens.reduce((best, t) => (t.length > best.length ? t : best), "");
+  }
+  return finalTokens.join(" ").replace(/\s+([-'])\s+/g, "$1");
+}
+
 const Index = () => {
   const [word, setWord] = useState("excalibur");
   const [draftWord, setDraftWord] = useState("excalibur");
