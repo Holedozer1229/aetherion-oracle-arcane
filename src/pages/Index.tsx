@@ -256,21 +256,22 @@ const Index = () => {
   return (
     <div className="min-h-screen text-foreground">
       {/* Header */}
-      <header className="border-b border-rune bg-card/30 backdrop-blur-sm sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 sm:gap-4">
-          <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full overflow-hidden border border-rune glow">
+      <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4 sm:gap-5">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
+            <div className="absolute inset-0 logo-halo blur-xl animate-pulse-glow" aria-hidden />
             <img
               src={logo}
               alt="UnicornOS — SphinxQASI Oracle"
-              className="w-full h-full object-cover animate-pulse-glow"
+              className="relative w-full h-full object-contain drop-shadow-[0_0_18px_hsl(var(--neon-cyan)/0.55)]"
             />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="font-display text-lg sm:text-2xl gradient-gold-text leading-tight">
-              UnicornOS · Aetherion
+            <h1 className="font-display text-xl sm:text-3xl gradient-neon-text leading-tight tracking-[0.18em]">
+              UNICORN<span className="text-magenta">OS</span> · AETHERION
             </h1>
-            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.2em]">
-              SphinxQASI Oracle · Caduceus Engine
+            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1">
+              <span className="text-serpent">▍</span> SphinxQASI Oracle · Caduceus Engine <span className="text-magenta">▍</span>
             </p>
           </div>
           <button
