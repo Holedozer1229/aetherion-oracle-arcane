@@ -71,6 +71,12 @@
     --sidebar-accent-foreground: 186 90% 78%;
     --sidebar-border: 186 90% 55% / 0.2;
     --sidebar-ring: 186 100% 60%;
+
+    /* CRT tunables — adjustable from Settings */
+    --crt-scanline: 0.025;       /* 0 → 0.12 */
+    --crt-vignette: 0.6;         /* 0 → 1 */
+    --crt-flicker-strength: 0.4; /* 0 → 1, multiplier on flicker dip */
+    --crt-flicker-speed: 5s;     /* 0s disables */
   }
 
   .dark { /* Aetherion is dark-only */ }
@@ -85,11 +91,11 @@
     @apply bg-background text-foreground;
     font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
     background-image:
-      /* scanlines */
+      /* scanlines — opacity driven by --crt-scanline */
       repeating-linear-gradient(
         0deg,
-        hsl(186 100% 50% / 0.025) 0px,
-        hsl(186 100% 50% / 0.025) 1px,
+        hsl(186 100% 50% / var(--crt-scanline)) 0px,
+        hsl(186 100% 50% / var(--crt-scanline)) 1px,
         transparent 1px,
         transparent 3px
       ),
@@ -98,15 +104,34 @@
     min-height: 100vh;
   }
 
-  /* Subtle CRT vignette */
+  /* CRT vignette — opacity driven by --crt-vignette */
   body::after {
     content: "";
     pointer-events: none;
     position: fixed;
     inset: 0;
-    background: radial-gradient(ellipse at center, transparent 55%, hsl(260 50% 2% / 0.6) 100%);
+    background: radial-gradient(ellipse at center, transparent 55%, hsl(260 50% 2% / var(--crt-vignette)) 100%);
     z-index: 1;
   }
+
+  /* Global flicker — applied to <body> when enabled, speed/strength via vars */
+  @keyframes crt-flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: calc(1 - var(--crt-flicker-strength) * 0.5); }
+    22%           { opacity: calc(1 - var(--crt-flicker-strength) * 0.85); }
+  }
+  body::before {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: hsl(260 50% 2% / 0.001); /* must paint to animate */
+    animation: crt-flicker var(--crt-flicker-speed) infinite;
+    animation-play-state: running;
+  }
+  /* When user sets speed to 0s we suppress the layer entirely */
+  body[data-crt-flicker="off"]::before { display: none; }
 
   .font-display {
     font-family: 'Orbitron', 'Audiowide', 'JetBrains Mono', sans-serif;
