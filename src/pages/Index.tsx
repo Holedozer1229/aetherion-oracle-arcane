@@ -510,9 +510,6 @@ const Index = () => {
         <SettingsDialog
           model={model}
           onModel={setModel}
-          crt={crt}
-          onCrt={setCrt}
-          onResetCrt={() => setCrt(CRT_DEFAULTS)}
           onClose={() => setSettingsOpen(false)}
         />
       )}
