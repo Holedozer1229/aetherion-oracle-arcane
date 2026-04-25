@@ -68,6 +68,17 @@ function sanitizeSpoken(raw: string, mode: "word" | "phrase"): string {
   return finalTokens.join(" ").replace(/\s+([-'])\s+/g, "$1");
 }
 
+// CRT defaults — match the values declared in src/index.css :root
+const CRT_DEFAULTS = { scanline: 0.025, vignette: 0.6, flickerStrength: 0.4, flickerSpeed: 5 };
+type CrtSettings = typeof CRT_DEFAULTS;
+const loadCrt = (): CrtSettings => {
+  try {
+    const raw = localStorage.getItem("aetherion.crt");
+    if (raw) return { ...CRT_DEFAULTS, ...JSON.parse(raw) };
+  } catch { /* */ }
+  return CRT_DEFAULTS;
+};
+
 const Index = () => {
   const [word, setWord] = useState("excalibur");
   const [draftWord, setDraftWord] = useState("excalibur");
@@ -79,12 +90,25 @@ const Index = () => {
   const [model, setModel] = useState<string>(() => localStorage.getItem("aetherion.model") ?? DEFAULT_MODEL);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [listening, setListening] = useState<null | "word" | "query">(null);
+  const [crt, setCrt] = useState<CrtSettings>(loadCrt);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
   useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
+
+  // Apply CRT settings as CSS variables on <html>, persist to localStorage.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--crt-scanline", String(crt.scanline));
+    root.style.setProperty("--crt-vignette", String(crt.vignette));
+    root.style.setProperty("--crt-flicker-strength", String(crt.flickerStrength));
+    root.style.setProperty("--crt-flicker-speed", `${crt.flickerSpeed}s`);
+    document.body.dataset.crtFlicker =
+      crt.flickerSpeed === 0 || crt.flickerStrength === 0 ? "off" : "on";
+    localStorage.setItem("aetherion.crt", JSON.stringify(crt));
+  }, [crt]);
 
   const commitWord = () => {
     if (wordLocked) return;
