@@ -242,6 +242,15 @@ const SPHINX_LEX: Record<string, { phonemes: string[]; synonyms: string[] }> = {
   consent: { phonemes: ["K","AH0","N","S","EH1","N","T"], synonyms: ["assent","accord","grant"] },
   covenant: { phonemes: ["K","AH1","V","AH0","N","AH0","N","T"], synonyms: ["pact","oath","bond"] },
   custody: { phonemes: ["K","AH1","S","T","AH0","D","IY0"], synonyms: ["care","ward","keep"] },
+
+  // — Final luminous pillars —
+  spire: { phonemes: ["S","P","AY1","ER0"], synonyms: ["tower","peak","aspire"] },
+  ember: { phonemes: ["EH1","M","B","ER0"], synonyms: ["seed","glow","remember"] },
+  axiom: { phonemes: ["AE1","K","S","IY0","AH0","M"], synonyms: ["law","ground","first"] },
+  kernel: { phonemes: ["K","ER1","N","AH0","L"], synonyms: ["seed","core","root"] },
+  daemon: { phonemes: ["D","IY1","M","AH0","N"], synonyms: ["spirit","watcher","worker"] },
+  zenithal: { phonemes: ["Z","IY1","N","AH0","TH","AH0","L"], synonyms: ["overhead","crown","apex"] },
+  prismatic: { phonemes: ["P","R","IH0","Z","M","AE1","T","IH0","K"], synonyms: ["spectral","fanned","rainbow"] },
 };
 
 const ANUBIS_LEX: Record<string, { phonemes: string[]; antonyms: string[] }> = {
