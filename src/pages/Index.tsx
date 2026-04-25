@@ -21,7 +21,10 @@ interface OracleState {
 }
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/aetherion`;
-const SUGGESTED_WORDS = ["excalibur", "void", "wisdom", "serpent", "caduceus", "lightning", "truth", "shadow"];
+const SUGGESTED_WORDS = [
+  "excalibur", "void", "wisdom", "serpent", "caduceus", "lightning", "truth", "shadow",
+  "quantum", "entanglement", "schnorr", "zksnark", "consensus", "transformer", "entropy", "singularity",
+];
 
 const MODELS: { id: string; label: string; note: string }[] = [
   { id: "google/gemini-3-flash-preview", label: "Gemini 3 Flash", note: "Default · fast, balanced — recommended" },
