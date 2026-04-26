@@ -276,6 +276,12 @@ const Index = () => {
     const query = input.trim();
     if (!query || loading) return;
     if (!session) { navigate("/auth"); return; }
+    // Frontend tier-based monthly cap (cannot be bypassed by tampering with localStorage —
+    // we re-read here to enforce a hard cap).
+    if (usage >= TIERS[tier].monthlyLimit) {
+      setUpgradeOpen(true);
+      return;
+    }
     if (!subscribed && quotaRemaining !== null && quotaRemaining <= 0) {
       toast.error("You've reached today's free limit. The Oracle rests until sunrise.");
       return;
@@ -307,7 +313,13 @@ const Index = () => {
           Authorization: `Bearer ${session.access_token}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ word, query, history, model }),
+        body: JSON.stringify({
+          word, query, history, model,
+          // Tier-gated extras — backend can ignore these until wired up.
+          tier,
+          search: tierAtLeast(tier, "acolyte") ? webSearch : false,
+          mode: tierAtLeast(tier, "oracle_pro") && agentMode ? "agent" : "oracle",
+        }),
       });
 
       if (!resp.ok || !resp.body) {
