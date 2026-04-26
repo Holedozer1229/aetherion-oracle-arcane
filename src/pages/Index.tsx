@@ -244,6 +244,11 @@ const Index = () => {
   const send = async () => {
     const query = input.trim();
     if (!query || loading) return;
+    if (!session) { navigate("/auth"); return; }
+    if (!subscribed && quotaRemaining !== null && quotaRemaining <= 0) {
+      toast.error("You've reached today's free limit. The Oracle rests until sunrise.");
+      return;
+    }
     setInput("");
 
     const userMsg: Msg = { role: "user", content: query };
@@ -268,14 +273,25 @@ const Index = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
         body: JSON.stringify({ word, query, history, model }),
       });
 
       if (!resp.ok || !resp.body) {
         const err = await resp.json().catch(() => ({ error: "The void is silent." }));
-        toast.error(err.error ?? "The oracle falters.");
+        if (resp.status === 402) {
+          setQuotaRemaining(0);
+          toast.error(err.error ?? "Daily limit reached.");
+        } else if (resp.status === 401) {
+          toast.error("Your signal has faded. Sign in again.");
+          navigate("/auth");
+        } else {
+          toast.error(err.error ?? "The oracle falters.");
+        }
+        setMessages((p) => p.slice(0, -1));
+        setInput(query);
         setLoading(false);
         return;
       }
@@ -284,6 +300,10 @@ const Index = () => {
       if (headerState) {
         try { setOracle(JSON.parse(decodeURIComponent(headerState))); } catch { /* ignore */ }
       }
+      const remainHdr = resp.headers.get("X-Quota-Remaining");
+      const subHdr = resp.headers.get("X-Quota-Subscribed");
+      if (subHdr === "1") { setSubscribed(true); setQuotaRemaining(-1); }
+      else if (remainHdr !== null) setQuotaRemaining(Number(remainHdr));
 
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
