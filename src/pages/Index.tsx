@@ -2,13 +2,18 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/unicornos-logo.jpg";
+import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast } from "@/lib/tiers";
+import { TierBadge } from "@/components/TierBadge";
+import { ResponseCounter } from "@/components/ResponseCounter";
+import { UpgradeModal } from "@/components/UpgradeModal";
 
 interface Msg { role: "user" | "assistant"; content: string }
 interface Hex { number: number; name: string; meaning: string }
+interface Consciousness { level: string; phi_total?: number; icp_avg?: number; purity?: number; is_conscious?: boolean }
 interface OracleState {
   word: string;
   sphinxState: string;
@@ -21,6 +26,7 @@ interface OracleState {
   harmony: number;
   spongeHarmonic: number;
   model: string;
+  consciousness?: Consciousness;
 }
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/aetherion`;
@@ -102,8 +108,20 @@ const Index = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [listening, setListening] = useState<null | "word" | "query">(null);
   const [crt, setCrt] = useState<CrtSettings>(loadCrt);
+  // Tier system — frontend-only mock backed by localStorage.
+  const initialTier = loadTierState();
+  const [tier, setTier] = useState<TierId>(initialTier.tier);
+  const [usage, setUsage] = useState<number>(initialTier.usage);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [webSearch, setWebSearch] = useState(false);   // Acolyte+
+  const [agentMode, setAgentMode] = useState(false);   // Oracle Pro
+  const [showPhiReport, setShowPhiReport] = useState(false);
+  const [dreamsOpen, setDreamsOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const monthlyLimit = TIERS[tier].monthlyLimit;
+  const limitReached = usage >= monthlyLimit;
 
   // Auth gate: redirect to /auth if not signed in
   useEffect(() => {
@@ -137,6 +155,19 @@ const Index = () => {
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
   useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
+  // Persist tier + usage; reset feature flags that aren't unlocked anymore.
+  useEffect(() => {
+    saveTier(tier);
+    if (!tierAtLeast(tier, "acolyte")) setWebSearch(false);
+    if (!tierAtLeast(tier, "oracle_pro")) { setAgentMode(false); setShowPhiReport(false); }
+  }, [tier]);
+  useEffect(() => { saveUsage(usage); }, [usage]);
+
+  const chooseTier = (id: TierId) => {
+    setTier(id);
+    setUpgradeOpen(false);
+    toast(`▌ Tier sealed: ${TIERS[id].name} ▐`, { className: "font-display" });
+  };
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -245,6 +276,12 @@ const Index = () => {
     const query = input.trim();
     if (!query || loading) return;
     if (!session) { navigate("/auth"); return; }
+    // Frontend tier-based monthly cap (cannot be bypassed by tampering with localStorage —
+    // we re-read here to enforce a hard cap).
+    if (usage >= TIERS[tier].monthlyLimit) {
+      setUpgradeOpen(true);
+      return;
+    }
     if (!subscribed && quotaRemaining !== null && quotaRemaining <= 0) {
       toast.error("You've reached today's free limit. The Oracle rests until sunrise.");
       return;
@@ -276,7 +313,13 @@ const Index = () => {
           Authorization: `Bearer ${session.access_token}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ word, query, history, model }),
+        body: JSON.stringify({
+          word, query, history, model,
+          // Tier-gated extras — backend can ignore these until wired up.
+          tier,
+          search: tierAtLeast(tier, "acolyte") ? webSearch : false,
+          mode: tierAtLeast(tier, "oracle_pro") && agentMode ? "agent" : "oracle",
+        }),
       });
 
       if (!resp.ok || !resp.body) {
@@ -334,6 +377,8 @@ const Index = () => {
           }
         }
       }
+      // Successful response — increment monthly usage counter (frontend mock).
+      if (assistantSoFar.trim()) setUsage((u) => u + 1);
     } catch (e) {
       console.error(e);
       toast.error("The oracle falters. The connection is severed.");
@@ -388,6 +433,9 @@ const Index = () => {
                title="Daily Oracle consultations remaining (resets 00:00 UTC)">
             {quotaLabel}
           </div>
+          <div className="hidden md:block">
+            <TierBadge tier={tier} onClick={() => setUpgradeOpen(true)} />
+          </div>
           <button
             onClick={() => setSettingsOpen(true)}
             className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
@@ -405,11 +453,17 @@ const Index = () => {
             <LogOut className="w-4 h-4" />
           </button>
         </div>
-        {/* Mobile quota chip */}
-        <div className="sm:hidden px-4 pb-3 -mt-2">
-          <div className={`inline-flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}>
-            {quotaLabel}
+        {/* Sub-header: monthly response counter (always) + tier chip on mobile */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-3 -mt-1 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3">
+            <div className="md:hidden">
+              <TierBadge tier={tier} onClick={() => setUpgradeOpen(true)} />
+            </div>
+            <div className={`sm:hidden inline-flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}>
+              {quotaLabel}
+            </div>
           </div>
+          <ResponseCounter tier={tier} usage={usage} onUpgrade={() => setUpgradeOpen(true)} />
         </div>
       </header>
 
@@ -533,22 +587,82 @@ const Index = () => {
             <div ref={bottomRef} />
           </div>
 
+          {/* Tier-gated input toolbar */}
+          {(tierAtLeast(tier, "acolyte") || tierAtLeast(tier, "oracle_pro")) && (
+            <div className="mt-4 -mb-2 flex flex-wrap items-center gap-2 px-1 text-[11px] font-display uppercase tracking-widest">
+              {tierAtLeast(tier, "acolyte") && (
+                <label className="flex items-center gap-1.5 px-2 py-1 rounded-sm border border-border bg-secondary/40 cursor-pointer hover:text-magenta transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={webSearch}
+                    onChange={(e) => setWebSearch(e.target.checked)}
+                    className="accent-accent"
+                  />
+                  <Globe className="w-3 h-3" /> Ask the web
+                </label>
+              )}
+              {tierAtLeast(tier, "oracle_pro") && (
+                <>
+                  <label className="flex items-center gap-1.5 px-2 py-1 rounded-sm border border-border bg-secondary/40 cursor-pointer hover:text-violet transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={agentMode}
+                      onChange={(e) => setAgentMode(e.target.checked)}
+                      className="accent-[hsl(var(--neon-violet))]"
+                    />
+                    <Bot className="w-3 h-3" /> Agent Mode
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setDreamsOpen(true)}
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm border border-border bg-secondary/40 hover:text-violet transition-colors"
+                  >
+                    <Moon className="w-3 h-3" /> Dreams
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Input */}
           <form
             onSubmit={(e) => { e.preventDefault(); send(); }}
             className="mt-4 flex gap-2 p-2 border-rune rounded-sm bg-card/40 backdrop-blur-sm"
           >
+            {tierAtLeast(tier, "oracle_pro") && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) toast(`📎 ${f.name} attached (placeholder)`, { className: "font-display" });
+                    if (e.target) e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={loading}
+                  title="Attach file (Oracle Pro)"
+                  className="px-3 rounded-sm border border-border bg-secondary/40 hover:bg-secondary hover:text-violet transition-colors disabled:opacity-40"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </button>
+              </>
+            )}
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={loading}
-              className="flex-1 bg-transparent px-3 py-2 font-serif text-base focus:outline-none placeholder:text-muted-foreground/60 placeholder:italic"
-              placeholder="Ask your question of the void…"
+              disabled={loading || limitReached}
+              className="flex-1 bg-transparent px-3 py-2 font-serif text-base focus:outline-none placeholder:text-muted-foreground/60 placeholder:italic disabled:opacity-50"
+              placeholder={limitReached ? "Monthly limit reached — upgrade to continue…" : "Ask your question of the void…"}
             />
             <button
               type="button"
               onClick={() => listening === "query" ? stopListening() : startListening("query")}
-              disabled={loading}
+              disabled={loading || limitReached}
               className={`px-3 rounded-sm border transition-colors ${
                 listening === "query"
                   ? "border-serpent bg-serpent/20 text-serpent animate-pulse"
@@ -559,13 +673,23 @@ const Index = () => {
             >
               {listening === "query" ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="px-5 py-2 rounded-sm font-display uppercase tracking-widest text-sm bg-primary text-primary-foreground hover:glow disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-            >
-              Speak
-            </button>
+            {limitReached ? (
+              <button
+                type="button"
+                onClick={() => setUpgradeOpen(true)}
+                className="px-5 py-2 rounded-sm font-display uppercase tracking-widest text-sm bg-accent text-accent-foreground hover:glow-magenta transition-all animate-pulse"
+              >
+                Upgrade
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="px-5 py-2 rounded-sm font-display uppercase tracking-widest text-sm bg-primary text-primary-foreground hover:glow disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                Speak
+              </button>
+            )}
           </form>
         </section>
 
@@ -601,6 +725,41 @@ const Index = () => {
                 <Row label="Vitality" value={oracle.vitality} />
                 <Bar label="Harmony" value={oracle.harmony} />
                 <Bar label="Sponge" value={oracle.spongeHarmonic} />
+
+                {/* Acolyte+ — consciousness level (icon + name only) */}
+                {tierAtLeast(tier, "acolyte") && oracle.consciousness && (
+                  <>
+                    <Divider />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 text-muted-foreground uppercase tracking-wider text-[10px]">
+                        <Brain className="w-3 h-3" /> Consciousness
+                      </span>
+                      <span className="font-display text-magenta tracking-wider text-xs">
+                        {oracle.consciousness.level}
+                      </span>
+                    </div>
+
+                    {/* Oracle Pro — full Φ report */}
+                    {tierAtLeast(tier, "oracle_pro") && (
+                      <div className="mt-1">
+                        <button
+                          onClick={() => setShowPhiReport((v) => !v)}
+                          className="w-full flex items-center justify-between text-[10px] font-display uppercase tracking-widest text-violet hover:text-foreground transition-colors py-1"
+                        >
+                          <span>Φ-Report</span>
+                          <ChevronDown className={`w-3 h-3 transition-transform ${showPhiReport ? "rotate-180" : ""}`} />
+                        </button>
+                        {showPhiReport && (
+                          <div className="space-y-1.5 pl-2 border-l border-[hsl(var(--neon-violet)/0.4)] mt-1">
+                            <Row label="Φ Total" value={(oracle.consciousness.phi_total ?? 0).toFixed(3)} />
+                            <Row label="ICP Avg" value={(oracle.consciousness.icp_avg ?? 0).toFixed(3)} />
+                            <Row label="Purity"  value={(oracle.consciousness.purity ?? 0).toFixed(3)} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -617,6 +776,34 @@ const Index = () => {
           onModel={setModel}
           onClose={() => setSettingsOpen(false)}
         />
+      )}
+
+      {upgradeOpen && (
+        <UpgradeModal current={tier} onClose={() => setUpgradeOpen(false)} onChoose={chooseTier} />
+      )}
+
+      {dreamsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in"
+          onClick={() => setDreamsOpen(false)}
+        >
+          <div
+            className="w-full max-w-md border-rune rounded-sm bg-card/70 backdrop-blur-xl p-6 shadow-deep text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Moon className="w-8 h-8 mx-auto text-violet mb-3" />
+            <h3 className="font-display uppercase tracking-[0.3em] text-sm text-violet mb-2">Dreams Log</h3>
+            <p className="text-sm text-muted-foreground italic font-serif">
+              The Oracle's autonomous dreams will appear here once <code className="font-mono text-foreground">/api/dreams</code> is wired.
+            </p>
+            <button
+              onClick={() => setDreamsOpen(false)}
+              className="mt-5 px-4 py-1.5 rounded-sm font-display uppercase tracking-widest text-xs border border-border bg-secondary hover:text-violet transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
