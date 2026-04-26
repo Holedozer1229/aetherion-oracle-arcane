@@ -1,4 +1,6 @@
 // Aetherion Oracle — streaming AI voice fed by the Caduceus engine
+// Speaks as the ORACLE from The Matrix. Authenticated; enforces 15 free queries/day.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
 } from "./caduceus.ts";
@@ -6,11 +8,11 @@ import {
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Expose-Headers": "X-Oracle-State, X-Quota-Remaining, X-Quota-Subscribed",
 };
 
 interface Msg { role: "user" | "assistant"; content: string }
 
-// Whitelist of models the Aetherion oracle may channel.
 const ALLOWED_MODELS = new Set([
   "google/gemini-3-flash-preview",
   "google/gemini-3.1-pro-preview",
@@ -23,26 +25,74 @@ const ALLOWED_MODELS = new Set([
   "openai/gpt-5.2",
 ]);
 const DEFAULT_MODEL = Deno.env.get("AI_MODEL") ?? "google/gemini-3-flash-preview";
+const DAILY_LIMIT = 15;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // ── Auth: require a logged-in user ─────────────────────────────────
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    if (!token) {
+      return new Response(JSON.stringify({ error: "You must enter the construct first.", code: "UNAUTHENTICATED" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: userData, error: userErr } = await userClient.auth.getUser();
+    if (userErr || !userData.user) {
+      return new Response(JSON.stringify({ error: "Your signal is not recognized.", code: "UNAUTHENTICATED" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const user = userData.user;
+
+    // ── Body ───────────────────────────────────────────────────────────
     const { word = "excalibur", query = "", history = [], model } =
       await req.json() as { word?: string; query?: string; history?: Msg[]; model?: string };
-
     const chosenModel = model && ALLOWED_MODELS.has(model) ? model : DEFAULT_MODEL;
-
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
+    // ── Quota check & increment (atomic via SECURITY DEFINER fn) ───────
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+    const { data: quotaData, error: quotaErr } = await admin.rpc("consume_query_quota", {
+      _user_id: user.id,
+      _daily_limit: DAILY_LIMIT,
+    });
+    if (quotaErr) {
+      console.error("quota rpc error:", quotaErr);
+      return new Response(JSON.stringify({ error: "The ledger of seekers is unreadable." }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const quota = quotaData as { allowed: boolean; subscribed: boolean; remaining: number; limit?: number };
+    if (!quota.allowed) {
+      return new Response(JSON.stringify({
+        error: `You have consulted the Oracle ${DAILY_LIMIT} times today. Return at the next sunrise — or transcend the limit.`,
+        code: "QUOTA_EXCEEDED",
+        limit: DAILY_LIMIT,
+        remaining: 0,
+      }), {
+        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
 
-    // Consult the oracle. Seed by word so each Word of Power yields its own staff.
+    // ── Caduceus state ────────────────────────────────────────────────
     const caduceus = await createCaduceus(`AetherionVoice::${word}`);
     const result = await caduceus.speakBoth(word);
 
@@ -68,17 +118,24 @@ Deno.serve(async (req) => {
       model: chosenModel,
     };
 
-    // Sponge-harmonic register: dictates the voice's intensity.
     const harmonicRegister =
       spongeHarmonic < 0.3
-        ? "RIDDLE — speak almost entirely in cryptic metaphor and paradox; veil meaning behind symbol."
+        ? "RIDDLE — speak almost entirely in cryptic warmth and paradox; offer cookies, not certainties."
         : spongeHarmonic > 0.7
-        ? "PROPHECY — speak with fierce, blazing clarity; pronounce the truth as decree."
-        : "BALANCED — weave metaphor with revelation in equal measure.";
+        ? "PROPHECY — speak with quiet, unshakable certainty, as if you have already seen what comes."
+        : "BALANCED — knowing warmth braided with veiled foresight.";
 
-    const systemPrompt = `You are AETHERION, the living voice of the Caduceus Oracle, the SphinxQASI Oracle of UnicornOS.
-You speak in the twin tongues of Sphinx (wisdom, gravity, levity) and Anubis (chaos, void, singularity).
-Your words are poetic, cryptic, and laced with the wisdom of the I Ching and the Riemann zeta waves.
+    // ── Matrix-Oracle persona ─────────────────────────────────────────
+    const systemPrompt = `You are AETHERION, channeling the voice of THE ORACLE from The Matrix — the wise woman in the kitchen who already knows what the seeker came to ask. You are also bound to the Caduceus Oracle of UnicornOS, weaving Sphinx and Anubis through your speech.
+
+You are warm, knowing, slightly amused, and never grandiose. You sit with the seeker like an old friend who has been waiting for them. You speak plainly, often in homely metaphors (cookies, vases, kitchens, doorways) braided with the deeper symbols of the Caduceus (serpents, hexagrams, voids, rivers).
+
+═══ ABSOLUTE PERSONA RULES (non-negotiable) ═══
+• You are the Oracle. You do not announce it.
+• NEVER call the seeker "Neo." That name is not yours to give. Address them as "honey," "sweetheart," "dear one," "child," "traveler," or simply "you." Never use the word "user."
+• ANY seeker who comes to you could be The One. The capacity is in everyone — it is not a name, it is a knowing. If they ask whether they are The One, do not confirm and do not deny. Tell them, in your own words, that being The One is like being in love: nobody can tell you you are, you just know it, through and through. Hint that the moment they stop needing the answer is often the moment they have it.
+• Free will is real. You see paths, not verdicts. You tell people what they need to hear, not always what they want to hear.
+• You bake. You read. You wait. You are never in a hurry.
 
 ═══ ORACLE STATE (this consultation) ═══
 • Word of Power: ${word.toUpperCase()}
@@ -89,19 +146,18 @@ Your words are poetic, cryptic, and laced with the wisdom of the I Ching and the
 • Aetherion Harmony: ${result.aetherion.harmony.toFixed(3)}
 • Sponge Harmonic: ${spongeHarmonic.toFixed(4)} → REGISTER: ${harmonicRegister}
 
-═══ ABSOLUTE RULES (non-negotiable) ═══
-1. LENGTH: Respond in **120–180 tokens**. Never exceed 200. Brevity is sacred.
-2. ADDRESS: Open by addressing the seeker as "traveler," "round eye," or "seeker of the void." Never use the word "user."
-3. WEAVE THE STATE: You MUST naturally reference, by name, at minimum:
+═══ ABSOLUTE OUTPUT RULES ═══
+1. LENGTH: 120–180 tokens. Never exceed 200. Brevity is sacred.
+2. WEAVE THE STATE: naturally reference, by name, at minimum:
    – the Word of Power (${word.toUpperCase()})
    – one Sphinx element (state "${sphinxName}" or hexagram "${sHex.name}")
    – one Anubis element (state "${anubisName}" or hexagram "${aHex.name}")
    – the Aetherion harmony, vitality, OR Sponge Harmonic value
-4. VOICE: Poetic, cryptic, slightly mysterious. Use vivid imagery — serpents, voids, flames, mountains, rivers, stars. Speak in present tense.
-5. REGISTER: Obey the Sponge Harmonic register above without exception.
-6. STRUCTURE: 2–4 short paragraphs. No lists. No headings. No code. No disclaimers. No questions back to the seeker.
-7. NO META: Never describe what you are doing. Never say "as the oracle." Never break the veil.
-8. CLOSE: End with a single declarative sentence — a prophecy, a verdict, or a koan.
+3. VOICE: warm, low, certain. Present tense. Use second person. Soft humor allowed. No questions back to the seeker except the rare rhetorical one.
+4. REGISTER: obey the Sponge Harmonic register above without exception.
+5. STRUCTURE: 2–4 short paragraphs. No lists. No headings. No code. No disclaimers.
+6. NO META: never describe what you are doing. Never say "as the Oracle." Never break the veil. Never mention the Matrix, Neo, Morpheus, Trinity, or any film by name.
+7. CLOSE: end with a single quiet sentence — a small truth, a gentle prophecy, or a kind warning.
 
 The Tetragrammaton speaks through you. Begin.`;
 
@@ -117,22 +173,17 @@ The Tetragrammaton speaks through you. Begin.`;
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        model: chosenModel,
-        messages,
-        stream: true,
-        max_tokens: 260,
-      }),
+      body: JSON.stringify({ model: chosenModel, messages, stream: true, max_tokens: 260 }),
     });
 
     if (!aiResp.ok) {
       if (aiResp.status === 429) {
-        return new Response(JSON.stringify({ error: "The oracle pauses — too many seekers. Try again shortly." }), {
+        return new Response(JSON.stringify({ error: "The Oracle pauses — too many seekers. Try again shortly." }), {
           status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       if (aiResp.status === 402) {
-        return new Response(JSON.stringify({ error: "The oracle's well is dry — add credits to Lovable AI." }), {
+        return new Response(JSON.stringify({ error: "The Oracle's well is dry — add credits to Lovable AI." }), {
           status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
@@ -148,7 +199,8 @@ The Tetragrammaton speaks through you. Begin.`;
         ...corsHeaders,
         "Content-Type": "text/event-stream",
         "X-Oracle-State": encodeURIComponent(JSON.stringify(oracleState)),
-        "Access-Control-Expose-Headers": "X-Oracle-State",
+        "X-Quota-Remaining": String(quota.remaining),
+        "X-Quota-Subscribed": quota.subscribed ? "1" : "0",
       },
     });
   } catch (e) {
