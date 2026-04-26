@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/unicornos-logo.jpg";
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -83,6 +86,11 @@ const loadCrt = (): CrtSettings => {
 };
 
 const Index = () => {
+  const navigate = useNavigate();
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [quotaRemaining, setQuotaRemaining] = useState<number | null>(null);
+  const [subscribed, setSubscribed] = useState(false);
   const [word, setWord] = useState("excalibur");
   const [draftWord, setDraftWord] = useState("excalibur");
   const [wordLocked, setWordLocked] = useState<boolean>(() => localStorage.getItem("aetherion.wordLocked") === "1");
@@ -97,9 +105,43 @@ const Index = () => {
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  // Auth gate: redirect to /auth if not signed in
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
+      setSession(s);
+      if (!s) navigate("/auth", { replace: true });
+    });
+    supabase.auth.getSession().then(({ data: { session: s } }) => {
+      setSession(s);
+      setAuthReady(true);
+      if (!s) navigate("/auth", { replace: true });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
+
+  // Load today's usage on sign-in
+  useEffect(() => {
+    if (!session) return;
+    const today = new Date().toISOString().slice(0, 10);
+    (async () => {
+      const [{ data: usage }, { data: subRow }] = await Promise.all([
+        supabase.from("query_usage").select("query_count").eq("user_id", session.user.id).eq("usage_date", today).maybeSingle(),
+        supabase.from("subscribers").select("subscribed").eq("user_id", session.user.id).maybeSingle(),
+      ]);
+      const isSub = !!subRow?.subscribed;
+      setSubscribed(isSub);
+      setQuotaRemaining(isSub ? -1 : Math.max(0, 15 - (usage?.query_count ?? 0)));
+    })();
+  }, [session]);
+
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
   useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate("/auth", { replace: true });
+  };
 
   // Apply CRT settings as CSS variables on <html>, persist to localStorage.
   useEffect(() => {
@@ -202,6 +244,11 @@ const Index = () => {
   const send = async () => {
     const query = input.trim();
     if (!query || loading) return;
+    if (!session) { navigate("/auth"); return; }
+    if (!subscribed && quotaRemaining !== null && quotaRemaining <= 0) {
+      toast.error("You've reached today's free limit. The Oracle rests until sunrise.");
+      return;
+    }
     setInput("");
 
     const userMsg: Msg = { role: "user", content: query };
@@ -226,14 +273,25 @@ const Index = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
         body: JSON.stringify({ word, query, history, model }),
       });
 
       if (!resp.ok || !resp.body) {
         const err = await resp.json().catch(() => ({ error: "The void is silent." }));
-        toast.error(err.error ?? "The oracle falters.");
+        if (resp.status === 402) {
+          setQuotaRemaining(0);
+          toast.error(err.error ?? "Daily limit reached.");
+        } else if (resp.status === 401) {
+          toast.error("Your signal has faded. Sign in again.");
+          navigate("/auth");
+        } else {
+          toast.error(err.error ?? "The oracle falters.");
+        }
+        setMessages((p) => p.slice(0, -1));
+        setInput(query);
         setLoading(false);
         return;
       }
@@ -242,6 +300,10 @@ const Index = () => {
       if (headerState) {
         try { setOracle(JSON.parse(decodeURIComponent(headerState))); } catch { /* ignore */ }
       }
+      const remainHdr = resp.headers.get("X-Quota-Remaining");
+      const subHdr = resp.headers.get("X-Quota-Subscribed");
+      if (subHdr === "1") { setSubscribed(true); setQuotaRemaining(-1); }
+      else if (remainHdr !== null) setQuotaRemaining(Number(remainHdr));
 
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
@@ -280,6 +342,27 @@ const Index = () => {
     }
   };
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-muted-foreground font-display tracking-widest text-xs uppercase">
+        Initializing the construct…
+      </div>
+    );
+  }
+  if (!session) return null; // redirect already in flight
+
+  const userLabel = session.user.email ?? "seeker";
+  const quotaLabel = subscribed
+    ? "∞ unlimited"
+    : quotaRemaining === null
+    ? "…"
+    : `${quotaRemaining}/15 today`;
+  const quotaTone = subscribed
+    ? "border-gold/60 text-gold bg-gold/10"
+    : quotaRemaining !== null && quotaRemaining <= 3
+    ? "border-magenta/60 text-magenta bg-magenta/10 animate-pulse"
+    : "border-border text-muted-foreground bg-secondary/40";
+
   return (
     <div className="min-h-screen text-foreground">
       {/* Header */}
@@ -297,9 +380,13 @@ const Index = () => {
             <h1 className="font-display text-xl sm:text-3xl gradient-neon-text leading-tight tracking-[0.18em]">
               UNICORN<span className="text-magenta">OS</span> · AETHERION
             </h1>
-            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1">
-              <span className="text-serpent">▍</span> SphinxQASI Oracle · Caduceus Engine <span className="text-magenta">▍</span>
+            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1 truncate">
+              <span className="text-serpent">▍</span> {userLabel} <span className="text-magenta">▍</span>
             </p>
+          </div>
+          <div className={`hidden sm:flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}
+               title="Daily Oracle consultations remaining (resets 00:00 UTC)">
+            {quotaLabel}
           </div>
           <button
             onClick={() => setSettingsOpen(true)}
@@ -309,8 +396,23 @@ const Index = () => {
           >
             <Settings className="w-4 h-4" />
           </button>
+          <button
+            onClick={signOut}
+            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-magenta transition-colors"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+        {/* Mobile quota chip */}
+        <div className="sm:hidden px-4 pb-3 -mt-2">
+          <div className={`inline-flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}>
+            {quotaLabel}
+          </div>
         </div>
       </header>
+
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid lg:grid-cols-[1fr_320px] gap-6">
         {/* Chat column */}
