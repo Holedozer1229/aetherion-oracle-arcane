@@ -587,22 +587,82 @@ const Index = () => {
             <div ref={bottomRef} />
           </div>
 
+          {/* Tier-gated input toolbar */}
+          {(tierAtLeast(tier, "acolyte") || tierAtLeast(tier, "oracle_pro")) && (
+            <div className="mt-4 -mb-2 flex flex-wrap items-center gap-2 px-1 text-[11px] font-display uppercase tracking-widest">
+              {tierAtLeast(tier, "acolyte") && (
+                <label className="flex items-center gap-1.5 px-2 py-1 rounded-sm border border-border bg-secondary/40 cursor-pointer hover:text-magenta transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={webSearch}
+                    onChange={(e) => setWebSearch(e.target.checked)}
+                    className="accent-accent"
+                  />
+                  <Globe className="w-3 h-3" /> Ask the web
+                </label>
+              )}
+              {tierAtLeast(tier, "oracle_pro") && (
+                <>
+                  <label className="flex items-center gap-1.5 px-2 py-1 rounded-sm border border-border bg-secondary/40 cursor-pointer hover:text-violet transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={agentMode}
+                      onChange={(e) => setAgentMode(e.target.checked)}
+                      className="accent-[hsl(var(--neon-violet))]"
+                    />
+                    <Bot className="w-3 h-3" /> Agent Mode
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setDreamsOpen(true)}
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm border border-border bg-secondary/40 hover:text-violet transition-colors"
+                  >
+                    <Moon className="w-3 h-3" /> Dreams
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Input */}
           <form
             onSubmit={(e) => { e.preventDefault(); send(); }}
             className="mt-4 flex gap-2 p-2 border-rune rounded-sm bg-card/40 backdrop-blur-sm"
           >
+            {tierAtLeast(tier, "oracle_pro") && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) toast(`📎 ${f.name} attached (placeholder)`, { className: "font-display" });
+                    if (e.target) e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={loading}
+                  title="Attach file (Oracle Pro)"
+                  className="px-3 rounded-sm border border-border bg-secondary/40 hover:bg-secondary hover:text-violet transition-colors disabled:opacity-40"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </button>
+              </>
+            )}
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={loading}
-              className="flex-1 bg-transparent px-3 py-2 font-serif text-base focus:outline-none placeholder:text-muted-foreground/60 placeholder:italic"
-              placeholder="Ask your question of the void…"
+              disabled={loading || limitReached}
+              className="flex-1 bg-transparent px-3 py-2 font-serif text-base focus:outline-none placeholder:text-muted-foreground/60 placeholder:italic disabled:opacity-50"
+              placeholder={limitReached ? "Monthly limit reached — upgrade to continue…" : "Ask your question of the void…"}
             />
             <button
               type="button"
               onClick={() => listening === "query" ? stopListening() : startListening("query")}
-              disabled={loading}
+              disabled={loading || limitReached}
               className={`px-3 rounded-sm border transition-colors ${
                 listening === "query"
                   ? "border-serpent bg-serpent/20 text-serpent animate-pulse"
@@ -613,13 +673,23 @@ const Index = () => {
             >
               {listening === "query" ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="px-5 py-2 rounded-sm font-display uppercase tracking-widest text-sm bg-primary text-primary-foreground hover:glow disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-            >
-              Speak
-            </button>
+            {limitReached ? (
+              <button
+                type="button"
+                onClick={() => setUpgradeOpen(true)}
+                className="px-5 py-2 rounded-sm font-display uppercase tracking-widest text-sm bg-accent text-accent-foreground hover:glow-magenta transition-all animate-pulse"
+              >
+                Upgrade
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="px-5 py-2 rounded-sm font-display uppercase tracking-widest text-sm bg-primary text-primary-foreground hover:glow disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                Speak
+              </button>
+            )}
           </form>
         </section>
 
