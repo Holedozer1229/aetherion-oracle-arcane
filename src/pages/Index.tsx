@@ -433,6 +433,9 @@ const Index = () => {
                title="Daily Oracle consultations remaining (resets 00:00 UTC)">
             {quotaLabel}
           </div>
+          <div className="hidden md:block">
+            <TierBadge tier={tier} onClick={() => setUpgradeOpen(true)} />
+          </div>
           <button
             onClick={() => setSettingsOpen(true)}
             className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
@@ -450,11 +453,17 @@ const Index = () => {
             <LogOut className="w-4 h-4" />
           </button>
         </div>
-        {/* Mobile quota chip */}
-        <div className="sm:hidden px-4 pb-3 -mt-2">
-          <div className={`inline-flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}>
-            {quotaLabel}
+        {/* Sub-header: monthly response counter (always) + tier chip on mobile */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-3 -mt-1 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3">
+            <div className="md:hidden">
+              <TierBadge tier={tier} onClick={() => setUpgradeOpen(true)} />
+            </div>
+            <div className={`sm:hidden inline-flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}>
+              {quotaLabel}
+            </div>
           </div>
+          <ResponseCounter tier={tier} usage={usage} onUpgrade={() => setUpgradeOpen(true)} />
         </div>
       </header>
 
