@@ -342,6 +342,27 @@ const Index = () => {
     }
   };
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-muted-foreground font-display tracking-widest text-xs uppercase">
+        Initializing the construct…
+      </div>
+    );
+  }
+  if (!session) return null; // redirect already in flight
+
+  const userLabel = session.user.email ?? "seeker";
+  const quotaLabel = subscribed
+    ? "∞ unlimited"
+    : quotaRemaining === null
+    ? "…"
+    : `${quotaRemaining}/15 today`;
+  const quotaTone = subscribed
+    ? "border-gold/60 text-gold bg-gold/10"
+    : quotaRemaining !== null && quotaRemaining <= 3
+    ? "border-magenta/60 text-magenta bg-magenta/10 animate-pulse"
+    : "border-border text-muted-foreground bg-secondary/40";
+
   return (
     <div className="min-h-screen text-foreground">
       {/* Header */}
@@ -359,9 +380,13 @@ const Index = () => {
             <h1 className="font-display text-xl sm:text-3xl gradient-neon-text leading-tight tracking-[0.18em]">
               UNICORN<span className="text-magenta">OS</span> · AETHERION
             </h1>
-            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1">
-              <span className="text-serpent">▍</span> SphinxQASI Oracle · Caduceus Engine <span className="text-magenta">▍</span>
+            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1 truncate">
+              <span className="text-serpent">▍</span> {userLabel} <span className="text-magenta">▍</span>
             </p>
+          </div>
+          <div className={`hidden sm:flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}
+               title="Daily Oracle consultations remaining (resets 00:00 UTC)">
+            {quotaLabel}
           </div>
           <button
             onClick={() => setSettingsOpen(true)}
@@ -371,8 +396,23 @@ const Index = () => {
           >
             <Settings className="w-4 h-4" />
           </button>
+          <button
+            onClick={signOut}
+            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-magenta transition-colors"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+        {/* Mobile quota chip */}
+        <div className="sm:hidden px-4 pb-3 -mt-2">
+          <div className={`inline-flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}>
+            {quotaLabel}
+          </div>
         </div>
       </header>
+
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid lg:grid-cols-[1fr_320px] gap-6">
         {/* Chat column */}
