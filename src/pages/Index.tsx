@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/unicornos-logo.jpg";
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -83,6 +86,11 @@ const loadCrt = (): CrtSettings => {
 };
 
 const Index = () => {
+  const navigate = useNavigate();
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [quotaRemaining, setQuotaRemaining] = useState<number | null>(null);
+  const [subscribed, setSubscribed] = useState(false);
   const [word, setWord] = useState("excalibur");
   const [draftWord, setDraftWord] = useState("excalibur");
   const [wordLocked, setWordLocked] = useState<boolean>(() => localStorage.getItem("aetherion.wordLocked") === "1");
@@ -97,7 +105,35 @@ const Index = () => {
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+  // Auth gate: redirect to /auth if not signed in
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
+      setSession(s);
+      if (!s) navigate("/auth", { replace: true });
+    });
+    supabase.auth.getSession().then(({ data: { session: s } }) => {
+      setSession(s);
+      setAuthReady(true);
+      if (!s) navigate("/auth", { replace: true });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
+
+  // Load today's usage on sign-in
+  useEffect(() => {
+    if (!session) return;
+    const today = new Date().toISOString().slice(0, 10);
+    (async () => {
+      const [{ data: usage }, { data: subRow }] = await Promise.all([
+        supabase.from("query_usage").select("query_count").eq("user_id", session.user.id).eq("usage_date", today).maybeSingle(),
+        supabase.from("subscribers").select("subscribed").eq("user_id", session.user.id).maybeSingle(),
+      ]);
+      const isSub = !!subRow?.subscribed;
+      setSubscribed(isSub);
+      setQuotaRemaining(isSub ? -1 : Math.max(0, 15 - (usage?.query_count ?? 0)));
+    })();
+  }, [session]);
+
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
   useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
 
