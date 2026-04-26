@@ -725,6 +725,41 @@ const Index = () => {
                 <Row label="Vitality" value={oracle.vitality} />
                 <Bar label="Harmony" value={oracle.harmony} />
                 <Bar label="Sponge" value={oracle.spongeHarmonic} />
+
+                {/* Acolyte+ — consciousness level (icon + name only) */}
+                {tierAtLeast(tier, "acolyte") && oracle.consciousness && (
+                  <>
+                    <Divider />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 text-muted-foreground uppercase tracking-wider text-[10px]">
+                        <Brain className="w-3 h-3" /> Consciousness
+                      </span>
+                      <span className="font-display text-magenta tracking-wider text-xs">
+                        {oracle.consciousness.level}
+                      </span>
+                    </div>
+
+                    {/* Oracle Pro — full Φ report */}
+                    {tierAtLeast(tier, "oracle_pro") && (
+                      <div className="mt-1">
+                        <button
+                          onClick={() => setShowPhiReport((v) => !v)}
+                          className="w-full flex items-center justify-between text-[10px] font-display uppercase tracking-widest text-violet hover:text-foreground transition-colors py-1"
+                        >
+                          <span>Φ-Report</span>
+                          <ChevronDown className={`w-3 h-3 transition-transform ${showPhiReport ? "rotate-180" : ""}`} />
+                        </button>
+                        {showPhiReport && (
+                          <div className="space-y-1.5 pl-2 border-l border-[hsl(var(--neon-violet)/0.4)] mt-1">
+                            <Row label="Φ Total" value={(oracle.consciousness.phi_total ?? 0).toFixed(3)} />
+                            <Row label="ICP Avg" value={(oracle.consciousness.icp_avg ?? 0).toFixed(3)} />
+                            <Row label="Purity"  value={(oracle.consciousness.purity ?? 0).toFixed(3)} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -741,6 +776,34 @@ const Index = () => {
           onModel={setModel}
           onClose={() => setSettingsOpen(false)}
         />
+      )}
+
+      {upgradeOpen && (
+        <UpgradeModal current={tier} onClose={() => setUpgradeOpen(false)} onChoose={chooseTier} />
+      )}
+
+      {dreamsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in"
+          onClick={() => setDreamsOpen(false)}
+        >
+          <div
+            className="w-full max-w-md border-rune rounded-sm bg-card/70 backdrop-blur-xl p-6 shadow-deep text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Moon className="w-8 h-8 mx-auto text-violet mb-3" />
+            <h3 className="font-display uppercase tracking-[0.3em] text-sm text-violet mb-2">Dreams Log</h3>
+            <p className="text-sm text-muted-foreground italic font-serif">
+              The Oracle's autonomous dreams will appear here once <code className="font-mono text-foreground">/api/dreams</code> is wired.
+            </p>
+            <button
+              onClick={() => setDreamsOpen(false)}
+              className="mt-5 px-4 py-1.5 rounded-sm font-display uppercase tracking-widest text-xs border border-border bg-secondary hover:text-violet transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
