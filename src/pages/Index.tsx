@@ -155,6 +155,19 @@ const Index = () => {
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
   useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
+  // Persist tier + usage; reset feature flags that aren't unlocked anymore.
+  useEffect(() => {
+    saveTier(tier);
+    if (!tierAtLeast(tier, "acolyte")) setWebSearch(false);
+    if (!tierAtLeast(tier, "oracle_pro")) { setAgentMode(false); setShowPhiReport(false); }
+  }, [tier]);
+  useEffect(() => { saveUsage(usage); }, [usage]);
+
+  const chooseTier = (id: TierId) => {
+    setTier(id);
+    setUpgradeOpen(false);
+    toast(`▌ Tier sealed: ${TIERS[id].name} ▐`, { className: "font-display" });
+  };
 
   const signOut = async () => {
     await supabase.auth.signOut();
