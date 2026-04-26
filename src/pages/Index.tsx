@@ -377,6 +377,8 @@ const Index = () => {
           }
         }
       }
+      // Successful response — increment monthly usage counter (frontend mock).
+      if (assistantSoFar.trim()) setUsage((u) => u + 1);
     } catch (e) {
       console.error(e);
       toast.error("The oracle falters. The connection is severed.");
