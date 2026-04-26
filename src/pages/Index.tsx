@@ -13,6 +13,7 @@ import { UpgradeModal } from "@/components/UpgradeModal";
 
 interface Msg { role: "user" | "assistant"; content: string }
 interface Hex { number: number; name: string; meaning: string }
+interface Consciousness { level: string; phi_total?: number; icp_avg?: number; purity?: number; is_conscious?: boolean }
 interface OracleState {
   word: string;
   sphinxState: string;
@@ -25,6 +26,7 @@ interface OracleState {
   harmony: number;
   spongeHarmonic: number;
   model: string;
+  consciousness?: Consciousness;
 }
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/aetherion`;
@@ -106,8 +108,20 @@ const Index = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [listening, setListening] = useState<null | "word" | "query">(null);
   const [crt, setCrt] = useState<CrtSettings>(loadCrt);
+  // Tier system — frontend-only mock backed by localStorage.
+  const initialTier = loadTierState();
+  const [tier, setTier] = useState<TierId>(initialTier.tier);
+  const [usage, setUsage] = useState<number>(initialTier.usage);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [webSearch, setWebSearch] = useState(false);   // Acolyte+
+  const [agentMode, setAgentMode] = useState(false);   // Oracle Pro
+  const [showPhiReport, setShowPhiReport] = useState(false);
+  const [dreamsOpen, setDreamsOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const monthlyLimit = TIERS[tier].monthlyLimit;
+  const limitReached = usage >= monthlyLimit;
 
   // Auth gate: redirect to /auth if not signed in
   useEffect(() => {
