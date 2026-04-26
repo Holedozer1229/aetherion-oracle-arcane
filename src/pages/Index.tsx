@@ -134,8 +134,14 @@ const Index = () => {
     })();
   }, [session]);
 
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
   useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate("/auth", { replace: true });
+  };
 
   // Apply CRT settings as CSS variables on <html>, persist to localStorage.
   useEffect(() => {
