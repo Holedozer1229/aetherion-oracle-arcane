@@ -821,6 +821,11 @@ const Index = () => {
           model={model}
           onModel={setModel}
           onClose={() => setSettingsOpen(false)}
+          walletAddress={walletAddress}
+          walletDraft={walletDraft}
+          onWalletDraft={setWalletDraft}
+          onWalletSave={submitWallet}
+          walletSaving={walletSaving}
         />
       )}
 
