@@ -314,6 +314,24 @@ const Index = () => {
     const query = input.trim();
     if (!query || loading) return;
     if (!session) { navigate("/auth"); return; }
+
+    // /remember <text> — manual memory write, no quota cost.
+    if (query.toLowerCase().startsWith("/remember ")) {
+      const text = query.slice("/remember ".length).trim();
+      if (!text) { toast.error("What should I remember?"); return; }
+      setInput("");
+      try {
+        const { data, error } = await supabase.functions.invoke("memory?action=write", {
+          method: "POST", body: { content: text, source: "manual" },
+        });
+        if (error || (data as { error?: string })?.error) throw new Error((data as { error?: string })?.error ?? error?.message);
+        toast.success("Held in memory.");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Could not remember that.");
+      }
+      return;
+    }
+
     // Frontend tier-based monthly cap (cannot be bypassed by tampering with localStorage —
     // we re-read here to enforce a hard cap).
     if (usage >= TIERS[tier].monthlyLimit) {
