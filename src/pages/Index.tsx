@@ -958,6 +958,39 @@ const SettingsDialog = ({
           </div>
         </section>
 
+        {/* SKYNT wallet binding */}
+        <section>
+          <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3">
+            SKYNT Wallet · Skynet Excalibur
+          </h3>
+          <p className="text-xs text-muted-foreground mb-3 italic">
+            Bind your EVM address to your Oracle account. Future EXCALIBUR mining rewards
+            and Knight token drops will be claimable by this wallet.
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              spellCheck={false}
+              value={walletDraft}
+              onChange={(e) => onWalletDraft(e.target.value)}
+              placeholder="0x…"
+              className="flex-1 min-w-0 px-3 py-2 rounded-sm bg-secondary/40 border border-border font-mono text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary"
+            />
+            <button
+              onClick={onWalletSave}
+              disabled={walletSaving}
+              className="px-3 py-2 rounded-sm font-display uppercase tracking-widest text-[10px] bg-primary text-primary-foreground hover:glow transition-all disabled:opacity-50"
+            >
+              {walletSaving ? "Sealing…" : walletAddress ? "Update" : "Bind"}
+            </button>
+          </div>
+          {walletAddress && (
+            <p className="mt-2 font-mono text-[10px] text-muted-foreground break-all">
+              Bound: <span className="text-foreground">{walletAddress}</span>
+            </p>
+          )}
+        </section>
+
         {/* Cloud / deployment */}
         <section>
           <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3 flex items-center gap-2">
