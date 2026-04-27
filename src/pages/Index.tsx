@@ -142,19 +142,35 @@ const Index = () => {
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
 
-  // Load today's usage on sign-in
+  // Sync authoritative tier + monthly usage + wallet from the backend.
+  // localStorage is only a cache now; the server is the source of truth.
   useEffect(() => {
     if (!session) return;
-    const today = new Date().toISOString().slice(0, 10);
+    let cancelled = false;
     (async () => {
-      const [{ data: usage }, { data: subRow }] = await Promise.all([
-        supabase.from("query_usage").select("query_count").eq("user_id", session.user.id).eq("usage_date", today).maybeSingle(),
-        supabase.from("subscribers").select("subscribed").eq("user_id", session.user.id).maybeSingle(),
-      ]);
-      const isSub = !!subRow?.subscribed;
-      setSubscribed(isSub);
-      setQuotaRemaining(isSub ? -1 : Math.max(0, 15 - (usage?.query_count ?? 0)));
+      const today = new Date().toISOString().slice(0, 10);
+      const { data: usageRow } = await supabase
+        .from("query_usage")
+        .select("query_count")
+        .eq("user_id", session.user.id)
+        .eq("usage_date", today)
+        .maybeSingle();
+      const state = await fetchTierState();
+      if (cancelled) return;
+      if (state) {
+        if (state.tier in TIERS) setTier(state.tier);
+        setUsage(state.monthly_usage);
+        setServerLimit(state.monthly_limit);
+        setSubscribed(!!state.subscribed);
+        setWalletAddress(state.wallet_address);
+        setWalletDraft(state.wallet_address ?? "");
+        setQuotaRemaining(state.subscribed ? -1 : Math.max(0, 15 - (usageRow?.query_count ?? 0)));
+      } else {
+        // Backend unreachable — fall back to legacy daily quota math.
+        setQuotaRemaining(Math.max(0, 15 - (usageRow?.query_count ?? 0)));
+      }
     })();
+    return () => { cancelled = true; };
   }, [session]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
