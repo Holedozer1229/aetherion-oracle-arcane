@@ -900,7 +900,12 @@ const Divider = () => <div className="h-px bg-border" />;
 
 const SettingsDialog = ({
   model, onModel, onClose,
-}: { model: string; onModel: (m: string) => void; onClose: () => void }) => (
+  walletAddress, walletDraft, onWalletDraft, onWalletSave, walletSaving,
+}: {
+  model: string; onModel: (m: string) => void; onClose: () => void;
+  walletAddress: string | null; walletDraft: string;
+  onWalletDraft: (v: string) => void; onWalletSave: () => void; walletSaving: boolean;
+}) => (
   <div
     className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/85 backdrop-blur-sm animate-fade-in"
     onClick={onClose}
