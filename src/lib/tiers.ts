@@ -120,3 +120,75 @@ export const tierAtLeast = (tier: TierId, min: TierId): boolean => {
   const order: TierId[] = ["seeker", "acolyte", "oracle_pro"];
   return order.indexOf(tier) >= order.indexOf(min);
 };
+
+// ─── Server sync ────────────────────────────────────────────────────────────
+// Calls the user-state edge function to fetch authoritative tier + monthly
+// usage for the signed-in user. Falls back silently if offline so the UI keeps
+// working from the localStorage cache.
+import { supabase } from "@/integrations/supabase/client";
+
+export interface ServerTierState {
+  tier: TierId;
+  subscribed: boolean;
+  monthly_usage: number;
+  monthly_limit: number;
+  period: string;
+  wallet_address: string | null;
+}
+
+const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/user-state`;
+
+const authHeader = async (): Promise<Record<string, string>> => {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return token
+    ? { Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY }
+    : {};
+};
+
+export const fetchTierState = async (): Promise<ServerTierState | null> => {
+  try {
+    const headers = await authHeader();
+    if (!("Authorization" in headers)) return null;
+    const r = await fetch(`${FN_URL}?action=tier`, { headers });
+    if (!r.ok) return null;
+    const s = (await r.json()) as ServerTierState;
+    // Persist to cache so offline reloads see the latest values.
+    if (s?.tier && s.tier in TIERS) saveTier(s.tier);
+    if (typeof s?.monthly_usage === "number") saveUsage(s.monthly_usage);
+    return s;
+  } catch {
+    return null;
+  }
+};
+
+export const fetchUsage = async (): Promise<{ monthly_usage: number; monthly_limit: number } | null> => {
+  try {
+    const headers = await authHeader();
+    if (!("Authorization" in headers)) return null;
+    const r = await fetch(`${FN_URL}?action=usage`, { headers });
+    if (!r.ok) return null;
+    const s = await r.json();
+    if (typeof s?.monthly_usage === "number") saveUsage(s.monthly_usage);
+    return { monthly_usage: s.monthly_usage, monthly_limit: s.monthly_limit };
+  } catch {
+    return null;
+  }
+};
+
+export const saveWalletAddress = async (address: string | null): Promise<{ ok: boolean; error?: string; wallet_address?: string | null }> => {
+  try {
+    const headers = await authHeader();
+    if (!("Authorization" in headers)) return { ok: false, error: "Not signed in." };
+    const r = await fetch(`${FN_URL}?action=wallet`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ wallet_address: address }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { ok: false, error: j?.error ?? `HTTP ${r.status}` };
+    return { ok: true, wallet_address: j.wallet_address ?? null };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Network error" };
+  }
+};
