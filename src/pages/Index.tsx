@@ -190,7 +190,22 @@ const Index = () => {
     toast(`▌ Tier sealed: ${TIERS[id].name} ▐`, { className: "font-display" });
   };
 
-  const signOut = async () => {
+  const submitWallet = async () => {
+    const trimmed = walletDraft.trim();
+    const value = trimmed === "" ? null : trimmed;
+    if (value !== null && !/^0x[a-fA-F0-9]{40}$/.test(value)) {
+      toast.error("SKYNT wallet must be 0x + 40 hex characters.");
+      return;
+    }
+    setWalletSaving(true);
+    const r = await saveWalletAddress(value);
+    setWalletSaving(false);
+    if (!r.ok) { toast.error(r.error ?? "Could not bind wallet."); return; }
+    setWalletAddress(r.wallet_address ?? null);
+    setWalletDraft(r.wallet_address ?? "");
+    toast(r.wallet_address ? "▌ SKYNT wallet bound to your soul ▐" : "Wallet unbound.", { className: "font-display" });
+  };
+
     await supabase.auth.signOut();
     navigate("/auth", { replace: true });
   };
