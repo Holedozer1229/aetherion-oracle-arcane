@@ -206,7 +206,6 @@ export type Database = {
           _match_count?: number
           _min_similarity?: number
           _query_embedding: string
-          _user_id: string
         }
         Returns: {
           content: string

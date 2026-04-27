@@ -56,8 +56,8 @@ Deno.serve(async (req) => {
     const user = userData.user;
 
     // ── Body ───────────────────────────────────────────────────────────
-    const { word = "excalibur", query = "", history = [], model } =
-      await req.json() as { word?: string; query?: string; history?: Msg[]; model?: string };
+    const { word = "excalibur", query = "", history = [], model, useMemory = true } =
+      await req.json() as { word?: string; query?: string; history?: Msg[]; model?: string; useMemory?: boolean };
     const chosenModel = model && ALLOWED_MODELS.has(model) ? model : DEFAULT_MODEL;
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
@@ -161,8 +161,36 @@ You are warm, knowing, slightly amused, and never grandiose. You sit with the se
 
 The Tetragrammaton speaks through you. Begin.`;
 
+    // ── Personal memory injection (pgvector) ──────────────────────────
+    let memoryBlock = "";
+    if (useMemory) {
+      try {
+        const embResp = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "google/text-embedding-004", input: query }),
+        });
+        if (embResp.ok) {
+          const ej = await embResp.json();
+          const vec = ej?.data?.[0]?.embedding;
+          if (Array.isArray(vec)) {
+            const { data: matches } = await userClient.rpc("match_user_memories", {
+              _query_embedding: vec as unknown as string,
+              _match_count: 5,
+              _min_similarity: 0.55,
+            });
+            if (Array.isArray(matches) && matches.length > 0) {
+              memoryBlock = "\n\n═══ WHAT YOU REMEMBER OF THIS SEEKER ═══\n" +
+                matches.map((m: { content: string }, i: number) => `• ${m.content}`).join("\n") +
+                "\n(Weave these in only if natural — never recite them, never say 'I remember'.)";
+            }
+          }
+        }
+      } catch (e) { console.warn("memory recall skipped:", e); }
+    }
+
     const messages = [
-      { role: "system", content: systemPrompt },
+      { role: "system", content: systemPrompt + memoryBlock },
       ...history.slice(-10),
       { role: "user", content: query },
     ];
