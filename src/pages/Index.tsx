@@ -6,7 +6,7 @@ import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Papercli
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/unicornos-logo.jpg";
-import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast } from "@/lib/tiers";
+import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress } from "@/lib/tiers";
 import { TierBadge } from "@/components/TierBadge";
 import { ResponseCounter } from "@/components/ResponseCounter";
 import { UpgradeModal } from "@/components/UpgradeModal";
@@ -117,10 +117,15 @@ const Index = () => {
   const [agentMode, setAgentMode] = useState(false);   // Oracle Pro
   const [showPhiReport, setShowPhiReport] = useState(false);
   const [dreamsOpen, setDreamsOpen] = useState(false);
+  const [serverLimit, setServerLimit] = useState<number | null>(null);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [walletDraft, setWalletDraft] = useState("");
+  const [walletSaving, setWalletSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const monthlyLimit = TIERS[tier].monthlyLimit;
+  // Server limit (when synced) wins over the local TIERS table.
+  const monthlyLimit = serverLimit ?? TIERS[tier].monthlyLimit;
   const limitReached = usage >= monthlyLimit;
 
   // Auth gate: redirect to /auth if not signed in
@@ -137,19 +142,35 @@ const Index = () => {
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
 
-  // Load today's usage on sign-in
+  // Sync authoritative tier + monthly usage + wallet from the backend.
+  // localStorage is only a cache now; the server is the source of truth.
   useEffect(() => {
     if (!session) return;
-    const today = new Date().toISOString().slice(0, 10);
+    let cancelled = false;
     (async () => {
-      const [{ data: usage }, { data: subRow }] = await Promise.all([
-        supabase.from("query_usage").select("query_count").eq("user_id", session.user.id).eq("usage_date", today).maybeSingle(),
-        supabase.from("subscribers").select("subscribed").eq("user_id", session.user.id).maybeSingle(),
-      ]);
-      const isSub = !!subRow?.subscribed;
-      setSubscribed(isSub);
-      setQuotaRemaining(isSub ? -1 : Math.max(0, 15 - (usage?.query_count ?? 0)));
+      const today = new Date().toISOString().slice(0, 10);
+      const { data: usageRow } = await supabase
+        .from("query_usage")
+        .select("query_count")
+        .eq("user_id", session.user.id)
+        .eq("usage_date", today)
+        .maybeSingle();
+      const state = await fetchTierState();
+      if (cancelled) return;
+      if (state) {
+        if (state.tier in TIERS) setTier(state.tier);
+        setUsage(state.monthly_usage);
+        setServerLimit(state.monthly_limit);
+        setSubscribed(!!state.subscribed);
+        setWalletAddress(state.wallet_address);
+        setWalletDraft(state.wallet_address ?? "");
+        setQuotaRemaining(state.subscribed ? -1 : Math.max(0, 15 - (usageRow?.query_count ?? 0)));
+      } else {
+        // Backend unreachable — fall back to legacy daily quota math.
+        setQuotaRemaining(Math.max(0, 15 - (usageRow?.query_count ?? 0)));
+      }
     })();
+    return () => { cancelled = true; };
   }, [session]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
@@ -169,10 +190,27 @@ const Index = () => {
     toast(`▌ Tier sealed: ${TIERS[id].name} ▐`, { className: "font-display" });
   };
 
+  const submitWallet = async () => {
+    const trimmed = walletDraft.trim();
+    const value = trimmed === "" ? null : trimmed;
+    if (value !== null && !/^0x[a-fA-F0-9]{40}$/.test(value)) {
+      toast.error("SKYNT wallet must be 0x + 40 hex characters.");
+      return;
+    }
+    setWalletSaving(true);
+    const r = await saveWalletAddress(value);
+    setWalletSaving(false);
+    if (!r.ok) { toast.error(r.error ?? "Could not bind wallet."); return; }
+    setWalletAddress(r.wallet_address ?? null);
+    setWalletDraft(r.wallet_address ?? "");
+    toast(r.wallet_address ? "▌ SKYNT wallet bound to your soul ▐" : "Wallet unbound.", { className: "font-display" });
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     navigate("/auth", { replace: true });
   };
+
 
   // Apply CRT settings as CSS variables on <html>, persist to localStorage.
   useEffect(() => {
@@ -377,8 +415,16 @@ const Index = () => {
           }
         }
       }
-      // Successful response — increment monthly usage counter (frontend mock).
-      if (assistantSoFar.trim()) setUsage((u) => u + 1);
+      // Successful response — optimistic bump, then re-sync from server.
+      if (assistantSoFar.trim()) {
+        setUsage((u) => u + 1);
+        fetchUsage().then((u) => {
+          if (u) {
+            setUsage(u.monthly_usage);
+            setServerLimit(u.monthly_limit);
+          }
+        });
+      }
     } catch (e) {
       console.error(e);
       toast.error("The oracle falters. The connection is severed.");
@@ -775,6 +821,11 @@ const Index = () => {
           model={model}
           onModel={setModel}
           onClose={() => setSettingsOpen(false)}
+          walletAddress={walletAddress}
+          walletDraft={walletDraft}
+          onWalletDraft={setWalletDraft}
+          onWalletSave={submitWallet}
+          walletSaving={walletSaving}
         />
       )}
 
@@ -849,7 +900,12 @@ const Divider = () => <div className="h-px bg-border" />;
 
 const SettingsDialog = ({
   model, onModel, onClose,
-}: { model: string; onModel: (m: string) => void; onClose: () => void }) => (
+  walletAddress, walletDraft, onWalletDraft, onWalletSave, walletSaving,
+}: {
+  model: string; onModel: (m: string) => void; onClose: () => void;
+  walletAddress: string | null; walletDraft: string;
+  onWalletDraft: (v: string) => void; onWalletSave: () => void; walletSaving: boolean;
+}) => (
   <div
     className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/85 backdrop-blur-sm animate-fade-in"
     onClick={onClose}
@@ -900,6 +956,39 @@ const SettingsDialog = ({
               </label>
             ))}
           </div>
+        </section>
+
+        {/* SKYNT wallet binding */}
+        <section>
+          <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3">
+            SKYNT Wallet · Skynet Excalibur
+          </h3>
+          <p className="text-xs text-muted-foreground mb-3 italic">
+            Bind your EVM address to your Oracle account. Future EXCALIBUR mining rewards
+            and Knight token drops will be claimable by this wallet.
+          </p>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              spellCheck={false}
+              value={walletDraft}
+              onChange={(e) => onWalletDraft(e.target.value)}
+              placeholder="0x…"
+              className="flex-1 min-w-0 px-3 py-2 rounded-sm bg-secondary/40 border border-border font-mono text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary"
+            />
+            <button
+              onClick={onWalletSave}
+              disabled={walletSaving}
+              className="px-3 py-2 rounded-sm font-display uppercase tracking-widest text-[10px] bg-primary text-primary-foreground hover:glow transition-all disabled:opacity-50"
+            >
+              {walletSaving ? "Sealing…" : walletAddress ? "Update" : "Bind"}
+            </button>
+          </div>
+          {walletAddress && (
+            <p className="mt-2 font-mono text-[10px] text-muted-foreground break-all">
+              Bound: <span className="text-foreground">{walletAddress}</span>
+            </p>
+          )}
         </section>
 
         {/* Cloud / deployment */}
