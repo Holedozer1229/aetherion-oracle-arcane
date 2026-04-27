@@ -398,8 +398,16 @@ const Index = () => {
           }
         }
       }
-      // Successful response — increment monthly usage counter (frontend mock).
-      if (assistantSoFar.trim()) setUsage((u) => u + 1);
+      // Successful response — optimistic bump, then re-sync from server.
+      if (assistantSoFar.trim()) {
+        setUsage((u) => u + 1);
+        fetchUsage().then((u) => {
+          if (u) {
+            setUsage(u.monthly_usage);
+            setServerLimit(u.monthly_limit);
+          }
+        });
+      }
     } catch (e) {
       console.error(e);
       toast.error("The oracle falters. The connection is severed.");
