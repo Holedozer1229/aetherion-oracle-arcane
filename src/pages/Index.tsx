@@ -206,9 +206,11 @@ const Index = () => {
     toast(r.wallet_address ? "▌ SKYNT wallet bound to your soul ▐" : "Wallet unbound.", { className: "font-display" });
   };
 
+  const signOut = async () => {
     await supabase.auth.signOut();
     navigate("/auth", { replace: true });
   };
+
 
   // Apply CRT settings as CSS variables on <html>, persist to localStorage.
   useEffect(() => {
