@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      memories: {
+        Row: {
+          content: string
+          created_at: string
+          embedding: string | null
+          id: string
+          source: string
+          summary: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          source?: string
+          summary?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          source?: string
+          summary?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -110,6 +143,54 @@ export type Database = {
         }
         Relationships: []
       }
+      verified_contracts: {
+        Row: {
+          chain_id: number
+          contract_address: string
+          created_at: string
+          decimals: number | null
+          id: string
+          name: string | null
+          owner_address: string
+          symbol: string | null
+          total_supply: number | null
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          chain_id: number
+          contract_address: string
+          created_at?: string
+          decimals?: number | null
+          id?: string
+          name?: string | null
+          owner_address: string
+          symbol?: string | null
+          total_supply?: number | null
+          tx_hash?: string | null
+          updated_at?: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          chain_id?: number
+          contract_address?: string
+          created_at?: string
+          decimals?: number | null
+          id?: string
+          name?: string | null
+          owner_address?: string
+          symbol?: string | null
+          total_supply?: number | null
+          tx_hash?: string | null
+          updated_at?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -120,6 +201,21 @@ export type Database = {
         Returns: Json
       }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
+      match_user_memories: {
+        Args: {
+          _match_count?: number
+          _min_similarity?: number
+          _query_embedding: string
+          _user_id: string
+        }
+        Returns: {
+          content: string
+          created_at: string
+          id: string
+          similarity: number
+          summary: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
