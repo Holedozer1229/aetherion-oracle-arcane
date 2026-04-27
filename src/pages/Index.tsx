@@ -117,10 +117,15 @@ const Index = () => {
   const [agentMode, setAgentMode] = useState(false);   // Oracle Pro
   const [showPhiReport, setShowPhiReport] = useState(false);
   const [dreamsOpen, setDreamsOpen] = useState(false);
+  const [serverLimit, setServerLimit] = useState<number | null>(null);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [walletDraft, setWalletDraft] = useState("");
+  const [walletSaving, setWalletSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const monthlyLimit = TIERS[tier].monthlyLimit;
+  // Server limit (when synced) wins over the local TIERS table.
+  const monthlyLimit = serverLimit ?? TIERS[tier].monthlyLimit;
   const limitReached = usage >= monthlyLimit;
 
   // Auth gate: redirect to /auth if not signed in
