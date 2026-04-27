@@ -22,6 +22,7 @@ export type Database = {
           id: string
           updated_at: string
           user_id: string
+          wallet_address: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -30,6 +31,7 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id: string
+          wallet_address?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -38,6 +40,7 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+          wallet_address?: string | null
         }
         Relationships: []
       }
@@ -116,6 +119,7 @@ export type Database = {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
       }
+      get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
