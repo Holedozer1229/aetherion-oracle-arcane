@@ -7,6 +7,7 @@ import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Auth from "./pages/Auth.tsx";
 import Contracts from "./pages/Contracts.tsx";
+import Mining from "./pages/Mining.tsx";
 
 const queryClient = new QueryClient();
 
