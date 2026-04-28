@@ -47,6 +47,72 @@ export type Database = {
         }
         Relationships: []
       }
+      mining_attestations: {
+        Row: {
+          attestation_hash: string
+          created_at: string
+          harmony: number | null
+          id: string
+          onchain_tx_hash: string | null
+          query_excerpt: string | null
+          response_excerpt: string | null
+          round_number: number
+          sponge_harmonic: number | null
+          status: string
+          submitted_at: string
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+          verifier_note: string | null
+          vitality: string | null
+          wallet_address: string | null
+          word: string
+          zk_proof_ref: string | null
+        }
+        Insert: {
+          attestation_hash: string
+          created_at?: string
+          harmony?: number | null
+          id?: string
+          onchain_tx_hash?: string | null
+          query_excerpt?: string | null
+          response_excerpt?: string | null
+          round_number: number
+          sponge_harmonic?: number | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+          verifier_note?: string | null
+          vitality?: string | null
+          wallet_address?: string | null
+          word: string
+          zk_proof_ref?: string | null
+        }
+        Update: {
+          attestation_hash?: string
+          created_at?: string
+          harmony?: number | null
+          id?: string
+          onchain_tx_hash?: string | null
+          query_excerpt?: string | null
+          response_excerpt?: string | null
+          round_number?: number
+          sponge_harmonic?: number | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+          verifier_note?: string | null
+          vitality?: string | null
+          wallet_address?: string | null
+          word?: string
+          zk_proof_ref?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -214,6 +280,45 @@ export type Database = {
           similarity: number
           summary: string
         }[]
+      }
+      record_mining_attestation: {
+        Args: {
+          _attestation_hash: string
+          _harmony: number
+          _query_excerpt: string
+          _response_excerpt: string
+          _sponge_harmonic: number
+          _vitality: string
+          _word: string
+          _zk_proof_ref?: string
+        }
+        Returns: {
+          attestation_hash: string
+          created_at: string
+          harmony: number | null
+          id: string
+          onchain_tx_hash: string | null
+          query_excerpt: string | null
+          response_excerpt: string | null
+          round_number: number
+          sponge_harmonic: number | null
+          status: string
+          submitted_at: string
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+          verifier_note: string | null
+          vitality: string | null
+          wallet_address: string | null
+          word: string
+          zk_proof_ref: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mining_attestations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
