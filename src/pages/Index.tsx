@@ -505,6 +505,14 @@ const Index = () => {
             <TierBadge tier={tier} onClick={() => setUpgradeOpen(true)} />
           </div>
           <button
+            onClick={() => navigate("/mining")}
+            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+            aria-label="EXCALIBUR Mining"
+            title="EXCALIBUR Mining"
+          >
+            <Pickaxe className="w-4 h-4" />
+          </button>
+          <button
             onClick={() => setSettingsOpen(true)}
             className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
             aria-label="Settings"
