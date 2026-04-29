@@ -132,6 +132,9 @@ export interface ServerTierState {
   subscribed: boolean;
   monthly_usage: number;
   monthly_limit: number;
+  daily_usage: number;
+  daily_limit: number;
+  daily_remaining: number;
   period: string;
   wallet_address: string | null;
 }
@@ -153,7 +156,6 @@ export const fetchTierState = async (): Promise<ServerTierState | null> => {
     const r = await fetch(`${FN_URL}?action=tier`, { headers });
     if (!r.ok) return null;
     const s = (await r.json()) as ServerTierState;
-    // Persist to cache so offline reloads see the latest values.
     if (s?.tier && s.tier in TIERS) saveTier(s.tier);
     if (typeof s?.monthly_usage === "number") saveUsage(s.monthly_usage);
     return s;
@@ -162,7 +164,11 @@ export const fetchTierState = async (): Promise<ServerTierState | null> => {
   }
 };
 
-export const fetchUsage = async (): Promise<{ monthly_usage: number; monthly_limit: number } | null> => {
+export const fetchUsage = async (): Promise<{
+  monthly_usage: number; monthly_limit: number;
+  daily_usage: number; daily_limit: number; daily_remaining: number;
+  subscribed: boolean;
+} | null> => {
   try {
     const headers = await authHeader();
     if (!("Authorization" in headers)) return null;
@@ -170,7 +176,14 @@ export const fetchUsage = async (): Promise<{ monthly_usage: number; monthly_lim
     if (!r.ok) return null;
     const s = await r.json();
     if (typeof s?.monthly_usage === "number") saveUsage(s.monthly_usage);
-    return { monthly_usage: s.monthly_usage, monthly_limit: s.monthly_limit };
+    return {
+      monthly_usage: s.monthly_usage,
+      monthly_limit: s.monthly_limit,
+      daily_usage: s.daily_usage ?? 0,
+      daily_limit: s.daily_limit ?? 15,
+      daily_remaining: s.daily_remaining ?? 0,
+      subscribed: !!s.subscribed,
+    };
   } catch {
     return null;
   }
