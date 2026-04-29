@@ -23,11 +23,11 @@ export const TIERS: Record<TierId, Tier> = {
     badge: "Seeker · Free",
     price: "Free",
     priceNumeric: 0,
-    monthlyLimit: 20,
+    monthlyLimit: 450, // 15/day soft cap; the real wall is daily.
     features: [
       "Poetic hexagram divination",
       "Sphinx · Anubis · Aetherion state",
-      "20 oracle responses / month",
+      "15 oracle responses / day (resets 00:00 UTC)",
     ],
     highlights: ["Chat oracle", "Hexagrams + vitality", "Word of Power"],
     accent: "cyan",
