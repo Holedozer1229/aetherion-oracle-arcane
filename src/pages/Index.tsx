@@ -118,6 +118,8 @@ const Index = () => {
   const [showPhiReport, setShowPhiReport] = useState(false);
   const [dreamsOpen, setDreamsOpen] = useState(false);
   const [serverLimit, setServerLimit] = useState<number | null>(null);
+  const [dailyLimit, setDailyLimit] = useState<number>(15);
+  const [dailyUsage, setDailyUsage] = useState<number>(0);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [walletDraft, setWalletDraft] = useState("");
   const [walletSaving, setWalletSaving] = useState(false);
@@ -142,19 +144,11 @@ const Index = () => {
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
 
-  // Sync authoritative tier + monthly usage + wallet from the backend.
-  // localStorage is only a cache now; the server is the source of truth.
+  // Sync authoritative tier + monthly usage + daily quota + wallet from the backend.
   useEffect(() => {
     if (!session) return;
     let cancelled = false;
     (async () => {
-      const today = new Date().toISOString().slice(0, 10);
-      const { data: usageRow } = await supabase
-        .from("query_usage")
-        .select("query_count")
-        .eq("user_id", session.user.id)
-        .eq("usage_date", today)
-        .maybeSingle();
       const state = await fetchTierState();
       if (cancelled) return;
       if (state) {
@@ -164,10 +158,21 @@ const Index = () => {
         setSubscribed(!!state.subscribed);
         setWalletAddress(state.wallet_address);
         setWalletDraft(state.wallet_address ?? "");
-        setQuotaRemaining(state.subscribed ? -1 : Math.max(0, 15 - (usageRow?.query_count ?? 0)));
+        setDailyLimit(state.daily_limit ?? 15);
+        setDailyUsage(state.daily_usage ?? 0);
+        setQuotaRemaining(state.subscribed ? -1 : (state.daily_remaining ?? 0));
       } else {
-        // Backend unreachable — fall back to legacy daily quota math.
-        setQuotaRemaining(Math.max(0, 15 - (usageRow?.query_count ?? 0)));
+        // Backend unreachable — fall back to a today-only read.
+        const today = new Date().toISOString().slice(0, 10);
+        const { data: usageRow } = await supabase
+          .from("query_usage")
+          .select("query_count")
+          .eq("user_id", session.user.id)
+          .eq("usage_date", today)
+          .maybeSingle();
+        const used = usageRow?.query_count ?? 0;
+        setDailyUsage(used);
+        setQuotaRemaining(Math.max(0, 15 - used));
       }
     })();
     return () => { cancelled = true; };
@@ -339,7 +344,10 @@ const Index = () => {
       return;
     }
     if (!subscribed && quotaRemaining !== null && quotaRemaining <= 0) {
-      toast.error("You've reached today's free limit. The Oracle rests until sunrise.");
+      const reset = new Date();
+      reset.setUTCHours(24, 0, 0, 0);
+      const hrs = Math.max(1, Math.round((reset.getTime() - Date.now()) / 3_600_000));
+      toast.error(`Daily limit reached (${dailyLimit}/${dailyLimit}). The well refills in ~${hrs}h at 00:00 UTC, or ascend to Acolyte for 1,000/month.`);
       return;
     }
     setInput("");
@@ -436,10 +444,14 @@ const Index = () => {
       // Successful response — optimistic bump, then re-sync from server.
       if (assistantSoFar.trim()) {
         setUsage((u) => u + 1);
+        setDailyUsage((d) => d + 1);
         fetchUsage().then((u) => {
           if (u) {
             setUsage(u.monthly_usage);
             setServerLimit(u.monthly_limit);
+            setDailyUsage(u.daily_usage);
+            setDailyLimit(u.daily_limit);
+            if (!u.subscribed) setQuotaRemaining(u.daily_remaining);
           }
         });
         // Auto-distill: store the seeker's question as a personal memory (fire-and-forget).
@@ -469,9 +481,20 @@ const Index = () => {
     ? "∞ unlimited"
     : quotaRemaining === null
     ? "…"
-    : `${quotaRemaining}/15 today`;
+    : `${quotaRemaining}/${dailyLimit} today`;
+  const quotaTooltip = subscribed
+    ? "Unlimited consultations on your plan."
+    : quotaRemaining === null
+    ? "Loading your daily quota…"
+    : quotaRemaining === 0
+    ? `Daily limit reached. Resets at 00:00 UTC.`
+    : quotaRemaining <= 3
+    ? `Only ${quotaRemaining} of ${dailyLimit} consultations left today (resets 00:00 UTC).`
+    : `${quotaRemaining} of ${dailyLimit} daily consultations remaining (resets 00:00 UTC).`;
   const quotaTone = subscribed
     ? "border-gold/60 text-gold bg-gold/10"
+    : quotaRemaining !== null && quotaRemaining <= 0
+    ? "border-destructive/70 text-destructive bg-destructive/10 animate-pulse"
     : quotaRemaining !== null && quotaRemaining <= 3
     ? "border-magenta/60 text-magenta bg-magenta/10 animate-pulse"
     : "border-border text-muted-foreground bg-secondary/40";
@@ -498,7 +521,8 @@ const Index = () => {
             </p>
           </div>
           <div className={`hidden sm:flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}
-               title="Daily Oracle consultations remaining (resets 00:00 UTC)">
+               title={quotaTooltip}
+               aria-label={quotaTooltip}>
             {quotaLabel}
           </div>
           <div className="hidden md:block">
@@ -539,7 +563,7 @@ const Index = () => {
               {quotaLabel}
             </div>
           </div>
-          <ResponseCounter tier={tier} usage={usage} onUpgrade={() => setUpgradeOpen(true)} />
+          <ResponseCounter tier={tier} usage={usage} dailyUsage={dailyUsage} dailyLimit={dailyLimit} onUpgrade={() => setUpgradeOpen(true)} />
         </div>
       </header>
 

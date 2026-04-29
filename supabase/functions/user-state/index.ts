@@ -1,6 +1,6 @@
 // User state endpoints for Aetherion.
-//   GET  ?action=tier   → { tier, monthly_usage, monthly_limit, period, subscribed, wallet_address }
-//   GET  ?action=usage  → { monthly_usage, monthly_limit, period, subscribed }
+//   GET  ?action=tier   → { tier, monthly_usage, monthly_limit, daily_usage, daily_limit, daily_remaining, period, subscribed, wallet_address }
+//   GET  ?action=usage  → { monthly_usage, monthly_limit, daily_usage, daily_limit, daily_remaining, period, subscribed }
 //   POST ?action=wallet body: { wallet_address }  → { wallet_address }
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -53,6 +53,9 @@ Deno.serve(async (req) => {
         return json(200, {
           monthly_usage: state.monthly_usage,
           monthly_limit: state.monthly_limit,
+          daily_usage: state.daily_usage,
+          daily_limit: state.daily_limit,
+          daily_remaining: state.daily_remaining,
           period: state.period,
           subscribed: state.subscribed,
         });
