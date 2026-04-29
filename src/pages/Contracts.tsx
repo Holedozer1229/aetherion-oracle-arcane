@@ -88,12 +88,14 @@ function CodeBlock({ children }: { children: string }) {
 }
 
 export default function Contracts() {
+  const navigate = useNavigate();
   const [chainId, setChainId] = useState<number>(2442);
   const [address, setAddress] = useState("");
   const [txHash, setTxHash] = useState("");
   const [loading, setLoading] = useState(false);
   const [contracts, setContracts] = useState<VerifiedContract[]>([]);
   const [authed, setAuthed] = useState<boolean>(false);
+  const [authReady, setAuthReady] = useState(false);
 
   const refresh = async () => {
     const { data: s } = await supabase.auth.getSession();
@@ -104,7 +106,23 @@ export default function Contracts() {
     setContracts((data as { contracts: VerifiedContract[] })?.contracts ?? []);
   };
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setAuthed(!!s);
+      if (!s) navigate("/auth", { replace: true });
+    });
+    supabase.auth.getSession().then(({ data: { session: s } }) => {
+      setAuthed(!!s);
+      setAuthReady(true);
+      if (!s) navigate("/auth", { replace: true });
+      else refresh();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
+
+  if (!authReady) return <div className="min-h-screen flex items-center justify-center text-muted-foreground text-sm">Opening the gate…</div>;
+  if (!authed) return null;
+
 
   const verify = async () => {
     if (!authed) { toast.error("Sign in first."); return; }
