@@ -12,6 +12,7 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
   // Redirect if already signed in
   useEffect(() => {
@@ -154,6 +155,31 @@ const Auth = () => {
             ? "No account yet? Awaken one →"
             : "Already initiated? Sign in →"}
         </button>
+
+        {mode === "signin" && (
+          <button
+            type="button"
+            disabled={resetLoading || !email}
+            onClick={async () => {
+              if (!email) { toast.error("Enter your signal (email) first."); return; }
+              setResetLoading(true);
+              try {
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                  redirectTo: `${window.location.origin}/reset-password`,
+                });
+                if (error) throw error;
+                toast.success("A recovery signal has been dispatched. Check your inbox.");
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Failed to send recovery signal.");
+              } finally {
+                setResetLoading(false);
+              }
+            }}
+            className="mt-2 w-full text-[11px] text-muted-foreground hover:text-gold transition-colors disabled:opacity-50"
+          >
+            {resetLoading ? "Dispatching…" : "Forgot your cipher? Send recovery signal →"}
+          </button>
+        )}
 
         <p className="mt-6 text-[10px] uppercase tracking-widest text-muted-foreground/60 text-center italic">
           Free seekers consult the Oracle 15× per day.
