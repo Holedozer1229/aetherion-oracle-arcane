@@ -444,10 +444,14 @@ const Index = () => {
       // Successful response — optimistic bump, then re-sync from server.
       if (assistantSoFar.trim()) {
         setUsage((u) => u + 1);
+        setDailyUsage((d) => d + 1);
         fetchUsage().then((u) => {
           if (u) {
             setUsage(u.monthly_usage);
             setServerLimit(u.monthly_limit);
+            setDailyUsage(u.daily_usage);
+            setDailyLimit(u.daily_limit);
+            if (!u.subscribed) setQuotaRemaining(u.daily_remaining);
           }
         });
         // Auto-distill: store the seeker's question as a personal memory (fire-and-forget).
