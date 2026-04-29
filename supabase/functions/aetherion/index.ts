@@ -79,13 +79,28 @@ Deno.serve(async (req) => {
     }
     const quota = quotaData as { allowed: boolean; subscribed: boolean; remaining: number; limit?: number };
     if (!quota.allowed) {
+      // Compute next UTC midnight so the UI can show a precise reset time.
+      const now = new Date();
+      const reset = new Date(Date.UTC(
+        now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0
+      ));
       return new Response(JSON.stringify({
-        error: `You have consulted the Oracle ${DAILY_LIMIT} times today. Return at the next sunrise — or transcend the limit.`,
+        error: `Daily limit reached: ${DAILY_LIMIT}/${DAILY_LIMIT} consultations used today. The well refills at 00:00 UTC — or transcend the limit by ascending to Acolyte.`,
         code: "QUOTA_EXCEEDED",
         limit: DAILY_LIMIT,
+        used: DAILY_LIMIT,
         remaining: 0,
+        resets_at: reset.toISOString(),
+        scope: "daily",
       }), {
-        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 402,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          "X-Quota-Remaining": "0",
+          "X-Quota-Limit": String(DAILY_LIMIT),
+          "X-Quota-Resets-At": reset.toISOString(),
+        },
       });
     }
 
