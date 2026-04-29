@@ -521,7 +521,8 @@ const Index = () => {
             </p>
           </div>
           <div className={`hidden sm:flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}
-               title="Daily Oracle consultations remaining (resets 00:00 UTC)">
+               title={quotaTooltip}
+               aria-label={quotaTooltip}>
             {quotaLabel}
           </div>
           <div className="hidden md:block">
