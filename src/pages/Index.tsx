@@ -563,7 +563,7 @@ const Index = () => {
               {quotaLabel}
             </div>
           </div>
-          <ResponseCounter tier={tier} usage={usage} onUpgrade={() => setUpgradeOpen(true)} />
+          <ResponseCounter tier={tier} usage={usage} dailyUsage={dailyUsage} dailyLimit={dailyLimit} onUpgrade={() => setUpgradeOpen(true)} />
         </div>
       </header>
 
