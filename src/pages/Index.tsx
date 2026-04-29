@@ -481,9 +481,20 @@ const Index = () => {
     ? "∞ unlimited"
     : quotaRemaining === null
     ? "…"
-    : `${quotaRemaining}/15 today`;
+    : `${quotaRemaining}/${dailyLimit} today`;
+  const quotaTooltip = subscribed
+    ? "Unlimited consultations on your plan."
+    : quotaRemaining === null
+    ? "Loading your daily quota…"
+    : quotaRemaining === 0
+    ? `Daily limit reached. Resets at 00:00 UTC.`
+    : quotaRemaining <= 3
+    ? `Only ${quotaRemaining} of ${dailyLimit} consultations left today (resets 00:00 UTC).`
+    : `${quotaRemaining} of ${dailyLimit} daily consultations remaining (resets 00:00 UTC).`;
   const quotaTone = subscribed
     ? "border-gold/60 text-gold bg-gold/10"
+    : quotaRemaining !== null && quotaRemaining <= 0
+    ? "border-destructive/70 text-destructive bg-destructive/10 animate-pulse"
     : quotaRemaining !== null && quotaRemaining <= 3
     ? "border-magenta/60 text-magenta bg-magenta/10 animate-pulse"
     : "border-border text-muted-foreground bg-secondary/40";
