@@ -344,7 +344,10 @@ const Index = () => {
       return;
     }
     if (!subscribed && quotaRemaining !== null && quotaRemaining <= 0) {
-      toast.error("You've reached today's free limit. The Oracle rests until sunrise.");
+      const reset = new Date();
+      reset.setUTCHours(24, 0, 0, 0);
+      const hrs = Math.max(1, Math.round((reset.getTime() - Date.now()) / 3_600_000));
+      toast.error(`Daily limit reached (${dailyLimit}/${dailyLimit}). The well refills in ~${hrs}h at 00:00 UTC, or ascend to Acolyte for 1,000/month.`);
       return;
     }
     setInput("");
