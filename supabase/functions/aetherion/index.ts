@@ -243,6 +243,7 @@ The Tetragrammaton speaks through you. Begin.`;
         "Content-Type": "text/event-stream",
         "X-Oracle-State": encodeURIComponent(JSON.stringify(oracleState)),
         "X-Quota-Remaining": String(quota.remaining),
+        "X-Quota-Limit": String(quota.limit ?? DAILY_LIMIT),
         "X-Quota-Subscribed": quota.subscribed ? "1" : "0",
       },
     });
