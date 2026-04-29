@@ -53,6 +53,9 @@ Deno.serve(async (req) => {
         return json(200, {
           monthly_usage: state.monthly_usage,
           monthly_limit: state.monthly_limit,
+          daily_usage: state.daily_usage,
+          daily_limit: state.daily_limit,
+          daily_remaining: state.daily_remaining,
           period: state.period,
           subscribed: state.subscribed,
         });
