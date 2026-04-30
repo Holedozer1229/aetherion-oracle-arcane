@@ -9,6 +9,7 @@ import Auth from "./pages/Auth.tsx";
 import Contracts from "./pages/Contracts.tsx";
 import Mining from "./pages/Mining.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
+import Debug from "./pages/Debug.tsx";
 
 const queryClient = new QueryClient();
 
