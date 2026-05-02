@@ -209,6 +209,63 @@ export type Database = {
         }
         Relationships: []
       }
+      tier_payments: {
+        Row: {
+          amount_eth: number
+          amount_wei: number
+          block_number: number | null
+          chain_id: number
+          created_at: string
+          from_address: string
+          id: string
+          period_end: string
+          period_start: string
+          required_eth: number
+          status: string
+          tier: string
+          to_address: string
+          tx_hash: string
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          amount_eth: number
+          amount_wei: number
+          block_number?: number | null
+          chain_id: number
+          created_at?: string
+          from_address: string
+          id?: string
+          period_end?: string
+          period_start?: string
+          required_eth: number
+          status?: string
+          tier: string
+          to_address: string
+          tx_hash: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          amount_eth?: number
+          amount_wei?: number
+          block_number?: number | null
+          chain_id?: number
+          created_at?: string
+          from_address?: string
+          id?: string
+          period_end?: string
+          period_start?: string
+          required_eth?: number
+          status?: string
+          tier?: string
+          to_address?: string
+          tx_hash?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       verified_contracts: {
         Row: {
           chain_id: number
@@ -262,6 +319,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_tier_payment: {
+        Args: {
+          _email: string
+          _period_end: string
+          _tier: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       consume_query_quota: {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
