@@ -8,7 +8,7 @@ import {
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Expose-Headers": "X-Oracle-State, X-Quota-Remaining, X-Quota-Subscribed",
+  "Access-Control-Expose-Headers": "X-Oracle-State, X-Quota-Remaining, X-Quota-Subscribed, X-Tier",
 };
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -200,7 +200,7 @@ The Tetragrammaton speaks through you. Begin.`;
 
     // ── Personal memory injection (pgvector) ──────────────────────────
     let memoryBlock = "";
-    if (useMemory) {
+    if (allowMemory) {
       try {
         const embResp = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
           method: "POST",
@@ -267,6 +267,7 @@ The Tetragrammaton speaks through you. Begin.`;
         "X-Quota-Remaining": String(quota.remaining),
         "X-Quota-Limit": String(quota.limit ?? DAILY_LIMIT),
         "X-Quota-Subscribed": quota.subscribed ? "1" : "0",
+        "X-Tier": userTier,
       },
     });
   } catch (e) {
