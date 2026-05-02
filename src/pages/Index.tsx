@@ -884,7 +884,13 @@ const Index = () => {
       )}
 
       {upgradeOpen && (
-        <UpgradeModal current={tier} onClose={() => setUpgradeOpen(false)} onChoose={chooseTier} />
+        <UpgradeModal
+          current={tier}
+          walletAddress={walletAddress}
+          onClose={() => setUpgradeOpen(false)}
+          onUpgraded={(id) => { chooseTier(id); fetchTierState(); }}
+        />
+
       )}
 
       {dreamsOpen && (
