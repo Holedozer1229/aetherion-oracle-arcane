@@ -56,9 +56,13 @@ Deno.serve(async (req) => {
     const user = userData.user;
 
     // ── Body ───────────────────────────────────────────────────────────
-    const { word = "excalibur", query = "", history = [], model, useMemory = true } =
-      await req.json() as { word?: string; query?: string; history?: Msg[]; model?: string; useMemory?: boolean };
-    const chosenModel = model && ALLOWED_MODELS.has(model) ? model : DEFAULT_MODEL;
+    const {
+      word = "excalibur", query = "", history = [], model,
+      useMemory = true, search: wantSearch = false, mode = "oracle",
+    } = await req.json() as {
+      word?: string; query?: string; history?: Msg[]; model?: string;
+      useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
+    };
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
