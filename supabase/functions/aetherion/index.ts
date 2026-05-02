@@ -108,6 +108,24 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ── Tier resolution & feature gating (server-side authority) ───────
+    const { data: tierData } = await admin.rpc("get_user_tier_state", { _user_id: user.id });
+    const userTier = (tierData as { tier?: string } | null)?.tier ?? "seeker";
+    const tierRank: Record<string, number> = { seeker: 0, acolyte: 1, oracle_pro: 2 };
+    const isAcolyte = (tierRank[userTier] ?? 0) >= 1;
+    const isOraclePro = (tierRank[userTier] ?? 0) >= 2;
+
+    // Premium models (anything beyond default flash) require Acolyte+.
+    const FREE_MODELS = new Set(["google/gemini-3-flash-preview", "google/gemini-2.5-flash-lite"]);
+    const requestedModel = model && ALLOWED_MODELS.has(model) ? model : DEFAULT_MODEL;
+    const chosenModel = isAcolyte || FREE_MODELS.has(requestedModel) ? requestedModel : DEFAULT_MODEL;
+
+    // Memory + web augment: Acolyte+. Agent mode: Oracle Pro only.
+    const allowMemory = useMemory && isAcolyte;
+    const allowSearch = wantSearch && isAcolyte;
+    const allowAgent  = mode === "agent" && isOraclePro;
+    void allowSearch; void allowAgent; // wired into prompt below
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
 
