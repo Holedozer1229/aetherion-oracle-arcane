@@ -49,11 +49,6 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
   const [busy, setBusy] = useState(false);
   const [txHash, setTxHash] = useState("");
 
-  const treasury = import.meta.env.VITE_TREASURY_ADDRESS as string | undefined;
-  const price = selected ? PRICES[selected][chainId] : null;
-
-  const payWithWallet = async () => {
-    if (!selected || !price) return;
   const [interval, setInterval] = useState<"month" | "year">("month");
 
   const treasury = import.meta.env.VITE_TREASURY_ADDRESS as string | undefined;
