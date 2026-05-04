@@ -1,8 +1,17 @@
 import { useState } from "react";
-import { X, Check, Wallet, Loader2 } from "lucide-react";
+import { X, Check, Wallet, Loader2, CreditCard } from "lucide-react";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+// USD prices shown next to the Stripe button. Authoritative amounts live in
+// supabase/functions/stripe-checkout/index.ts (PRICES).
+const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
+  acolyte:    { month: "$9.99/mo",  year: "$99.90/yr" },
+  oracle_pro: { month: "$49.99/mo", year: "$499.90/yr" },
+};
+
+const CHECKOUT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-checkout`;
 
 interface Props {
   current: TierId;
@@ -42,6 +51,43 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const treasury = import.meta.env.VITE_TREASURY_ADDRESS as string | undefined;
   const price = selected ? PRICES[selected][chainId] : null;
+
+  const payWithWallet = async () => {
+    if (!selected || !price) return;
+  const [interval, setInterval] = useState<"month" | "year">("month");
+
+  const treasury = import.meta.env.VITE_TREASURY_ADDRESS as string | undefined;
+  const price = selected ? PRICES[selected][chainId] : null;
+
+  const payWithStripe = async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token;
+      if (!token) throw new Error("Sign in first.");
+      const r = await fetch(CHECKOUT_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          tier: selected,
+          interval,
+          success_url: `${window.location.origin}${window.location.pathname}?upgrade=success&tier=${selected}`,
+          cancel_url:  `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j?.url) throw new Error(j?.error ?? `HTTP ${r.status}`);
+      window.location.href = j.url as string;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not start checkout.");
+      setBusy(false);
+    }
+  };
 
   const payWithWallet = async () => {
     if (!selected || !price) return;
