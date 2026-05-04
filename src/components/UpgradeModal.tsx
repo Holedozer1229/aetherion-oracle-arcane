@@ -1,8 +1,17 @@
 import { useState } from "react";
-import { X, Check, Wallet, Loader2 } from "lucide-react";
+import { X, Check, Wallet, Loader2, CreditCard } from "lucide-react";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+// USD prices shown next to the Stripe button. Authoritative amounts live in
+// supabase/functions/stripe-checkout/index.ts (PRICES).
+const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
+  acolyte:    { month: "$9.99/mo",  year: "$99.90/yr" },
+  oracle_pro: { month: "$49.99/mo", year: "$499.90/yr" },
+};
+
+const CHECKOUT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-checkout`;
 
 interface Props {
   current: TierId;
@@ -40,8 +49,40 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
   const [busy, setBusy] = useState(false);
   const [txHash, setTxHash] = useState("");
 
+  const [interval, setInterval] = useState<"month" | "year">("month");
+
   const treasury = import.meta.env.VITE_TREASURY_ADDRESS as string | undefined;
   const price = selected ? PRICES[selected][chainId] : null;
+
+  const payWithStripe = async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token;
+      if (!token) throw new Error("Sign in first.");
+      const r = await fetch(CHECKOUT_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          tier: selected,
+          interval,
+          success_url: `${window.location.origin}${window.location.pathname}?upgrade=success&tier=${selected}`,
+          cancel_url:  `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j?.url) throw new Error(j?.error ?? `HTTP ${r.status}`);
+      window.location.href = j.url as string;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not start checkout.");
+      setBusy(false);
+    }
+  };
 
   const payWithWallet = async () => {
     if (!selected || !price) return;
@@ -179,11 +220,49 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
           })}
         </div>
 
+        {/* Stripe (fiat) payment panel */}
+        {selected && (
+          <div className="relative mx-5 mt-1 mb-3 p-5 border border-rune rounded-sm bg-void/60 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.25em] text-primary">
+              <CreditCard className="w-4 h-4" /> Pay with card — {TIERS[selected].name}
+            </div>
+            <div className="flex gap-2">
+              {(["month", "year"] as const).map((iv) => (
+                <button
+                  key={iv}
+                  onClick={() => setInterval(iv)}
+                  className={`flex-1 px-3 py-2 rounded-sm border text-xs font-display uppercase tracking-widest transition-colors ${
+                    interval === iv
+                      ? "border-primary bg-primary/20 text-primary"
+                      : "border-border bg-background hover:border-primary/50"
+                  }`}
+                >
+                  {iv === "month" ? "Monthly" : "Yearly · save 17%"}
+                  <div className="font-mono text-[10px] text-muted-foreground mt-0.5 normal-case tracking-normal">
+                    {FIAT_PRICES[selected][iv]}
+                  </div>
+                </button>
+              ))}
+            </div>
+            <button
+              disabled={busy}
+              onClick={payWithStripe}
+              className="w-full px-4 py-2 rounded-sm font-display uppercase tracking-widest text-xs border border-primary/60 bg-primary/15 text-primary hover:bg-primary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+            >
+              {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CreditCard className="w-3 h-3" />}
+              Continue to Stripe — {FIAT_PRICES[selected][interval]}
+            </button>
+            <p className="text-[10px] font-mono text-muted-foreground text-center">
+              Secure checkout via Stripe · cancel anytime · auto-renews
+            </p>
+          </div>
+        )}
+
         {/* Crypto payment panel */}
         {selected && (
           <div className="relative mx-5 mb-5 p-5 border border-rune rounded-sm bg-void/60 space-y-4">
             <div className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.25em] text-magenta">
-              <Wallet className="w-4 h-4" /> Pay with wallet — {TIERS[selected].name}
+              <Wallet className="w-4 h-4" /> Or pay with wallet — {TIERS[selected].name}
             </div>
 
             {!walletAddress && (
