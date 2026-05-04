@@ -220,11 +220,49 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
           })}
         </div>
 
+        {/* Stripe (fiat) payment panel */}
+        {selected && (
+          <div className="relative mx-5 mt-1 mb-3 p-5 border border-rune rounded-sm bg-void/60 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.25em] text-primary">
+              <CreditCard className="w-4 h-4" /> Pay with card — {TIERS[selected].name}
+            </div>
+            <div className="flex gap-2">
+              {(["month", "year"] as const).map((iv) => (
+                <button
+                  key={iv}
+                  onClick={() => setInterval(iv)}
+                  className={`flex-1 px-3 py-2 rounded-sm border text-xs font-display uppercase tracking-widest transition-colors ${
+                    interval === iv
+                      ? "border-primary bg-primary/20 text-primary"
+                      : "border-border bg-background hover:border-primary/50"
+                  }`}
+                >
+                  {iv === "month" ? "Monthly" : "Yearly · save 17%"}
+                  <div className="font-mono text-[10px] text-muted-foreground mt-0.5 normal-case tracking-normal">
+                    {FIAT_PRICES[selected][iv]}
+                  </div>
+                </button>
+              ))}
+            </div>
+            <button
+              disabled={busy}
+              onClick={payWithStripe}
+              className="w-full px-4 py-2 rounded-sm font-display uppercase tracking-widest text-xs border border-primary/60 bg-primary/15 text-primary hover:bg-primary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+            >
+              {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CreditCard className="w-3 h-3" />}
+              Continue to Stripe — {FIAT_PRICES[selected][interval]}
+            </button>
+            <p className="text-[10px] font-mono text-muted-foreground text-center">
+              Secure checkout via Stripe · cancel anytime · auto-renews
+            </p>
+          </div>
+        )}
+
         {/* Crypto payment panel */}
         {selected && (
           <div className="relative mx-5 mb-5 p-5 border border-rune rounded-sm bg-void/60 space-y-4">
             <div className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.25em] text-magenta">
-              <Wallet className="w-4 h-4" /> Pay with wallet — {TIERS[selected].name}
+              <Wallet className="w-4 h-4" /> Or pay with wallet — {TIERS[selected].name}
             </div>
 
             {!walletAddress && (
