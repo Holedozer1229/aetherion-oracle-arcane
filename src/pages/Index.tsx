@@ -178,6 +178,45 @@ const Index = () => {
     return () => { cancelled = true; };
   }, [session]);
 
+  // Handle Stripe checkout return (?upgrade=success|cancelled). Polls tier
+  // state for up to ~20s because the webhook lands a moment after redirect.
+  useEffect(() => {
+    if (!session) return;
+    const params = new URLSearchParams(window.location.search);
+    const upgrade = params.get("upgrade");
+    if (!upgrade) return;
+    const clean = window.location.pathname + window.location.hash;
+    window.history.replaceState({}, "", clean);
+
+    if (upgrade === "cancelled") {
+      toast("▌ Checkout cancelled — no charge made ▐", { className: "font-display" });
+      return;
+    }
+    if (upgrade !== "success") return;
+
+    const wantedTier = params.get("tier") as TierId | null;
+    toast.loading("▌ Sealing your ascension… ▐", { id: "stripe-poll", className: "font-display" });
+    let attempts = 0;
+    const poll = async () => {
+      attempts++;
+      const state = await fetchTierState();
+      if (state && (state.subscribed || (wantedTier && state.tier === wantedTier))) {
+        if (state.tier in TIERS) setTier(state.tier);
+        setSubscribed(!!state.subscribed);
+        setServerLimit(state.monthly_limit);
+        setQuotaRemaining(state.subscribed ? -1 : (state.daily_remaining ?? 0));
+        toast.success(`▌ Welcome to ${TIERS[state.tier].name} ▐`, { id: "stripe-poll", className: "font-display" });
+        return;
+      }
+      if (attempts >= 10) {
+        toast.message("Payment received — refresh in a moment if your tier doesn't update.", { id: "stripe-poll" });
+        return;
+      }
+      setTimeout(poll, 2000);
+    };
+    poll();
+  }, [session]);
+
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => { localStorage.setItem("aetherion.model", model); }, [model]);
   useEffect(() => { localStorage.setItem("aetherion.wordLocked", wordLocked ? "1" : "0"); }, [wordLocked]);
