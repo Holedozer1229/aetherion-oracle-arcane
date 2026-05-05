@@ -244,8 +244,17 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         {/* Stripe (fiat) payment panel */}
         {selected && (
           <div className="relative mx-5 mt-1 mb-3 p-5 border border-rune rounded-sm bg-void/60 space-y-4">
-            <div className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.25em] text-primary">
-              <CreditCard className="w-4 h-4" /> Pay with card — {TIERS[selected].name}
+            <div className="flex items-center justify-between gap-2 text-xs font-display uppercase tracking-[0.25em] text-primary">
+              <span className="flex items-center gap-2"><CreditCard className="w-4 h-4" /> Pay with card — {TIERS[selected].name}</span>
+              {stripeMode === "test" && (
+                <span className="px-2 py-0.5 rounded-sm border border-amber-500/60 bg-amber-500/15 text-amber-400 font-mono text-[9px] tracking-widest">TEST MODE</span>
+              )}
+              {stripeMode === "live" && (
+                <span className="px-2 py-0.5 rounded-sm border border-emerald-500/60 bg-emerald-500/15 text-emerald-400 font-mono text-[9px] tracking-widest">LIVE</span>
+              )}
+              {stripeMode === "unconfigured" && (
+                <span className="px-2 py-0.5 rounded-sm border border-destructive/60 bg-destructive/15 text-destructive font-mono text-[9px] tracking-widest">NOT CONFIGURED</span>
+              )}
             </div>
             <div className="flex gap-2">
               {(["month", "year"] as const).map((iv) => (
@@ -276,6 +285,18 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
             <p className="text-[10px] font-mono text-muted-foreground text-center">
               Secure checkout via Stripe · cancel anytime · auto-renews
             </p>
+            {stripeMode === "test" && (
+              <div className="text-[10px] font-mono text-amber-400/80 bg-amber-500/5 border border-amber-500/30 rounded-sm px-3 py-2 space-y-0.5">
+                <div className="font-display uppercase tracking-widest text-[9px] text-amber-400">▌ Test mode active ▐</div>
+                <div>Card: <span className="text-amber-300">4242 4242 4242 4242</span></div>
+                <div>Any future expiry · any CVC · any ZIP — no real charge.</div>
+              </div>
+            )}
+            {stripeMode === "unconfigured" && (
+              <div className="text-[10px] font-mono text-destructive bg-destructive/10 border border-destructive/40 rounded-sm px-3 py-2">
+                Stripe keys aren't set on the backend. Add STRIPE_SECRET_KEY (sk_test_… or sk_live_…) to enable.
+              </div>
+            )}
           </div>
         )}
 
