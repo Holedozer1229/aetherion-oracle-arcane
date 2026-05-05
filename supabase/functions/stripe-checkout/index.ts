@@ -44,6 +44,12 @@ Deno.serve(async (req) => {
     const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY");
     if (!STRIPE_KEY) return json({ error: "STRIPE_SECRET_KEY not configured." }, 500);
+    // sk_test_… → test mode, sk_live_… → live mode. Stripe routes by key.
+    const stripeMode: "test" | "live" = STRIPE_KEY.startsWith("sk_live_") ? "live" : "test";
+    const WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "";
+    if (WEBHOOK_SECRET && !WEBHOOK_SECRET.startsWith("whsec_")) {
+      console.warn("STRIPE_WEBHOOK_SECRET does not start with whsec_ — looks wrong.");
+    }
 
     const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: `Bearer ${token}` } },
@@ -110,7 +116,7 @@ Deno.serve(async (req) => {
       allow_promotion_codes: true,
     });
 
-    return json({ url: session.url, id: session.id }, 200);
+    return json({ url: session.url, id: session.id, mode: stripeMode }, 200);
   } catch (e) {
     console.error("stripe-checkout error:", e);
     return json({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
