@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Check, Wallet, Loader2, CreditCard } from "lucide-react";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +12,9 @@ const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: stri
 };
 
 const CHECKOUT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-checkout`;
+const MODE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-mode`;
+
+type StripeMode = "test" | "live" | "unconfigured" | "unknown";
 
 interface Props {
   current: TierId;
@@ -50,6 +53,24 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
   const [txHash, setTxHash] = useState("");
 
   const [interval, setInterval] = useState<"month" | "year">("month");
+  const [stripeMode, setStripeMode] = useState<StripeMode>("unknown");
+
+  // One-shot probe: detect whether the backend is wired with sk_test_ / sk_live_.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await fetch(MODE_URL, {
+          headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+        });
+        const j = await r.json();
+        if (!cancelled) setStripeMode((j?.mode as StripeMode) ?? "unknown");
+      } catch {
+        if (!cancelled) setStripeMode("unknown");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const treasury = import.meta.env.VITE_TREASURY_ADDRESS as string | undefined;
   const price = selected ? PRICES[selected][chainId] : null;
