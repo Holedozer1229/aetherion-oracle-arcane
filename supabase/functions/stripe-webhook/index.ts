@@ -1,14 +1,14 @@
-// stripe-webhook — receives Stripe events and applies tier upgrades.
+// stripe-webhook — receives Stripe events and applies tier upgrades, records
+// invoices/receipts, handles renewals, mid-cycle changes, scheduled
+// downgrades, and payment failures.
 //
 // Handles:
 //   • checkout.session.completed         → initial activation (subscription mode)
 //   • customer.subscription.created      → ensure tier set
-//   • customer.subscription.updated      → renewal / plan change → extend period_end
-//   • customer.subscription.deleted      → mark unsubscribed at period_end
-//   • invoice.payment_succeeded          → also extends on renewal
-//
-// Calls public.apply_tier_payment(_user_id, _email, _tier, _period_end) which
-// upserts the subscribers row and extends subscription_end to GREATEST(old, new).
+//   • customer.subscription.updated      → renewal / plan change → extend, set scheduled_change
+//   • customer.subscription.deleted      → end at period_end
+//   • invoice.payment_succeeded          → record receipt + extend
+//   • invoice.payment_failed             → mark past_due / requires_action + record failure
 //
 // IMPORTANT: This function MUST run with verify_jwt=false because Stripe does
 // not send Supabase JWTs.
@@ -30,15 +30,28 @@ function isTier(v: unknown): v is Tier {
   return v === "acolyte" || v === "oracle_pro";
 }
 
+// Map Stripe price → tier. Mirrors PRICES in stripe-checkout/index.ts.
+function tierFromAmount(amount: number | null | undefined, interval: string | undefined): Tier | null {
+  if (!amount) return null;
+  if (interval === "year") {
+    if (amount === 9990) return "acolyte";
+    if (amount === 49990) return "oracle_pro";
+  } else {
+    if (amount === 999) return "acolyte";
+    if (amount === 4999) return "oracle_pro";
+  }
+  return null;
+}
+
 async function resolveUserAndTier(
   metadata: Record<string, string> | undefined,
   customerId: string | null,
+  fallbackPriceTier?: Tier | null,
 ): Promise<{ userId: string; tier: Tier; email: string } | null> {
   let userId = metadata?.supabase_user_id;
-  let tier = metadata?.tier;
+  let tier: string | undefined = metadata?.tier;
   let email = "";
 
-  // Fallback: look up by stripe customer email.
   if (!userId && customerId) {
     try {
       const cust = await stripe.customers.retrieve(customerId);
@@ -56,6 +69,8 @@ async function resolveUserAndTier(
     } catch (e) { console.warn("customer lookup failed:", e); }
   }
 
+  if (!tier && fallbackPriceTier) tier = fallbackPriceTier;
+
   if (!userId || !isTier(tier)) return null;
   if (!email && customerId) {
     try {
@@ -68,22 +83,33 @@ async function resolveUserAndTier(
 
 async function applyUpgrade(userId: string, email: string, tier: Tier, periodEnd: Date) {
   const { error } = await admin.rpc("apply_tier_payment", {
-    _user_id: userId,
-    _email: email,
-    _tier: tier,
+    _user_id: userId, _email: email, _tier: tier,
     _period_end: periodEnd.toISOString(),
   });
   if (error) throw new Error(`apply_tier_payment: ${error.message}`);
 }
 
-async function setStripeCustomer(userId: string, customerId: string, email: string) {
-  // Best-effort: store customer id so subsequent checkouts re-use it.
-  await admin.from("subscribers").upsert({
+async function setSubscriberMeta(userId: string, patch: Record<string, unknown>) {
+  await admin.from("subscribers").update(patch).eq("user_id", userId);
+}
+
+async function recordInvoice(userId: string, tier: Tier | null, inv: Stripe.Invoice) {
+  await admin.from("stripe_invoices").upsert({
     user_id: userId,
-    email,
-    subscribed: true,
-    stripe_customer_id: customerId,
-  }, { onConflict: "user_id" });
+    stripe_invoice_id: inv.id,
+    stripe_customer_id: typeof inv.customer === "string" ? inv.customer : inv.customer?.id ?? null,
+    stripe_subscription_id: typeof inv.subscription === "string" ? inv.subscription : inv.subscription?.id ?? null,
+    amount_paid: inv.amount_paid ?? 0,
+    amount_due: inv.amount_due ?? 0,
+    currency: (inv.currency ?? "usd").toLowerCase(),
+    status: inv.status ?? "unknown",
+    tier,
+    hosted_invoice_url: inv.hosted_invoice_url ?? null,
+    invoice_pdf: inv.invoice_pdf ?? null,
+    receipt_url: (inv as unknown as { charge?: { receipt_url?: string } }).charge?.receipt_url ?? null,
+    period_start: inv.period_start ? new Date(inv.period_start * 1000).toISOString() : null,
+    period_end: inv.period_end ? new Date(inv.period_end * 1000).toISOString() : null,
+  }, { onConflict: "stripe_invoice_id" });
 }
 
 Deno.serve(async (req) => {
@@ -111,10 +137,24 @@ Deno.serve(async (req) => {
         if (s.mode !== "subscription" || !s.subscription) break;
         const subscription = await stripe.subscriptions.retrieve(s.subscription as string);
         const meta = { ...(s.metadata ?? {}), ...(subscription.metadata ?? {}) } as Record<string, string>;
-        const resolved = await resolveUserAndTier(meta, s.customer as string | null);
+        const item = subscription.items.data[0];
+        const fallbackTier = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
+        const resolved = await resolveUserAndTier(meta, s.customer as string | null, fallbackTier);
         if (!resolved) { console.error("could not resolve user/tier for", s.id); break; }
         const periodEnd = new Date(subscription.current_period_end * 1000);
-        await setStripeCustomer(resolved.userId, s.customer as string, resolved.email || s.customer_email || "");
+        const customerId = s.customer as string;
+        await admin.from("subscribers").upsert({
+          user_id: resolved.userId,
+          email: resolved.email || s.customer_email || "",
+          subscribed: true,
+          stripe_customer_id: customerId,
+          stripe_subscription_id: subscription.id,
+          payment_status: "active",
+          last_payment_failed_at: null,
+          cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+          pending_tier: null,
+          pending_tier_effective_at: null,
+        }, { onConflict: "user_id" });
         await applyUpgrade(resolved.userId, resolved.email || s.customer_email || "", resolved.tier, periodEnd);
         break;
       }
@@ -122,38 +162,119 @@ Deno.serve(async (req) => {
       case "customer.subscription.created":
       case "customer.subscription.updated": {
         const sub = event.data.object as Stripe.Subscription;
-        const resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string);
+        const item = sub.items.data[0];
+        const fallbackTier = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
+        const resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string, fallbackTier);
         if (!resolved) { console.error("no user/tier for sub", sub.id); break; }
-        const active = sub.status === "active" || sub.status === "trialing";
-        if (!active) {
-          // Don't extend on past_due / canceled; subscription.deleted handles end.
-          break;
+
+        // Detect a scheduled (future-dated) change via subscription_schedule.
+        let pendingTier: string | null = null;
+        let pendingEff: string | null = null;
+        if (sub.schedule) {
+          try {
+            const schedId = typeof sub.schedule === "string" ? sub.schedule : sub.schedule.id;
+            const sched = await stripe.subscriptionSchedules.retrieve(schedId);
+            const next = sched.phases.find((p) => p.start_date * 1000 > Date.now());
+            if (next) {
+              const nextItem = next.items[0];
+              const nextAmt = typeof nextItem?.price === "string"
+                ? null
+                : (nextItem?.price as Stripe.Price | undefined)?.unit_amount ?? null;
+              const nextInt = typeof nextItem?.price === "string"
+                ? undefined
+                : (nextItem?.price as Stripe.Price | undefined)?.recurring?.interval;
+              pendingTier = tierFromAmount(nextAmt, nextInt);
+              pendingEff = new Date(next.start_date * 1000).toISOString();
+            }
+          } catch (e) { console.warn("schedule lookup failed", e); }
         }
+
+        const active = sub.status === "active" || sub.status === "trialing";
         const periodEnd = new Date(sub.current_period_end * 1000);
-        await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+
+        await setSubscriberMeta(resolved.userId, {
+          stripe_subscription_id: sub.id,
+          payment_status: sub.status === "past_due" ? "past_due"
+                        : sub.status === "unpaid" ? "past_due"
+                        : sub.status === "incomplete" ? "requires_action"
+                        : sub.status === "canceled" ? "canceled"
+                        : "active",
+          cancel_at_period_end: sub.cancel_at_period_end ?? false,
+          pending_tier: pendingTier,
+          pending_tier_effective_at: pendingEff,
+        });
+
+        if (active) {
+          await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+        }
         break;
       }
 
       case "invoice.payment_succeeded": {
         const inv = event.data.object as Stripe.Invoice;
-        if (!inv.subscription) break;
-        const sub = await stripe.subscriptions.retrieve(inv.subscription as string);
-        const resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string);
-        if (!resolved) break;
-        const periodEnd = new Date(sub.current_period_end * 1000);
-        await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+        let resolved: Awaited<ReturnType<typeof resolveUserAndTier>> = null;
+        let tierForInvoice: Tier | null = null;
+        if (inv.subscription) {
+          const sub = await stripe.subscriptions.retrieve(inv.subscription as string);
+          const item = sub.items.data[0];
+          tierForInvoice = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
+          resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string, tierForInvoice);
+          if (resolved) {
+            const periodEnd = new Date(sub.current_period_end * 1000);
+            await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+            await setSubscriberMeta(resolved.userId, {
+              payment_status: "active",
+              last_payment_failed_at: null,
+              latest_invoice_url: inv.invoice_pdf ?? null,
+              latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
+            });
+          }
+        }
+        if (resolved) await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+        break;
+      }
+
+      case "invoice.payment_failed": {
+        const inv = event.data.object as Stripe.Invoice;
+        let resolved: Awaited<ReturnType<typeof resolveUserAndTier>> = null;
+        let tierForInvoice: Tier | null = null;
+        if (inv.subscription) {
+          const sub = await stripe.subscriptions.retrieve(inv.subscription as string);
+          const item = sub.items.data[0];
+          tierForInvoice = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
+          resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string, tierForInvoice);
+        }
+        if (!resolved) {
+          resolved = await resolveUserAndTier({}, inv.customer as string | null, tierForInvoice);
+        }
+        if (resolved) {
+          const needsAction = (inv as unknown as { next_payment_attempt: number | null }).next_payment_attempt
+            ? "past_due" : "requires_action";
+          await setSubscriberMeta(resolved.userId, {
+            payment_status: needsAction,
+            last_payment_failed_at: new Date().toISOString(),
+            latest_invoice_url: inv.invoice_pdf ?? null,
+            latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
+          });
+          await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+        }
         break;
       }
 
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
-        const resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string);
+        const item = sub.items.data[0];
+        const fallbackTier = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
+        const resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string, fallbackTier);
         if (!resolved) break;
-        // Let the existing period run out; mark not subscribed once it ends.
         const periodEnd = new Date(sub.current_period_end * 1000);
         await admin.from("subscribers").update({
           subscribed: periodEnd > new Date(),
           subscription_end: periodEnd.toISOString(),
+          payment_status: "canceled",
+          cancel_at_period_end: false,
+          pending_tier: null,
+          pending_tier_effective_at: null,
         }).eq("user_id", resolved.userId);
         break;
       }

@@ -12,6 +12,7 @@ const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: stri
 };
 
 const CHECKOUT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-checkout`;
+const MANAGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-manage`;
 const MODE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-mode`;
 
 type StripeMode = "test" | "live" | "unconfigured" | "unknown";
@@ -82,13 +83,38 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
       const { data: sess } = await supabase.auth.getSession();
       const token = sess.session?.access_token;
       if (!token) throw new Error("Sign in first.");
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+      };
+
+      // If the user already has a paid subscription, route through stripe-manage
+      // for an in-place change (immediate upgrade or scheduled downgrade).
+      // The backend returns { needs_checkout: true } when there's no active
+      // sub, in which case we fall through to Checkout.
+      if (current !== "seeker") {
+        const r0 = await fetch(MANAGE_URL, {
+          method: "POST", headers,
+          body: JSON.stringify({ action: "change_tier", tier: selected, interval }),
+        });
+        const j0 = await r0.json().catch(() => ({}));
+        if (r0.ok && !j0?.needs_checkout) {
+          if (j0.mode === "scheduled") {
+            const when = j0.effective_at ? new Date(j0.effective_at).toLocaleDateString() : "your next renewal";
+            toast.success(`Downgrade to ${TIERS[selected].name} scheduled for ${when}.`);
+          } else {
+            toast.success(`Upgraded to ${TIERS[selected].name} — prorated charge applied.`);
+          }
+          onUpgraded(selected);
+          onClose();
+          return;
+        }
+        // else: fall through to standard checkout
+      }
+
       const r = await fetch(CHECKOUT_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          "Content-Type": "application/json",
-        },
+        method: "POST", headers,
         body: JSON.stringify({
           tier: selected,
           interval,

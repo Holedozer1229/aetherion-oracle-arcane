@@ -170,14 +170,79 @@ export type Database = {
         }
         Relationships: []
       }
+      stripe_invoices: {
+        Row: {
+          amount_due: number
+          amount_paid: number
+          created_at: string
+          currency: string
+          hosted_invoice_url: string | null
+          id: string
+          invoice_pdf: string | null
+          period_end: string | null
+          period_start: string | null
+          receipt_url: string | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_invoice_id: string
+          stripe_subscription_id: string | null
+          tier: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_due?: number
+          amount_paid?: number
+          created_at?: string
+          currency?: string
+          hosted_invoice_url?: string | null
+          id?: string
+          invoice_pdf?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          receipt_url?: string | null
+          status: string
+          stripe_customer_id?: string | null
+          stripe_invoice_id: string
+          stripe_subscription_id?: string | null
+          tier?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_due?: number
+          amount_paid?: number
+          created_at?: string
+          currency?: string
+          hosted_invoice_url?: string | null
+          id?: string
+          invoice_pdf?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          receipt_url?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_invoice_id?: string
+          stripe_subscription_id?: string | null
+          tier?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscribers: {
         Row: {
+          cancel_at_period_end: boolean
           created_at: string
           email: string
           id: string
+          last_payment_failed_at: string | null
+          latest_invoice_hosted_url: string | null
+          latest_invoice_url: string | null
           paddle_customer_id: string | null
           paddle_subscription_id: string | null
+          payment_status: string
+          pending_tier: string | null
+          pending_tier_effective_at: string | null
           stripe_customer_id: string | null
+          stripe_subscription_id: string | null
           subscribed: boolean
           subscription_end: string | null
           subscription_tier: string | null
@@ -185,12 +250,20 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          cancel_at_period_end?: boolean
           created_at?: string
           email: string
           id?: string
+          last_payment_failed_at?: string | null
+          latest_invoice_hosted_url?: string | null
+          latest_invoice_url?: string | null
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
+          payment_status?: string
+          pending_tier?: string | null
+          pending_tier_effective_at?: string | null
           stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           subscribed?: boolean
           subscription_end?: string | null
           subscription_tier?: string | null
@@ -198,12 +271,20 @@ export type Database = {
           user_id: string
         }
         Update: {
+          cancel_at_period_end?: boolean
           created_at?: string
           email?: string
           id?: string
+          last_payment_failed_at?: string | null
+          latest_invoice_hosted_url?: string | null
+          latest_invoice_url?: string | null
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
+          payment_status?: string
+          pending_tier?: string | null
+          pending_tier_effective_at?: string | null
           stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           subscribed?: boolean
           subscription_end?: string | null
           subscription_tier?: string | null
@@ -266,6 +347,27 @@ export type Database = {
           tx_hash?: string
           user_id?: string
           verified_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -336,6 +438,13 @@ export type Database = {
         Returns: Json
       }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       match_user_memories: {
         Args: {
           _match_count?: number
@@ -391,7 +500,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -518,6 +627,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
