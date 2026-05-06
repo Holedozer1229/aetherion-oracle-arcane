@@ -955,6 +955,11 @@ const Index = () => {
           onWalletDraft={setWalletDraft}
           onWalletSave={submitWallet}
           walletSaving={walletSaving}
+          currentTier={tier}
+          isAdmin={isAdmin}
+          pendingTier={pendingTier}
+          pendingEffectiveAt={pendingEffectiveAt}
+          cancelAtPeriodEnd={cancelAtPeriodEnd}
         />
       )}
 
