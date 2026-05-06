@@ -127,9 +127,12 @@ export const tierAtLeast = (tier: TierId, min: TierId): boolean => {
 // working from the localStorage cache.
 import { supabase } from "@/integrations/supabase/client";
 
+export type PaymentStatus = "active" | "past_due" | "requires_action" | "canceled";
+
 export interface ServerTierState {
   tier: TierId;
   subscribed: boolean;
+  is_admin?: boolean;
   monthly_usage: number;
   monthly_limit: number;
   daily_usage: number;
@@ -137,6 +140,11 @@ export interface ServerTierState {
   daily_remaining: number;
   period: string;
   wallet_address: string | null;
+  payment_status?: PaymentStatus;
+  latest_invoice_url?: string | null;
+  pending_tier?: TierId | null;
+  pending_tier_effective_at?: string | null;
+  cancel_at_period_end?: boolean;
 }
 
 const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/user-state`;
