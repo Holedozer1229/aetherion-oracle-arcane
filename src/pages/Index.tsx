@@ -1041,10 +1041,13 @@ const Divider = () => <div className="h-px bg-border" />;
 const SettingsDialog = ({
   model, onModel, onClose,
   walletAddress, walletDraft, onWalletDraft, onWalletSave, walletSaving,
+  currentTier, isAdmin, pendingTier, pendingEffectiveAt, cancelAtPeriodEnd,
 }: {
   model: string; onModel: (m: string) => void; onClose: () => void;
   walletAddress: string | null; walletDraft: string;
   onWalletDraft: (v: string) => void; onWalletSave: () => void; walletSaving: boolean;
+  currentTier: TierId; isAdmin: boolean;
+  pendingTier: TierId | null; pendingEffectiveAt: string | null; cancelAtPeriodEnd: boolean;
 }) => (
   <div
     className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/85 backdrop-blur-sm animate-fade-in"
@@ -1062,6 +1065,20 @@ const SettingsDialog = ({
       </div>
 
       <div className="p-5 space-y-6">
+        {/* Billing & subscription */}
+        <section>
+          <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3">
+            Billing &amp; Subscription
+          </h3>
+          <BillingPanel
+            currentTier={currentTier}
+            isAdmin={isAdmin}
+            pendingTier={pendingTier}
+            pendingEffectiveAt={pendingEffectiveAt}
+            cancelAtPeriodEnd={cancelAtPeriodEnd}
+          />
+        </section>
+
         {/* AI model */}
         <section>
           <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3">
