@@ -10,6 +10,9 @@ import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fe
 import { TierBadge } from "@/components/TierBadge";
 import { ResponseCounter } from "@/components/ResponseCounter";
 import { UpgradeModal } from "@/components/UpgradeModal";
+import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
+import { BillingPanel } from "@/components/BillingPanel";
+import type { PaymentStatus } from "@/lib/tiers";
 
 interface Msg { role: "user" | "assistant"; content: string }
 interface Hex { number: number; name: string; meaning: string }
@@ -123,6 +126,12 @@ const Index = () => {
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [walletDraft, setWalletDraft] = useState("");
   const [walletSaving, setWalletSaving] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("active");
+  const [latestInvoiceUrl, setLatestInvoiceUrl] = useState<string | null>(null);
+  const [pendingTier, setPendingTier] = useState<TierId | null>(null);
+  const [pendingEffectiveAt, setPendingEffectiveAt] = useState<string | null>(null);
+  const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
