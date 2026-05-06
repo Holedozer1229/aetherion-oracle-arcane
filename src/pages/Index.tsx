@@ -641,6 +641,7 @@ const Index = () => {
         </div>
       </header>
 
+      <PaymentStatusBanner status={paymentStatus} invoiceUrl={latestInvoiceUrl} />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid lg:grid-cols-[1fr_320px] gap-6">
         {/* Chat column */}
