@@ -170,6 +170,12 @@ const Index = () => {
         setDailyLimit(state.daily_limit ?? 15);
         setDailyUsage(state.daily_usage ?? 0);
         setQuotaRemaining(state.subscribed ? -1 : (state.daily_remaining ?? 0));
+        setIsAdmin(!!state.is_admin);
+        setPaymentStatus(state.payment_status ?? "active");
+        setLatestInvoiceUrl(state.latest_invoice_url ?? null);
+        setPendingTier((state.pending_tier as TierId | null) ?? null);
+        setPendingEffectiveAt(state.pending_tier_effective_at ?? null);
+        setCancelAtPeriodEnd(!!state.cancel_at_period_end);
       } else {
         // Backend unreachable — fall back to a today-only read.
         const today = new Date().toISOString().slice(0, 10);
@@ -214,7 +220,27 @@ const Index = () => {
         setSubscribed(!!state.subscribed);
         setServerLimit(state.monthly_limit);
         setQuotaRemaining(state.subscribed ? -1 : (state.daily_remaining ?? 0));
+        setPaymentStatus(state.payment_status ?? "active");
+        setLatestInvoiceUrl(state.latest_invoice_url ?? null);
         toast.success(`▌ Welcome to ${TIERS[state.tier].name} ▐`, { id: "stripe-poll", className: "font-display" });
+        // Pull the latest invoice for an in-app receipt confirmation.
+        try {
+          const { data: inv } = await supabase
+            .from("stripe_invoices" as never)
+            .select("amount_paid, currency, hosted_invoice_url, invoice_pdf, period_end")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          const invoice = inv as { amount_paid?: number; currency?: string; hosted_invoice_url?: string | null; invoice_pdf?: string | null; period_end?: string | null } | null;
+          if (invoice?.amount_paid) {
+            const amt = new Intl.NumberFormat("en-US", { style: "currency", currency: (invoice.currency ?? "usd").toUpperCase() }).format(invoice.amount_paid / 100);
+            const link = invoice.hosted_invoice_url ?? invoice.invoice_pdf;
+            toast.success(`Receipt · ${amt} charged${invoice.period_end ? ` · renews ${new Date(invoice.period_end).toLocaleDateString()}` : ""}`, {
+              duration: 12000,
+              action: link ? { label: "View", onClick: () => window.open(link, "_blank") } : undefined,
+            });
+          }
+        } catch { /* non-fatal */ }
         return;
       }
       if (attempts >= 10) {
