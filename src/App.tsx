@@ -27,6 +27,7 @@ const App = () => (
           <Route path="/contracts" element={<Contracts />} />
           <Route path="/mining" element={<Mining />} />
           <Route path="/debug" element={<Debug />} />
+          <Route path="/admin/audit" element={<AdminAudit />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
