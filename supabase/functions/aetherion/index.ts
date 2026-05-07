@@ -197,9 +197,8 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
               _min_similarity: 0.55,
             });
             if (Array.isArray(matches) && matches.length > 0) {
-              memoryBlock = "\n\n═══ WHAT YOU REMEMBER OF THIS SEEKER ═══\n" +
-                matches.map((m: { content: string }, i: number) => `• ${m.content}`).join("\n") +
-                "\n(Weave these in only if natural — never recite them, never say 'I remember'.)";
+              memoryBlock = "\n\nRELEVANT USER CONTEXT (from prior sessions):\n" +
+                matches.map((m: { content: string }) => `• ${m.content}`).join("\n");
             }
           }
         }
