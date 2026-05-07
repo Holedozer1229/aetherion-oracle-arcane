@@ -184,6 +184,15 @@ Deno.serve(async (req) => {
         pending_tier_effective_at: effectiveAt,
       }).eq("user_id", user.id);
 
+      await admin.from("tier_change_audit").insert({
+        user_id: user.id, email: user.email, from_tier: currentTier ?? null, to_tier: tier,
+        change_type: "scheduled", source: "self_service",
+        effective_at: effectiveAt,
+        stripe_subscription_id: subscriptionId,
+        stripe_customer_id: customerId,
+        metadata: { interval, initiated_by: "stripe-manage", schedule_id: scheduleId },
+      });
+
       return json({ ok: true, mode: "scheduled", tier, interval, effective_at: effectiveAt }, 200);
     }
 
