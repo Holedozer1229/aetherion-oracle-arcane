@@ -293,6 +293,54 @@ export type Database = {
         }
         Relationships: []
       }
+      tier_change_audit: {
+        Row: {
+          change_type: string
+          created_at: string
+          effective_at: string
+          email: string | null
+          from_tier: string | null
+          id: string
+          metadata: Json
+          source: string
+          stripe_customer_id: string | null
+          stripe_event_id: string | null
+          stripe_subscription_id: string | null
+          to_tier: string
+          user_id: string
+        }
+        Insert: {
+          change_type: string
+          created_at?: string
+          effective_at?: string
+          email?: string | null
+          from_tier?: string | null
+          id?: string
+          metadata?: Json
+          source?: string
+          stripe_customer_id?: string | null
+          stripe_event_id?: string | null
+          stripe_subscription_id?: string | null
+          to_tier: string
+          user_id: string
+        }
+        Update: {
+          change_type?: string
+          created_at?: string
+          effective_at?: string
+          email?: string | null
+          from_tier?: string | null
+          id?: string
+          metadata?: Json
+          source?: string
+          stripe_customer_id?: string | null
+          stripe_event_id?: string | null
+          stripe_subscription_id?: string | null
+          to_tier?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tier_payments: {
         Row: {
           amount_eth: number

@@ -133,6 +133,13 @@ Deno.serve(async (req) => {
           proration_behavior: "always_invoice",
           metadata: { ...(stripeSub.metadata ?? {}), supabase_user_id: user.id, tier, interval },
         });
+        await admin.from("tier_change_audit").insert({
+          user_id: user.id, email: user.email, from_tier: currentTier ?? null, to_tier: tier,
+          change_type: "immediate", source: "self_service",
+          stripe_subscription_id: subscriptionId,
+          stripe_customer_id: customerId,
+          metadata: { interval, initiated_by: "stripe-manage", period_end: new Date(updated.current_period_end * 1000).toISOString() },
+        });
         return json({
           ok: true, mode: "immediate", tier, interval,
           period_end: new Date(updated.current_period_end * 1000).toISOString(),
@@ -176,6 +183,15 @@ Deno.serve(async (req) => {
         pending_tier: tier,
         pending_tier_effective_at: effectiveAt,
       }).eq("user_id", user.id);
+
+      await admin.from("tier_change_audit").insert({
+        user_id: user.id, email: user.email, from_tier: currentTier ?? null, to_tier: tier,
+        change_type: "scheduled", source: "self_service",
+        effective_at: effectiveAt,
+        stripe_subscription_id: subscriptionId,
+        stripe_customer_id: customerId,
+        metadata: { interval, initiated_by: "stripe-manage", schedule_id: scheduleId },
+      });
 
       return json({ ok: true, mode: "scheduled", tier, interval, effective_at: effectiveAt }, 200);
     }

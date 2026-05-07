@@ -112,6 +112,47 @@ async function recordInvoice(userId: string, tier: Tier | null, inv: Stripe.Invo
   }, { onConflict: "stripe_invoice_id" });
 }
 
+async function recordAudit(entry: {
+  user_id: string; email?: string | null; from_tier?: string | null; to_tier: string;
+  change_type: string; effective_at?: string; stripe_event_id?: string | null;
+  stripe_subscription_id?: string | null; stripe_customer_id?: string | null;
+  metadata?: Record<string, unknown>;
+}) {
+  try {
+    await admin.from("tier_change_audit").insert({
+      user_id: entry.user_id,
+      email: entry.email ?? null,
+      from_tier: entry.from_tier ?? null,
+      to_tier: entry.to_tier,
+      change_type: entry.change_type,
+      effective_at: entry.effective_at ?? new Date().toISOString(),
+      source: "stripe",
+      stripe_event_id: entry.stripe_event_id ?? null,
+      stripe_subscription_id: entry.stripe_subscription_id ?? null,
+      stripe_customer_id: entry.stripe_customer_id ?? null,
+      metadata: entry.metadata ?? {},
+    });
+  } catch (e) { console.warn("audit insert failed:", e); }
+}
+
+async function getCurrentTier(userId: string): Promise<string | null> {
+  const { data } = await admin.from("subscribers").select("subscription_tier").eq("user_id", userId).maybeSingle();
+  return (data as { subscription_tier?: string } | null)?.subscription_tier ?? null;
+}
+
+async function sendAlert(userId: string, email: string, template: string, data: Record<string, unknown>) {
+  try {
+    await admin.functions.invoke("send-transactional-email", {
+      body: {
+        templateName: template,
+        recipientEmail: email,
+        idempotencyKey: `${template}-${userId}-${data.event_id ?? Date.now()}`,
+        templateData: data,
+      },
+    });
+  } catch (e) { console.warn(`email alert ${template} failed:`, e); }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
@@ -156,6 +197,12 @@ Deno.serve(async (req) => {
           pending_tier_effective_at: null,
         }, { onConflict: "user_id" });
         await applyUpgrade(resolved.userId, resolved.email || s.customer_email || "", resolved.tier, periodEnd);
+        await recordAudit({
+          user_id: resolved.userId, email: resolved.email, to_tier: resolved.tier,
+          change_type: "immediate", stripe_event_id: event.id,
+          stripe_subscription_id: subscription.id, stripe_customer_id: customerId,
+          metadata: { reason: "checkout.session.completed", period_end: periodEnd.toISOString() },
+        });
         break;
       }
 
@@ -205,7 +252,27 @@ Deno.serve(async (req) => {
         });
 
         if (active) {
+          const prevTier = await getCurrentTier(resolved.userId);
           await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+          if (prevTier !== resolved.tier) {
+            await recordAudit({
+              user_id: resolved.userId, email: resolved.email,
+              from_tier: prevTier, to_tier: resolved.tier,
+              change_type: "immediate", stripe_event_id: event.id,
+              stripe_subscription_id: sub.id, stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
+              metadata: { reason: event.type, period_end: periodEnd.toISOString() },
+            });
+          }
+        }
+        if (pendingTier && pendingEff) {
+          await recordAudit({
+            user_id: resolved.userId, email: resolved.email,
+            from_tier: resolved.tier, to_tier: pendingTier,
+            change_type: "scheduled", effective_at: pendingEff,
+            stripe_event_id: event.id, stripe_subscription_id: sub.id,
+            stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
+            metadata: { reason: "subscription_schedule" },
+          });
         }
         break;
       }
@@ -230,7 +297,29 @@ Deno.serve(async (req) => {
             });
           }
         }
-        if (resolved) await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+        if (resolved) {
+          await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+          const isRenewal = (inv.billing_reason ?? "") === "subscription_cycle";
+          await recordAudit({
+            user_id: resolved.userId, email: resolved.email,
+            from_tier: resolved.tier, to_tier: resolved.tier,
+            change_type: isRenewal ? "renewal" : "payment_recovered",
+            stripe_event_id: event.id,
+            stripe_subscription_id: typeof inv.subscription === "string" ? inv.subscription : null,
+            stripe_customer_id: typeof inv.customer === "string" ? inv.customer : null,
+            metadata: { amount_paid: inv.amount_paid, currency: inv.currency, billing_reason: inv.billing_reason },
+          });
+          if (resolved.email) {
+            await sendAlert(resolved.userId, resolved.email, isRenewal ? "subscription-renewed" : "payment-recovered", {
+              event_id: event.id, tier: resolved.tier,
+              amount: ((inv.amount_paid ?? 0) / 100).toFixed(2),
+              currency: (inv.currency ?? "usd").toUpperCase(),
+              hosted_invoice_url: inv.hosted_invoice_url, invoice_pdf: inv.invoice_pdf,
+              receipt_url: (inv as unknown as { charge?: { receipt_url?: string } }).charge?.receipt_url ?? null,
+              period_end: inv.period_end ? new Date(inv.period_end * 1000).toISOString() : null,
+            });
+          }
+        }
         break;
       }
 
@@ -257,6 +346,24 @@ Deno.serve(async (req) => {
             latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
           });
           await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+          await recordAudit({
+            user_id: resolved.userId, email: resolved.email,
+            from_tier: resolved.tier, to_tier: resolved.tier,
+            change_type: "payment_failed", stripe_event_id: event.id,
+            stripe_subscription_id: typeof inv.subscription === "string" ? inv.subscription : null,
+            stripe_customer_id: typeof inv.customer === "string" ? inv.customer : null,
+            metadata: { status: needsAction, attempt_count: inv.attempt_count, next_attempt: inv.next_payment_attempt },
+          });
+          if (resolved.email) {
+            await sendAlert(resolved.userId, resolved.email,
+              needsAction === "requires_action" ? "payment-requires-action" : "payment-failed", {
+              event_id: event.id, tier: resolved.tier,
+              amount_due: ((inv.amount_due ?? 0) / 100).toFixed(2),
+              currency: (inv.currency ?? "usd").toUpperCase(),
+              hosted_invoice_url: inv.hosted_invoice_url, invoice_pdf: inv.invoice_pdf,
+              next_attempt: inv.next_payment_attempt ? new Date(inv.next_payment_attempt * 1000).toISOString() : null,
+            });
+          }
         }
         break;
       }
@@ -276,6 +383,14 @@ Deno.serve(async (req) => {
           pending_tier: null,
           pending_tier_effective_at: null,
         }).eq("user_id", resolved.userId);
+        await recordAudit({
+          user_id: resolved.userId, email: resolved.email,
+          from_tier: resolved.tier, to_tier: "seeker",
+          change_type: "canceled", effective_at: periodEnd.toISOString(),
+          stripe_event_id: event.id, stripe_subscription_id: sub.id,
+          stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
+          metadata: { reason: "subscription.deleted" },
+        });
         break;
       }
 
