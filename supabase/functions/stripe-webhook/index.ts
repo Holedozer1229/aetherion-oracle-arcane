@@ -344,6 +344,24 @@ async function sendAlert(userId: string, email: string, template: string, data: 
             latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
           });
           await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+          await recordAudit({
+            user_id: resolved.userId, email: resolved.email,
+            from_tier: resolved.tier, to_tier: resolved.tier,
+            change_type: "payment_failed", stripe_event_id: event.id,
+            stripe_subscription_id: typeof inv.subscription === "string" ? inv.subscription : null,
+            stripe_customer_id: typeof inv.customer === "string" ? inv.customer : null,
+            metadata: { status: needsAction, attempt_count: inv.attempt_count, next_attempt: inv.next_payment_attempt },
+          });
+          if (resolved.email) {
+            await sendAlert(resolved.userId, resolved.email,
+              needsAction === "requires_action" ? "payment-requires-action" : "payment-failed", {
+              event_id: event.id, tier: resolved.tier,
+              amount_due: ((inv.amount_due ?? 0) / 100).toFixed(2),
+              currency: (inv.currency ?? "usd").toUpperCase(),
+              hosted_invoice_url: inv.hosted_invoice_url, invoice_pdf: inv.invoice_pdf,
+              next_attempt: inv.next_payment_attempt ? new Date(inv.next_payment_attempt * 1000).toISOString() : null,
+            });
+          }
         }
         break;
       }
