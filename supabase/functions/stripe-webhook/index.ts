@@ -295,7 +295,29 @@ async function sendAlert(userId: string, email: string, template: string, data: 
             });
           }
         }
-        if (resolved) await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+        if (resolved) {
+          await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
+          const isRenewal = (inv.billing_reason ?? "") === "subscription_cycle";
+          await recordAudit({
+            user_id: resolved.userId, email: resolved.email,
+            from_tier: resolved.tier, to_tier: resolved.tier,
+            change_type: isRenewal ? "renewal" : "payment_recovered",
+            stripe_event_id: event.id,
+            stripe_subscription_id: typeof inv.subscription === "string" ? inv.subscription : null,
+            stripe_customer_id: typeof inv.customer === "string" ? inv.customer : null,
+            metadata: { amount_paid: inv.amount_paid, currency: inv.currency, billing_reason: inv.billing_reason },
+          });
+          if (resolved.email) {
+            await sendAlert(resolved.userId, resolved.email, isRenewal ? "subscription-renewed" : "payment-recovered", {
+              event_id: event.id, tier: resolved.tier,
+              amount: ((inv.amount_paid ?? 0) / 100).toFixed(2),
+              currency: (inv.currency ?? "usd").toUpperCase(),
+              hosted_invoice_url: inv.hosted_invoice_url, invoice_pdf: inv.invoice_pdf,
+              receipt_url: (inv as unknown as { charge?: { receipt_url?: string } }).charge?.receipt_url ?? null,
+              period_end: inv.period_end ? new Date(inv.period_end * 1000).toISOString() : null,
+            });
+          }
+        }
         break;
       }
 
