@@ -195,6 +195,12 @@ async function sendAlert(userId: string, email: string, template: string, data: 
           pending_tier_effective_at: null,
         }, { onConflict: "user_id" });
         await applyUpgrade(resolved.userId, resolved.email || s.customer_email || "", resolved.tier, periodEnd);
+        await recordAudit({
+          user_id: resolved.userId, email: resolved.email, to_tier: resolved.tier,
+          change_type: "immediate", stripe_event_id: event.id,
+          stripe_subscription_id: subscription.id, stripe_customer_id: customerId,
+          metadata: { reason: "checkout.session.completed", period_end: periodEnd.toISOString() },
+        });
         break;
       }
 
