@@ -150,8 +150,8 @@ async function sendAlert(userId: string, email: string, template: string, data: 
         templateData: data,
       },
     });
-  } catch (e) { console.warn(`email alert ${template} failed:`, e); }
-}
+
+Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   const sig = req.headers.get("stripe-signature");
