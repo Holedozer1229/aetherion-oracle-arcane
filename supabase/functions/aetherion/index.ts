@@ -218,7 +218,7 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ model: chosenModel, messages, stream: true, max_tokens: 260 }),
+      body: JSON.stringify({ model: chosenModel, messages, stream: true, max_tokens: allowAgent ? 2048 : 1024 }),
     });
 
     if (!aiResp.ok) {
