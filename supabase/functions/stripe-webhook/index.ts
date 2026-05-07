@@ -250,7 +250,27 @@ async function sendAlert(userId: string, email: string, template: string, data: 
         });
 
         if (active) {
+          const prevTier = await getCurrentTier(resolved.userId);
           await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+          if (prevTier !== resolved.tier) {
+            await recordAudit({
+              user_id: resolved.userId, email: resolved.email,
+              from_tier: prevTier, to_tier: resolved.tier,
+              change_type: "immediate", stripe_event_id: event.id,
+              stripe_subscription_id: sub.id, stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
+              metadata: { reason: event.type, period_end: periodEnd.toISOString() },
+            });
+          }
+        }
+        if (pendingTier && pendingEff) {
+          await recordAudit({
+            user_id: resolved.userId, email: resolved.email,
+            from_tier: resolved.tier, to_tier: pendingTier,
+            change_type: "scheduled", effective_at: pendingEff,
+            stripe_event_id: event.id, stripe_subscription_id: sub.id,
+            stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
+            metadata: { reason: "subscription_schedule" },
+          });
         }
         break;
       }
