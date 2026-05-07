@@ -112,7 +112,46 @@ async function recordInvoice(userId: string, tier: Tier | null, inv: Stripe.Invo
   }, { onConflict: "stripe_invoice_id" });
 }
 
-Deno.serve(async (req) => {
+async function recordAudit(entry: {
+  user_id: string; email?: string | null; from_tier?: string | null; to_tier: string;
+  change_type: string; effective_at?: string; stripe_event_id?: string | null;
+  stripe_subscription_id?: string | null; stripe_customer_id?: string | null;
+  metadata?: Record<string, unknown>;
+}) {
+  try {
+    await admin.from("tier_change_audit").insert({
+      user_id: entry.user_id,
+      email: entry.email ?? null,
+      from_tier: entry.from_tier ?? null,
+      to_tier: entry.to_tier,
+      change_type: entry.change_type,
+      effective_at: entry.effective_at ?? new Date().toISOString(),
+      source: "stripe",
+      stripe_event_id: entry.stripe_event_id ?? null,
+      stripe_subscription_id: entry.stripe_subscription_id ?? null,
+      stripe_customer_id: entry.stripe_customer_id ?? null,
+      metadata: entry.metadata ?? {},
+    });
+  } catch (e) { console.warn("audit insert failed:", e); }
+}
+
+async function getCurrentTier(userId: string): Promise<string | null> {
+  const { data } = await admin.from("subscribers").select("subscription_tier").eq("user_id", userId).maybeSingle();
+  return (data as { subscription_tier?: string } | null)?.subscription_tier ?? null;
+}
+
+async function sendAlert(userId: string, email: string, template: string, data: Record<string, unknown>) {
+  try {
+    await admin.functions.invoke("send-transactional-email", {
+      body: {
+        templateName: template,
+        recipientEmail: email,
+        idempotencyKey: `${template}-${userId}-${data.event_id ?? Date.now()}`,
+        templateData: data,
+      },
+    });
+  } catch (e) { console.warn(`email alert ${template} failed:`, e); }
+}
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   const sig = req.headers.get("stripe-signature");
