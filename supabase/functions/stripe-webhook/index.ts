@@ -381,6 +381,14 @@ async function sendAlert(userId: string, email: string, template: string, data: 
           pending_tier: null,
           pending_tier_effective_at: null,
         }).eq("user_id", resolved.userId);
+        await recordAudit({
+          user_id: resolved.userId, email: resolved.email,
+          from_tier: resolved.tier, to_tier: "seeker",
+          change_type: "canceled", effective_at: periodEnd.toISOString(),
+          stripe_event_id: event.id, stripe_subscription_id: sub.id,
+          stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
+          metadata: { reason: "subscription.deleted" },
+        });
         break;
       }
 
