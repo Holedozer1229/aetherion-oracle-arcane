@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      credits_ledger: {
+        Row: {
+          command: string | null
+          created_at: string
+          delta: number
+          id: string
+          metadata: Json
+          reason: string
+          ref: string | null
+          user_id: string
+        }
+        Insert: {
+          command?: string | null
+          created_at?: string
+          delta: number
+          id?: string
+          metadata?: Json
+          reason: string
+          ref?: string | null
+          user_id: string
+        }
+        Update: {
+          command?: string | null
+          created_at?: string
+          delta?: number
+          id?: string
+          metadata?: Json
+          reason?: string
+          ref?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       memories: {
         Row: {
           content: string
@@ -113,6 +146,24 @@ export type Database = {
         }
         Relationships: []
       }
+      processed_stripe_events: {
+        Row: {
+          event_id: string
+          event_type: string
+          processed_at: string
+        }
+        Insert: {
+          event_id: string
+          event_type: string
+          processed_at?: string
+        }
+        Update: {
+          event_id?: string
+          event_type?: string
+          processed_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -166,6 +217,63 @@ export type Database = {
           query_count?: number
           updated_at?: string
           usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referral_attributions: {
+        Row: {
+          code: string
+          created_at: string
+          first_invoice_at: string | null
+          id: string
+          last_invoice_at: string | null
+          referred_user_id: string
+          referrer_user_id: string
+          share_pct: number
+          total_credited_cents: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          first_invoice_at?: string | null
+          id?: string
+          last_invoice_at?: string | null
+          referred_user_id: string
+          referrer_user_id: string
+          share_pct: number
+          total_credited_cents?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          first_invoice_at?: string | null
+          id?: string
+          last_invoice_at?: string | null
+          referred_user_id?: string
+          referrer_user_id?: string
+          share_pct?: number
+          total_credited_cents?: number
+        }
+        Relationships: []
+      }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          share_pct: number
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          share_pct?: number
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          share_pct?: number
           user_id?: string
         }
         Relationships: []
@@ -241,6 +349,7 @@ export type Database = {
           payment_status: string
           pending_tier: string | null
           pending_tier_effective_at: string | null
+          referral_code: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           subscribed: boolean
@@ -262,6 +371,7 @@ export type Database = {
           payment_status?: string
           pending_tier?: string | null
           pending_tier_effective_at?: string | null
+          referral_code?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscribed?: boolean
@@ -283,12 +393,52 @@ export type Database = {
           payment_status?: string
           pending_tier?: string | null
           pending_tier_effective_at?: string | null
+          referral_code?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscribed?: boolean
           subscription_end?: string | null
           subscription_tier?: string | null
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      terminal_audit: {
+        Row: {
+          args: Json
+          command: string
+          created_at: string
+          credit_cost: number
+          duration_ms: number | null
+          error: string | null
+          id: string
+          status: string
+          tier: string | null
+          user_id: string
+        }
+        Insert: {
+          args?: Json
+          command: string
+          created_at?: string
+          credit_cost?: number
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          status?: string
+          tier?: string | null
+          user_id: string
+        }
+        Update: {
+          args?: Json
+          command?: string
+          created_at?: string
+          credit_cost?: number
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          status?: string
+          tier?: string | null
           user_id?: string
         }
         Relationships: []
@@ -485,6 +635,16 @@ export type Database = {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
       }
+      credit_referral_invoice: {
+        Args: {
+          _amount_paid_cents: number
+          _invoice_id: string
+          _referred_user_id: string
+        }
+        Returns: Json
+      }
+      credits_balance: { Args: { _user_id: string }; Returns: number }
+      ensure_referral_code: { Args: { _user_id: string }; Returns: string }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
       has_role: {
         Args: {
@@ -545,6 +705,20 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      record_referral_signup: {
+        Args: { _code: string; _referred_user_id: string }
+        Returns: boolean
+      }
+      spend_credits: {
+        Args: {
+          _amount: number
+          _command?: string
+          _reason: string
+          _ref?: string
+          _user_id: string
+        }
+        Returns: Json
       }
     }
     Enums: {
