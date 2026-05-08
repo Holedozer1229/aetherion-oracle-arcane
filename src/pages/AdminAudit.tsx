@@ -38,6 +38,31 @@ export default function AdminAudit() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [rows, setRows] = useState<AuditRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [resending, setResending] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const RESENDABLE = new Set(["payment_failed", "payment_recovered", "renewal"]);
+
+  async function handleResend(row: AuditRow) {
+    setResending(row.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-resend-alert", {
+        body: { audit_id: row.id },
+      });
+      if (error) throw error;
+      const d = data as { template?: string; recipient?: string; error?: string };
+      if (d?.error) throw new Error(d.error);
+      toast({ title: "Email resent", description: `${d.template} → ${d.recipient}` });
+    } catch (e) {
+      toast({
+        title: "Resend failed",
+        description: e instanceof Error ? e.message : "Unknown error",
+        variant: "destructive",
+      });
+    } finally {
+      setResending(null);
+    }
+  }
 
   useEffect(() => {
     (async () => {
