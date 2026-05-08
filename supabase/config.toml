@@ -1,8 +1,10 @@
+project_id = "zdnulzxymjdtidlqnjoe"
+
+[functions.aetherion]
+verify_jwt = false
+
 [functions.stripe-webhook]
 verify_jwt = false
 
 [functions.stripe-mode]
-verify_jwt = false
-
-[functions.aetherion]
 verify_jwt = false
