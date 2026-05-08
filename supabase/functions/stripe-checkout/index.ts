@@ -60,9 +60,11 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({})) as {
       tier?: string; interval?: string; success_url?: string; cancel_url?: string;
+      referral_code?: string;
     };
     const tier = body.tier as Tier;
     const interval = (body.interval ?? "month") as Interval;
+    const referralCode = (body.referral_code ?? "").trim().toUpperCase().slice(0, 32) || null;
     if (!PRICES[tier]) return json({ error: `Invalid tier "${tier}"` }, 400);
     if (!PRICES[tier][interval]) return json({ error: `Invalid interval "${interval}"` }, 400);
     const price = PRICES[tier][interval];
@@ -107,9 +109,9 @@ Deno.serve(async (req) => {
         },
       }],
       // Embedded on session AND subscription so the webhook can read either.
-      metadata: { supabase_user_id: user.id, tier, interval },
+      metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
       subscription_data: {
-        metadata: { supabase_user_id: user.id, tier, interval },
+        metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
       },
       success_url: successUrl,
       cancel_url: cancelUrl,
