@@ -136,6 +136,23 @@ export default function AdminAudit() {
                     <td className="p-3 whitespace-nowrap">{new Date(r.effective_at).toLocaleString()}</td>
                     <td className="p-3">{r.source}</td>
                     <td className="p-3 font-mono text-xs text-zinc-400">{r.stripe_event_id ?? "—"}</td>
+                    <td className="p-3">
+                      {RESENDABLE.has(r.change_type) && r.stripe_event_id ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={resending === r.id}
+                          onClick={() => handleResend(r)}
+                        >
+                          {resending === r.id
+                            ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            : <Mail className="h-3.5 w-3.5" />}
+                          Resend
+                        </Button>
+                      ) : (
+                        <span className="text-zinc-600 text-xs">—</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
