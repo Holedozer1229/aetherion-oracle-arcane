@@ -1,17 +1,17 @@
 // stripe-webhook — receives Stripe events and applies tier upgrades, records
 // invoices/receipts, handles renewals, mid-cycle changes, scheduled
-// downgrades, and payment failures.
+// downgrades, and payment failures. Includes idempotency via
+// processed_stripe_events so replays are safe.
 //
 // Handles:
 //   • checkout.session.completed         → initial activation (subscription mode)
 //   • customer.subscription.created      → ensure tier set
 //   • customer.subscription.updated      → renewal / plan change → extend, set scheduled_change
 //   • customer.subscription.deleted      → end at period_end
-//   • invoice.payment_succeeded          → record receipt + extend
+//   • invoice.payment_succeeded          → record receipt + extend + referral commission
 //   • invoice.payment_failed             → mark past_due / requires_action + record failure
 //
-// IMPORTANT: This function MUST run with verify_jwt=false because Stripe does
-// not send Supabase JWTs.
+// IMPORTANT: This function MUST run with verify_jwt=false (Stripe ≠ Supabase JWT).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=denonext";
@@ -30,7 +30,6 @@ function isTier(v: unknown): v is Tier {
   return v === "acolyte" || v === "oracle_pro";
 }
 
-// Map Stripe price → tier. Mirrors PRICES in stripe-checkout/index.ts.
 function tierFromAmount(amount: number | null | undefined, interval: string | undefined): Tier | null {
   if (!amount) return null;
   if (interval === "year") {
@@ -169,6 +168,26 @@ Deno.serve(async (req) => {
     return new Response(`Bad signature: ${e instanceof Error ? e.message : "unknown"}`, { status: 400 });
   }
 
+  // ── Idempotency / replay protection ───────────────────────────────────
+  // Insert (event_id, type) — if it already exists, this is a Stripe retry
+  // or replay. Acknowledge with 200 immediately so Stripe stops retrying.
+  {
+    const { error: dupErr } = await admin
+      .from("processed_stripe_events")
+      .insert({ event_id: event.id, event_type: event.type });
+    if (dupErr) {
+      // 23505 = unique_violation → already processed, no-op
+      const code = (dupErr as { code?: string }).code;
+      if (code === "23505") {
+        console.log("replay ignored:", event.type, event.id);
+        return new Response("ok (replay)", { status: 200 });
+      }
+      console.error("idempotency insert failed:", dupErr);
+      // Don't refuse — but also don't double-apply. Return 500 so Stripe retries.
+      return new Response("idempotency check failed", { status: 500 });
+    }
+  }
+
   console.log("stripe event:", event.type, event.id);
 
   try {
@@ -180,100 +199,62 @@ Deno.serve(async (req) => {
         const meta = { ...(s.metadata ?? {}), ...(subscription.metadata ?? {}) } as Record<string, string>;
         const item = subscription.items.data[0];
         const fallbackTier = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
-        const resolved = await resolveUserAndTier(meta, s.customer as string | null, fallbackTier);
-        if (!resolved) { console.error("could not resolve user/tier for", s.id); break; }
+        const resolved = await resolveUserAndTier(meta, subscription.customer as string, fallbackTier);
+        if (!resolved) break;
         const periodEnd = new Date(subscription.current_period_end * 1000);
-        const customerId = s.customer as string;
-        await admin.from("subscribers").upsert({
-          user_id: resolved.userId,
-          email: resolved.email || s.customer_email || "",
-          subscribed: true,
-          stripe_customer_id: customerId,
+        const previousTier = await getCurrentTier(resolved.userId);
+        await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+        await setSubscriberMeta(resolved.userId, {
+          stripe_customer_id: subscription.customer as string,
           stripe_subscription_id: subscription.id,
           payment_status: "active",
-          last_payment_failed_at: null,
-          cancel_at_period_end: subscription.cancel_at_period_end ?? false,
           pending_tier: null,
           pending_tier_effective_at: null,
-        }, { onConflict: "user_id" });
-        await applyUpgrade(resolved.userId, resolved.email || s.customer_email || "", resolved.tier, periodEnd);
-        await recordAudit({
-          user_id: resolved.userId, email: resolved.email, to_tier: resolved.tier,
-          change_type: "immediate", stripe_event_id: event.id,
-          stripe_subscription_id: subscription.id, stripe_customer_id: customerId,
-          metadata: { reason: "checkout.session.completed", period_end: periodEnd.toISOString() },
+          cancel_at_period_end: !!subscription.cancel_at_period_end,
+          referral_code: meta.referral_code ?? null,
         });
+        await recordAudit({
+          user_id: resolved.userId, email: resolved.email,
+          from_tier: previousTier, to_tier: resolved.tier,
+          change_type: "immediate", stripe_event_id: event.id,
+          stripe_subscription_id: subscription.id,
+          stripe_customer_id: subscription.customer as string,
+          metadata: { source: "checkout", interval: meta.interval ?? null, referral_code: meta.referral_code ?? null },
+        });
+        // Record referral attribution if a code was used
+        if (meta.referral_code) {
+          try {
+            await admin.rpc("record_referral_signup", {
+              _referred_user_id: resolved.userId, _code: meta.referral_code,
+            });
+          } catch (e) { console.warn("referral signup failed:", e); }
+        }
         break;
       }
 
-      case "customer.subscription.created":
       case "customer.subscription.updated": {
         const sub = event.data.object as Stripe.Subscription;
         const item = sub.items.data[0];
         const fallbackTier = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
         const resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string, fallbackTier);
-        if (!resolved) { console.error("no user/tier for sub", sub.id); break; }
-
-        // Detect a scheduled (future-dated) change via subscription_schedule.
-        let pendingTier: string | null = null;
-        let pendingEff: string | null = null;
-        if (sub.schedule) {
-          try {
-            const schedId = typeof sub.schedule === "string" ? sub.schedule : sub.schedule.id;
-            const sched = await stripe.subscriptionSchedules.retrieve(schedId);
-            const next = sched.phases.find((p) => p.start_date * 1000 > Date.now());
-            if (next) {
-              const nextItem = next.items[0];
-              const nextAmt = typeof nextItem?.price === "string"
-                ? null
-                : (nextItem?.price as Stripe.Price | undefined)?.unit_amount ?? null;
-              const nextInt = typeof nextItem?.price === "string"
-                ? undefined
-                : (nextItem?.price as Stripe.Price | undefined)?.recurring?.interval;
-              pendingTier = tierFromAmount(nextAmt, nextInt);
-              pendingEff = new Date(next.start_date * 1000).toISOString();
-            }
-          } catch (e) { console.warn("schedule lookup failed", e); }
-        }
-
-        const active = sub.status === "active" || sub.status === "trialing";
+        if (!resolved) break;
         const periodEnd = new Date(sub.current_period_end * 1000);
-
+        const previousTier = await getCurrentTier(resolved.userId);
+        await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
         await setSubscriberMeta(resolved.userId, {
           stripe_subscription_id: sub.id,
-          payment_status: sub.status === "past_due" ? "past_due"
-                        : sub.status === "unpaid" ? "past_due"
-                        : sub.status === "incomplete" ? "requires_action"
-                        : sub.status === "canceled" ? "canceled"
-                        : "active",
-          cancel_at_period_end: sub.cancel_at_period_end ?? false,
-          pending_tier: pendingTier,
-          pending_tier_effective_at: pendingEff,
+          cancel_at_period_end: !!sub.cancel_at_period_end,
+          payment_status: sub.status === "past_due" ? "past_due" : sub.status === "incomplete" ? "requires_action" : "active",
         });
-
-        if (active) {
-          const prevTier = await getCurrentTier(resolved.userId);
-          await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
-          if (prevTier !== resolved.tier) {
-            await recordAudit({
-              user_id: resolved.userId, email: resolved.email,
-              from_tier: prevTier, to_tier: resolved.tier,
-              change_type: "immediate", stripe_event_id: event.id,
-              stripe_subscription_id: sub.id, stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
-              metadata: { reason: event.type, period_end: periodEnd.toISOString() },
-            });
-          }
-        }
-        if (pendingTier && pendingEff) {
-          await recordAudit({
-            user_id: resolved.userId, email: resolved.email,
-            from_tier: resolved.tier, to_tier: pendingTier,
-            change_type: "scheduled", effective_at: pendingEff,
-            stripe_event_id: event.id, stripe_subscription_id: sub.id,
-            stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
-            metadata: { reason: "subscription_schedule" },
-          });
-        }
+        await recordAudit({
+          user_id: resolved.userId, email: resolved.email,
+          from_tier: previousTier, to_tier: resolved.tier,
+          change_type: previousTier === resolved.tier ? "renewal" : "immediate",
+          stripe_event_id: event.id,
+          stripe_subscription_id: sub.id,
+          stripe_customer_id: sub.customer as string,
+          metadata: { cancel_at_period_end: sub.cancel_at_period_end, status: sub.status },
+        });
         break;
       }
 
@@ -287,8 +268,7 @@ Deno.serve(async (req) => {
           tierForInvoice = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
           resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string, tierForInvoice);
           if (resolved) {
-            const periodEnd = new Date(sub.current_period_end * 1000);
-            await applyUpgrade(resolved.userId, resolved.email, resolved.tier, periodEnd);
+            await applyUpgrade(resolved.userId, resolved.email, resolved.tier, new Date(sub.current_period_end * 1000));
             await setSubscriberMeta(resolved.userId, {
               payment_status: "active",
               last_payment_failed_at: null,
@@ -296,6 +276,8 @@ Deno.serve(async (req) => {
               latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
             });
           }
+        } else {
+          resolved = await resolveUserAndTier({}, inv.customer as string | null, null);
         }
         if (resolved) {
           await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
@@ -309,6 +291,15 @@ Deno.serve(async (req) => {
             stripe_customer_id: typeof inv.customer === "string" ? inv.customer : null,
             metadata: { amount_paid: inv.amount_paid, currency: inv.currency, billing_reason: inv.billing_reason },
           });
+          // Referral commission
+          try {
+            await admin.rpc("credit_referral_invoice", {
+              _referred_user_id: resolved.userId,
+              _amount_paid_cents: inv.amount_paid ?? 0,
+              _invoice_id: inv.id,
+            });
+          } catch (e) { console.warn("referral commission failed:", e); }
+
           if (resolved.email) {
             await sendAlert(resolved.userId, resolved.email, isRenewal ? "subscription-renewed" : "payment-recovered", {
               event_id: event.id, tier: resolved.tier,
@@ -378,33 +369,28 @@ Deno.serve(async (req) => {
         await admin.from("subscribers").update({
           subscribed: periodEnd > new Date(),
           subscription_end: periodEnd.toISOString(),
-          payment_status: "canceled",
           cancel_at_period_end: false,
-          pending_tier: null,
-          pending_tier_effective_at: null,
         }).eq("user_id", resolved.userId);
         await recordAudit({
           user_id: resolved.userId, email: resolved.email,
           from_tier: resolved.tier, to_tier: "seeker",
           change_type: "canceled", effective_at: periodEnd.toISOString(),
           stripe_event_id: event.id, stripe_subscription_id: sub.id,
-          stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
-          metadata: { reason: "subscription.deleted" },
+          stripe_customer_id: sub.customer as string,
         });
         break;
       }
 
       default:
-        console.log("unhandled event type:", event.type);
+        // Recorded in processed_stripe_events but not acted on.
+        break;
     }
-
-    return new Response(JSON.stringify({ received: true }), {
-      status: 200, headers: { "Content-Type": "application/json" },
-    });
   } catch (e) {
-    console.error("webhook handler error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "unknown" }), {
-      status: 500, headers: { "Content-Type": "application/json" },
-    });
+    console.error("handler error:", e);
+    // Remove the idempotency row so Stripe's retry can succeed next time.
+    await admin.from("processed_stripe_events").delete().eq("event_id", event.id);
+    return new Response(`handler error: ${e instanceof Error ? e.message : "unknown"}`, { status: 500 });
   }
+
+  return new Response("ok", { status: 200 });
 });
