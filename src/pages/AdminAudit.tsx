@@ -112,11 +112,12 @@ export default function AdminAudit() {
                   <th className="text-left p-3">Effective</th>
                   <th className="text-left p-3">Source</th>
                   <th className="text-left p-3">Stripe Event</th>
+                  <th className="text-left p-3">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <tr><td colSpan={7} className="p-6 text-center text-zinc-500">No tier changes recorded yet.</td></tr>
+                  <tr><td colSpan={8} className="p-6 text-center text-zinc-500">No tier changes recorded yet.</td></tr>
                 )}
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t border-zinc-800 hover:bg-zinc-900/50">
