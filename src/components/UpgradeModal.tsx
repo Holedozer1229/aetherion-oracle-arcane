@@ -20,7 +20,6 @@ const PRICE_IDS: Record<Exclude<TierId, "seeker">, { month: string; year: string
 
 type StripeMode = "test" | "live" | "unconfigured" | "unknown";
 
-type StripeMode = "test" | "live" | "unconfigured" | "unknown";
 
 interface Props {
   current: TierId;
