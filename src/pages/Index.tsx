@@ -6,7 +6,7 @@ import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Papercli
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/unicornos-logo.jpg";
-import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress } from "@/lib/tiers";
+import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress, clearTierCache } from "@/lib/tiers";
 import { TierBadge } from "@/components/TierBadge";
 import { ResponseCounter } from "@/components/ResponseCounter";
 import { UpgradeModal } from "@/components/UpgradeModal";
@@ -144,15 +144,47 @@ const Index = () => {
   const monthlyLimit = serverLimit ?? TIERS[tier].monthlyLimit;
   const limitReached = usage >= monthlyLimit;
 
-  // Auth gate: redirect to /auth if not signed in
+  // Auth gate: redirect to /auth if not signed in.
+  // Also clear cached tier/usage whenever the active user changes or signs out,
+  // so a second user on a shared browser doesn't inherit the previous user's
+  // tier + monthly usage from localStorage (which can make them look out-of-quota).
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
+    const lastUserKey = "aetherion_last_user_id";
+    const resetTierState = () => {
+      clearTierCache();
+      setTier("seeker");
+      setUsage(0);
+      setServerLimit(null);
+      setDailyUsage(0);
+      setDailyLimit(15);
+      setQuotaRemaining(15);
+      setSubscribed(false);
+      setIsAdmin(false);
+      setWalletAddress(null);
+      setWalletDraft("");
+    };
+    const { data: sub } = supabase.auth.onAuthStateChange((evt, s) => {
       setSession(s);
+      const prev = (() => { try { return localStorage.getItem(lastUserKey); } catch { return null; } })();
+      const next = s?.user.id ?? null;
+      if (evt === "SIGNED_OUT" || (next && prev && next !== prev)) {
+        resetTierState();
+      }
+      try {
+        if (next) localStorage.setItem(lastUserKey, next);
+        else localStorage.removeItem(lastUserKey);
+      } catch { /* */ }
       if (!s) navigate("/auth", { replace: true });
     });
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
       setAuthReady(true);
+      const prev = (() => { try { return localStorage.getItem(lastUserKey); } catch { return null; } })();
+      const next = s?.user.id ?? null;
+      if (next && prev && next !== prev) resetTierState();
+      try {
+        if (next) localStorage.setItem(lastUserKey, next);
+      } catch { /* */ }
       if (!s) navigate("/auth", { replace: true });
     });
     return () => sub.subscription.unsubscribe();
