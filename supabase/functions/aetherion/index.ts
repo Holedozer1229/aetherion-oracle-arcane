@@ -28,6 +28,8 @@ const ALLOWED_MODELS = new Set([
 ]);
 const DEFAULT_MODEL = Deno.env.get("AI_MODEL") ?? "google/gemini-3-flash-preview";
 const DAILY_LIMIT = 15;
+const EMBED_MODEL = "openai/text-embedding-3-small";
+const EMBED_DIMENSIONS = 768;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -288,7 +290,7 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
         const embResp = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
           method: "POST",
           headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "google/text-embedding-004", input: query }),
+          body: JSON.stringify({ model: EMBED_MODEL, input: query, dimensions: EMBED_DIMENSIONS }),
         });
         if (embResp.ok) {
           const ej = await embResp.json();
@@ -400,7 +402,7 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
                 const er = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
                   method: "POST",
                   headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-                  body: JSON.stringify({ model: "google/text-embedding-004", input: q }),
+                  body: JSON.stringify({ model: EMBED_MODEL, input: q, dimensions: EMBED_DIMENSIONS }),
                 });
                 const ej = await er.json();
                 const vec = ej?.data?.[0]?.embedding;
