@@ -405,8 +405,8 @@ const Index = () => {
       if (!text) { toast.error("What should I remember?"); return; }
       setInput("");
       try {
-        const { data, error } = await supabase.functions.invoke("memory?action=write", {
-          method: "POST", body: { content: text, source: "manual" },
+        const { data, error } = await supabase.functions.invoke("memory", {
+          method: "POST", body: { action: "write", content: text, source: "manual" },
         });
         if (error || (data as { error?: string })?.error) throw new Error((data as { error?: string })?.error ?? error?.message);
         toast.success("Held in memory.");
