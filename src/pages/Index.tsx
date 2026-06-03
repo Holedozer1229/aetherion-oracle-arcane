@@ -413,12 +413,9 @@ const Index = () => {
       return;
     }
 
-    // Frontend tier-based monthly cap (cannot be bypassed by tampering with localStorage —
-    // we re-read here to enforce a hard cap).
-    if (usage >= TIERS[tier].monthlyLimit) {
-      setUpgradeOpen(true);
-      return;
-    }
+    // Monthly cap is enforced server-side in `consume_query_quota` and surfaced
+    // via the `MONTHLY_LIMIT_EXCEEDED` response code — no client-side check.
+
     if (!subscribed && quotaRemaining !== null && quotaRemaining <= 0) {
       const reset = new Date();
       reset.setUTCHours(24, 0, 0, 0);
