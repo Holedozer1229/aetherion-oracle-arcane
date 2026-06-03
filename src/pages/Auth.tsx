@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import AuroraBackground from "@/components/AuroraBackground";
+import MatrixRain from "@/components/MatrixRain";
 import logo from "@/assets/unicornos-logo.jpg";
 
 // Live ticker of Words of Power — what people will screenshot.
