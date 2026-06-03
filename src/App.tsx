@@ -15,6 +15,8 @@ import AdminBrc20 from "./pages/AdminBrc20.tsx";
 import TokenAetx from "./pages/TokenAetx.tsx";
 import Wallet from "./pages/Wallet.tsx";
 import { Terms, Privacy, Refund } from "./pages/Legal.tsx";
+import CheckoutReturn from "./pages/CheckoutReturn.tsx";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 const queryClient = new QueryClient();
 
