@@ -37,7 +37,7 @@ const Auth = () => {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("A signal awaits in your inbox. Confirm to enter the construct.");
+        toast.success("A signal awaits in your inbox. Confirm to enter the Aether.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
