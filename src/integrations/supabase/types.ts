@@ -346,6 +346,92 @@ export type Database = {
         }
         Relationships: []
       }
+      promo_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          created_by: string
+          duration_days: number
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+          note: string | null
+          tier: string
+          updated_at: string
+          uses_count: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          created_by: string
+          duration_days?: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          note?: string | null
+          tier: string
+          updated_at?: string
+          uses_count?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          created_by?: string
+          duration_days?: number
+          expires_at?: string | null
+          id?: string
+          max_uses?: number | null
+          note?: string | null
+          tier?: string
+          updated_at?: string
+          uses_count?: number
+        }
+        Relationships: []
+      }
+      promo_redemptions: {
+        Row: {
+          code: string
+          duration_days: number
+          id: string
+          period_end: string
+          promo_code_id: string
+          redeemed_at: string
+          tier_granted: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          duration_days: number
+          id?: string
+          period_end: string
+          promo_code_id: string
+          redeemed_at?: string
+          tier_granted: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          duration_days?: number
+          id?: string
+          period_end?: string
+          promo_code_id?: string
+          redeemed_at?: string
+          tier_granted?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promo_redemptions_promo_code_id_fkey"
+            columns: ["promo_code_id"]
+            isOneToOne: false
+            referencedRelation: "promo_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       query_usage: {
         Row: {
           created_at: string
@@ -774,6 +860,44 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_create_promo_codes: {
+        Args: {
+          _count: number
+          _duration_days?: number
+          _expires_at?: string
+          _max_uses?: number
+          _note?: string
+          _prefix?: string
+          _tier: string
+        }
+        Returns: {
+          code: string
+          id: string
+        }[]
+      }
+      admin_set_promo_active: {
+        Args: { _active: boolean; _id: string }
+        Returns: {
+          active: boolean
+          code: string
+          created_at: string
+          created_by: string
+          duration_days: number
+          expires_at: string | null
+          id: string
+          max_uses: number | null
+          note: string | null
+          tier: string
+          updated_at: string
+          uses_count: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "promo_codes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       apply_tier_payment: {
         Args: {
           _email: string
@@ -871,6 +995,7 @@ export type Database = {
         Args: { _code: string; _referred_user_id: string }
         Returns: boolean
       }
+      redeem_promo_code: { Args: { _code: string }; Returns: Json }
       spend_credits: {
         Args: {
           _amount: number
