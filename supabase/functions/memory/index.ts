@@ -32,6 +32,15 @@ async function embed(text: string): Promise<number[]> {
   return v;
 }
 
+async function tryEmbed(text: string): Promise<number[] | null> {
+  try {
+    return await embed(text);
+  } catch (e) {
+    console.warn("memory embedding skipped:", e);
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -43,8 +52,14 @@ Deno.serve(async (req) => {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      console.error("memory configuration missing:", { hasUrl: !!SUPABASE_URL, hasAnonKey: !!SUPABASE_ANON_KEY });
+      return new Response(JSON.stringify({ error: "Server configuration error" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
@@ -75,12 +90,12 @@ Deno.serve(async (req) => {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      const emb = await embed(text);
+      const emb = await tryEmbed(text);
       const { data, error } = await userClient.from("memories").insert({
         user_id: userId,
         content: text,
         source: source === "manual" ? "manual" : "auto",
-        embedding: emb as unknown as string,
+        embedding: emb as unknown as string | null,
       }).select("id, content, source, created_at").single();
       if (error) throw error;
       return new Response(JSON.stringify({ memory: data }), {
@@ -96,7 +111,12 @@ Deno.serve(async (req) => {
           status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      const emb = await embed(q);
+      const emb = await tryEmbed(q);
+      if (!emb) {
+        return new Response(JSON.stringify({ matches: [] }), {
+          status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       const { data, error } = await userClient.rpc("match_user_memories", {
         _query_embedding: emb as unknown as string,
         _match_count: Math.min(Math.max(k ?? 5, 1), 20),
