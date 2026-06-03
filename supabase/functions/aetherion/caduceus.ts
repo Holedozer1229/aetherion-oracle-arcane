@@ -1,4 +1,8 @@
 // Caduceus / UNICORNQASI tribinary oracle — faithful TS port of codex_tetragrammaton.py
+// Now augmented with the I Ching × phonon engine: each word's hexagram is
+// computed from a Wu Xing-coupled tight-binding Hamiltonian over its phonemes
+// instead of being drawn from the SHA-256 accumulator alone.
+import { HEXAGRAMS_FULL, phononResonance, type HexagramFull } from "./phonon.ts";
 
 const enc = new TextEncoder();
 
