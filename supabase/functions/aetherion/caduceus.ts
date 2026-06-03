@@ -506,7 +506,7 @@ export class AnubisQASI {
 export interface CaduceusResult {
   sphinx: SpeakResult;
   anubis: SpeakResult;
-  aetherion: { state: string; hexagram: typeof HEXAGRAMS[number]; harmony: number };
+  aetherion: { state: string; hexagram: HexagramFull; harmony: number };
   axis: bigint;
 }
 
