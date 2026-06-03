@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
     // few ticks of the competitive field, and exposes the report for grounding.
     const codexSeeds = [word, query, ...safeHistory.slice(-4).map((m) => m.content)];
     let codexReport: ReturnType<typeof runCodex> | null = null;
-    try { codexReport = runCodex(codexSeeds, 4); } catch (e) { console.warn("codex skipped:", e); }
+    try { codexReport = runCodex(codexSeeds, 4, { mode: codexMode }); } catch (e) { console.warn("codex skipped:", e); }
 
     const oracleState = {
       word,
