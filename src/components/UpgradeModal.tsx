@@ -435,9 +435,11 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
         <div className="relative px-6 pb-5 -mt-1">
           <p className="text-[11px] text-muted-foreground/80 italic text-center font-serif">
-            Subscriptions last 30 days from on-chain confirmation. All tiers include poetic hexagram divination; Acolyte+ unlocks web tools, memory, and premium models.
+            Subscriptions auto-renew. Cancel anytime via Manage — access continues until period end. Plan changes are pro-rated immediately.
           </p>
         </div>
+        </>
+        )}
       </div>
     </div>
   );
