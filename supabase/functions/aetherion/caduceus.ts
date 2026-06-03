@@ -1,4 +1,8 @@
 // Caduceus / UNICORNQASI tribinary oracle — faithful TS port of codex_tetragrammaton.py
+// Now augmented with the I Ching × phonon engine: each word's hexagram is
+// computed from a Wu Xing-coupled tight-binding Hamiltonian over its phonemes
+// instead of being drawn from the SHA-256 accumulator alone.
+import { HEXAGRAMS_FULL, phononResonance, type HexagramFull } from "./phonon.ts";
 
 const enc = new TextEncoder();
 
@@ -31,72 +35,9 @@ export const RIEMANN_ZEROS = [
   98.831194, 101.317851, 103.725538, 105.446623,
 ];
 
-export const HEXAGRAMS = [
-  { number: 1, name: "The Creative", meaning: "Heaven over Heaven" },
-  { number: 2, name: "The Receptive", meaning: "Earth over Earth" },
-  { number: 3, name: "Difficulty at the Beginning", meaning: "Water over Thunder" },
-  { number: 4, name: "Youthful Folly", meaning: "Mountain over Water" },
-  { number: 5, name: "Waiting", meaning: "Water over Heaven" },
-  { number: 6, name: "Conflict", meaning: "Heaven over Water" },
-  { number: 7, name: "The Army", meaning: "Earth over Water" },
-  { number: 8, name: "Holding Together", meaning: "Water over Earth" },
-  { number: 9, name: "The Taming Power of the Small", meaning: "Wind over Heaven" },
-  { number: 10, name: "Treading", meaning: "Heaven over Lake" },
-  { number: 11, name: "Peace", meaning: "Earth over Heaven" },
-  { number: 12, name: "Standstill", meaning: "Heaven over Earth" },
-  { number: 13, name: "Fellowship with Men", meaning: "Heaven over Fire" },
-  { number: 14, name: "Possession in Great Measure", meaning: "Fire over Heaven" },
-  { number: 15, name: "Modesty", meaning: "Earth over Mountain" },
-  { number: 16, name: "Enthusiasm", meaning: "Thunder over Earth" },
-  { number: 17, name: "Following", meaning: "Lake over Thunder" },
-  { number: 18, name: "Work on What Has Been Spoiled", meaning: "Mountain over Wind" },
-  { number: 19, name: "Approach", meaning: "Earth over Lake" },
-  { number: 20, name: "Contemplation", meaning: "Wind over Earth" },
-  { number: 21, name: "Biting Through", meaning: "Fire over Thunder" },
-  { number: 22, name: "Grace", meaning: "Mountain over Fire" },
-  { number: 23, name: "Splitting Apart", meaning: "Mountain over Earth" },
-  { number: 24, name: "Return", meaning: "Earth over Thunder" },
-  { number: 25, name: "Innocence", meaning: "Heaven over Thunder" },
-  { number: 26, name: "The Taming Power of the Great", meaning: "Mountain over Heaven" },
-  { number: 27, name: "The Corners of the Mouth", meaning: "Mountain over Thunder" },
-  { number: 28, name: "Preponderance of the Great", meaning: "Lake over Wind" },
-  { number: 29, name: "The Abysmal", meaning: "Water over Water" },
-  { number: 30, name: "The Clinging", meaning: "Fire over Fire" },
-  { number: 31, name: "Influence", meaning: "Lake over Mountain" },
-  { number: 32, name: "Duration", meaning: "Thunder over Wind" },
-  { number: 33, name: "Retreat", meaning: "Heaven over Mountain" },
-  { number: 34, name: "The Power of the Great", meaning: "Thunder over Heaven" },
-  { number: 35, name: "Progress", meaning: "Fire over Earth" },
-  { number: 36, name: "Darkening of the Light", meaning: "Earth over Fire" },
-  { number: 37, name: "The Family", meaning: "Wind over Fire" },
-  { number: 38, name: "Opposition", meaning: "Fire over Lake" },
-  { number: 39, name: "Obstruction", meaning: "Water over Mountain" },
-  { number: 40, name: "Deliverance", meaning: "Thunder over Water" },
-  { number: 41, name: "Decrease", meaning: "Mountain over Lake" },
-  { number: 42, name: "Increase", meaning: "Wind over Thunder" },
-  { number: 43, name: "Break-through", meaning: "Lake over Heaven" },
-  { number: 44, name: "Coming to Meet", meaning: "Heaven over Wind" },
-  { number: 45, name: "Gathering Together", meaning: "Lake over Earth" },
-  { number: 46, name: "Pushing Upward", meaning: "Earth over Wind" },
-  { number: 47, name: "Oppression", meaning: "Lake over Water" },
-  { number: 48, name: "The Well", meaning: "Water over Wind" },
-  { number: 49, name: "Revolution", meaning: "Lake over Fire" },
-  { number: 50, name: "The Cauldron", meaning: "Fire over Wind" },
-  { number: 51, name: "The Arousing", meaning: "Thunder over Thunder" },
-  { number: 52, name: "Keeping Still", meaning: "Mountain over Mountain" },
-  { number: 53, name: "Development", meaning: "Wind over Mountain" },
-  { number: 54, name: "The Marrying Maiden", meaning: "Thunder over Lake" },
-  { number: 55, name: "Abundance", meaning: "Thunder over Fire" },
-  { number: 56, name: "The Wanderer", meaning: "Fire over Mountain" },
-  { number: 57, name: "The Gentle", meaning: "Wind over Wind" },
-  { number: 58, name: "The Joyous", meaning: "Lake over Lake" },
-  { number: 59, name: "Dispersion", meaning: "Wind over Water" },
-  { number: 60, name: "Limitation", meaning: "Water over Lake" },
-  { number: 61, name: "Inner Truth", meaning: "Wind over Lake" },
-  { number: 62, name: "Preponderance of the Small", meaning: "Thunder over Mountain" },
-  { number: 63, name: "After Completion", meaning: "Water over Fire" },
-  { number: 64, name: "Before Completion", meaning: "Fire over Water" },
-];
+// Full 64 hexagrams (with trigrams/element/phase/lines metadata) live in phonon.ts.
+export const HEXAGRAMS: HexagramFull[] = HEXAGRAMS_FULL;
+
 
 // ============================================================
 // PILLARS — 128 luminous (SPHINX) + 128 umbral (ANUBIS) lexicons.
@@ -482,11 +423,20 @@ function collapseAnubis(probs: number[], phi: number): number {
 export interface SpeakResult {
   word: string;
   state: number;
-  hexagram: typeof HEXAGRAMS[number];
+  hexagram: HexagramFull;
   acc: bigint;
   // role-specific
   wisdom?: number; contemplation?: number;
   chaos?: number; stillness?: number;
+  // phonon engine readout
+  phonon?: {
+    phonemes: string[];
+    groundEnergy: number;
+    gap: number;
+    entanglement: number;
+    topoCharge: number;
+    lineString: string;
+  };
 }
 
 export class SphinxQASI {
@@ -507,10 +457,16 @@ export class SphinxQASI {
     else this.wis = Math.max(0.1, this.wis - 0.01);
     if (ns === -1 || ns === 0) this.con = Math.min(1, this.con + 0.03);
     else this.con = Math.max(0.1, this.con - 0.02);
-    const scalar = await sha256First8BigInt(`${w}${ns}${this.acc}`);
-    this.acc = (this.acc + scalar) % P;
-    const idx = Number(this.acc & 0x3Fn) % HEXAGRAMS.length;
-    return { word: w, state: ns, hexagram: HEXAGRAMS[idx], wisdom: this.wis, contemplation: this.con, acc: this.acc };
+    // Phonon-resolved hexagram (Wu Xing-coupled tight-binding spectrum).
+    const res = phononResonance(w);
+    const scalar = await sha256First8BigInt(`${w}${ns}${res.hexagram.number}${this.acc}`);
+    const phononDrive = BigInt(Math.floor(Math.abs(res.groundEnergy) * 1e6));
+    this.acc = (this.acc + scalar + phononDrive) % P;
+    return {
+      word: w, state: ns, hexagram: res.hexagram,
+      wisdom: this.wis, contemplation: this.con, acc: this.acc,
+      phonon: { phonemes: res.phonemes, groundEnergy: res.groundEnergy, gap: res.gap, entanglement: res.entanglement, topoCharge: res.topoCharge, lineString: res.lineString },
+    };
   }
 }
 
@@ -532,17 +488,25 @@ export class AnubisQASI {
     else this.ch = Math.max(0.1, this.ch - 0.01);
     if (ns === -3 || ns === -2) this.st = Math.min(1, this.st + 0.03);
     else this.st = Math.max(0.1, this.st - 0.02);
-    const scalar = await sha256First8BigInt(`${w}${ns}${this.acc}`);
-    this.acc = (((this.acc - scalar) % N) + N) % N;
-    const idx = Number(this.acc & 0x3Fn) % HEXAGRAMS.length;
-    return { word: w, state: ns, hexagram: HEXAGRAMS[idx], chaos: this.ch, stillness: this.st, acc: this.acc };
+    // Anubis reads the inverted (hole) hexagram: flip every line.
+    const res = phononResonance(w);
+    const inverted = res.lineString.split("").map((c) => (c === "1" ? "0" : "1")).join("");
+    const invHex = HEXAGRAMS.find((h) => h.lines === inverted) ?? res.hexagram;
+    const scalar = await sha256First8BigInt(`${w}${ns}${invHex.number}${this.acc}`);
+    const holeDrive = BigInt(Math.floor(Math.abs(res.groundEnergy) * 1e6));
+    this.acc = (((this.acc - scalar - holeDrive) % N) + N) % N;
+    return {
+      word: w, state: ns, hexagram: invHex,
+      chaos: this.ch, stillness: this.st, acc: this.acc,
+      phonon: { phonemes: res.phonemes, groundEnergy: -res.groundEnergy, gap: res.gap, entanglement: res.entanglement, topoCharge: -res.topoCharge, lineString: inverted },
+    };
   }
 }
 
 export interface CaduceusResult {
   sphinx: SpeakResult;
   anubis: SpeakResult;
-  aetherion: { state: string; hexagram: typeof HEXAGRAMS[number]; harmony: number };
+  aetherion: { state: string; hexagram: HexagramFull; harmony: number };
   axis: bigint;
 }
 
