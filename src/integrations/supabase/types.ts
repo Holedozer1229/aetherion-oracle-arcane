@@ -516,6 +516,45 @@ export type Database = {
         }
         Relationships: []
       }
+      rpc_failure_log: {
+        Row: {
+          created_at: string
+          error_code: string | null
+          error_message: string | null
+          failure_kind: string
+          fallback_tier: string
+          function_name: string
+          id: string
+          metadata: Json
+          rpc_name: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error_code?: string | null
+          error_message?: string | null
+          failure_kind: string
+          fallback_tier?: string
+          function_name: string
+          id?: string
+          metadata?: Json
+          rpc_name: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error_code?: string | null
+          error_message?: string | null
+          failure_kind?: string
+          fallback_tier?: string
+          function_name?: string
+          id?: string
+          metadata?: Json
+          rpc_name?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       stripe_invoices: {
         Row: {
           amount_due: number
@@ -996,6 +1035,17 @@ export type Database = {
         Returns: boolean
       }
       redeem_promo_code: { Args: { _code: string }; Returns: Json }
+      rpc_failure_stats: {
+        Args: { _window_minutes?: number }
+        Returns: {
+          failure_kind: string
+          failures: number
+          function_name: string
+          last_at: string
+          rpc_name: string
+          unique_users: number
+        }[]
+      }
       spend_credits: {
         Args: {
           _amount: number
