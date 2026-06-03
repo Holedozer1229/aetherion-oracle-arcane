@@ -130,7 +130,11 @@ export const AgentTerminal = () => {
           initial={ssh}
           onSave={(cfg) => {
             setSsh(cfg);
-            try { localStorage.setItem(LS_HOST, JSON.stringify(cfg)); } catch { /* */ }
+            try {
+              // Never persist password / privateKey — only the connection target.
+              const { password: _pw, privateKey: _pk, ...safe } = cfg;
+              localStorage.setItem(LS_HOST, JSON.stringify(safe));
+            } catch { /* */ }
             setShowSsh(false);
             append({ kind: "info", text: `vm set: ${cfg.username}@${cfg.host}:${cfg.port}` });
           }}
