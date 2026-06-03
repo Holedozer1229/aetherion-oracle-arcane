@@ -3,6 +3,7 @@
 //   GET  ?action=usage  → { monthly_usage, monthly_limit, daily_usage, daily_limit, daily_remaining, period, subscribed }
 //   POST ?action=wallet body: { wallet_address }  → { wallet_address }
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { logRpcFailure } from "../_shared/rpc-failure-log.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

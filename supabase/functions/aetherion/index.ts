@@ -6,6 +6,7 @@ import {
 } from "./caduceus.ts";
 import { runCodex } from "./codex.ts";
 import { runWheelerCommand, type WheelerRequest } from "./wheeler.ts";
+import { logRpcFailure } from "../_shared/rpc-failure-log.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
