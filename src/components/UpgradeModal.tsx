@@ -58,7 +58,10 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
   const [txHash, setTxHash] = useState("");
 
   const [interval, setInterval] = useState<"month" | "year">("month");
-  const [stripeMode, setStripeMode] = useState<StripeMode>("unknown");
+  const [stripeMode] = useState<StripeMode>(() => {
+    if (!isPaymentsConfigured()) return "unconfigured";
+    try { return getStripeEnvironment() === "sandbox" ? "test" : "live"; } catch { return "unknown"; }
+  });
   const [referralCode, setReferralCode] = useState<string>(() => {
     try {
       const url = new URL(window.location.href);
@@ -68,81 +71,59 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
     } catch { return ""; }
   });
 
-  // One-shot probe: detect whether the backend is wired with sk_test_ / sk_live_.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const r = await fetch(MODE_URL, {
-          headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-        });
-        const j = await r.json();
-        if (!cancelled) setStripeMode((j?.mode as StripeMode) ?? "unknown");
-      } catch {
-        if (!cancelled) setStripeMode("unknown");
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  const { openCheckout, closeCheckout, checkoutElement, isOpen: checkoutOpen } = useStripeCheckout();
 
   const treasury = import.meta.env.VITE_TREASURY_ADDRESS as string | undefined;
   const price = selected ? PRICES[selected][chainId] : null;
 
   const payWithStripe = async () => {
     if (!selected) return;
+    if (!isPaymentsConfigured()) {
+      toast.error("Payments aren't configured yet. Complete go-live to accept cards.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const user = sess.session?.user;
+      if (!user) throw new Error("Sign in first.");
+      if (referralCode.trim()) {
+        try { localStorage.setItem("aetherion_ref", referralCode.trim().toUpperCase()); } catch { /* ignore */ }
+      }
+      openCheckout({
+        priceId: PRICE_IDS[selected][interval],
+        userId: user.id,
+        customerEmail: user.email ?? undefined,
+        returnUrl: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not start checkout.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openBillingPortal = async () => {
     setBusy(true);
     try {
       const { data: sess } = await supabase.auth.getSession();
       const token = sess.session?.access_token;
       if (!token) throw new Error("Sign in first.");
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        "Content-Type": "application/json",
-      };
-
-      // If the user already has a paid subscription, route through stripe-manage
-      // for an in-place change (immediate upgrade or scheduled downgrade).
-      // The backend returns { needs_checkout: true } when there's no active
-      // sub, in which case we fall through to Checkout.
-      if (current !== "seeker") {
-        const r0 = await fetch(MANAGE_URL, {
-          method: "POST", headers,
-          body: JSON.stringify({ action: "change_tier", tier: selected, interval }),
-        });
-        const j0 = await r0.json().catch(() => ({}));
-        if (r0.ok && !j0?.needs_checkout) {
-          if (j0.mode === "scheduled") {
-            const when = j0.effective_at ? new Date(j0.effective_at).toLocaleDateString() : "your next renewal";
-            toast.success(`Downgrade to ${TIERS[selected].name} scheduled for ${when}.`);
-          } else {
-            toast.success(`Upgraded to ${TIERS[selected].name} — prorated charge applied.`);
-          }
-          onUpgraded(selected);
-          onClose();
-          return;
-        }
-        // else: fall through to standard checkout
-      }
-
-      const r = await fetch(CHECKOUT_URL, {
-        method: "POST", headers,
-        body: JSON.stringify({
-          tier: selected,
-          interval,
-          referral_code: referralCode.trim() || undefined,
-          success_url: `${window.location.origin}${window.location.pathname}?upgrade=success&tier=${selected}`,
-          cancel_url:  `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
-        }),
+      const { data, error } = await supabase.functions.invoke("create-portal-session", {
+        body: {
+          returnUrl: `${window.location.origin}${window.location.pathname}`,
+          environment: getStripeEnvironment(),
+        },
       });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j?.url) throw new Error(j?.error ?? `HTTP ${r.status}`);
-      window.location.href = j.url as string;
+      if (error || !data?.url) throw new Error(error?.message || data?.error || "Failed to open portal");
+      window.open(data.url, "_blank", "noopener,noreferrer");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not start checkout.");
+      toast.error(e instanceof Error ? e.message : "Could not open billing portal.");
+    } finally {
       setBusy(false);
     }
   };
+
 
   const payWithWallet = async () => {
     if (!selected || !price) return;
