@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X, Check, Wallet, Loader2, CreditCard, Settings } from "lucide-react";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { supabase } from "@/integrations/supabase/client";
