@@ -182,7 +182,7 @@ const Auth = () => {
           <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-3 text-center sm:gap-6">
             <div>
               <div className="font-saga text-3xl text-[hsl(var(--neon-cyan))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.7)" }}>15</div>
-              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">FREE / DAY</div>
+              <div className="font-tech text-[10px] text-muted-foreground/70">FREE / DAY</div>
             </div>
             <div className="border-x border-[hsl(186_100%_70%/0.15)]">
               <div className="font-saga text-3xl text-[hsl(var(--neon-magenta))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-magenta) / 0.7)" }}>∞</div>
