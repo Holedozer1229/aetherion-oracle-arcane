@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "search" && req.method === "POST") {
-      const { query, k, min } = await req.json() as { query?: string; k?: number; min?: number };
+      const { query, k, min } = (prefetchedBody ?? await req.json()) as { query?: string; k?: number; min?: number };
       const q = (query ?? "").trim();
       if (!q) {
         return new Response(JSON.stringify({ matches: [] }), {
