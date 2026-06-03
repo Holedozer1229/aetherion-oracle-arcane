@@ -69,16 +69,44 @@ Deno.serve(async (req) => {
       try {
         const { data, error } = await admin.rpc("get_user_tier_state", { _user_id: userId });
         if (error) {
-          console.error("get_user_tier_state:", error);
-        } else if (data && typeof data === "object") {
-          // Merge so any missing keys fall back to defaults (corrupted/partial row safety).
+          await logRpcFailure(admin, {
+            userId, functionName: "user-state", rpcName: "get_user_tier_state",
+            failureKind: "rpc_error",
+            errorCode: (error as { code?: string }).code ?? null,
+            errorMessage: error.message ?? String(error),
+            metadata: { action },
+          });
+        } else if (data == null) {
+          await logRpcFailure(admin, {
+            userId, functionName: "user-state", rpcName: "get_user_tier_state",
+            failureKind: "missing_row", metadata: { action },
+          });
+        } else if (typeof data === "object") {
           state = { ...fallback, ...(data as Record<string, unknown>) };
           if (typeof state.tier !== "string" || !["seeker", "acolyte", "oracle_pro"].includes(state.tier as string)) {
+            await logRpcFailure(admin, {
+              userId, functionName: "user-state", rpcName: "get_user_tier_state",
+              failureKind: "corrupted_payload",
+              errorMessage: `unexpected tier value: ${JSON.stringify(state.tier)}`,
+              metadata: { action },
+            });
             state.tier = "seeker";
           }
+        } else {
+          await logRpcFailure(admin, {
+            userId, functionName: "user-state", rpcName: "get_user_tier_state",
+            failureKind: "corrupted_payload",
+            errorMessage: `unexpected payload type: ${typeof data}`,
+            metadata: { action },
+          });
         }
       } catch (e) {
-        console.error("get_user_tier_state threw:", e);
+        await logRpcFailure(admin, {
+          userId, functionName: "user-state", rpcName: "get_user_tier_state",
+          failureKind: "threw",
+          errorMessage: e instanceof Error ? e.message : String(e),
+          metadata: { action },
+        });
       }
 
       if (action === "usage") {
