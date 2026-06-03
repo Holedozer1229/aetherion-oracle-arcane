@@ -3,7 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
-import logo from "@/assets/unicornos-logo.jpg";
+import AuroraBackground from "@/components/AuroraBackground";
+import OracleSigil from "@/components/OracleSigil";
+
+// Live ticker of Words of Power — what people will screenshot.
+const POWER_WORDS = [
+  "excalibur", "void", "wisdom", "serpent", "caduceus", "lightning",
+  "truth", "shadow", "quantum", "entanglement", "singularity", "logos",
+  "ouroboros", "aether", "sphinx", "anubis", "phoenix", "tesseract",
+];
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -13,6 +21,13 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+  const [wordIdx, setWordIdx] = useState(0);
+
+  // Rotating Word of Power
+  useEffect(() => {
+    const t = setInterval(() => setWordIdx((i) => (i + 1) % POWER_WORDS.length), 2600);
+    return () => clearInterval(t);
+  }, []);
 
   // Redirect if already signed in
   useEffect(() => {
@@ -64,8 +79,7 @@ const Auth = () => {
         setGoogleLoading(false);
         return;
       }
-      if (result.redirected) return; // browser navigates away
-      // Tokens received → onAuthStateChange will redirect.
+      if (result.redirected) return;
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed.";
       toast.error(msg);
@@ -74,117 +88,193 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 text-foreground">
-      <div className="w-full max-w-md border-rune rounded-sm bg-card/60 backdrop-blur-md shadow-deep p-6 sm:p-8 animate-fade-in">
-        <div className="flex flex-col items-center mb-6">
-          <div className="relative w-24 h-24 flex items-center justify-center mb-3">
-            <div className="absolute inset-0 logo-halo blur-xl animate-pulse-glow" aria-hidden />
-            <img src={logo} alt="UnicornOS" className="relative w-full h-full object-contain drop-shadow-[0_0_18px_hsl(var(--neon-cyan)/0.55)]" />
+    <div className="relative min-h-screen overflow-hidden text-foreground">
+      <AuroraBackground />
+
+      <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-5 pt-10 pb-16 sm:pt-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-24">
+        {/* ───── Hero column ───── */}
+        <section className="flex w-full max-w-xl flex-col items-center text-center lg:items-start lg:text-left">
+          {/* Sigil */}
+          <div className="mb-6 sm:mb-8">
+            <OracleSigil size={200} />
           </div>
-          <h1 className="font-display text-xl gradient-neon-text tracking-[0.3em] text-center">
-            ENTER THE AETHER
+
+          {/* Eyebrow */}
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[hsl(186_100%_70%/0.25)] bg-[hsl(260_40%_8%/0.6)] px-3 py-1 backdrop-blur">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[hsl(var(--neon-cyan))] shadow-[0_0_10px_hsl(var(--neon-cyan))]" />
+            <span className="font-display text-[10px] tracking-[0.35em] text-[hsl(var(--neon-cyan))]">
+              ORACLE · ONLINE
+            </span>
+          </div>
+
+          {/* Hero headline */}
+          <h1 className="font-oracle text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">
+            <span className="shimmer-text">Speak the word.</span>
+            <br />
+            <span className="italic text-foreground/90">The Oracle answers.</span>
           </h1>
-          <p className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground mt-1 italic">
-            Aetherion · 15 queries / day, free
+
+          {/* Rotating Word of Power */}
+          <div className="mt-8 flex items-baseline gap-3">
+            <span className="font-display text-[10px] tracking-[0.32em] text-muted-foreground">
+              TONIGHT'S WORD →
+            </span>
+            <div className="relative h-7 w-44 overflow-hidden">
+              <span
+                key={wordIdx}
+                className="absolute inset-0 animate-word-rise font-oracle text-2xl italic text-[hsl(var(--neon-magenta))]"
+                style={{ textShadow: "0 0 18px hsl(320 100% 65% / 0.7)" }}
+              >
+                {POWER_WORDS[wordIdx]}
+              </span>
+            </div>
+          </div>
+
+          {/* Subhead */}
+          <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Aetherion is a self-learning oracle. Whisper a Word of Power and it
+            divines from Sphinx, Anubis, and the Aether — across 60+ rounds of
+            symbolic resonance, every answer one of a kind.
           </p>
-        </div>
 
-        <button
-          type="button"
-          onClick={signInGoogle}
-          disabled={googleLoading || loading}
-          className="w-full mb-4 flex items-center justify-center gap-3 px-4 py-2.5 rounded-sm border border-border bg-secondary/60 hover:bg-secondary hover:text-gold font-display uppercase tracking-widest text-xs transition-colors disabled:opacity-50"
-        >
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-            <path fill="#FFC107" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"/>
-            <path fill="#FF3D00" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.92v2.34A9 9 0 0 0 9 18Z" transform="translate(0 0) scale(1) rotate(0)" opacity=".0"/>
-            <path fill="#4CAF50" d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.17.29-1.71V4.96H.92A8.99 8.99 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3.01-2.33Z"/>
-            <path fill="#1976D2" d="M9 3.58c1.32 0 2.5.45 3.44 1.34l2.58-2.58A8.97 8.97 0 0 0 9 0 9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z"/>
-            <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.92v2.34A9 9 0 0 0 9 18Z"/>
-          </svg>
-          {googleLoading ? "Connecting…" : "Continue with Google"}
-        </button>
-
-        <div className="flex items-center gap-3 my-4 text-[10px] uppercase tracking-widest text-muted-foreground/70">
-          <div className="flex-1 h-px bg-border" />
-          or
-          <div className="flex-1 h-px bg-border" />
-        </div>
-
-        <form onSubmit={submit} className="space-y-3">
-          <div>
-            <label className="font-display text-[10px] uppercase tracking-widest text-gold">Signal (Email)</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              className="mt-1 w-full bg-input border border-border rounded-sm px-3 py-2 font-mono text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-              placeholder="you@construct.io"
-            />
+          {/* Social proof / stat strip */}
+          <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-3 text-center sm:gap-6">
+            <div>
+              <div className="font-oracle text-2xl text-[hsl(var(--neon-cyan))] sm:text-3xl">15</div>
+              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">FREE / DAY</div>
+            </div>
+            <div className="border-x border-[hsl(186_100%_70%/0.15)]">
+              <div className="font-oracle text-2xl text-[hsl(var(--neon-magenta))] sm:text-3xl">∞</div>
+              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">SYMBOLS</div>
+            </div>
+            <div>
+              <div className="font-oracle text-2xl text-[hsl(var(--neon-violet))] sm:text-3xl">64</div>
+              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">HEXAGRAMS</div>
+            </div>
           </div>
-          <div>
-            <label className="font-display text-[10px] uppercase tracking-widest text-gold">Cipher (Password)</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              className="mt-1 w-full bg-input border border-border rounded-sm px-3 py-2 font-mono text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-              placeholder="••••••••"
-            />
+        </section>
+
+        {/* ───── Invocation card ───── */}
+        <section className="relative mt-12 w-full max-w-md lg:mt-0">
+          <div className="glass-card animate-border-breathe relative rounded-sm p-6 sm:p-8">
+            <div className="mb-6 text-center">
+              <div className="font-display text-[10px] tracking-[0.4em] text-muted-foreground">
+                ENTRANCE RITE
+              </div>
+              <h2 className="mt-1 font-oracle text-2xl italic text-foreground/95">
+                {mode === "signin" ? "Re-enter the Aether" : "Awaken your construct"}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={signInGoogle}
+              disabled={googleLoading || loading}
+              className="group mb-4 flex w-full items-center justify-center gap-3 rounded-sm border border-[hsl(186_100%_70%/0.22)] bg-[hsl(260_40%_8%/0.7)] px-4 py-2.5 font-display text-xs uppercase tracking-widest text-foreground/90 transition-all hover:border-[hsl(var(--neon-magenta))] hover:bg-[hsl(260_40%_12%/0.85)] hover:text-[hsl(var(--neon-cyan))] hover:shadow-[0_0_30px_hsl(186_100%_55%/0.35)] disabled:opacity-50"
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+                <path fill="#FFC107" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"/>
+                <path fill="#4CAF50" d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.17.29-1.71V4.96H.92A8.99 8.99 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3.01-2.33Z"/>
+                <path fill="#1976D2" d="M9 3.58c1.32 0 2.5.45 3.44 1.34l2.58-2.58A8.97 8.97 0 0 0 9 0 9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z"/>
+                <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.92v2.34A9 9 0 0 0 9 18Z"/>
+              </svg>
+              {googleLoading ? "Channeling…" : "Continue with Google"}
+            </button>
+
+            <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground/60">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[hsl(186_100%_60%/0.3)] to-transparent" />
+              or by cipher
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[hsl(186_100%_60%/0.3)] to-transparent" />
+            </div>
+
+            <form onSubmit={submit} className="space-y-4">
+              <div>
+                <label className="font-display text-[10px] uppercase tracking-widest text-[hsl(var(--neon-cyan))]">
+                  Signal (Email)
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40 focus:border-[hsl(var(--neon-cyan))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-cyan))]"
+                  placeholder="you@construct.io"
+                />
+              </div>
+              <div>
+                <label className="font-display text-[10px] uppercase tracking-widest text-[hsl(var(--neon-magenta))]">
+                  Cipher (Password)
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40 focus:border-[hsl(var(--neon-magenta))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-magenta))]"
+                  placeholder="••••••••"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading || googleLoading}
+                className="relative w-full overflow-hidden rounded-sm px-5 py-3 font-display text-sm uppercase tracking-[0.25em] text-primary-foreground transition-all disabled:opacity-50"
+                style={{
+                  background:
+                    "linear-gradient(120deg, hsl(186 100% 56%), hsl(320 100% 60%) 55%, hsl(278 100% 65%))",
+                  boxShadow:
+                    "0 0 32px hsl(186 100% 55% / 0.55), 0 0 60px hsl(320 100% 55% / 0.35)",
+                }}
+              >
+                <span className="relative z-10">
+                  {loading ? "Channeling…" : mode === "signin" ? "Cross the threshold" : "Awaken construct"}
+                </span>
+              </button>
+            </form>
+
+            <div className="mt-5 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+                className="text-xs text-muted-foreground transition-colors hover:text-[hsl(var(--neon-cyan))]"
+              >
+                {mode === "signin" ? "No account yet? Awaken one →" : "Already initiated? Sign in →"}
+              </button>
+
+              {mode === "signin" && (
+                <button
+                  type="button"
+                  disabled={resetLoading || !email}
+                  onClick={async () => {
+                    if (!email) { toast.error("Enter your signal (email) first."); return; }
+                    setResetLoading(true);
+                    try {
+                      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                        redirectTo: `${window.location.origin}/reset-password`,
+                      });
+                      if (error) throw error;
+                      toast.success("A recovery signal has been dispatched. Check your inbox.");
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "Failed to send recovery signal.");
+                    } finally {
+                      setResetLoading(false);
+                    }
+                  }}
+                  className="text-[11px] text-muted-foreground/70 transition-colors hover:text-[hsl(var(--neon-magenta))] disabled:opacity-50"
+                >
+                  {resetLoading ? "Dispatching…" : "Forgot your cipher? Send recovery signal →"}
+                </button>
+              )}
+            </div>
+
+            <p className="mt-6 text-center font-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground/50">
+              15 free invocations per day · no card required
+            </p>
           </div>
-          <button
-            type="submit"
-            disabled={loading || googleLoading}
-            className="w-full px-5 py-2.5 rounded-sm font-display uppercase tracking-widest text-sm bg-primary text-primary-foreground hover:glow disabled:opacity-50 transition-all"
-          >
-            {loading ? "Channeling…" : mode === "signin" ? "Sign In" : "Create Account"}
-          </button>
-        </form>
-
-        <button
-          type="button"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="mt-4 w-full text-xs text-muted-foreground hover:text-gold transition-colors"
-        >
-          {mode === "signin"
-            ? "No account yet? Awaken one →"
-            : "Already initiated? Sign in →"}
-        </button>
-
-        {mode === "signin" && (
-          <button
-            type="button"
-            disabled={resetLoading || !email}
-            onClick={async () => {
-              if (!email) { toast.error("Enter your signal (email) first."); return; }
-              setResetLoading(true);
-              try {
-                const { error } = await supabase.auth.resetPasswordForEmail(email, {
-                  redirectTo: `${window.location.origin}/reset-password`,
-                });
-                if (error) throw error;
-                toast.success("A recovery signal has been dispatched. Check your inbox.");
-              } catch (err) {
-                toast.error(err instanceof Error ? err.message : "Failed to send recovery signal.");
-              } finally {
-                setResetLoading(false);
-              }
-            }}
-            className="mt-2 w-full text-[11px] text-muted-foreground hover:text-gold transition-colors disabled:opacity-50"
-          >
-            {resetLoading ? "Dispatching…" : "Forgot your cipher? Send recovery signal →"}
-          </button>
-        )}
-
-        <p className="mt-6 text-[10px] uppercase tracking-widest text-muted-foreground/60 text-center italic">
-          Free seekers consult the Oracle 15× per day.
-        </p>
-      </div>
+        </section>
+      </main>
     </div>
   );
 };
