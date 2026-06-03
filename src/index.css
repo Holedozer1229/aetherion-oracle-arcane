@@ -5,61 +5,61 @@
 /* Aetherion — NEON CYPHERPUNK design system. All colors HSL. */
 @layer base {
   :root {
-    /* Deep obsidian backdrop with a violet undertone */
-    --background: 260 35% 4%;
-    --foreground: 180 25% 92%;
+    /* Pure obsidian — almost black with a violet whisper */
+    --background: 260 50% 2%;
+    --foreground: 180 30% 94%;
 
-    --card: 260 30% 7%;
-    --card-foreground: 180 25% 92%;
+    --card: 260 45% 4%;
+    --card-foreground: 180 30% 94%;
 
-    --popover: 260 30% 6%;
-    --popover-foreground: 180 25% 92%;
+    --popover: 260 45% 3%;
+    --popover-foreground: 180 30% 94%;
 
-    /* PRIMARY — electric cyan */
-    --primary: 186 100% 56%;
-    --primary-foreground: 260 40% 5%;
+    /* PRIMARY — hyper electric cyan */
+    --primary: 186 100% 58%;
+    --primary-foreground: 260 50% 2%;
 
-    /* SECONDARY — bruised violet panels */
-    --secondary: 268 30% 11%;
-    --secondary-foreground: 186 90% 78%;
+    /* SECONDARY — bruised void panels */
+    --secondary: 268 40% 7%;
+    --secondary-foreground: 186 95% 80%;
 
-    --muted: 260 25% 10%;
-    --muted-foreground: 200 18% 62%;
+    --muted: 260 40% 5%;
+    --muted-foreground: 200 22% 65%;
 
     /* ACCENT — hot magenta */
-    --accent: 320 100% 60%;
-    --accent-foreground: 260 40% 5%;
+    --accent: 320 100% 62%;
+    --accent-foreground: 260 50% 2%;
 
-    --destructive: 348 100% 58%;
+    --destructive: 348 100% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 186 90% 55% / 0.22;
-    --input: 260 30% 9%;
-    --ring: 186 100% 60%;
+    --border: 186 90% 55% / 0.28;
+    --input: 260 45% 5%;
+    --ring: 186 100% 62%;
 
-    /* Neon palette */
-    --serpent: 152 100% 55%;     /* matrix green */
-    --void: 268 50% 14%;
-    --gold: 50 100% 62%;          /* hot amber (kept for legacy classes) */
-    --crimson: 348 100% 60%;
-    --neon-cyan: 186 100% 56%;
-    --neon-magenta: 320 100% 60%;
-    --neon-violet: 278 100% 65%;
-    --neon-lime: 120 100% 55%;
+    /* Neon palette — pushed hotter */
+    --serpent: 152 100% 58%;
+    --void: 268 60% 8%;
+    --gold: 50 100% 64%;
+    --crimson: 348 100% 62%;
+    --neon-cyan: 186 100% 58%;
+    --neon-magenta: 320 100% 62%;
+    --neon-violet: 278 100% 68%;
+    --neon-lime: 120 100% 58%;
 
-    /* Layered cypherpunk backdrop: violet halo + magenta wash + cyan rim */
+    /* Deep obsidian backdrop — almost black, neon halos kept tight */
     --gradient-oracle:
-      radial-gradient(circle at 18% 0%, hsl(186 100% 50% / 0.18), transparent 55%),
-      radial-gradient(circle at 82% 12%, hsl(320 100% 55% / 0.18), transparent 55%),
-      radial-gradient(circle at 50% 110%, hsl(278 100% 50% / 0.22), transparent 60%),
-      linear-gradient(180deg, hsl(260 40% 5%), hsl(260 45% 2.5%));
+      radial-gradient(circle at 15% 0%,   hsl(186 100% 50% / 0.14), transparent 50%),
+      radial-gradient(circle at 85% 8%,   hsl(320 100% 55% / 0.14), transparent 50%),
+      radial-gradient(circle at 50% 115%, hsl(278 100% 50% / 0.18), transparent 55%),
+      linear-gradient(180deg, hsl(260 55% 2%), hsl(260 60% 1%));
 
-    --gradient-neon: linear-gradient(135deg, hsl(186 100% 56%), hsl(320 100% 60%) 55%, hsl(278 100% 65%));
-    --gradient-gold: var(--gradient-neon); /* alias so old gradient-gold-text now reads neon */
+    --gradient-neon: linear-gradient(135deg, hsl(186 100% 60%), hsl(320 100% 62%) 55%, hsl(278 100% 68%));
+    --gradient-gold: var(--gradient-neon);
 
-    --shadow-glow: 0 0 22px hsl(186 100% 55% / 0.55), 0 0 60px hsl(320 100% 55% / 0.35);
-    --shadow-deep: 0 30px 80px -20px hsl(278 80% 4% / 0.95), 0 0 0 1px hsl(186 90% 55% / 0.08);
-    --shadow-magenta: 0 0 18px hsl(320 100% 60% / 0.55), 0 0 50px hsl(320 100% 60% / 0.3);
+    --shadow-glow: 0 0 28px hsl(186 100% 58% / 0.7), 0 0 70px hsl(320 100% 60% / 0.45);
+    --shadow-deep: 0 30px 90px -20px hsl(260 90% 0% / 1), 0 0 0 1px hsl(186 90% 55% / 0.12);
+    --shadow-magenta: 0 0 24px hsl(320 100% 62% / 0.7), 0 0 60px hsl(320 100% 62% / 0.4);
 
     --radius: 0.125rem;
 
@@ -333,16 +333,16 @@
   .glass-card {
     background: linear-gradient(
       155deg,
-      hsl(260 40% 10% / 0.55) 0%,
-      hsl(278 40% 7%  / 0.45) 100%
+      hsl(260 60% 3% / 0.82) 0%,
+      hsl(278 50% 2% / 0.78) 100%
     );
-    backdrop-filter: blur(22px) saturate(1.4);
-    -webkit-backdrop-filter: blur(22px) saturate(1.4);
-    border: 1px solid hsl(186 90% 70% / 0.18);
+    backdrop-filter: blur(26px) saturate(1.5);
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    border: 1px solid hsl(186 90% 70% / 0.22);
     box-shadow:
-      0 30px 90px -20px hsl(278 80% 2% / 0.9),
-      inset 0 1px 0 hsl(0 0% 100% / 0.06),
-      0 0 0 1px hsl(320 100% 60% / 0.05);
+      0 36px 100px -24px hsl(260 90% 0% / 0.95),
+      inset 0 1px 0 hsl(0 0% 100% / 0.04),
+      0 0 0 1px hsl(320 100% 60% / 0.08);
   }
 
   /* Sigil ring rotations */
