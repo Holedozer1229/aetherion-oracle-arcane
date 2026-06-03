@@ -11,6 +11,8 @@ import Mining from "./pages/Mining.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import Debug from "./pages/Debug.tsx";
 import AdminAudit from "./pages/AdminAudit.tsx";
+import AdminBrc20 from "./pages/AdminBrc20.tsx";
+import TokenAetx from "./pages/TokenAetx.tsx";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +30,8 @@ const App = () => (
           <Route path="/mining" element={<Mining />} />
           <Route path="/debug" element={<Debug />} />
           <Route path="/admin/audit" element={<AdminAudit />} />
+          <Route path="/admin/brc20" element={<AdminBrc20 />} />
+          <Route path="/token/aetx" element={<TokenAetx />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
