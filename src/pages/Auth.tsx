@@ -185,24 +185,24 @@ const Auth = () => {
               <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">FREE / DAY</div>
             </div>
             <div className="border-x border-[hsl(186_100%_70%/0.15)]">
-              <div className="font-oracle text-2xl text-[hsl(var(--neon-magenta))] sm:text-3xl">∞</div>
-              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">SYMBOLS</div>
+              <div className="font-saga text-3xl text-[hsl(var(--neon-magenta))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-magenta) / 0.7)" }}>∞</div>
+              <div className="font-tech text-[10px] text-muted-foreground/70">SYMBOLS</div>
             </div>
             <div>
-              <div className="font-oracle text-2xl text-[hsl(var(--neon-violet))] sm:text-3xl">64</div>
-              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">HEXAGRAMS</div>
+              <div className="font-saga text-3xl text-[hsl(var(--neon-violet))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-violet) / 0.7)" }}>64</div>
+              <div className="font-tech text-[10px] text-muted-foreground/70">HEXAGRAMS</div>
             </div>
           </div>
         </section>
 
         {/* ───── Invocation card ───── */}
         <section className="relative mt-12 w-full max-w-md lg:mt-0">
-          <div className="glass-card animate-border-breathe relative rounded-sm p-6 sm:p-8">
+          <div className="glass-card animate-border-breathe scanlines relative rounded-sm p-6 sm:p-8">
             <div className="mb-6 text-center">
-              <div className="font-display text-[10px] tracking-[0.4em] text-muted-foreground">
-                ENTRANCE RITE
+              <div className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
+                &gt; ENTRANCE_RITE.exe
               </div>
-              <h2 className="mt-1 font-oracle text-2xl italic text-foreground/95">
+              <h2 className="mt-2 font-saga text-xl text-foreground/95 sm:text-2xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.55)" }}>
                 {mode === "signin" ? "Re-enter the Aether" : "Awaken your construct"}
               </h2>
             </div>
