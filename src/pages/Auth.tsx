@@ -30,13 +30,25 @@ const Auth = () => {
     return () => clearInterval(t);
   }, []);
 
-  // Redirect if already signed in
+  // Redirect if already signed in + record referral attribution
   useEffect(() => {
+    const recordRef = async () => {
+      try {
+        const url = new URL(window.location.href);
+        const fromUrl = url.searchParams.get("ref");
+        if (fromUrl) localStorage.setItem("aetherion_ref", fromUrl.toUpperCase());
+        const code = (localStorage.getItem("aetherion_ref") ?? "").toUpperCase();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user && code) {
+          await supabase.rpc("record_referral_signup", { _referred_user_id: user.id, _code: code });
+        }
+      } catch { /* ignore */ }
+    };
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) navigate("/", { replace: true });
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
-      if (session) navigate("/", { replace: true });
+      if (session) { recordRef(); navigate("/", { replace: true }); }
     });
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
