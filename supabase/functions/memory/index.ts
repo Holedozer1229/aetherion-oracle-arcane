@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     action = action ?? "list";
 
     if (action === "write" && req.method === "POST") {
-      const { content, source } = await req.json() as { content?: string; source?: string };
+      const { content, source } = (prefetchedBody ?? await req.json()) as { content?: string; source?: string };
       const text = (content ?? "").trim();
       if (!text || text.length > 4000) {
         return new Response(JSON.stringify({ error: "content required (1-4000 chars)" }), {
