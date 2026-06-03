@@ -56,10 +56,18 @@ Deno.serve(async (req) => {
     const userId = u.user.id;
 
     const url = new URL(req.url);
-    const action = url.searchParams.get("action") ?? "list";
+    let action = url.searchParams.get("action");
+    let prefetchedBody: Record<string, unknown> | null = null;
+    if (!action && (req.method === "POST" || req.method === "PUT" || req.method === "PATCH")) {
+      try { prefetchedBody = await req.json(); } catch { prefetchedBody = null; }
+      if (prefetchedBody && typeof prefetchedBody.action === "string") {
+        action = prefetchedBody.action;
+      }
+    }
+    action = action ?? "list";
 
     if (action === "write" && req.method === "POST") {
-      const { content, source } = await req.json() as { content?: string; source?: string };
+      const { content, source } = (prefetchedBody ?? await req.json()) as { content?: string; source?: string };
       const text = (content ?? "").trim();
       if (!text || text.length > 4000) {
         return new Response(JSON.stringify({ error: "content required (1-4000 chars)" }), {
@@ -80,7 +88,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "search" && req.method === "POST") {
-      const { query, k, min } = await req.json() as { query?: string; k?: number; min?: number };
+      const { query, k, min } = (prefetchedBody ?? await req.json()) as { query?: string; k?: number; min?: number };
       const q = (query ?? "").trim();
       if (!q) {
         return new Response(JSON.stringify({ matches: [] }), {
