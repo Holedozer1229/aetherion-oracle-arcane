@@ -120,19 +120,40 @@ Deno.serve(async (req) => {
       reason?: string; monthly_used?: number; monthly_limit?: number; tier?: string;
     };
     let quota: QuotaResult = { allowed: true, subscribed: false, tier: "seeker" };
+    let quotaDegraded = false;
     try {
       const { data: quotaData, error: quotaErr } = await admin.rpc("consume_query_quota", {
         _user_id: user.id,
         _daily_limit: DAILY_LIMIT,
       });
       if (quotaErr) {
-        console.error("quota rpc error (degrading to seeker allow):", quotaErr);
+        quotaDegraded = true;
+        await logRpcFailure(admin, {
+          userId: user.id, functionName: "aetherion", rpcName: "consume_query_quota",
+          failureKind: "rpc_error",
+          errorCode: (quotaErr as { code?: string }).code ?? null,
+          errorMessage: quotaErr.message ?? String(quotaErr),
+          metadata: { details: (quotaErr as { details?: string }).details ?? null },
+        });
       } else if (quotaData && typeof quotaData === "object") {
         quota = { ...quota, ...(quotaData as QuotaResult) };
+      } else {
+        quotaDegraded = true;
+        await logRpcFailure(admin, {
+          userId: user.id, functionName: "aetherion", rpcName: "consume_query_quota",
+          failureKind: quotaData == null ? "missing_row" : "corrupted_payload",
+          errorMessage: `unexpected payload: ${typeof quotaData}`,
+        });
       }
     } catch (e) {
-      console.error("quota rpc threw (degrading to seeker allow):", e);
+      quotaDegraded = true;
+      await logRpcFailure(admin, {
+        userId: user.id, functionName: "aetherion", rpcName: "consume_query_quota",
+        failureKind: "threw",
+        errorMessage: e instanceof Error ? e.message : String(e),
+      });
     }
+    void quotaDegraded;
     if (!quota.allowed) {
       const isMonthly = quota.reason === "MONTHLY_LIMIT_EXCEEDED";
       const now = new Date();
