@@ -42,7 +42,12 @@ export const AgentTerminal = () => {
   useEffect(() => {
     try {
       const cached = localStorage.getItem(LS_HOST);
-      if (cached) setSsh(JSON.parse(cached));
+      if (cached) {
+        // Only host/port/username are persisted; password & privateKey are
+        // re-entered every session so credentials never sit in localStorage.
+        const safe = JSON.parse(cached) as Pick<SshCfg, "host" | "port" | "username">;
+        setSsh({ host: safe.host, port: safe.port, username: safe.username });
+      }
     } catch { /* */ }
   }, []);
 
@@ -125,7 +130,11 @@ export const AgentTerminal = () => {
           initial={ssh}
           onSave={(cfg) => {
             setSsh(cfg);
-            try { localStorage.setItem(LS_HOST, JSON.stringify(cfg)); } catch { /* */ }
+            try {
+              // Never persist password / privateKey — only the connection target.
+              const { password: _pw, privateKey: _pk, ...safe } = cfg;
+              localStorage.setItem(LS_HOST, JSON.stringify(safe));
+            } catch { /* */ }
             setShowSsh(false);
             append({ kind: "info", text: `vm set: ${cfg.username}@${cfg.host}:${cfg.port}` });
           }}

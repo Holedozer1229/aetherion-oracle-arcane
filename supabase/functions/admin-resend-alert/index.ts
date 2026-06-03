@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
     const { error: sendErr } = await admin.functions.invoke("send-transactional-email", {
       body: { templateName: template, recipientEmail: recipient, idempotencyKey, templateData },
     });
-    if (sendErr) return json({ error: `email send failed: ${sendErr.message}` }, 500);
+    if (sendErr) return json({ error: "Email send failed" }, 500);
 
     await admin.from("tier_change_audit").insert({
       user_id: auditRow.user_id,
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, template, recipient });
   } catch (e) {
     console.error("admin-resend-alert error:", e);
-    return json({ error: e instanceof Error ? e.message : "unknown" }, 500);
+    return json({ error: "An internal error occurred. Please try again." }, 500);
   }
 });
 

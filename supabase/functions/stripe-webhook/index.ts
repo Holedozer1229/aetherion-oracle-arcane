@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
     event = await stripe.webhooks.constructEventAsync(raw, sig, WEBHOOK_SECRET);
   } catch (e) {
     console.error("signature verify failed:", e);
-    return new Response(`Bad signature: ${e instanceof Error ? e.message : "unknown"}`, { status: 400 });
+    return new Response("Invalid webhook signature", { status: 400 });
   }
 
   // ── Idempotency / replay protection ───────────────────────────────────
@@ -389,7 +389,7 @@ Deno.serve(async (req) => {
     console.error("handler error:", e);
     // Remove the idempotency row so Stripe's retry can succeed next time.
     await admin.from("processed_stripe_events").delete().eq("event_id", event.id);
-    return new Response(`handler error: ${e instanceof Error ? e.message : "unknown"}`, { status: 500 });
+    return new Response("Webhook handler error", { status: 500 });
   }
 
   return new Response("ok", { status: 200 });

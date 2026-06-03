@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
       status: "verified",
       period_end: periodEnd,
     });
-    if (insErr) return json({ error: `Ledger error: ${insErr.message}` }, 500);
+    if (insErr) return json({ error: "Ledger error" }, 500);
 
     const { error: applyErr } = await admin.rpc("apply_tier_payment", {
       _user_id: user.id,
@@ -171,7 +171,7 @@ Deno.serve(async (req) => {
       _tier: tier,
       _period_end: periodEnd,
     });
-    if (applyErr) return json({ error: `Upgrade error: ${applyErr.message}` }, 500);
+    if (applyErr) return json({ error: "Subscription upgrade failed" }, 500);
 
     return json({
       ok: true, tier, chain: chain.name,
@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
     }, 200);
   } catch (e) {
     console.error("verify-payment error:", e);
-    return json({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
+    return json({ error: "An internal error occurred. Please try again." }, 500);
   }
 });
 

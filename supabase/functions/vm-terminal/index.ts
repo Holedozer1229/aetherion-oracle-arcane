@@ -88,6 +88,6 @@ Deno.serve(async (req) => {
       ok: r.code === 0, stdout: r.stdout, stderr: r.stderr, code: r.code, durationMs: duration,
     });
   } catch (e) {
-    return json({ ok: false, error: e instanceof Error ? e.message : "unknown" }, 500);
+    return json({ ok: false, error: "An internal error occurred. Please try again." }, 500);
   }
 });

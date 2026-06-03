@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
     return json({ url: session.url, id: session.id, mode: stripeMode }, 200);
   } catch (e) {
     console.error("stripe-checkout error:", e);
-    return json({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
+    return json({ error: "An internal error occurred. Please try again." }, 500);
   }
 });
 

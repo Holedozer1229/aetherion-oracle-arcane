@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
       const { data: spent, error: se } = await admin.rpc("spend_credits", {
         _user_id: userId, _amount: cost, _reason: "terminal_command", _command: cmd, _ref: null,
       });
-      if (se) return json({ error: `credits: ${se.message}` }, 500);
+      if (se) return json({ error: "Credit check failed" }, 500);
       const r = spent as { ok?: boolean; balance?: number; needed?: number; admin?: boolean };
       if (!r?.ok && !r?.admin) {
         return json({
@@ -281,14 +281,15 @@ Deno.serve(async (req) => {
 
     return json({ ok: true, command: cmd, cost_credits: cost, result });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "unknown";
+    const internalMsg = e instanceof Error ? e.message : "unknown";
+    console.error("[terminal-command] error:", internalMsg);
     if (userId && cmd) {
       await admin.from("terminal_audit").insert({
         user_id: userId, command: cmd, tier: userTier,
-        credit_cost: cost, status: "error", error: msg,
+        credit_cost: cost, status: "error", error: internalMsg,
         duration_ms: Date.now() - startedAt,
       }).then(() => {}, () => {});
     }
-    return json({ ok: false, command: cmd, error: msg }, 400);
+    return json({ ok: false, command: cmd, error: "Command failed. Please try again." }, 400);
   }
 });
