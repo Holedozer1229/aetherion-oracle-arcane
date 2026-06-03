@@ -15,6 +15,7 @@ import { BillingPanel } from "@/components/BillingPanel";
 import { AgentTerminal } from "@/components/AgentTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
+import CosmicAscension from "@/components/CosmicAscension";
 import type { PaymentStatus } from "@/lib/tiers";
 
 interface Msg { role: "user" | "assistant"; content: string }
