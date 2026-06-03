@@ -121,7 +121,7 @@ const Auth = () => {
 
           {/* Hero headline — letters burst from the logo */}
           <h1
-            className="font-display text-5xl leading-[0.95] tracking-[0.14em] sm:text-7xl lg:text-[5.5rem]"
+            className="font-display whitespace-nowrap text-[2.4rem] leading-[0.95] tracking-[0.1em] sm:text-6xl sm:tracking-[0.14em] lg:text-[5rem]"
             aria-label="AETHERION"
           >
             {"AETHERION".split("").map((ch, i) => {
