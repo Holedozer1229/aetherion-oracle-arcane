@@ -55,19 +55,35 @@ Deno.serve(async (req) => {
     }
     const user = userData.user;
 
-    // ── Body ───────────────────────────────────────────────────────────
-    const {
-      word = "excalibur", query = "", history = [], model,
-      useMemory = true, search: wantSearch = false, mode = "oracle",
-    } = await req.json() as {
+    // ── Body + input length caps (token-inflation guard) ──────────────
+    const MAX_WORD_LEN = 64;
+    const MAX_QUERY_LEN = 4000;
+    const MAX_HISTORY_ITEMS = 10;
+    const MAX_MSG_LEN = 2000;
+
+    const raw = await req.json() as {
       word?: string; query?: string; history?: Msg[]; model?: string;
       useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
     };
+    const rawWord = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
+    // Sanitize word for safe injection into the system prompt + Caduceus seed.
+    const word = rawWord.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, MAX_WORD_LEN) || "excalibur";
+    const query = (raw.query ?? "").slice(0, MAX_QUERY_LEN);
+    const history: Msg[] = Array.isArray(raw.history) ? raw.history : [];
+    const model = raw.model;
+    const useMemory = raw.useMemory !== false;
+    const wantSearch = raw.search === true;
+    const mode = raw.mode === "agent" ? "agent" : "oracle";
+
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const safeHistory = history
+      .slice(-MAX_HISTORY_ITEMS)
+      .filter((m) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
+      .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MSG_LEN) }));
 
     // ── Quota check & increment (atomic via SECURITY DEFINER fn) ───────
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
@@ -159,9 +175,11 @@ Deno.serve(async (req) => {
     // The Caduceus engine state is exposed verbatim; the model is instructed
     // to answer the user's query directly without persona styling.
     const toolLines: string[] = [];
-    if (allowSearch) toolLines.push("• Web search is ENABLED — you may cite up-to-date facts from the open web.");
-    if (allowAgent)  toolLines.push("• Agent mode is ENABLED — plan multi-step reasoning, use tools when helpful, and return a final concise answer.");
+    // NOTE: web search is intentionally NOT advertised to the model until a real tool is wired.
+    // Telling the LLM "search is enabled" without an actual tool causes hallucinated citations.
+    if (allowAgent) toolLines.push("• Agent mode: you have tools (memory_recall, oracle_consult, brc20_aetx_status). Call them when helpful and end with a concise final answer.");
     const toolBlock = toolLines.length ? `\n\nCAPABILITIES:\n${toolLines.join("\n")}` : "";
+    void wantSearch; // reserved for future real web-search tool
 
     const systemPrompt = `You are Aetherion, an AI assistant fed by the Caduceus engine. Answer the user's query directly, clearly, and helpfully. No persona, no roleplay, no theatrical voice — just straight, useful output.
 
@@ -197,27 +215,153 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
               _min_similarity: 0.55,
             });
             if (Array.isArray(matches) && matches.length > 0) {
-              memoryBlock = "\n\nRELEVANT USER CONTEXT (from prior sessions):\n" +
-                matches.map((m: { content: string }) => `• ${m.content}`).join("\n");
+              const snippets = matches.map((m: { content: string }) => `• ${m.content.slice(0, 500)}`);
+              memoryBlock = ("\n\nRELEVANT USER CONTEXT (from prior sessions):\n" + snippets.join("\n")).slice(0, 2500);
             }
           }
         }
       } catch (e) { console.warn("memory recall skipped:", e); }
     }
 
-    const messages = [
+    const messages: Array<{ role: string; content: string; tool_call_id?: string; tool_calls?: unknown }> = [
       { role: "system", content: systemPrompt + memoryBlock },
-      ...history.slice(-10),
+      ...safeHistory,
       { role: "user", content: query },
     ];
 
+    // ── Agent mode: bounded tool loop (non-streaming) ─────────────────
+    if (allowAgent) {
+      const tools = [
+        {
+          type: "function",
+          function: {
+            name: "memory_recall",
+            description: "Search the user's personal memory chain for context relevant to a query.",
+            parameters: {
+              type: "object",
+              properties: { query: { type: "string", description: "Concept or topic to recall" } },
+              required: ["query"],
+            },
+          },
+        },
+        {
+          type: "function",
+          function: {
+            name: "oracle_consult",
+            description: "Re-run the Caduceus engine on a different Word of Power for harmonic context.",
+            parameters: {
+              type: "object",
+              properties: { word: { type: "string", description: "Word of Power (max 64 chars)" } },
+              required: ["word"],
+            },
+          },
+        },
+        {
+          type: "function",
+          function: {
+            name: "brc20_aetx_status",
+            description: "Get the deploy status of the AETX BRC-20 token (Aetherion Excalibur on Bitcoin).",
+            parameters: { type: "object", properties: {} },
+          },
+        },
+      ];
+
+      const MAX_STEPS = 6;
+      let agentMessages = [...messages];
+      for (let step = 0; step < MAX_STEPS; step++) {
+        if (req.signal.aborted) return new Response(null, { status: 499 });
+        const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: chosenModel, messages: agentMessages, tools, tool_choice: "auto", max_tokens: 2048 }),
+          signal: req.signal,
+        });
+        if (!r.ok) {
+          const t = await r.text();
+          console.error("agent gateway:", r.status, t);
+          return new Response(JSON.stringify({ error: r.status === 402 ? "Agent credits exhausted." : "Agent loop failed." }), {
+            status: r.status === 402 ? 402 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const j = await r.json();
+        const choice = j?.choices?.[0]?.message;
+        if (!choice) break;
+        const toolCalls = choice.tool_calls as Array<{ id: string; function: { name: string; arguments: string } }> | undefined;
+
+        if (!toolCalls || toolCalls.length === 0) {
+          return new Response(JSON.stringify({
+            answer: choice.content ?? "",
+            oracleState,
+            mode: "agent",
+            steps: step + 1,
+          }), {
+            headers: {
+              ...corsHeaders, "Content-Type": "application/json",
+              "X-Oracle-State": encodeURIComponent(JSON.stringify(oracleState)),
+              "X-Quota-Remaining": String(quota.remaining),
+              "X-Tier": userTier,
+            },
+          });
+        }
+
+        agentMessages.push({ role: "assistant", content: choice.content ?? "", tool_calls: toolCalls });
+        for (const call of toolCalls) {
+          let result: unknown = { error: "unknown_tool" };
+          try {
+            const args = JSON.parse(call.function.arguments || "{}");
+            if (call.function.name === "memory_recall") {
+              const q = String(args.query ?? "").slice(0, 500);
+              try {
+                const er = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
+                  method: "POST",
+                  headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+                  body: JSON.stringify({ model: "google/text-embedding-004", input: q }),
+                });
+                const ej = await er.json();
+                const vec = ej?.data?.[0]?.embedding;
+                const { data: matches } = await userClient.rpc("match_user_memories", {
+                  _query_embedding: vec, _match_count: 5, _min_similarity: 0.5,
+                });
+                result = { matches: (matches ?? []).map((m: { content: string }) => m.content) };
+              } catch (e) { result = { error: String(e) }; }
+            } else if (call.function.name === "oracle_consult") {
+              const w = String(args.word ?? "").slice(0, 64) || "void";
+              const c = await createCaduceus(`AetherionAgentTool::${w}`);
+              const res = await c.speakBoth(w);
+              result = {
+                word: w,
+                sphinx: SPHINX_NAMES[res.sphinx.state],
+                anubis: ANUBIS_NAMES[res.anubis.state],
+                vitality: VITALITY[res.sphinx.state],
+                harmony: res.aetherion.harmony,
+                hexagram: HEXAGRAMS[res.sphinx.hexagram.number % HEXAGRAMS.length],
+              };
+            } else if (call.function.name === "brc20_aetx_status") {
+              const { data } = await admin.from("brc20_tokens")
+                .select("tick,status,inscription_id,reveal_tx,max,lim,created_at")
+                .eq("tick", "AETX").eq("network", "mainnet")
+                .order("created_at", { ascending: false }).limit(1).maybeSingle();
+              result = data ?? { status: "not_deployed" };
+            }
+          } catch (e) { result = { error: String(e) }; }
+          agentMessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result).slice(0, 4000) });
+        }
+      }
+
+      return new Response(JSON.stringify({ answer: "Agent reached step limit without converging.", oracleState, mode: "agent", steps: MAX_STEPS }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json", "X-Oracle-State": encodeURIComponent(JSON.stringify(oracleState)), "X-Tier": userTier },
+      });
+    }
+
+    // ── Oracle (chat) mode: streaming with client-disconnect propagation ──
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ model: chosenModel, messages, stream: true, max_tokens: allowAgent ? 2048 : 1024 }),
+      body: JSON.stringify({ model: chosenModel, messages, stream: true, max_tokens: 1024 }),
+      signal: req.signal, // abort the upstream fetch when the client disconnects
     });
 
     if (!aiResp.ok) {
@@ -251,7 +395,8 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
     });
   } catch (e) {
     console.error("aetherion error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    // Do not leak internal error details to the client.
+    return new Response(JSON.stringify({ error: "An unexpected error occurred. The void is silent." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

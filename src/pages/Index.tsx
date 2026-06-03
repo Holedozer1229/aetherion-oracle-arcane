@@ -13,6 +13,7 @@ import { UpgradeModal } from "@/components/UpgradeModal";
 import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
 import { BillingPanel } from "@/components/BillingPanel";
 import { AgentTerminal } from "@/components/AgentTerminal";
+import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import type { PaymentStatus } from "@/lib/tiers";
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -487,32 +488,40 @@ const Index = () => {
       if (subHdr === "1") { setSubscribed(true); setQuotaRemaining(-1); }
       else if (remainHdr !== null) setQuotaRemaining(Number(remainHdr));
 
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buf = "";
-      let done = false;
+      // Agent mode returns JSON, not SSE
+      const contentType = resp.headers.get("Content-Type") ?? "";
+      if (contentType.includes("application/json")) {
+        const j = await resp.json();
+        if (j?.answer) upsert(j.answer);
+        else if (j?.error) toast.error(j.error);
+      } else {
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        let done = false;
 
-      while (!done) {
-        const { done: d, value } = await reader.read();
-        if (d) break;
-        buf += decoder.decode(value, { stream: true });
+        while (!done) {
+          const { done: d, value } = await reader.read();
+          if (d) break;
+          buf += decoder.decode(value, { stream: true });
 
-        let nl: number;
-        while ((nl = buf.indexOf("\n")) !== -1) {
-          let line = buf.slice(0, nl);
-          buf = buf.slice(nl + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (!line || line.startsWith(":")) continue;
-          if (!line.startsWith("data: ")) continue;
-          const json = line.slice(6).trim();
-          if (json === "[DONE]") { done = true; break; }
-          try {
-            const p = JSON.parse(json);
-            const content = p.choices?.[0]?.delta?.content as string | undefined;
-            if (content) upsert(content);
-          } catch {
-            buf = line + "\n" + buf;
-            break;
+          let nl: number;
+          while ((nl = buf.indexOf("\n")) !== -1) {
+            let line = buf.slice(0, nl);
+            buf = buf.slice(nl + 1);
+            if (line.endsWith("\r")) line = line.slice(0, -1);
+            if (!line || line.startsWith(":")) continue;
+            if (!line.startsWith("data: ")) continue;
+            const json = line.slice(6).trim();
+            if (json === "[DONE]") { done = true; break; }
+            try {
+              const p = JSON.parse(json);
+              const content = p.choices?.[0]?.delta?.content as string | undefined;
+              if (content) upsert(content);
+            } catch {
+              buf = line + "\n" + buf;
+              break;
+            }
           }
         }
       }
@@ -800,8 +809,9 @@ const Index = () => {
             </div>
           )}
 
-          {tier === "oracle_pro" && agentMode && (
-            <div className="mt-3">
+          {tierAtLeast(tier, "oracle_pro") && agentMode && (
+            <div className="mt-3 space-y-3">
+              <AetherionWalletPanel />
               <AgentTerminal />
             </div>
           )}

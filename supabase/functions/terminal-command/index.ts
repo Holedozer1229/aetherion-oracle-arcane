@@ -91,12 +91,13 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization");
     if (!auth?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
     const userClient = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: auth } } });
-    const { data: cd } = await userClient.auth.getClaims(auth.replace("Bearer ", ""));
-    if (!cd?.claims) return json({ error: "Unauthorized" }, 401);
-    userId = cd.claims.sub;
+    // Validate JWT against Auth server (not just local decode)
+    const { data: ud, error: ue } = await userClient.auth.getUser();
+    if (ue || !ud?.user) return json({ error: "Unauthorized" }, 401);
+    userId = ud.user.id;
 
     const body = await req.json().catch(() => ({}));
-    cmd = String(body?.command ?? "").trim();
+    cmd = String(body?.command ?? "").trim().slice(0, 64);
     const args = (body?.args ?? {}) as Record<string, unknown>;
     const spec = COMMANDS[cmd];
     if (!spec) return json({ error: `unknown command: ${cmd}`, hint: "run 'help'" }, 400);
@@ -197,6 +198,7 @@ Deno.serve(async (req) => {
 
       case "eth.tx": {
         const hash = String(args.hash ?? "");
+        if (!/^0x[a-fA-F0-9]{64}$/.test(hash)) throw new Error("invalid tx hash");
         const chainId = Number(args.chainId ?? 1);
         result = await rpc(chainId, "eth_getTransactionByHash", [hash]);
         break;
@@ -206,6 +208,8 @@ Deno.serve(async (req) => {
         const chainId = Number(args.chainId ?? 1);
         const to = String(args.to ?? "");
         const data = String(args.data ?? "0x");
+        if (!/^0x[a-fA-F0-9]{40}$/.test(to)) throw new Error("invalid 'to' address");
+        if (!/^0x[a-fA-F0-9]{0,8192}$/.test(data)) throw new Error("invalid 'data' (must be 0x-prefixed hex, max 4KB)");
         result = await rpc(chainId, "eth_call", [{ to, data }, "latest"]);
         break;
       }
@@ -213,8 +217,10 @@ Deno.serve(async (req) => {
       case "contract.read": {
         const chainId = Number(args.chainId ?? 1);
         const address = String(args.address ?? "");
-        const method = String(args.method ?? ""); // 4-byte selector hex or full data
+        const method = String(args.method ?? "");
+        if (!/^0x[a-fA-F0-9]{40}$/.test(address)) throw new Error("invalid contract address");
         const data = method.startsWith("0x") ? method : "0x" + method;
+        if (!/^0x[a-fA-F0-9]{0,8192}$/.test(data)) throw new Error("invalid method calldata");
         result = await rpc(chainId, "eth_call", [{ to: address, data }, "latest"]);
         break;
       }
