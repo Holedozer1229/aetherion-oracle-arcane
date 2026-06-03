@@ -11,7 +11,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const EMBED_MODEL = "google/text-embedding-004";
+const EMBED_MODEL = "openai/text-embedding-3-small";
+const EMBED_DIMENSIONS = 768;
 
 async function embed(text: string): Promise<number[]> {
   const key = Deno.env.get("LOVABLE_API_KEY");
@@ -19,7 +20,7 @@ async function embed(text: string): Promise<number[]> {
   const r = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: EMBED_MODEL, input: text }),
+    body: JSON.stringify({ model: EMBED_MODEL, input: text, dimensions: EMBED_DIMENSIONS }),
   });
   if (!r.ok) {
     const t = await r.text();
