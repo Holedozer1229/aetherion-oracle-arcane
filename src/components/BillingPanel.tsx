@@ -1,13 +1,16 @@
 // BillingPanel — shown inside the Settings drawer. Tier-comparison strip,
 // credits balance, referral earnings, Stripe receipts and self-service controls.
-import { useEffect, useState } from "react";
-import { Loader2, ExternalLink, Receipt, Settings as SettingsIcon, Calendar, Coins, Users, Check } from "lucide-react";
+// Values are reconciled against the backend (user-state?action=billing-summary)
+// which cross-checks Supabase state against the live Stripe subscription.
+import { useEffect, useState, useCallback } from "react";
+import { Loader2, ExternalLink, Receipt, Settings as SettingsIcon, Calendar, Coins, Users, Check, RefreshCw, AlertTriangle, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { TierId } from "@/lib/tiers";
 import { TIERS } from "@/lib/tiers";
 import { toast } from "sonner";
 
 const MANAGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-manage`;
+const SUMMARY_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/user-state?action=billing-summary`;
 
 interface Invoice {
   id: string;
@@ -25,9 +28,24 @@ interface Invoice {
   created_at: string;
 }
 
-interface LedgerRow { delta: number; reason: string }
-interface Attribution { total_credited_cents: number; referred_user_id: string; last_invoice_at: string | null }
-interface RefCodeRow { code: string; share_pct: number }
+interface BillingSummary {
+  credits_balance: number;
+  referral_total_cents: number;
+  referral_count: number;
+  referral_credits_earned: number;
+  referral_code: string | null;
+  referral_share_pct: number;
+  stripe_check: {
+    available: boolean;
+    drift?: string[];
+    maps_to_user?: boolean;
+    stripe_status?: string;
+    stripe_interval?: string;
+    stripe_referral_code?: string | null;
+    error?: string;
+  };
+  reconciled_at: string;
+}
 
 interface Props {
   currentTier: TierId;
@@ -46,41 +64,37 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [credits, setCredits] = useState<number>(0);
-  const [referralCommissionCents, setReferralCommissionCents] = useState<number>(0);
-  const [referralCount, setReferralCount] = useState<number>(0);
-  const [referralCode, setReferralCode] = useState<string | null>(null);
-  const [referralShare, setReferralShare] = useState<number>(20);
+  const [summary, setSummary] = useState<BillingSummary | null>(null);
+  const [reconciling, setReconciling] = useState(false);
+
+  const reconcile = useCallback(async () => {
+    setReconciling(true);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token;
+      if (!token) return;
+      const r = await fetch(SUMMARY_URL, {
+        headers: { Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+      });
+      if (r.ok) setSummary(await r.json() as BillingSummary);
+    } catch (e) { console.warn("reconcile failed:", e); }
+    finally { setReconciling(false); }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [{ data: invs }, { data: ledger }, { data: attrs }, { data: code }] = await Promise.all([
+      const [{ data: invs }] = await Promise.all([
         supabase.from("stripe_invoices" as never).select("*").order("created_at", { ascending: false }).limit(10),
-        supabase.from("credits_ledger" as never).select("delta, reason"),
-        supabase.from("referral_attributions" as never).select("total_credited_cents, referred_user_id, last_invoice_at"),
-        supabase.from("referral_codes" as never).select("code, share_pct").maybeSingle(),
+        reconcile(),
       ]);
       if (cancelled) return;
       if (invs) setInvoices(invs as unknown as Invoice[]);
-      if (ledger) {
-        const rows = ledger as unknown as LedgerRow[];
-        setCredits(rows.reduce((s, r) => s + (r.delta ?? 0), 0));
-      }
-      if (attrs) {
-        const rows = attrs as unknown as Attribution[];
-        setReferralCount(rows.length);
-        setReferralCommissionCents(rows.reduce((s, r) => s + (r.total_credited_cents ?? 0), 0));
-      }
-      if (code) {
-        const c = code as unknown as RefCodeRow;
-        setReferralCode(c.code);
-        setReferralShare(Number(c.share_pct ?? 20));
-      }
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reconcile]);
+
 
   const callManage = async (body: Record<string, unknown>, key: string) => {
     setBusy(key);
