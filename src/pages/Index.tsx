@@ -816,6 +816,7 @@ const Index = () => {
             <div className="mt-3 space-y-3">
               <AetherionWalletPanel />
               <AgentTerminal />
+              <WheelerTerminal />
             </div>
           )}
 
