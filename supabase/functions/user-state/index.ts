@@ -43,12 +43,43 @@ Deno.serve(async (req) => {
     const action = (url.searchParams.get("action") ?? "tier").toLowerCase();
 
     if (req.method === "GET" && (action === "tier" || action === "usage")) {
-      const { data, error } = await admin.rpc("get_user_tier_state", { _user_id: userId });
-      if (error) {
-        console.error("get_user_tier_state:", error);
-        return json(500, { error: "Failed to load state." });
+      // Safe default — lowest tier, zero usage. Returned when the RPC errors
+      // or returns a missing/corrupted row so the client never sees a 500.
+      const period = new Date().toISOString().slice(0, 7); // YYYY-MM
+      const fallback: Record<string, unknown> = {
+        tier: "seeker",
+        subscribed: false,
+        is_admin: false,
+        monthly_usage: 0,
+        monthly_limit: 450,
+        daily_usage: 0,
+        daily_limit: 15,
+        daily_remaining: 15,
+        period,
+        wallet_address: null,
+        payment_status: "active",
+        latest_invoice_url: null,
+        pending_tier: null,
+        pending_tier_effective_at: null,
+        cancel_at_period_end: false,
+      };
+
+      let state: Record<string, unknown> = fallback;
+      try {
+        const { data, error } = await admin.rpc("get_user_tier_state", { _user_id: userId });
+        if (error) {
+          console.error("get_user_tier_state:", error);
+        } else if (data && typeof data === "object") {
+          // Merge so any missing keys fall back to defaults (corrupted/partial row safety).
+          state = { ...fallback, ...(data as Record<string, unknown>) };
+          if (typeof state.tier !== "string" || !["seeker", "acolyte", "oracle_pro"].includes(state.tier as string)) {
+            state.tier = "seeker";
+          }
+        }
+      } catch (e) {
+        console.error("get_user_tier_state threw:", e);
       }
-      const state = data as Record<string, unknown>;
+
       if (action === "usage") {
         return json(200, {
           monthly_usage: state.monthly_usage,
