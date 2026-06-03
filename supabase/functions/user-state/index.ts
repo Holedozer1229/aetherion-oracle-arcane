@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
             stripe_check = { available: false, error: `stripe ${r.status}` };
           }
         } catch (e) {
-          stripe_check = { available: false, error: e instanceof Error ? e.message : "stripe error" };
+          stripe_check = { available: false, error: "stripe unavailable" };
         }
       }
 
@@ -175,6 +175,6 @@ Deno.serve(async (req) => {
     return json(404, { error: `Unknown action '${action}' for ${req.method}.` });
   } catch (e) {
     console.error("user-state error:", e);
-    return json(500, { error: e instanceof Error ? e.message : "Unknown error" });
+    return json(500, { error: "An internal error occurred. Please try again." });
   }
 });

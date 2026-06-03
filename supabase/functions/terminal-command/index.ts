@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
       const { data: spent, error: se } = await admin.rpc("spend_credits", {
         _user_id: userId, _amount: cost, _reason: "terminal_command", _command: cmd, _ref: null,
       });
-      if (se) return json({ error: `credits: ${se.message}` }, 500);
+      if (se) return json({ error: "Credit check failed" }, 500);
       const r = spent as { ok?: boolean; balance?: number; needed?: number; admin?: boolean };
       if (!r?.ok && !r?.admin) {
         return json({
