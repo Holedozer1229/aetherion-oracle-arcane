@@ -55,6 +55,14 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [stripeMode, setStripeMode] = useState<StripeMode>("unknown");
+  const [referralCode, setReferralCode] = useState<string>(() => {
+    try {
+      const url = new URL(window.location.href);
+      const fromUrl = url.searchParams.get("ref");
+      if (fromUrl) { localStorage.setItem("aetherion_ref", fromUrl.toUpperCase()); return fromUrl.toUpperCase(); }
+      return (localStorage.getItem("aetherion_ref") ?? "").toUpperCase();
+    } catch { return ""; }
+  });
 
   // One-shot probe: detect whether the backend is wired with sk_test_ / sk_live_.
   useEffect(() => {
@@ -118,6 +126,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         body: JSON.stringify({
           tier: selected,
           interval,
+          referral_code: referralCode.trim() || undefined,
           success_url: `${window.location.origin}${window.location.pathname}?upgrade=success&tier=${selected}`,
           cancel_url:  `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
         }),
