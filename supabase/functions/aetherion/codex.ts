@@ -30,10 +30,38 @@ function dot(a: number[], b: number[]): number {
   return s;
 }
 
+// ── Deterministic PRNG (Mulberry32) — seeded per-run so identical inputs ──
+// produce identical Codex grounding and oracle output.
+export function seedFromString(s: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+export class RNG {
+  private state: number;
+  constructor(seed: number) { this.state = (seed >>> 0) || 1; }
+  next(): number {
+    let t = (this.state = (this.state + 0x6D2B79F5) >>> 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+}
+
+// Module-level RNG; replaced per-run by runCodex(). Defaults to a fixed seed
+// so any stray pre-run calls remain deterministic.
+let _rng: RNG = new RNG(0xC0DE51E5);
+export function setCodexRng(rng: RNG): void { _rng = rng; }
+function rand(): number { return _rng.next(); }
+
 function randn(): number {
-  // Box-Muller
-  const u = Math.random() || 1e-9;
-  const v = Math.random() || 1e-9;
+  // Box-Muller using the seeded RNG
+  const u = rand() || 1e-9;
+  const v = rand() || 1e-9;
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
@@ -110,7 +138,7 @@ export class Codex {
           emotionalVector: randVec(EMO_DIM),
           persistence: 1,
           resonance: 0.5,
-          entropy: Math.random(),
+          entropy: rand(),
           phase: "fluid",
         });
       } else {
