@@ -422,45 +422,65 @@ export interface CodexReport {
   ecosystem: ReturnType<CompetitiveField["report"]>;
 }
 
-export type CodexMode = "fixed" | "living" | "hybrid";
+export type CodexMode = "fixed" | "living" | "hybrid" | "self_learn";
+
+export interface PriorCodexState {
+  stateSeed: number;       // accumulated rolling seed
+  runCount: number;        // # of prior runs for this (user, word)
+  topSymbols: string[];    // prior dominant symbols (re-seeded into the field)
+}
 
 export interface CodexRunOptions {
   mode?: CodexMode;
-  /** Hybrid time-bucket in ms. Default: 1h (3_600_000). Same input within the
-   *  same bucket yields the same result; the field evolves across buckets. */
+  /** Hybrid time-bucket in ms. Default: 1h. */
   bucketMs?: number;
-  /** Optional explicit seed override. */
   seed?: number;
+  /** Prior persisted state — drives "self_learn" mode. */
+  prior?: PriorCodexState | null;
 }
 
-/** Twin-Beat: deterministic by inputs, alive across slow time buckets.
- *  - "fixed":  pure determinism from inputs only.
- *  - "living": fresh seed every call (time + jitter).
- *  - "hybrid" (default): seed = hash(inputs) ^ hash(timeBucket).
+/** Twin-Beat seed derivation.
+ *  - fixed:      hash(inputs)
+ *  - living:     hash(now + jitter)
+ *  - hybrid:     hash(inputs) ^ hash(hourBucket)
+ *  - self_learn: hash(inputs) ^ hash(hourBucket) ^ priorStateSeed
  */
 export function deriveCodexSeed(seedTexts: string[], opts: CodexRunOptions = {}): number {
   const mode: CodexMode = opts.mode ?? "hybrid";
   if (typeof opts.seed === "number") return opts.seed >>> 0;
   const inputSeed = seedFromString(seedTexts.filter(Boolean).join("\u241F"));
   if (mode === "fixed") return inputSeed;
-  if (mode === "living") {
-    return seedFromString(`${Date.now()}::${Math.random()}`);
-  }
+  if (mode === "living") return seedFromString(`${Date.now()}::${Math.random()}`);
   const bucket = Math.floor(Date.now() / (opts.bucketMs ?? 3_600_000));
   const timeSeed = seedFromString(`bucket::${bucket}`);
-  return (inputSeed ^ timeSeed) >>> 0;
+  let s = (inputSeed ^ timeSeed) >>> 0;
+  if (mode === "self_learn" && opts.prior) {
+    s = (s ^ (opts.prior.stateSeed >>> 0)) >>> 0;
+  }
+  return s;
+}
+
+export interface CodexRunResult extends CodexReport {
+  mode: CodexMode;
+  seed: number;
+  /** Next persisted state — write back to storage to enable self-learning. */
+  nextState: PriorCodexState;
 }
 
 export function runCodex(
   seedTexts: string[],
   ticks = 4,
   opts: CodexRunOptions = {},
-): CodexReport & { mode: CodexMode; seed: number } {
+): CodexRunResult {
   const mode: CodexMode = opts.mode ?? "hybrid";
   const seed = deriveCodexSeed(seedTexts, opts);
   setCodexRng(new RNG(seed));
 
   const codex = new Codex();
+  // Replay prior dominant symbols so the ecosystem inherits its own past.
+  if (mode === "self_learn" && opts.prior?.topSymbols?.length) {
+    for (const sym of opts.prior.topSymbols.slice(0, 8)) codex.perceive(sym);
+  }
   for (const t of seedTexts) if (t) codex.perceive(t);
   codex.evolve();
   const field = new CompetitiveField(codex);
@@ -468,5 +488,25 @@ export function runCodex(
   const activeTokens = Array.from(codex.symbolic.keys()).slice(0, 16);
   for (let i = 0; i < ticks; i++) field.tick(i, activeTokens);
   codex.evolve();
-  return { codex: codex.report(), ecosystem: field.report(), mode, seed };
+
+  const eco = field.report();
+  const top5: Array<[string, number]> = (eco.top_5 ?? []) as Array<[string, number]>;
+  const topSymbols = top5.map((p) => p[0]);
+  const priorRuns = opts.prior?.runCount ?? 0;
+  // Roll the state seed forward deterministically using current outcome.
+  const nextStateSeed = seedFromString(
+    `${seed}|${topSymbols.join(",")}|${eco.global_entropy?.toFixed(4) ?? "0"}|${priorRuns + 1}`,
+  );
+
+  return {
+    codex: codex.report(),
+    ecosystem: eco,
+    mode,
+    seed,
+    nextState: {
+      stateSeed: nextStateSeed,
+      runCount: priorRuns + 1,
+      topSymbols,
+    },
+  };
 }

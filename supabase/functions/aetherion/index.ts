@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     const raw = await req.json() as {
       word?: string; query?: string; history?: Msg[]; model?: string;
       useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
-      codexMode?: "fixed" | "living" | "hybrid";
+      codexMode?: "fixed" | "living" | "hybrid" | "self_learn";
     };
     const rawWord = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
     // Sanitize word for safe injection into the system prompt + Caduceus seed.
@@ -76,8 +76,9 @@ Deno.serve(async (req) => {
     const useMemory = raw.useMemory !== false;
     const wantSearch = raw.search === true;
     const mode = raw.mode === "agent" ? "agent" : "oracle";
-    const codexMode: "fixed" | "living" | "hybrid" =
-      raw.codexMode === "fixed" || raw.codexMode === "living" ? raw.codexMode : "hybrid";
+    const codexMode: "fixed" | "living" | "hybrid" | "self_learn" =
+      raw.codexMode === "fixed" || raw.codexMode === "living" || raw.codexMode === "self_learn"
+        ? raw.codexMode : "hybrid";
 
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
@@ -167,12 +168,51 @@ Deno.serve(async (req) => {
     const mixed = mixAxis(result.axis);
     const spongeHarmonic = Number(mixed & 0xFFFFn) / 0xFFFF;
 
-    // ── Codex symbolic ecosystem (per-request) ────────────────────────
-    // Seeds the Codex from the user query + word + recent history, runs a
-    // few ticks of the competitive field, and exposes the report for grounding.
+    // ── Codex symbolic ecosystem (self-learning per-request) ──────────
+    // Default mode: "self_learn" — deterministic per (inputs + hour bucket),
+    // XOR'd with a rolling state seed learned from this user's prior runs on
+    // this word. The Codex re-perceives its own past dominant symbols, so the
+    // ecosystem evolves coherently across sessions.
+    const effectiveMode = codexMode === "hybrid" ? "self_learn" : codexMode;
+    let prior: { stateSeed: number; runCount: number; topSymbols: string[] } | null = null;
+    if (effectiveMode === "self_learn") {
+      const { data: priorRow } = await admin
+        .from("codex_state")
+        .select("state_seed, run_count, top_symbols")
+        .eq("user_id", user.id).eq("word", word).maybeSingle();
+      if (priorRow) {
+        prior = {
+          stateSeed: Number(priorRow.state_seed) >>> 0,
+          runCount: priorRow.run_count ?? 0,
+          topSymbols: Array.isArray(priorRow.top_symbols) ? priorRow.top_symbols as string[] : [],
+        };
+      }
+    }
     const codexSeeds = [word, query, ...safeHistory.slice(-4).map((m) => m.content)];
     let codexReport: ReturnType<typeof runCodex> | null = null;
-    try { codexReport = runCodex(codexSeeds, 4, { mode: codexMode }); } catch (e) { console.warn("codex skipped:", e); }
+    try {
+      codexReport = runCodex(codexSeeds, 4, { mode: effectiveMode, prior });
+    } catch (e) { console.warn("codex skipped:", e); }
+
+    // Persist the next state (fire-and-forget; never block the response).
+    if (codexReport && effectiveMode === "self_learn") {
+      const ns = codexReport.nextState;
+      const eco = codexReport.ecosystem as { dominant_symbol?: string; global_entropy?: number };
+      const cx = codexReport.codex as { identity_stability?: number };
+      admin.from("codex_state").upsert({
+        user_id: user.id,
+        word,
+        state_seed: ns.stateSeed,
+        run_count: ns.runCount,
+        top_symbols: ns.topSymbols,
+        dominant_symbol: eco.dominant_symbol ?? null,
+        global_entropy: eco.global_entropy ?? null,
+        identity_stability: cx.identity_stability ?? null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id,word" }).then(({ error }) => {
+        if (error) console.warn("codex_state upsert failed:", error.message);
+      });
+    }
 
     const oracleState = {
       word,
