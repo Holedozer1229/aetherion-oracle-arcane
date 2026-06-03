@@ -316,6 +316,16 @@ const Auth = () => {
           </div>
         </section>
       </main>
+
+      <footer className="relative z-10 mx-auto mt-12 flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 pb-8 font-tech text-[10px] uppercase tracking-widest text-muted-foreground/60">
+        <span>© {new Date().getFullYear()} UnicornOS · Aetherion</span>
+        <span className="flex gap-4">
+          <a href="/terms" className="hover:text-[hsl(var(--neon-cyan))]">Terms</a>
+          <a href="/privacy" className="hover:text-[hsl(var(--neon-cyan))]">Privacy</a>
+          <a href="/refund" className="hover:text-[hsl(var(--neon-cyan))]">Refund</a>
+          <a href="mailto:support@aetherion.lovable.app" className="hover:text-[hsl(var(--neon-cyan))]">Contact</a>
+        </span>
+      </footer>
     </div>
   );
 };
