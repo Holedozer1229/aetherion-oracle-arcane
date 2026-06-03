@@ -142,7 +142,7 @@ Deno.test("subscribe → upgrade → cancel-at-period-end → deleted", async ()
 
   try {
     // 1. SUBSCRIBE
-    let res = await post(handler, subEvent({
+    let res = await post(subEvent({
       type: "customer.subscription.created",
       subId, customerId: customer.id,
       status: "active", priceLookup: "acolyte_monthly", periodEnd,
@@ -156,7 +156,7 @@ Deno.test("subscribe → upgrade → cancel-at-period-end → deleted", async ()
     assertEquals(row.cancel_at_period_end, false);
 
     // 2. UPGRADE acolyte → oracle_pro
-    res = await post(handler, subEvent({
+    res = await post(subEvent({
       type: "customer.subscription.updated",
       subId, customerId: customer.id,
       status: "active", priceLookup: "oracle_pro_monthly", periodEnd,
@@ -168,7 +168,7 @@ Deno.test("subscribe → upgrade → cancel-at-period-end → deleted", async ()
     assertEquals(row.subscribed, true);
 
     // 3. CANCEL (end-of-period — still subscribed until periodEnd)
-    res = await post(handler, subEvent({
+    res = await post(subEvent({
       type: "customer.subscription.updated",
       subId, customerId: customer.id,
       status: "active", priceLookup: "oracle_pro_monthly",
@@ -181,7 +181,7 @@ Deno.test("subscribe → upgrade → cancel-at-period-end → deleted", async ()
     assertEquals(row.subscribed, true, "access kept until period end");
 
     // 4. DELETED (period ended)
-    res = await post(handler, subEvent({
+    res = await post(subEvent({
       type: "customer.subscription.deleted",
       subId, customerId: customer.id,
       status: "canceled", priceLookup: "oracle_pro_monthly", periodEnd,
@@ -208,7 +208,7 @@ Deno.test("failed renewal → past_due banner data populated", async () => {
 
   try {
     // Establish an active subscription first
-    let res = await post(handler, subEvent({
+    let res = await post(subEvent({
       type: "customer.subscription.created",
       subId, customerId: customer.id,
       status: "active", priceLookup: "acolyte_monthly", periodEnd,
@@ -216,7 +216,7 @@ Deno.test("failed renewal → past_due banner data populated", async () => {
     await res.text();
 
     // Renewal fails
-    res = await post(handler, invoiceEvent({
+    res = await post(invoiceEvent({
       type: "invoice.payment_failed",
       customerId: customer.id,
       amountPaid: 0,
@@ -230,7 +230,7 @@ Deno.test("failed renewal → past_due banner data populated", async () => {
     assertEquals(row.latest_invoice_hosted_url, "https://invoice.stripe.com/test/hosted");
 
     // Retry succeeds → status back to active
-    res = await post(handler, invoiceEvent({
+    res = await post(invoiceEvent({
       type: "invoice.payment_succeeded",
       customerId: customer.id,
       amountPaid: 999,
@@ -267,7 +267,7 @@ Deno.test("referral commission credited on paid invoice", async () => {
     });
 
     // Invoice paid for $9.99 = 999 cents → 20% = 199 (floor) credits
-    const res = await post(handler, invoiceEvent({
+    const res = await post(invoiceEvent({
       type: "invoice.payment_succeeded",
       customerId: customer.id,
       amountPaid: 999,
