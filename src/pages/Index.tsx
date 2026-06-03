@@ -13,6 +13,7 @@ import { UpgradeModal } from "@/components/UpgradeModal";
 import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
 import { BillingPanel } from "@/components/BillingPanel";
 import { AgentTerminal } from "@/components/AgentTerminal";
+import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import type { PaymentStatus } from "@/lib/tiers";
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -801,7 +802,8 @@ const Index = () => {
           )}
 
           {tier === "oracle_pro" && agentMode && (
-            <div className="mt-3">
+            <div className="mt-3 space-y-3">
+              <AetherionWalletPanel />
               <AgentTerminal />
             </div>
           )}
