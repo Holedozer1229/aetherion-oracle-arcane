@@ -1,13 +1,16 @@
 // BillingPanel — shown inside the Settings drawer. Tier-comparison strip,
 // credits balance, referral earnings, Stripe receipts and self-service controls.
-import { useEffect, useState } from "react";
-import { Loader2, ExternalLink, Receipt, Settings as SettingsIcon, Calendar, Coins, Users, Check } from "lucide-react";
+// Values are reconciled against the backend (user-state?action=billing-summary)
+// which cross-checks Supabase state against the live Stripe subscription.
+import { useEffect, useState, useCallback } from "react";
+import { Loader2, ExternalLink, Receipt, Settings as SettingsIcon, Calendar, Coins, Users, Check, RefreshCw, AlertTriangle, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { TierId } from "@/lib/tiers";
 import { TIERS } from "@/lib/tiers";
 import { toast } from "sonner";
 
 const MANAGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-manage`;
+const SUMMARY_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/user-state?action=billing-summary`;
 
 interface Invoice {
   id: string;
@@ -25,9 +28,24 @@ interface Invoice {
   created_at: string;
 }
 
-interface LedgerRow { delta: number; reason: string }
-interface Attribution { total_credited_cents: number; referred_user_id: string; last_invoice_at: string | null }
-interface RefCodeRow { code: string; share_pct: number }
+interface BillingSummary {
+  credits_balance: number;
+  referral_total_cents: number;
+  referral_count: number;
+  referral_credits_earned: number;
+  referral_code: string | null;
+  referral_share_pct: number;
+  stripe_check: {
+    available: boolean;
+    drift?: string[];
+    maps_to_user?: boolean;
+    stripe_status?: string;
+    stripe_interval?: string;
+    stripe_referral_code?: string | null;
+    error?: string;
+  };
+  reconciled_at: string;
+}
 
 interface Props {
   currentTier: TierId;
@@ -46,41 +64,37 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [credits, setCredits] = useState<number>(0);
-  const [referralCommissionCents, setReferralCommissionCents] = useState<number>(0);
-  const [referralCount, setReferralCount] = useState<number>(0);
-  const [referralCode, setReferralCode] = useState<string | null>(null);
-  const [referralShare, setReferralShare] = useState<number>(20);
+  const [summary, setSummary] = useState<BillingSummary | null>(null);
+  const [reconciling, setReconciling] = useState(false);
+
+  const reconcile = useCallback(async () => {
+    setReconciling(true);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token;
+      if (!token) return;
+      const r = await fetch(SUMMARY_URL, {
+        headers: { Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+      });
+      if (r.ok) setSummary(await r.json() as BillingSummary);
+    } catch (e) { console.warn("reconcile failed:", e); }
+    finally { setReconciling(false); }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [{ data: invs }, { data: ledger }, { data: attrs }, { data: code }] = await Promise.all([
+      const [{ data: invs }] = await Promise.all([
         supabase.from("stripe_invoices" as never).select("*").order("created_at", { ascending: false }).limit(10),
-        supabase.from("credits_ledger" as never).select("delta, reason"),
-        supabase.from("referral_attributions" as never).select("total_credited_cents, referred_user_id, last_invoice_at"),
-        supabase.from("referral_codes" as never).select("code, share_pct").maybeSingle(),
+        reconcile(),
       ]);
       if (cancelled) return;
       if (invs) setInvoices(invs as unknown as Invoice[]);
-      if (ledger) {
-        const rows = ledger as unknown as LedgerRow[];
-        setCredits(rows.reduce((s, r) => s + (r.delta ?? 0), 0));
-      }
-      if (attrs) {
-        const rows = attrs as unknown as Attribution[];
-        setReferralCount(rows.length);
-        setReferralCommissionCents(rows.reduce((s, r) => s + (r.total_credited_cents ?? 0), 0));
-      }
-      if (code) {
-        const c = code as unknown as RefCodeRow;
-        setReferralCode(c.code);
-        setReferralShare(Number(c.share_pct ?? 20));
-      }
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reconcile]);
+
 
   const callManage = async (body: Record<string, unknown>, key: string) => {
     setBusy(key);
@@ -126,6 +140,14 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not resume."); }
   };
 
+  const referralCode = summary?.referral_code ?? null;
+  const referralShare = summary?.referral_share_pct ?? 20;
+  const credits = summary?.credits_balance ?? 0;
+  const referralCommissionCents = summary?.referral_total_cents ?? 0;
+  const referralCount = summary?.referral_count ?? 0;
+  const stripeDrift = summary?.stripe_check?.drift ?? [];
+  const stripeOk = summary?.stripe_check?.available && stripeDrift.length === 0 && summary?.stripe_check?.maps_to_user !== false;
+
   const copyReferralLink = async () => {
     if (!referralCode) return;
     const link = `${window.location.origin}/?ref=${referralCode}`;
@@ -144,6 +166,27 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
 
   return (
     <div className="space-y-4">
+      {/* Reconciliation status */}
+      <div className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-sm border text-[10px] font-mono ${
+        !summary ? "border-border bg-card/40 text-muted-foreground"
+        : stripeOk ? "border-emerald-500/40 bg-emerald-500/5 text-emerald-400"
+        : "border-amber-500/50 bg-amber-500/10 text-amber-400"
+      }`}>
+        <span className="flex items-center gap-1.5">
+          {!summary ? <Loader2 className="w-3 h-3 animate-spin" />
+            : stripeOk ? <ShieldCheck className="w-3 h-3" />
+            : <AlertTriangle className="w-3 h-3" />}
+          {!summary ? "Reconciling…"
+            : !summary.stripe_check?.available ? "Local values · Stripe not reachable"
+            : stripeDrift.length ? `Stripe drift: ${stripeDrift.join(", ")}`
+            : summary.stripe_check?.maps_to_user === false ? "Stripe subscription not mapped to your user"
+            : "Reconciled with Stripe"}
+        </span>
+        <button onClick={reconcile} disabled={reconciling} title="Refresh from backend" className="hover:text-foreground">
+          <RefreshCw className={`w-3 h-3 ${reconciling ? "animate-spin" : ""}`} />
+        </button>
+      </div>
+
       {/* Tier comparison strip */}
       <div className="grid grid-cols-3 gap-1.5">
         {TIER_ORDER.map((id) => {
@@ -176,7 +219,7 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
             <Coins className="w-3 h-3" /> Credits
           </div>
           <div className="font-mono text-lg mt-1">{credits.toLocaleString()}</div>
-          <div className="text-[9px] font-mono text-muted-foreground/80">spent on heavy commands</div>
+          <div className="text-[9px] font-mono text-muted-foreground/80">authoritative · backend balance</div>
         </div>
         <div className="p-3 rounded-sm border border-border bg-card/40">
           <div className="flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest text-muted-foreground">
@@ -195,6 +238,7 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
           <div className="font-mono text-sm mt-0.5">{referralCode} <span className="text-muted-foreground text-[10px]">· click to copy link</span></div>
         </button>
       )}
+
 
       {/* Pending change banner */}
       {pendingTier && pendingEffectiveAt && (
