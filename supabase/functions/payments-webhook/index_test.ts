@@ -47,27 +47,15 @@ async function sign(body: string, secret: string): Promise<string> {
   return `t=${ts},v1=${v1}`;
 }
 
-async function post(handler: (req: Request) => Promise<Response>, event: unknown) {
+async function post(event: unknown) {
   const body = JSON.stringify(event);
   const signature = await sign(body, WH_SECRET);
-  return handler(
-    new Request("http://localhost/payments-webhook?env=sandbox", {
-      method: "POST",
-      headers: { "stripe-signature": signature, "content-type": "application/json" },
-      body,
-    }),
-  );
+  return fetch(`${SUPABASE_URL}/functions/v1/payments-webhook?env=sandbox`, {
+    method: "POST",
+    headers: { "stripe-signature": signature, "content-type": "application/json" },
+    body,
+  });
 }
-
-// Import the handler under test by spinning the module up in-process.
-// The function uses Deno.serve at module load; we capture the handler.
-let _handler: ((req: Request) => Promise<Response>) | null = null;
-const origServe = Deno.serve;
-// @ts-expect-error - patch
-Deno.serve = (handler: any) => { _handler = handler; return { finished: Promise.resolve() } as any; };
-await import("./index.ts");
-Deno.serve = origServe;
-const handler = _handler!;
 
 async function createTestUser(): Promise<{ id: string; email: string }> {
   const email = `test+${crypto.randomUUID()}@aetherion.test`;
