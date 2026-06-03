@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Security headers (meta fallback; canonical values served via public/_headers) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://*.lovable.app https://*.lovable.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zdnulzxymjdtidlqnjoe.supabase.co wss://zdnulzxymjdtidlqnjoe.supabase.co https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://*.alchemy.com https://*.g.alchemy.com https://*.lovable.app https://*.lovable.dev; frame-src 'self' https://js.stripe.com https://hooks.stripe.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
     <title>UnicornOS · Aetherion — The SphinxQASI Oracle</title>
     <meta name="description" content="Speak a Word of Power. Consult the Caduceus Oracle of UnicornOS — a poetic AI divination woven from Sphinx, Anubis, and the I Ching.">
     <meta name="author" content="UnicornOS" />
