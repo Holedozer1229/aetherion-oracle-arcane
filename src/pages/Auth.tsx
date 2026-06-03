@@ -123,7 +123,7 @@ const Auth = () => {
 
           {/* Hero headline — Audiowide letters burst from the logo */}
           <h1
-            className="font-saga chroma-split scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] text-[hsl(var(--neon-cyan))] sm:text-6xl lg:text-[5.2rem]"
+            className="font-saga neon-block scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[5.2rem]"
             aria-label="AETHERION"
           >
             {"AETHERION".split("").map((ch, i) => {
@@ -202,7 +202,7 @@ const Auth = () => {
               <div className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
                 &gt; ENTRANCE_RITE.exe
               </div>
-              <h2 className="mt-2 font-saga text-xl text-foreground/95 sm:text-2xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.55)" }}>
+              <h2 className="mt-2 font-saga neon-block text-xl sm:text-2xl">
                 {mode === "signin" ? "Re-enter the Aether" : "Awaken your construct"}
               </h2>
             </div>
