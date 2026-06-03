@@ -463,7 +463,8 @@ const Index = () => {
         const err = await resp.json().catch(() => ({ error: "The void is silent." }));
         if (resp.status === 402) {
           setQuotaRemaining(0);
-          toast.error(err.error ?? "Daily limit reached.");
+          toast.error(err.error ?? "Limit reached.");
+          if (err.code === "MONTHLY_LIMIT_EXCEEDED") setUpgradeOpen(true);
         } else if (resp.status === 401) {
           toast.error("Your signal has faded. Sign in again.");
           navigate("/auth");
