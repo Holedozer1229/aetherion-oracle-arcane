@@ -116,6 +116,19 @@ export const saveUsage = (usage: number) => {
   } catch { /* */ }
 };
 
+/**
+ * Clear cached tier/usage. Call on sign-out or when the active user changes,
+ * otherwise a fresh sign-in on a shared browser inherits the previous user's
+ * tier + monthly usage from localStorage and can appear out-of-quota.
+ */
+export const clearTierCache = () => {
+  try {
+    localStorage.removeItem(TIER_KEY);
+    localStorage.removeItem(USAGE_KEY);
+    localStorage.removeItem(PERIOD_KEY);
+  } catch { /* */ }
+};
+
 export const tierAtLeast = (tier: TierId, min: TierId): boolean => {
   const order: TierId[] = ["seeker", "acolyte", "oracle_pro"];
   return order.indexOf(tier) >= order.indexOf(min);
