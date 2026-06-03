@@ -63,6 +63,96 @@ Deno.serve(async (req) => {
       return json(200, state);
     }
 
+    if (req.method === "GET" && action === "billing-summary") {
+      // Authoritative reconciliation: credits balance (SECURITY DEFINER RPC),
+      // referral totals (from referral_attributions), Stripe-backed
+      // subscription status (live cross-check against latest event).
+      const [creditsRes, attrRes, subRes, ledgerRes, codeRes] = await Promise.all([
+        admin.rpc("credits_balance", { _user_id: userId }),
+        admin.from("referral_attributions")
+          .select("total_credited_cents, last_invoice_at, referred_user_id")
+          .eq("referrer_user_id", userId),
+        admin.from("subscribers")
+          .select("stripe_subscription_id, subscription_tier, payment_status, subscription_end, cancel_at_period_end, referral_code, stripe_customer_id")
+          .eq("user_id", userId).maybeSingle(),
+        admin.from("credits_ledger")
+          .select("delta, reason, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(20),
+        admin.from("referral_codes")
+          .select("code, share_pct").eq("user_id", userId).maybeSingle(),
+      ]);
+
+      const credits_balance = Number(creditsRes.data ?? 0);
+      const attributions = (attrRes.data ?? []) as { total_credited_cents: number; last_invoice_at: string | null }[];
+      const referral_total_cents = attributions.reduce((s, r) => s + (r.total_credited_cents ?? 0), 0);
+      const referral_count = attributions.length;
+      const ledger = (ledgerRes.data ?? []) as { delta: number; reason: string; created_at: string }[];
+      const referral_credits_earned = ledger
+        .filter((r) => r.reason === "referral_commission")
+        .reduce((s, r) => s + (r.delta ?? 0), 0);
+      const sub = subRes.data as {
+        stripe_subscription_id?: string | null; subscription_tier?: string | null;
+        payment_status?: string | null; subscription_end?: string | null;
+        cancel_at_period_end?: boolean | null; referral_code?: string | null;
+        stripe_customer_id?: string | null;
+      } | null;
+
+      // Stripe cross-check (best-effort — never block the reconciliation
+      // response on a Stripe outage; reflect the divergence instead).
+      let stripe_check: Record<string, unknown> = { available: false };
+      const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY");
+      if (STRIPE_KEY && sub?.stripe_subscription_id) {
+        try {
+          const r = await fetch(
+            `https://api.stripe.com/v1/subscriptions/${sub.stripe_subscription_id}`,
+            { headers: { Authorization: `Bearer ${STRIPE_KEY}` } },
+          );
+          if (r.ok) {
+            const s = await r.json();
+            const stripe_status = s.status as string;
+            const stripe_period_end = s.current_period_end
+              ? new Date(s.current_period_end * 1000).toISOString() : null;
+            const stripe_cancel_at_period_end = !!s.cancel_at_period_end;
+            const stripe_amount = s.items?.data?.[0]?.price?.unit_amount ?? null;
+            const stripe_interval = s.items?.data?.[0]?.price?.recurring?.interval ?? null;
+            const stripe_meta = s.metadata ?? {};
+            const drift: string[] = [];
+            if (stripe_cancel_at_period_end !== !!sub.cancel_at_period_end) drift.push("cancel_at_period_end");
+            if (stripe_period_end && sub.subscription_end &&
+                Math.abs(new Date(stripe_period_end).getTime() - new Date(sub.subscription_end).getTime()) > 86_400_000) {
+              drift.push("subscription_end");
+            }
+            const stripeMapsToUser = stripe_meta?.supabase_user_id === userId;
+            stripe_check = {
+              available: true, stripe_status, stripe_period_end, stripe_cancel_at_period_end,
+              stripe_amount, stripe_interval, stripe_referral_code: stripe_meta?.referral_code ?? null,
+              stripe_tier_metadata: stripe_meta?.tier ?? null,
+              maps_to_user: stripeMapsToUser, drift,
+            };
+          } else {
+            stripe_check = { available: false, error: `stripe ${r.status}` };
+          }
+        } catch (e) {
+          stripe_check = { available: false, error: e instanceof Error ? e.message : "stripe error" };
+        }
+      }
+
+      return json(200, {
+        credits_balance,
+        referral_total_cents,
+        referral_count,
+        referral_credits_earned,
+        referral_code: codeRes.data ? (codeRes.data as { code: string }).code : null,
+        referral_share_pct: codeRes.data ? Number((codeRes.data as { share_pct: number }).share_pct) : 20,
+        subscriber: sub,
+        stripe_check,
+        reconciled_at: new Date().toISOString(),
+      });
+    }
+
+
     if (req.method === "POST" && action === "wallet") {
       const body = await req.json().catch(() => ({}));
       const wallet = (body as { wallet_address?: unknown }).wallet_address;
