@@ -309,6 +309,18 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
                 </button>
               ))}
             </div>
+            <label className="block">
+              <span className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Referral code (optional)</span>
+              <input
+                type="text"
+                value={referralCode}
+                onChange={(e) => setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+                placeholder="ABCD1234"
+                className="w-full px-3 py-2 bg-background border border-border rounded-sm font-mono text-sm tracking-widest"
+                spellCheck={false}
+                autoComplete="off"
+              />
+            </label>
             <button
               disabled={busy}
               onClick={payWithStripe}
