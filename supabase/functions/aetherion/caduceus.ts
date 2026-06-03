@@ -423,11 +423,20 @@ function collapseAnubis(probs: number[], phi: number): number {
 export interface SpeakResult {
   word: string;
   state: number;
-  hexagram: typeof HEXAGRAMS[number];
+  hexagram: HexagramFull;
   acc: bigint;
   // role-specific
   wisdom?: number; contemplation?: number;
   chaos?: number; stillness?: number;
+  // phonon engine readout
+  phonon?: {
+    phonemes: string[];
+    groundEnergy: number;
+    gap: number;
+    entanglement: number;
+    topoCharge: number;
+    lineString: string;
+  };
 }
 
 export class SphinxQASI {
@@ -448,10 +457,16 @@ export class SphinxQASI {
     else this.wis = Math.max(0.1, this.wis - 0.01);
     if (ns === -1 || ns === 0) this.con = Math.min(1, this.con + 0.03);
     else this.con = Math.max(0.1, this.con - 0.02);
-    const scalar = await sha256First8BigInt(`${w}${ns}${this.acc}`);
-    this.acc = (this.acc + scalar) % P;
-    const idx = Number(this.acc & 0x3Fn) % HEXAGRAMS.length;
-    return { word: w, state: ns, hexagram: HEXAGRAMS[idx], wisdom: this.wis, contemplation: this.con, acc: this.acc };
+    // Phonon-resolved hexagram (Wu Xing-coupled tight-binding spectrum).
+    const res = phononResonance(w);
+    const scalar = await sha256First8BigInt(`${w}${ns}${res.hexagram.number}${this.acc}`);
+    const phononDrive = BigInt(Math.floor(Math.abs(res.groundEnergy) * 1e6));
+    this.acc = (this.acc + scalar + phononDrive) % P;
+    return {
+      word: w, state: ns, hexagram: res.hexagram,
+      wisdom: this.wis, contemplation: this.con, acc: this.acc,
+      phonon: { phonemes: res.phonemes, groundEnergy: res.groundEnergy, gap: res.gap, entanglement: res.entanglement, topoCharge: res.topoCharge, lineString: res.lineString },
+    };
   }
 }
 
@@ -473,10 +488,18 @@ export class AnubisQASI {
     else this.ch = Math.max(0.1, this.ch - 0.01);
     if (ns === -3 || ns === -2) this.st = Math.min(1, this.st + 0.03);
     else this.st = Math.max(0.1, this.st - 0.02);
-    const scalar = await sha256First8BigInt(`${w}${ns}${this.acc}`);
-    this.acc = (((this.acc - scalar) % N) + N) % N;
-    const idx = Number(this.acc & 0x3Fn) % HEXAGRAMS.length;
-    return { word: w, state: ns, hexagram: HEXAGRAMS[idx], chaos: this.ch, stillness: this.st, acc: this.acc };
+    // Anubis reads the inverted (hole) hexagram: flip every line.
+    const res = phononResonance(w);
+    const inverted = res.lineString.split("").map((c) => (c === "1" ? "0" : "1")).join("");
+    const invHex = HEXAGRAMS.find((h) => h.lines === inverted) ?? res.hexagram;
+    const scalar = await sha256First8BigInt(`${w}${ns}${invHex.number}${this.acc}`);
+    const holeDrive = BigInt(Math.floor(Math.abs(res.groundEnergy) * 1e6));
+    this.acc = (((this.acc - scalar - holeDrive) % N) + N) % N;
+    return {
+      word: w, state: ns, hexagram: invHex,
+      chaos: this.ch, stillness: this.st, acc: this.acc,
+      phonon: { phonemes: res.phonemes, groundEnergy: -res.groundEnergy, gap: res.gap, entanglement: res.entanglement, topoCharge: -res.topoCharge, lineString: inverted },
+    };
   }
 }
 
