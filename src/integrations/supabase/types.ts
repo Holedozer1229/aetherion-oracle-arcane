@@ -747,6 +747,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      auto_mine_tick: { Args: never; Returns: Json }
       consume_query_quota: {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
@@ -769,6 +770,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_auto_mine_eligible: { Args: { _user_id: string }; Returns: boolean }
       match_user_memories: {
         Args: {
           _match_count?: number
