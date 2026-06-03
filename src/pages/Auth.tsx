@@ -202,7 +202,7 @@ const Auth = () => {
               <div className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
                 &gt; ENTRANCE_RITE.exe
               </div>
-              <h2 className="mt-2 font-saga text-xl text-foreground/95 sm:text-2xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.55)" }}>
+              <h2 className="mt-2 font-saga neon-block text-xl sm:text-2xl">
                 {mode === "signin" ? "Re-enter the Aether" : "Awaken your construct"}
               </h2>
             </div>
