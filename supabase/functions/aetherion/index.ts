@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
 } from "./caduceus.ts";
+import { runCodex } from "./codex.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
