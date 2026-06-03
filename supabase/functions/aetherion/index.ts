@@ -5,6 +5,7 @@ import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
 } from "./caduceus.ts";
 import { runCodex } from "./codex.ts";
+import { runWheelerCommand, type WheelerRequest } from "./wheeler.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
