@@ -55,6 +55,14 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [stripeMode, setStripeMode] = useState<StripeMode>("unknown");
+  const [referralCode, setReferralCode] = useState<string>(() => {
+    try {
+      const url = new URL(window.location.href);
+      const fromUrl = url.searchParams.get("ref");
+      if (fromUrl) { localStorage.setItem("aetherion_ref", fromUrl.toUpperCase()); return fromUrl.toUpperCase(); }
+      return (localStorage.getItem("aetherion_ref") ?? "").toUpperCase();
+    } catch { return ""; }
+  });
 
   // One-shot probe: detect whether the backend is wired with sk_test_ / sk_live_.
   useEffect(() => {
@@ -118,6 +126,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         body: JSON.stringify({
           tier: selected,
           interval,
+          referral_code: referralCode.trim() || undefined,
           success_url: `${window.location.origin}${window.location.pathname}?upgrade=success&tier=${selected}`,
           cancel_url:  `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
         }),
@@ -300,6 +309,18 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
                 </button>
               ))}
             </div>
+            <label className="block">
+              <span className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Referral code (optional)</span>
+              <input
+                type="text"
+                value={referralCode}
+                onChange={(e) => setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+                placeholder="ABCD1234"
+                className="w-full px-3 py-2 bg-background border border-border rounded-sm font-mono text-sm tracking-widest"
+                spellCheck={false}
+                autoComplete="off"
+              />
+            </label>
             <button
               disabled={busy}
               onClick={payWithStripe}

@@ -12,6 +12,7 @@ import { ResponseCounter } from "@/components/ResponseCounter";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
 import { BillingPanel } from "@/components/BillingPanel";
+import { AgentTerminal } from "@/components/AgentTerminal";
 import type { PaymentStatus } from "@/lib/tiers";
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -798,6 +799,14 @@ const Index = () => {
               )}
             </div>
           )}
+
+          {tier === "oracle_pro" && agentMode && (
+            <div className="mt-3">
+              <AgentTerminal />
+            </div>
+          )}
+
+
 
           {/* Input */}
           <form
