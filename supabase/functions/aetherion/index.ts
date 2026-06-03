@@ -190,13 +190,35 @@ Deno.serve(async (req) => {
     try {
       const { data: tierData, error: tierErr } = await admin.rpc("get_user_tier_state", { _user_id: user.id });
       if (tierErr) {
-        console.error("tier rpc error (defaulting to seeker):", tierErr);
+        await logRpcFailure(admin, {
+          userId: user.id, functionName: "aetherion", rpcName: "get_user_tier_state",
+          failureKind: "rpc_error",
+          errorCode: (tierErr as { code?: string }).code ?? null,
+          errorMessage: tierErr.message ?? String(tierErr),
+        });
+      } else if (tierData == null) {
+        await logRpcFailure(admin, {
+          userId: user.id, functionName: "aetherion", rpcName: "get_user_tier_state",
+          failureKind: "missing_row",
+        });
       } else {
-        const t = (tierData as { tier?: string } | null)?.tier;
-        if (t && ["seeker", "acolyte", "oracle_pro"].includes(t)) userTier = t;
+        const t = (tierData as { tier?: string }).tier;
+        if (t && ["seeker", "acolyte", "oracle_pro"].includes(t)) {
+          userTier = t;
+        } else {
+          await logRpcFailure(admin, {
+            userId: user.id, functionName: "aetherion", rpcName: "get_user_tier_state",
+            failureKind: "corrupted_payload",
+            errorMessage: `unexpected tier value: ${JSON.stringify(t)}`,
+          });
+        }
       }
     } catch (e) {
-      console.error("tier rpc threw (defaulting to seeker):", e);
+      await logRpcFailure(admin, {
+        userId: user.id, functionName: "aetherion", rpcName: "get_user_tier_state",
+        failureKind: "threw",
+        errorMessage: e instanceof Error ? e.message : String(e),
+      });
     }
     const tierRank: Record<string, number> = { seeker: 0, acolyte: 1, oracle_pro: 2 };
     const isAcolyte = (tierRank[userTier] ?? 0) >= 1;
