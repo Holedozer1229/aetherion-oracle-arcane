@@ -138,7 +138,7 @@ export class Codex {
           emotionalVector: randVec(EMO_DIM),
           persistence: 1,
           resonance: 0.5,
-          entropy: Math.random(),
+          entropy: rand(),
           phase: "fluid",
         });
       } else {
