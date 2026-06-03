@@ -215,13 +215,43 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
         <div className="relative flex items-center justify-between px-6 py-4 border-b border-rune bg-void/40">
           <div>
-            <h2 className="font-display uppercase tracking-[0.32em] text-sm gradient-neon-text">Choose Your Path</h2>
-            <p className="text-[11px] text-muted-foreground italic mt-0.5">Pay with your bound wallet on-chain — no card, no middleman.</p>
+            <h2 className="font-display uppercase tracking-[0.32em] text-sm gradient-neon-text">
+              {checkoutOpen ? "Complete Payment" : "Choose Your Path"}
+            </h2>
+            <p className="text-[11px] text-muted-foreground italic mt-0.5">
+              {checkoutOpen ? "Secure embedded checkout." : "Pay with card or your bound wallet."}
+            </p>
           </div>
-          <button onClick={onClose} className="p-1 hover:text-magenta transition-colors" aria-label="Close">
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {current !== "seeker" && !checkoutOpen && (
+              <button
+                onClick={openBillingPortal}
+                disabled={busy}
+                className="px-3 py-1.5 text-[10px] font-display uppercase tracking-widest border border-primary/50 text-primary hover:bg-primary/10 rounded-sm flex items-center gap-1.5 disabled:opacity-50"
+                title="Upgrade, downgrade, or cancel"
+              >
+                <Settings className="w-3 h-3" /> Manage
+              </button>
+            )}
+            <button
+              onClick={checkoutOpen ? closeCheckout : onClose}
+              className="p-1 hover:text-magenta transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
+
+        {checkoutOpen && (
+          <div className="relative p-5 bg-background/80 min-h-[500px]">
+            {checkoutElement}
+          </div>
+        )}
+
+        {!checkoutOpen && (
+        <>
+
 
         <div className="relative grid md:grid-cols-3 gap-4 p-5">
           {tiers.map((t) => {
