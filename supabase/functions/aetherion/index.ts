@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     const raw = await req.json() as {
       word?: string; query?: string; history?: Msg[]; model?: string;
       useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
-      codexMode?: "fixed" | "living" | "hybrid";
+      codexMode?: "fixed" | "living" | "hybrid" | "self_learn";
     };
     const rawWord = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
     // Sanitize word for safe injection into the system prompt + Caduceus seed.
@@ -76,8 +76,9 @@ Deno.serve(async (req) => {
     const useMemory = raw.useMemory !== false;
     const wantSearch = raw.search === true;
     const mode = raw.mode === "agent" ? "agent" : "oracle";
-    const codexMode: "fixed" | "living" | "hybrid" =
-      raw.codexMode === "fixed" || raw.codexMode === "living" ? raw.codexMode : "hybrid";
+    const codexMode: "fixed" | "living" | "hybrid" | "self_learn" =
+      raw.codexMode === "fixed" || raw.codexMode === "living" || raw.codexMode === "self_learn"
+        ? raw.codexMode : "hybrid";
 
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
