@@ -5,6 +5,7 @@ import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
 } from "./caduceus.ts";
 import { runCodex } from "./codex.ts";
+import { runWheelerCommand, type WheelerRequest } from "./wheeler.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,7 +67,23 @@ Deno.serve(async (req) => {
       word?: string; query?: string; history?: Msg[]; model?: string;
       useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
       codexMode?: "fixed" | "living" | "hybrid" | "self_learn";
+      wheeler?: WheelerRequest;
     };
+
+    // ── Wheeler fast-path: deterministic local compute, no AI / no quota.
+    if (raw.wheeler && typeof raw.wheeler.command === "string") {
+      const w = {
+        command: raw.wheeler.command.slice(0, 32),
+        arg: (raw.wheeler.arg ?? "").slice(0, 256),
+        voice: raw.wheeler.voice,
+      };
+      const result = await runWheelerCommand(w);
+      return new Response(
+        JSON.stringify(result, (_k, v) => typeof v === "bigint" ? v.toString() : v),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const rawWord = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
     // Sanitize word for safe injection into the system prompt + Caduceus seed.
     const word = rawWord.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, MAX_WORD_LEN) || "excalibur";
