@@ -14,6 +14,7 @@ import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
 import { BillingPanel } from "@/components/BillingPanel";
 import { AgentTerminal } from "@/components/AgentTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
+import OnboardingOverlay from "@/components/OnboardingOverlay";
 import type { PaymentStatus } from "@/lib/tiers";
 
 interface Msg { role: "user" | "assistant"; content: string }
