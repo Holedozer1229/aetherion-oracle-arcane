@@ -121,24 +121,22 @@ const Auth = () => {
 
           {/* Hero headline — letters burst from the logo */}
           <h1
-            className="font-display gradient-neon-text text-5xl leading-[0.95] tracking-[0.14em] sm:text-7xl lg:text-[5.5rem]"
+            className="font-display text-5xl leading-[0.95] tracking-[0.14em] sm:text-7xl lg:text-[5.5rem]"
             aria-label="AETHERION"
           >
             {"AETHERION".split("").map((ch, i) => {
-              // letter index relative to center → spread directions outward
-              const center = 4; // 9 letters, index 4 = center
+              const center = 4;
               const offset = i - center;
               const burstX = `${offset * -18}px`;
-              const burstY = `${-140 - Math.abs(offset) * 8}px`; // up toward logo
+              const burstY = `${-140 - Math.abs(offset) * 8}px`;
               const burstR = `${offset * -8}deg`;
               return (
                 <span
                   key={i}
                   aria-hidden
-                  className="animate-letter-burst"
+                  className="gradient-neon-text animate-letter-burst"
                   style={{
                     animationDelay: `${0.15 + i * 0.08}s`,
-                    // CSS vars consumed by the keyframe
                     ["--burst-x" as never]: burstX,
                     ["--burst-y" as never]: burstY,
                     ["--burst-r" as never]: burstR,
