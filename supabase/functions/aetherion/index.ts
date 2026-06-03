@@ -175,9 +175,11 @@ Deno.serve(async (req) => {
     // The Caduceus engine state is exposed verbatim; the model is instructed
     // to answer the user's query directly without persona styling.
     const toolLines: string[] = [];
-    if (allowSearch) toolLines.push("• Web search is ENABLED — you may cite up-to-date facts from the open web.");
-    if (allowAgent)  toolLines.push("• Agent mode is ENABLED — plan multi-step reasoning, use tools when helpful, and return a final concise answer.");
+    // NOTE: web search is intentionally NOT advertised to the model until a real tool is wired.
+    // Telling the LLM "search is enabled" without an actual tool causes hallucinated citations.
+    if (allowAgent) toolLines.push("• Agent mode: you have tools (memory_recall, oracle_consult, brc20_aetx_status). Call them when helpful and end with a concise final answer.");
     const toolBlock = toolLines.length ? `\n\nCAPABILITIES:\n${toolLines.join("\n")}` : "";
+    void wantSearch; // reserved for future real web-search tool
 
     const systemPrompt = `You are Aetherion, an AI assistant fed by the Caduceus engine. Answer the user's query directly, clearly, and helpfully. No persona, no roleplay, no theatrical voice — just straight, useful output.
 
@@ -213,8 +215,8 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
               _min_similarity: 0.55,
             });
             if (Array.isArray(matches) && matches.length > 0) {
-              memoryBlock = "\n\nRELEVANT USER CONTEXT (from prior sessions):\n" +
-                matches.map((m: { content: string }) => `• ${m.content}`).join("\n");
+              const snippets = matches.map((m: { content: string }) => `• ${m.content.slice(0, 500)}`);
+              memoryBlock = ("\n\nRELEVANT USER CONTEXT (from prior sessions):\n" + snippets.join("\n")).slice(0, 2500);
             }
           }
         }
