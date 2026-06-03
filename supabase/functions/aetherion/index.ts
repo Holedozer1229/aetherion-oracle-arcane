@@ -65,6 +65,7 @@ Deno.serve(async (req) => {
     const raw = await req.json() as {
       word?: string; query?: string; history?: Msg[]; model?: string;
       useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
+      codexMode?: "fixed" | "living" | "hybrid";
     };
     const rawWord = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
     // Sanitize word for safe injection into the system prompt + Caduceus seed.
@@ -75,6 +76,8 @@ Deno.serve(async (req) => {
     const useMemory = raw.useMemory !== false;
     const wantSearch = raw.search === true;
     const mode = raw.mode === "agent" ? "agent" : "oracle";
+    const codexMode: "fixed" | "living" | "hybrid" =
+      raw.codexMode === "fixed" || raw.codexMode === "living" ? raw.codexMode : "hybrid";
 
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
@@ -169,7 +172,7 @@ Deno.serve(async (req) => {
     // few ticks of the competitive field, and exposes the report for grounding.
     const codexSeeds = [word, query, ...safeHistory.slice(-4).map((m) => m.content)];
     let codexReport: ReturnType<typeof runCodex> | null = null;
-    try { codexReport = runCodex(codexSeeds, 4); } catch (e) { console.warn("codex skipped:", e); }
+    try { codexReport = runCodex(codexSeeds, 4, { mode: codexMode }); } catch (e) { console.warn("codex skipped:", e); }
 
     const oracleState = {
       word,

@@ -422,7 +422,44 @@ export interface CodexReport {
   ecosystem: ReturnType<CompetitiveField["report"]>;
 }
 
-export function runCodex(seedTexts: string[], ticks = 4): CodexReport {
+export type CodexMode = "fixed" | "living" | "hybrid";
+
+export interface CodexRunOptions {
+  mode?: CodexMode;
+  /** Hybrid time-bucket in ms. Default: 1h (3_600_000). Same input within the
+   *  same bucket yields the same result; the field evolves across buckets. */
+  bucketMs?: number;
+  /** Optional explicit seed override. */
+  seed?: number;
+}
+
+/** Twin-Beat: deterministic by inputs, alive across slow time buckets.
+ *  - "fixed":  pure determinism from inputs only.
+ *  - "living": fresh seed every call (time + jitter).
+ *  - "hybrid" (default): seed = hash(inputs) ^ hash(timeBucket).
+ */
+export function deriveCodexSeed(seedTexts: string[], opts: CodexRunOptions = {}): number {
+  const mode: CodexMode = opts.mode ?? "hybrid";
+  if (typeof opts.seed === "number") return opts.seed >>> 0;
+  const inputSeed = seedFromString(seedTexts.filter(Boolean).join("\u241F"));
+  if (mode === "fixed") return inputSeed;
+  if (mode === "living") {
+    return seedFromString(`${Date.now()}::${Math.random()}`);
+  }
+  const bucket = Math.floor(Date.now() / (opts.bucketMs ?? 3_600_000));
+  const timeSeed = seedFromString(`bucket::${bucket}`);
+  return (inputSeed ^ timeSeed) >>> 0;
+}
+
+export function runCodex(
+  seedTexts: string[],
+  ticks = 4,
+  opts: CodexRunOptions = {},
+): CodexReport & { mode: CodexMode; seed: number } {
+  const mode: CodexMode = opts.mode ?? "hybrid";
+  const seed = deriveCodexSeed(seedTexts, opts);
+  setCodexRng(new RNG(seed));
+
   const codex = new Codex();
   for (const t of seedTexts) if (t) codex.perceive(t);
   codex.evolve();
@@ -431,5 +468,5 @@ export function runCodex(seedTexts: string[], ticks = 4): CodexReport {
   const activeTokens = Array.from(codex.symbolic.keys()).slice(0, 16);
   for (let i = 0; i < ticks; i++) field.tick(i, activeTokens);
   codex.evolve();
-  return { codex: codex.report(), ecosystem: field.report() };
+  return { codex: codex.report(), ecosystem: field.report(), mode, seed };
 }
