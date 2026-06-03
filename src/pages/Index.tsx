@@ -13,6 +13,7 @@ import { UpgradeModal } from "@/components/UpgradeModal";
 import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
 import { BillingPanel } from "@/components/BillingPanel";
 import { AgentTerminal } from "@/components/AgentTerminal";
+import { WheelerTerminal } from "@/components/WheelerTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 
