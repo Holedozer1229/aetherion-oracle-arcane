@@ -809,7 +809,7 @@ const Index = () => {
             </div>
           )}
 
-          {tier === "oracle_pro" && agentMode && (
+          {tierAtLeast(tier, "oracle_pro") && agentMode && (
             <div className="mt-3 space-y-3">
               <AetherionWalletPanel />
               <AgentTerminal />

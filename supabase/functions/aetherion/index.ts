@@ -269,10 +269,12 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
       const MAX_STEPS = 6;
       let agentMessages = [...messages];
       for (let step = 0; step < MAX_STEPS; step++) {
+        if (req.signal.aborted) return new Response(null, { status: 499 });
         const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
           headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
           body: JSON.stringify({ model: chosenModel, messages: agentMessages, tools, tool_choice: "auto", max_tokens: 2048 }),
+          signal: req.signal,
         });
         if (!r.ok) {
           const t = await r.text();
