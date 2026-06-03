@@ -9,9 +9,9 @@ const AuroraBackground = () => {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       {/* drifting orbs */}
-      <div className="absolute -top-32 -left-32 h-[42rem] w-[42rem] rounded-full bg-[hsl(186_100%_50%/0.18)] blur-[120px] animate-aurora-drift-a" />
-      <div className="absolute top-1/3 -right-40 h-[38rem] w-[38rem] rounded-full bg-[hsl(320_100%_55%/0.18)] blur-[120px] animate-aurora-drift-b" />
-      <div className="absolute -bottom-40 left-1/4 h-[44rem] w-[44rem] rounded-full bg-[hsl(278_100%_55%/0.18)] blur-[140px] animate-aurora-drift-c" />
+      <div className="absolute -top-40 -left-40 h-[42rem] w-[42rem] rounded-full bg-[hsl(186_100%_50%/0.10)] blur-[140px] animate-aurora-drift-a" />
+      <div className="absolute top-1/3 -right-48 h-[38rem] w-[38rem] rounded-full bg-[hsl(320_100%_55%/0.10)] blur-[140px] animate-aurora-drift-b" />
+      <div className="absolute -bottom-48 left-1/4 h-[44rem] w-[44rem] rounded-full bg-[hsl(278_100%_55%/0.10)] blur-[160px] animate-aurora-drift-c" />
 
       {/* fine star grain */}
       <div
