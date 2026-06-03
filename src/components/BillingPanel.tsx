@@ -1,8 +1,7 @@
-// BillingPanel — shown inside the Settings drawer. Lists the user's recent
-// Stripe invoices/receipts and exposes self-service controls (change tier,
-// cancel, resume, open billing portal).
+// BillingPanel — shown inside the Settings drawer. Tier-comparison strip,
+// credits balance, referral earnings, Stripe receipts and self-service controls.
 import { useEffect, useState } from "react";
-import { Loader2, ExternalLink, Receipt, Settings as SettingsIcon, Calendar } from "lucide-react";
+import { Loader2, ExternalLink, Receipt, Settings as SettingsIcon, Calendar, Coins, Users, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { TierId } from "@/lib/tiers";
 import { TIERS } from "@/lib/tiers";
@@ -26,6 +25,10 @@ interface Invoice {
   created_at: string;
 }
 
+interface LedgerRow { delta: number; reason: string }
+interface Attribution { total_credited_cents: number; referred_user_id: string; last_invoice_at: string | null }
+interface RefCodeRow { code: string; share_pct: number }
+
 interface Props {
   currentTier: TierId;
   isAdmin: boolean;
@@ -34,24 +37,46 @@ interface Props {
   cancelAtPeriodEnd: boolean | undefined;
 }
 
-const fmtMoney = (cents: number, currency: string) =>
+const fmtMoney = (cents: number, currency = "usd") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+
+const TIER_ORDER: TierId[] = ["seeker", "acolyte", "oracle_pro"];
 
 export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffectiveAt, cancelAtPeriodEnd }: Props) => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [credits, setCredits] = useState<number>(0);
+  const [referralCommissionCents, setReferralCommissionCents] = useState<number>(0);
+  const [referralCount, setReferralCount] = useState<number>(0);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralShare, setReferralShare] = useState<number>(20);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from("stripe_invoices" as never)
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(10);
+      const [{ data: invs }, { data: ledger }, { data: attrs }, { data: code }] = await Promise.all([
+        supabase.from("stripe_invoices" as never).select("*").order("created_at", { ascending: false }).limit(10),
+        supabase.from("credits_ledger" as never).select("delta, reason"),
+        supabase.from("referral_attributions" as never).select("total_credited_cents, referred_user_id, last_invoice_at"),
+        supabase.from("referral_codes" as never).select("code, share_pct").maybeSingle(),
+      ]);
       if (cancelled) return;
-      if (!error && data) setInvoices(data as unknown as Invoice[]);
+      if (invs) setInvoices(invs as unknown as Invoice[]);
+      if (ledger) {
+        const rows = ledger as unknown as LedgerRow[];
+        setCredits(rows.reduce((s, r) => s + (r.delta ?? 0), 0));
+      }
+      if (attrs) {
+        const rows = attrs as unknown as Attribution[];
+        setReferralCount(rows.length);
+        setReferralCommissionCents(rows.reduce((s, r) => s + (r.total_credited_cents ?? 0), 0));
+      }
+      if (code) {
+        const c = code as unknown as RefCodeRow;
+        setReferralCode(c.code);
+        setReferralShare(Number(c.share_pct ?? 20));
+      }
       setLoading(false);
     })();
     return () => { cancelled = true; };
@@ -73,7 +98,7 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
         body: JSON.stringify(body),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j?.error ?? `HTTP ${r.status}`);
+      if (!r.ok) throw new Error((j as { error?: string })?.error ?? `HTTP ${r.status}`);
       return j as Record<string, unknown>;
     } finally { setBusy(null); }
   };
@@ -101,6 +126,13 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not resume."); }
   };
 
+  const copyReferralLink = async () => {
+    if (!referralCode) return;
+    const link = `${window.location.origin}/?ref=${referralCode}`;
+    try { await navigator.clipboard.writeText(link); toast.success("Referral link copied."); }
+    catch { toast.error("Could not copy."); }
+  };
+
   if (isAdmin) {
     return (
       <div className="p-4 border border-gold/40 bg-gold/5 rounded-sm">
@@ -112,6 +144,58 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
 
   return (
     <div className="space-y-4">
+      {/* Tier comparison strip */}
+      <div className="grid grid-cols-3 gap-1.5">
+        {TIER_ORDER.map((id) => {
+          const t = TIERS[id];
+          const active = id === currentTier;
+          const pending = id === pendingTier;
+          return (
+            <div
+              key={id}
+              className={`p-2 rounded-sm border text-center ${
+                active ? "border-primary bg-primary/15 text-primary"
+                : pending ? "border-amber-500/60 bg-amber-500/10"
+                : "border-border bg-card/40 text-muted-foreground"
+              }`}
+            >
+              <div className="font-display uppercase tracking-widest text-[9px]">{t.name}</div>
+              <div className="font-mono text-[10px] mt-0.5">{t.price}</div>
+              <div className="font-mono text-[9px] opacity-70">{t.monthlyLimit.toLocaleString()}/mo</div>
+              {active && <Check className="w-3 h-3 inline-block mt-1" />}
+              {pending && <div className="text-[8px] uppercase mt-0.5">Scheduled</div>}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Credits + referral earnings */}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="p-3 rounded-sm border border-border bg-card/40">
+          <div className="flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest text-muted-foreground">
+            <Coins className="w-3 h-3" /> Credits
+          </div>
+          <div className="font-mono text-lg mt-1">{credits.toLocaleString()}</div>
+          <div className="text-[9px] font-mono text-muted-foreground/80">spent on heavy commands</div>
+        </div>
+        <div className="p-3 rounded-sm border border-border bg-card/40">
+          <div className="flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest text-muted-foreground">
+            <Users className="w-3 h-3" /> Referrals
+          </div>
+          <div className="font-mono text-lg mt-1">{fmtMoney(referralCommissionCents)}</div>
+          <div className="text-[9px] font-mono text-muted-foreground/80">{referralCount} signups · {referralShare}% share</div>
+        </div>
+      </div>
+      {referralCode && (
+        <button
+          onClick={copyReferralLink}
+          className="w-full text-left px-3 py-2 rounded-sm border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors"
+        >
+          <div className="text-[10px] font-display uppercase tracking-widest text-primary">Your referral code</div>
+          <div className="font-mono text-sm mt-0.5">{referralCode} <span className="text-muted-foreground text-[10px]">· click to copy link</span></div>
+        </button>
+      )}
+
       {/* Pending change banner */}
       {pendingTier && pendingEffectiveAt && (
         <div className="p-3 border border-primary/40 bg-primary/10 rounded-sm flex items-center gap-2 text-xs">
