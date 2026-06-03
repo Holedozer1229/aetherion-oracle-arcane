@@ -247,6 +247,90 @@
   .prose-oracle em { color: hsl(var(--neon-magenta)); font-style: italic; text-shadow: 0 0 8px hsl(var(--neon-magenta) / 0.5); }
   .prose-oracle strong { color: hsl(var(--neon-cyan)); font-weight: 600; text-shadow: 0 0 8px hsl(var(--neon-cyan) / 0.5); }
 
+  /* ───────── Viral entrance — Glass Aurora ───────── */
+
+  .font-oracle {
+    font-family: 'Instrument Serif', 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Slow shimmer across the hero headline */
+  @keyframes shimmer-sweep {
+    0%   { background-position: -200% 50%; }
+    100% { background-position:  200% 50%; }
+  }
+  .shimmer-text {
+    background: linear-gradient(
+      100deg,
+      hsl(186 100% 80%) 0%,
+      hsl(0 0% 100%)    25%,
+      hsl(320 100% 80%) 50%,
+      hsl(0 0% 100%)    75%,
+      hsl(278 100% 80%) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer-sweep 9s linear infinite;
+    filter: drop-shadow(0 0 22px hsl(186 100% 60% / 0.45))
+            drop-shadow(0 0 42px hsl(320 100% 60% / 0.25));
+  }
+
+  /* Glass card */
+  .glass-card {
+    background: linear-gradient(
+      155deg,
+      hsl(260 40% 10% / 0.55) 0%,
+      hsl(278 40% 7%  / 0.45) 100%
+    );
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid hsl(186 90% 70% / 0.18);
+    box-shadow:
+      0 30px 90px -20px hsl(278 80% 2% / 0.9),
+      inset 0 1px 0 hsl(0 0% 100% / 0.06),
+      0 0 0 1px hsl(320 100% 60% / 0.05);
+  }
+
+  /* Sigil ring rotations */
+  @keyframes rotate-fwd { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes rotate-rev { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+  .animate-rotate-fwd      { animation: rotate-fwd 32s linear infinite; }
+  .animate-rotate-rev      { animation: rotate-rev 48s linear infinite; }
+  .animate-rotate-rev-slow { animation: rotate-rev 90s linear infinite; }
+
+  @keyframes pulse-core {
+    0%, 100% { opacity: 0.7; transform-origin: center; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.08); }
+  }
+  .animate-pulse-core { animation: pulse-core 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  /* Aurora orb drift */
+  @keyframes aurora-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(60px,40px,0) scale(1.1); } }
+  @keyframes aurora-b { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-50px,30px,0) scale(1.15); } }
+  @keyframes aurora-c { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(40px,-60px,0) scale(1.05); } }
+  .animate-aurora-drift-a { animation: aurora-a 18s ease-in-out infinite; }
+  .animate-aurora-drift-b { animation: aurora-b 22s ease-in-out infinite; }
+  .animate-aurora-drift-c { animation: aurora-c 26s ease-in-out infinite; }
+
+  /* Word-of-Power vertical ticker */
+  @keyframes word-rise {
+    0%   { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+    18%  { opacity: 1; transform: translateY(0);    filter: blur(0); }
+    82%  { opacity: 1; transform: translateY(0);    filter: blur(0); }
+    100% { opacity: 0; transform: translateY(-14px); filter: blur(6px); }
+  }
+  .animate-word-rise { animation: word-rise 2.6s ease-in-out both; }
+
+  /* Subtle border breathe on the invocation card */
+  @keyframes border-breathe {
+    0%,100% { box-shadow: 0 0 0 1px hsl(186 100% 60% / 0.18), 0 0 40px hsl(186 100% 60% / 0.18); }
+    50%     { box-shadow: 0 0 0 1px hsl(320 100% 65% / 0.32), 0 0 70px hsl(320 100% 60% / 0.32); }
+  }
+  .animate-border-breathe { animation: border-breathe 6s ease-in-out infinite; }
+
   /* Keep main content above the vignette */
   header, main, aside, footer { position: relative; z-index: 2; }
 }
