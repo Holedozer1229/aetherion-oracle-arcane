@@ -1,0 +1,132 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, ExternalLink, Wallet } from "lucide-react";
+import { detectWallets, connect, inscribeText, type Wallet as BtcWallet } from "@/lib/btcWallet";
+
+interface TokenInfo {
+  id: string;
+  tick: string;
+  max: number | string;
+  lim: number | string;
+  status: string;
+  inscription_id: string | null;
+  reveal_tx: string | null;
+}
+
+export default function TokenAetx() {
+  const { toast } = useToast();
+  const [token, setToken] = useState<TokenInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [amount, setAmount] = useState("1000");
+  const [busy, setBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  const wallets = detectWallets();
+
+  useEffect(() => {
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setSignedIn(!!session);
+      const { data } = await supabase.from("brc20_tokens").select("*").eq("tick", "AETX").eq("network", "mainnet").eq("status", "inscribed").maybeSingle();
+      setToken((data as unknown as TokenInfo) ?? null);
+      setLoading(false);
+    })();
+  }, []);
+
+  async function handleMint(w: BtcWallet) {
+    if (!signedIn) { toast({ title: "Sign in to mint", variant: "destructive" }); return; }
+    if (!token) return;
+    setBusy(true);
+    try {
+      const { data: built, error } = await supabase.functions.invoke("brc20-build", {
+        body: { op: "mint", tick: "AETX", amt: amount, btc_address: "n/a", network: "mainnet" },
+      });
+      if (error) throw error;
+      const json = (built as any).json as string;
+      const { revealTx, inscriptionId } = await inscribeText(w, json);
+      const { error: cErr } = await supabase.functions.invoke("brc20-confirm", {
+        body: { revealTx, inscriptionId, wallet: w, op: "mint", tick: "AETX", amount, rawInscriptionJson: json },
+      });
+      if (cErr) throw cErr;
+      toast({ title: "Mint inscribed", description: revealTx });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.startsWith("UNISAT_HOSTED_FLOW")) {
+        toast({ title: "Complete in UniSat tab", description: "Mint inscription was prepared." });
+      } else {
+        toast({ title: "Mint failed", description: msg, variant: "destructive" });
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin" /></div>;
+
+  return (
+    <div className="container mx-auto max-w-2xl space-y-6 p-6">
+      <header className="text-center">
+        <h1 className="text-4xl font-bold tracking-tight">AETX</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Aetherion Excalibur — BRC-20 on Bitcoin mainnet</p>
+      </header>
+
+      {!token ? (
+        <Card className="p-8 text-center">
+          <p className="text-muted-foreground">AETX has not been inscribed yet.</p>
+        </Card>
+      ) : (
+        <>
+          <Card className="space-y-2 p-6">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Tick</span>
+              <span className="font-mono text-lg">{token.tick}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Max supply</span>
+              <span className="font-mono">{token.max}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Mint limit / op</span>
+              <span className="font-mono">{token.lim}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Status</span>
+              <Badge>{token.status}</Badge>
+            </div>
+            {token.reveal_tx && (
+              <a href={`https://mempool.space/tx/${token.reveal_tx}`} target="_blank" rel="noopener" className="block text-xs text-primary hover:underline">
+                <ExternalLink className="inline h-3 w-3" /> Deploy transaction
+              </a>
+            )}
+            {token.inscription_id && (
+              <a href={`https://ordinals.com/inscription/${token.inscription_id}`} target="_blank" rel="noopener" className="block text-xs text-primary hover:underline">
+                <ExternalLink className="inline h-3 w-3" /> View inscription
+              </a>
+            )}
+          </Card>
+
+          <Card className="space-y-4 p-6">
+            <h2 className="font-semibold">Mint AETX</h2>
+            <div className="flex gap-2">
+              <Input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="amount" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {wallets.map((w) => (
+                <Button key={w} onClick={() => handleMint(w)} disabled={busy}>
+                  {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wallet className="mr-2 h-4 w-4" />}
+                  Mint with {w}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">You pay BTC network fees from your wallet. Mint limit per inscription: {token.lim} AETX.</p>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}

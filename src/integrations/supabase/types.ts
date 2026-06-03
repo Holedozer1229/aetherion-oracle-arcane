@@ -14,6 +14,119 @@ export type Database = {
   }
   public: {
     Tables: {
+      brc20_operations: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          inscription_id: string | null
+          op: string
+          raw_inscription_json: string
+          reveal_tx: string | null
+          status: string
+          to_address: string | null
+          token_id: string
+          updated_at: string
+          user_id: string
+          wallet_used: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          op: string
+          raw_inscription_json: string
+          reveal_tx?: string | null
+          status?: string
+          to_address?: string | null
+          token_id: string
+          updated_at?: string
+          user_id: string
+          wallet_used?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          op?: string
+          raw_inscription_json?: string
+          reveal_tx?: string | null
+          status?: string
+          to_address?: string | null
+          token_id?: string
+          updated_at?: string
+          user_id?: string
+          wallet_used?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brc20_operations_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "brc20_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brc20_tokens: {
+        Row: {
+          created_at: string
+          dec: number
+          deployer_btc_address: string
+          deployer_user_id: string
+          fee_rate: number | null
+          id: string
+          inscription_id: string | null
+          lim: number
+          max: number
+          network: string
+          raw_inscription_json: string
+          reveal_tx: string | null
+          status: string
+          tick: string
+          updated_at: string
+          wallet_used: string | null
+        }
+        Insert: {
+          created_at?: string
+          dec?: number
+          deployer_btc_address: string
+          deployer_user_id: string
+          fee_rate?: number | null
+          id?: string
+          inscription_id?: string | null
+          lim: number
+          max: number
+          network?: string
+          raw_inscription_json: string
+          reveal_tx?: string | null
+          status?: string
+          tick: string
+          updated_at?: string
+          wallet_used?: string | null
+        }
+        Update: {
+          created_at?: string
+          dec?: number
+          deployer_btc_address?: string
+          deployer_user_id?: string
+          fee_rate?: number | null
+          id?: string
+          inscription_id?: string | null
+          lim?: number
+          max?: number
+          network?: string
+          raw_inscription_json?: string
+          reveal_tx?: string | null
+          status?: string
+          tick?: string
+          updated_at?: string
+          wallet_used?: string | null
+        }
+        Relationships: []
+      }
       credits_ledger: {
         Row: {
           command: string | null
