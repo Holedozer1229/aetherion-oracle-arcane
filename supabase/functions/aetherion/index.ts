@@ -351,7 +351,7 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
       });
     }
 
-    // ── Oracle (chat) mode: streaming ─────────────────────────────────
+    // ── Oracle (chat) mode: streaming with client-disconnect propagation ──
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -359,6 +359,7 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ model: chosenModel, messages, stream: true, max_tokens: 1024 }),
+      signal: req.signal, // abort the upstream fetch when the client disconnects
     });
 
     if (!aiResp.ok) {
@@ -392,7 +393,8 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
     });
   } catch (e) {
     console.error("aetherion error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    // Do not leak internal error details to the client.
+    return new Response(JSON.stringify({ error: "An unexpected error occurred. The void is silent." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
