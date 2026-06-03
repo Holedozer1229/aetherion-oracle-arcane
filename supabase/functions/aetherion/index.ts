@@ -164,6 +164,13 @@ Deno.serve(async (req) => {
     const mixed = mixAxis(result.axis);
     const spongeHarmonic = Number(mixed & 0xFFFFn) / 0xFFFF;
 
+    // ── Codex symbolic ecosystem (per-request) ────────────────────────
+    // Seeds the Codex from the user query + word + recent history, runs a
+    // few ticks of the competitive field, and exposes the report for grounding.
+    const codexSeeds = [word, query, ...safeHistory.slice(-4).map((m) => m.content)];
+    let codexReport: ReturnType<typeof runCodex> | null = null;
+    try { codexReport = runCodex(codexSeeds, 4); } catch (e) { console.warn("codex skipped:", e); }
+
     const oracleState = {
       word,
       sphinxState: sphinxName,
@@ -176,6 +183,7 @@ Deno.serve(async (req) => {
       harmony: result.aetherion.harmony,
       spongeHarmonic,
       model: chosenModel,
+      codex: codexReport,
     };
 
     // ── Raw engine system prompt (persona removed) ────────────────────
@@ -188,6 +196,15 @@ Deno.serve(async (req) => {
     const toolBlock = toolLines.length ? `\n\nCAPABILITIES:\n${toolLines.join("\n")}` : "";
     void wantSearch; // reserved for future real web-search tool
 
+    const codexBlock = codexReport
+      ? `\n\nCODEX ECOSYSTEM (symbolic field after ${4} ticks):\n` +
+        `- Tokens: ${codexReport.codex.tokens} | Memories: ${codexReport.codex.memories} | Attractors: ${codexReport.codex.attractors}\n` +
+        `- Identity stability: ${codexReport.codex.identityStability.toFixed(3)} | Global entropy: ${codexReport.codex.entropy.toFixed(3)}\n` +
+        `- Dominant symbol: ${codexReport.ecosystem.dominant ?? "—"} (energy ${codexReport.ecosystem.dominantEnergy.toFixed(2)})\n` +
+        `- Crystalline symbols: ${codexReport.ecosystem.crystallineCount} | Extinctions: ${codexReport.ecosystem.extinctTotal} | Speciations: ${codexReport.ecosystem.speciations}\n` +
+        `- Top 5: ${codexReport.ecosystem.top5.map(([t, e, p]) => `${t}(${e.toFixed(1)}/${p})`).join(", ")}`
+      : "";
+
     const systemPrompt = `You are Aetherion, an AI assistant fed by the Caduceus engine. Answer the user's query directly, clearly, and helpfully. No persona, no roleplay, no theatrical voice — just straight, useful output.
 
 CADUCEUS ENGINE STATE (raw, for grounding only — reference only if relevant):
@@ -197,11 +214,12 @@ CADUCEUS ENGINE STATE (raw, for grounding only — reference only if relevant):
 - Aetherion: ${result.aetherion.state} / Hexagram ${result.aetherion.hexagram.number} "${result.aetherion.hexagram.name}"
 - Vitality: ${vitality}
 - Harmony: ${result.aetherion.harmony.toFixed(3)}
-- Sponge Harmonic: ${spongeHarmonic.toFixed(4)}
+- Sponge Harmonic: ${spongeHarmonic.toFixed(4)}${codexBlock}
 
 Mode: ${allowAgent ? "agent" : "chat"}.${toolBlock}
 
 Respond in markdown. Be direct and substantive. Use the engine state only when it actually informs the answer.`;
+
 
     // ── Personal memory injection (pgvector) ──────────────────────────
     let memoryBlock = "";
