@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
-import { X, Check, Wallet, Loader2, CreditCard } from "lucide-react";
+import { X, Check, Wallet, Loader2, CreditCard, Settings } from "lucide-react";
 import { TIERS, type TierId } from "@/lib/tiers";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useStripeCheckout } from "@/hooks/useStripeCheckout";
+import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 
-// USD prices shown next to the Stripe button. Authoritative amounts live in
-// supabase/functions/stripe-checkout/index.ts (PRICES).
+// USD prices shown next to the Stripe button.
 const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
   acolyte:    { month: "$9.99/mo",  year: "$99.90/yr" },
   oracle_pro: { month: "$49.99/mo", year: "$499.90/yr" },
 };
 
-const CHECKOUT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-checkout`;
-const MANAGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-manage`;
-const MODE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/stripe-mode`;
+// Maps tier+interval to the human-readable Stripe lookup_key created via batch_create_product.
+const PRICE_IDS: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
+  acolyte:    { month: "acolyte_monthly",    year: "acolyte_yearly" },
+  oracle_pro: { month: "oracle_pro_monthly", year: "oracle_pro_yearly" },
+};
+
+type StripeMode = "test" | "live" | "unconfigured" | "unknown";
 
 type StripeMode = "test" | "live" | "unconfigured" | "unknown";
 
