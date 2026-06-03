@@ -110,21 +110,28 @@ Deno.serve(async (req) => {
       .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MSG_LEN) }));
 
     // ── Quota check & increment (atomic via SECURITY DEFINER fn) ───────
+    // If the RPC errors or returns a corrupted payload we log and degrade to
+    // a permissive seeker default rather than 500ing the chat. The DB row
+    // will self-heal on the next successful call (ON CONFLICT DO NOTHING).
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const { data: quotaData, error: quotaErr } = await admin.rpc("consume_query_quota", {
-      _user_id: user.id,
-      _daily_limit: DAILY_LIMIT,
-    });
-    if (quotaErr) {
-      console.error("quota rpc error:", quotaErr);
-      return new Response(JSON.stringify({ error: "The ledger of seekers is unreadable." }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const quota = quotaData as {
+    type QuotaResult = {
       allowed: boolean; subscribed?: boolean; remaining?: number; limit?: number;
       reason?: string; monthly_used?: number; monthly_limit?: number; tier?: string;
     };
+    let quota: QuotaResult = { allowed: true, subscribed: false, tier: "seeker" };
+    try {
+      const { data: quotaData, error: quotaErr } = await admin.rpc("consume_query_quota", {
+        _user_id: user.id,
+        _daily_limit: DAILY_LIMIT,
+      });
+      if (quotaErr) {
+        console.error("quota rpc error (degrading to seeker allow):", quotaErr);
+      } else if (quotaData && typeof quotaData === "object") {
+        quota = { ...quota, ...(quotaData as QuotaResult) };
+      }
+    } catch (e) {
+      console.error("quota rpc threw (degrading to seeker allow):", e);
+    }
     if (!quota.allowed) {
       const isMonthly = quota.reason === "MONTHLY_LIMIT_EXCEEDED";
       const now = new Date();
@@ -155,8 +162,20 @@ Deno.serve(async (req) => {
     }
 
     // ── Tier resolution & feature gating (server-side authority) ───────
-    const { data: tierData } = await admin.rpc("get_user_tier_state", { _user_id: user.id });
-    const userTier = (tierData as { tier?: string } | null)?.tier ?? "seeker";
+    // Defaults to the lowest tier ("seeker") on any RPC error or missing/
+    // corrupted row — never 500s for tier resolution.
+    let userTier = "seeker";
+    try {
+      const { data: tierData, error: tierErr } = await admin.rpc("get_user_tier_state", { _user_id: user.id });
+      if (tierErr) {
+        console.error("tier rpc error (defaulting to seeker):", tierErr);
+      } else {
+        const t = (tierData as { tier?: string } | null)?.tier;
+        if (t && ["seeker", "acolyte", "oracle_pro"].includes(t)) userTier = t;
+      }
+    } catch (e) {
+      console.error("tier rpc threw (defaulting to seeker):", e);
+    }
     const tierRank: Record<string, number> = { seeker: 0, acolyte: 1, oracle_pro: 2 };
     const isAcolyte = (tierRank[userTier] ?? 0) >= 1;
     const isOraclePro = (tierRank[userTier] ?? 0) >= 2;
