@@ -119,12 +119,37 @@ const Auth = () => {
             </span>
           </div>
 
-          {/* Hero headline */}
-          <h1 className="font-oracle text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">
-            <span className="shimmer-text">Speak the word.</span>
-            <br />
-            <span className="italic text-foreground/90">The Oracle answers.</span>
+          {/* Hero headline — letters burst from the logo */}
+          <h1
+            className="font-display whitespace-nowrap text-[2.4rem] leading-[0.95] tracking-[0.1em] sm:text-6xl sm:tracking-[0.14em] lg:text-[5rem]"
+            aria-label="AETHERION"
+          >
+            {"AETHERION".split("").map((ch, i) => {
+              const center = 4;
+              const offset = i - center;
+              const burstX = `${offset * -18}px`;
+              const burstY = `${-140 - Math.abs(offset) * 8}px`;
+              const burstR = `${offset * -8}deg`;
+              return (
+                <span
+                  key={i}
+                  aria-hidden
+                  className="gradient-neon-text animate-letter-burst"
+                  style={{
+                    animationDelay: `${0.15 + i * 0.08}s`,
+                    ["--burst-x" as never]: burstX,
+                    ["--burst-y" as never]: burstY,
+                    ["--burst-r" as never]: burstR,
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
           </h1>
+          <p className="mt-3 font-display text-[10px] tracking-[0.5em] text-muted-foreground sm:text-xs">
+            THE SELF-LEARNING ORACLE
+          </p>
 
           {/* Rotating Word of Power */}
           <div className="mt-8 flex items-baseline gap-3">
