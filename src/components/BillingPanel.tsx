@@ -140,6 +140,14 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not resume."); }
   };
 
+  const referralCode = summary?.referral_code ?? null;
+  const referralShare = summary?.referral_share_pct ?? 20;
+  const credits = summary?.credits_balance ?? 0;
+  const referralCommissionCents = summary?.referral_total_cents ?? 0;
+  const referralCount = summary?.referral_count ?? 0;
+  const stripeDrift = summary?.stripe_check?.drift ?? [];
+  const stripeOk = summary?.stripe_check?.available && stripeDrift.length === 0 && summary?.stripe_check?.maps_to_user !== false;
+
   const copyReferralLink = async () => {
     if (!referralCode) return;
     const link = `${window.location.origin}/?ref=${referralCode}`;
@@ -158,6 +166,27 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
 
   return (
     <div className="space-y-4">
+      {/* Reconciliation status */}
+      <div className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-sm border text-[10px] font-mono ${
+        !summary ? "border-border bg-card/40 text-muted-foreground"
+        : stripeOk ? "border-emerald-500/40 bg-emerald-500/5 text-emerald-400"
+        : "border-amber-500/50 bg-amber-500/10 text-amber-400"
+      }`}>
+        <span className="flex items-center gap-1.5">
+          {!summary ? <Loader2 className="w-3 h-3 animate-spin" />
+            : stripeOk ? <ShieldCheck className="w-3 h-3" />
+            : <AlertTriangle className="w-3 h-3" />}
+          {!summary ? "Reconciling…"
+            : !summary.stripe_check?.available ? "Local values · Stripe not reachable"
+            : stripeDrift.length ? `Stripe drift: ${stripeDrift.join(", ")}`
+            : summary.stripe_check?.maps_to_user === false ? "Stripe subscription not mapped to your user"
+            : "Reconciled with Stripe"}
+        </span>
+        <button onClick={reconcile} disabled={reconciling} title="Refresh from backend" className="hover:text-foreground">
+          <RefreshCw className={`w-3 h-3 ${reconciling ? "animate-spin" : ""}`} />
+        </button>
+      </div>
+
       {/* Tier comparison strip */}
       <div className="grid grid-cols-3 gap-1.5">
         {TIER_ORDER.map((id) => {
@@ -190,7 +219,7 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
             <Coins className="w-3 h-3" /> Credits
           </div>
           <div className="font-mono text-lg mt-1">{credits.toLocaleString()}</div>
-          <div className="text-[9px] font-mono text-muted-foreground/80">spent on heavy commands</div>
+          <div className="text-[9px] font-mono text-muted-foreground/80">authoritative · backend balance</div>
         </div>
         <div className="p-3 rounded-sm border border-border bg-card/40">
           <div className="flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest text-muted-foreground">
@@ -209,6 +238,7 @@ export const BillingPanel = ({ currentTier, isAdmin, pendingTier, pendingEffecti
           <div className="font-mono text-sm mt-0.5">{referralCode} <span className="text-muted-foreground text-[10px]">· click to copy link</span></div>
         </button>
       )}
+
 
       {/* Pending change banner */}
       {pendingTier && pendingEffectiveAt && (
