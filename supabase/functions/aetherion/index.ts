@@ -97,28 +97,34 @@ Deno.serve(async (req) => {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const quota = quotaData as { allowed: boolean; subscribed: boolean; remaining: number; limit?: number };
+    const quota = quotaData as {
+      allowed: boolean; subscribed?: boolean; remaining?: number; limit?: number;
+      reason?: string; monthly_used?: number; monthly_limit?: number; tier?: string;
+    };
     if (!quota.allowed) {
-      // Compute next UTC midnight so the UI can show a precise reset time.
+      const isMonthly = quota.reason === "MONTHLY_LIMIT_EXCEEDED";
       const now = new Date();
-      const reset = new Date(Date.UTC(
-        now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0
-      ));
+      const reset = isMonthly
+        ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, 0, 0, 0))
+        : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+      const errorMsg = isMonthly
+        ? `Monthly limit reached: ${quota.monthly_used ?? "?"}/${quota.monthly_limit ?? "?"} consultations used this month. Resets ${reset.toUTCString()} or upgrade your tier.`
+        : `Daily limit reached: ${DAILY_LIMIT}/${DAILY_LIMIT} consultations used today. The well refills at 00:00 UTC — or transcend the limit by ascending to Acolyte.`;
       return new Response(JSON.stringify({
-        error: `Daily limit reached: ${DAILY_LIMIT}/${DAILY_LIMIT} consultations used today. The well refills at 00:00 UTC — or transcend the limit by ascending to Acolyte.`,
-        code: "QUOTA_EXCEEDED",
-        limit: DAILY_LIMIT,
-        used: DAILY_LIMIT,
+        error: errorMsg,
+        code: isMonthly ? "MONTHLY_LIMIT_EXCEEDED" : "QUOTA_EXCEEDED",
+        limit: isMonthly ? quota.monthly_limit : DAILY_LIMIT,
+        used: isMonthly ? quota.monthly_used : DAILY_LIMIT,
         remaining: 0,
         resets_at: reset.toISOString(),
-        scope: "daily",
+        scope: isMonthly ? "monthly" : "daily",
       }), {
         status: 402,
         headers: {
           ...corsHeaders,
           "Content-Type": "application/json",
           "X-Quota-Remaining": "0",
-          "X-Quota-Limit": String(DAILY_LIMIT),
+          "X-Quota-Limit": String(isMonthly ? quota.monthly_limit ?? "" : DAILY_LIMIT),
           "X-Quota-Resets-At": reset.toISOString(),
         },
       });
