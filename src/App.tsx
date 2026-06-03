@@ -13,6 +13,7 @@ import Debug from "./pages/Debug.tsx";
 import AdminAudit from "./pages/AdminAudit.tsx";
 import AdminBrc20 from "./pages/AdminBrc20.tsx";
 import TokenAetx from "./pages/TokenAetx.tsx";
+import Wallet from "./pages/Wallet.tsx";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="/admin/audit" element={<AdminAudit />} />
           <Route path="/admin/brc20" element={<AdminBrc20 />} />
           <Route path="/token/aetx" element={<TokenAetx />} />
+          <Route path="/wallet" element={<Wallet />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
