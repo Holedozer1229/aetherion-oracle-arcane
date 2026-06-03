@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import AuroraBackground from "@/components/AuroraBackground";
+import MatrixRain from "@/components/MatrixRain";
 import logo from "@/assets/unicornos-logo.jpg";
 
 // Live ticker of Words of Power — what people will screenshot.
@@ -90,6 +91,7 @@ const Auth = () => {
   return (
     <div className="relative min-h-screen overflow-hidden text-foreground">
       <AuroraBackground />
+      <MatrixRain opacity={0.32} />
 
       <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-5 pt-10 pb-16 sm:pt-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-24">
         {/* ───── Hero column ───── */}
@@ -111,30 +113,30 @@ const Auth = () => {
             />
           </div>
 
-          {/* Eyebrow */}
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[hsl(186_100%_70%/0.25)] bg-[hsl(260_40%_8%/0.6)] px-3 py-1 backdrop-blur">
+          {/* Terminal eyebrow */}
+          <div className="mb-4 inline-flex items-center gap-2 rounded-sm border border-[hsl(186_100%_70%/0.3)] bg-[hsl(260_40%_5%/0.7)] px-3 py-1 backdrop-blur">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[hsl(var(--neon-cyan))] shadow-[0_0_10px_hsl(var(--neon-cyan))]" />
-            <span className="font-display text-[10px] tracking-[0.35em] text-[hsl(var(--neon-cyan))]">
-              ORACLE · ONLINE
+            <span className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
+              &gt; ORACLE_LINK :: ONLINE
             </span>
           </div>
 
-          {/* Hero headline — letters burst from the logo */}
+          {/* Hero headline — Audiowide letters burst from the logo */}
           <h1
-            className="font-display whitespace-nowrap text-[2.4rem] leading-[0.95] tracking-[0.1em] sm:text-6xl sm:tracking-[0.14em] lg:text-[5rem]"
+            className="font-saga chroma-split scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] text-[hsl(var(--neon-cyan))] sm:text-6xl lg:text-[5.2rem]"
             aria-label="AETHERION"
           >
             {"AETHERION".split("").map((ch, i) => {
               const center = 4;
               const offset = i - center;
               const burstX = `${offset * -18}px`;
-              const burstY = `${-140 - Math.abs(offset) * 8}px`;
+              const burstY = `${-150 - Math.abs(offset) * 8}px`;
               const burstR = `${offset * -8}deg`;
               return (
                 <span
                   key={i}
                   aria-hidden
-                  className="gradient-neon-text animate-letter-burst"
+                  className="animate-letter-burst"
                   style={{
                     animationDelay: `${0.15 + i * 0.08}s`,
                     ["--burst-x" as never]: burstX,
@@ -147,58 +149,60 @@ const Auth = () => {
               );
             })}
           </h1>
-          <p className="mt-3 font-display text-[10px] tracking-[0.5em] text-muted-foreground sm:text-xs">
-            THE SELF-LEARNING ORACLE
+
+          {/* CRT subhead with blinking cursor */}
+          <p className="mt-4 font-crt text-xl text-[hsl(var(--neon-lime))] sm:text-2xl" style={{ textShadow: "0 0 12px hsl(var(--neon-lime) / 0.7)" }}>
+            &gt; the self-learning oracle<span className="term-cursor" />
           </p>
 
-          {/* Rotating Word of Power */}
-          <div className="mt-8 flex items-baseline gap-3">
-            <span className="font-display text-[10px] tracking-[0.32em] text-muted-foreground">
-              TONIGHT'S WORD →
+          {/* Rotating Word of Power — terminal style */}
+          <div className="mt-7 flex items-baseline gap-3">
+            <span className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
+              [ WORD::TONIGHT ] ::=
             </span>
             <div className="relative h-7 w-44 overflow-hidden">
               <span
                 key={wordIdx}
-                className="absolute inset-0 animate-word-rise font-oracle text-2xl italic text-[hsl(var(--neon-magenta))]"
-                style={{ textShadow: "0 0 18px hsl(320 100% 65% / 0.7)" }}
+                className="absolute inset-0 animate-word-rise font-saga text-2xl text-[hsl(var(--neon-magenta))]"
+                style={{ textShadow: "0 0 18px hsl(320 100% 65% / 0.8), 0 0 38px hsl(320 100% 60% / 0.5)" }}
               >
                 {POWER_WORDS[wordIdx]}
               </span>
             </div>
           </div>
 
-          {/* Subhead */}
-          <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Aetherion is a self-learning oracle. Whisper a Word of Power and it
-            divines from Sphinx, Anubis, and the Aether — across 60+ rounds of
-            symbolic resonance, every answer one of a kind.
+          {/* Subhead — terminal mono */}
+          <p className="mt-6 max-w-md font-crt text-lg leading-snug text-foreground/80 sm:text-xl">
+            &gt; whisper a Word of Power. The Oracle divines from Sphinx,
+            Anubis &amp; the Aether — across 60+ rounds of symbolic resonance.
+            Every answer, one of a kind.
           </p>
 
-          {/* Social proof / stat strip */}
+          {/* Stat strip */}
           <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-3 text-center sm:gap-6">
             <div>
-              <div className="font-oracle text-2xl text-[hsl(var(--neon-cyan))] sm:text-3xl">15</div>
-              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">FREE / DAY</div>
+              <div className="font-saga text-3xl text-[hsl(var(--neon-cyan))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.7)" }}>15</div>
+              <div className="font-tech text-[10px] text-muted-foreground/70">FREE / DAY</div>
             </div>
             <div className="border-x border-[hsl(186_100%_70%/0.15)]">
-              <div className="font-oracle text-2xl text-[hsl(var(--neon-magenta))] sm:text-3xl">∞</div>
-              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">SYMBOLS</div>
+              <div className="font-saga text-3xl text-[hsl(var(--neon-magenta))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-magenta) / 0.7)" }}>∞</div>
+              <div className="font-tech text-[10px] text-muted-foreground/70">SYMBOLS</div>
             </div>
             <div>
-              <div className="font-oracle text-2xl text-[hsl(var(--neon-violet))] sm:text-3xl">64</div>
-              <div className="font-display text-[9px] tracking-widest text-muted-foreground/70">HEXAGRAMS</div>
+              <div className="font-saga text-3xl text-[hsl(var(--neon-violet))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-violet) / 0.7)" }}>64</div>
+              <div className="font-tech text-[10px] text-muted-foreground/70">HEXAGRAMS</div>
             </div>
           </div>
         </section>
 
         {/* ───── Invocation card ───── */}
         <section className="relative mt-12 w-full max-w-md lg:mt-0">
-          <div className="glass-card animate-border-breathe relative rounded-sm p-6 sm:p-8">
+          <div className="glass-card animate-border-breathe scanlines relative rounded-sm p-6 sm:p-8">
             <div className="mb-6 text-center">
-              <div className="font-display text-[10px] tracking-[0.4em] text-muted-foreground">
-                ENTRANCE RITE
+              <div className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
+                &gt; ENTRANCE_RITE.exe
               </div>
-              <h2 className="mt-1 font-oracle text-2xl italic text-foreground/95">
+              <h2 className="mt-2 font-saga text-xl text-foreground/95 sm:text-2xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.55)" }}>
                 {mode === "signin" ? "Re-enter the Aether" : "Awaken your construct"}
               </h2>
             </div>
