@@ -331,6 +331,29 @@
   }
   .animate-border-breathe { animation: border-breathe 6s ease-in-out infinite; }
 
+  /* Letters bursting out of the logo into the wordmark */
+  @keyframes letter-burst {
+    0% {
+      opacity: 0;
+      transform: translate(var(--burst-x, 0), var(--burst-y, 0)) scale(0.15) rotate(var(--burst-r, 0deg));
+      filter: blur(10px) brightness(2);
+    }
+    55% {
+      opacity: 1;
+      filter: blur(0) brightness(1.4);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(0,0) scale(1) rotate(0deg);
+      filter: blur(0) brightness(1);
+    }
+  }
+  .animate-letter-burst {
+    display: inline-block;
+    animation: letter-burst 1.2s cubic-bezier(.16,.84,.3,1) both;
+    will-change: transform, opacity, filter;
+  }
+
   /* Keep main content above the vignette */
   header, main, aside, footer { position: relative; z-index: 2; }
 }
