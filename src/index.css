@@ -405,6 +405,32 @@
     will-change: transform, opacity, filter;
   }
 
+  /* ░░ NEON BLOCK — pulsing pink + blue cypherpunk glow ░░ */
+  @keyframes neon-bipulse {
+    0%, 100% {
+      color: hsl(186 100% 80%);
+      text-shadow:
+        0 0 4px hsl(186 100% 72% / 0.95),
+        0 0 12px hsl(186 100% 60% / 0.9),
+        0 0 28px hsl(186 100% 55% / 0.75),
+        0 0 56px hsl(186 100% 55% / 0.55),
+        0 0 96px hsl(320 100% 60% / 0.35);
+    }
+    50% {
+      color: hsl(320 100% 84%);
+      text-shadow:
+        0 0 4px hsl(320 100% 78% / 0.95),
+        0 0 14px hsl(320 100% 65% / 0.9),
+        0 0 32px hsl(320 100% 60% / 0.8),
+        0 0 64px hsl(320 100% 60% / 0.55),
+        0 0 110px hsl(186 100% 55% / 0.4);
+    }
+  }
+  .neon-block {
+    animation: neon-bipulse 3.6s ease-in-out infinite;
+    will-change: text-shadow, color;
+  }
+
   /* Keep main content above the vignette */
   header, main, aside, footer { position: relative; z-index: 2; }
 }
