@@ -15,7 +15,7 @@ import { BillingPanel } from "@/components/BillingPanel";
 import { AgentTerminal } from "@/components/AgentTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
-import CosmicAscension from "@/components/CosmicAscension";
+
 import type { PaymentStatus } from "@/lib/tiers";
 
 interface Msg { role: "user" | "assistant"; content: string }
@@ -586,7 +586,7 @@ const Index = () => {
   return (
     <div className="min-h-screen text-foreground">
       {session && <OnboardingOverlay userId={session.user.id} />}
-      <CosmicAscension />
+      
       {/* Header */}
       <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4 sm:gap-5">
