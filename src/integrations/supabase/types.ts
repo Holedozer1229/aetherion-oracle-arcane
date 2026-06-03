@@ -771,6 +771,13 @@ export type Database = {
         Returns: boolean
       }
       is_auto_mine_eligible: { Args: { _user_id: string }; Returns: boolean }
+      lookup_referral_code: {
+        Args: { _code: string }
+        Returns: {
+          share_pct: number
+          user_id: string
+        }[]
+      }
       match_user_memories: {
         Args: {
           _match_count?: number
