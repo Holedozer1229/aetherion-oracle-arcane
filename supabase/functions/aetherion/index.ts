@@ -55,19 +55,33 @@ Deno.serve(async (req) => {
     }
     const user = userData.user;
 
-    // ── Body ───────────────────────────────────────────────────────────
-    const {
-      word = "excalibur", query = "", history = [], model,
-      useMemory = true, search: wantSearch = false, mode = "oracle",
-    } = await req.json() as {
+    // ── Body + input length caps (token-inflation guard) ──────────────
+    const MAX_WORD_LEN = 64;
+    const MAX_QUERY_LEN = 4000;
+    const MAX_HISTORY_ITEMS = 10;
+    const MAX_MSG_LEN = 2000;
+
+    const raw = await req.json() as {
       word?: string; query?: string; history?: Msg[]; model?: string;
       useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
     };
+    const word = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
+    const query = (raw.query ?? "").slice(0, MAX_QUERY_LEN);
+    const history: Msg[] = Array.isArray(raw.history) ? raw.history : [];
+    const model = raw.model;
+    const useMemory = raw.useMemory !== false;
+    const wantSearch = raw.search === true;
+    const mode = raw.mode === "agent" ? "agent" : "oracle";
+
     if (!query.trim()) {
       return new Response(JSON.stringify({ error: "Speak your query, traveler." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const safeHistory = history
+      .slice(-MAX_HISTORY_ITEMS)
+      .filter((m) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
+      .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MSG_LEN) }));
 
     // ── Quota check & increment (atomic via SECURITY DEFINER fn) ───────
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
