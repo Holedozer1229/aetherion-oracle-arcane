@@ -127,6 +127,42 @@ export type Database = {
         }
         Relationships: []
       }
+      codex_state: {
+        Row: {
+          dominant_symbol: string | null
+          global_entropy: number | null
+          identity_stability: number | null
+          run_count: number
+          state_seed: number
+          top_symbols: Json
+          updated_at: string
+          user_id: string
+          word: string
+        }
+        Insert: {
+          dominant_symbol?: string | null
+          global_entropy?: number | null
+          identity_stability?: number | null
+          run_count?: number
+          state_seed?: number
+          top_symbols?: Json
+          updated_at?: string
+          user_id: string
+          word: string
+        }
+        Update: {
+          dominant_symbol?: string | null
+          global_entropy?: number | null
+          identity_stability?: number | null
+          run_count?: number
+          state_seed?: number
+          top_symbols?: Json
+          updated_at?: string
+          user_id?: string
+          word?: string
+        }
+        Relationships: []
+      }
       credits_ledger: {
         Row: {
           command: string | null
