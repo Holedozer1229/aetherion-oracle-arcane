@@ -540,8 +540,8 @@ const Index = () => {
           }
         });
         // Auto-distill: store the seeker's question as a personal memory (fire-and-forget).
-        supabase.functions.invoke("memory?action=write", {
-          method: "POST", body: { content: query, source: "auto" },
+        supabase.functions.invoke("memory", {
+          method: "POST", body: { action: "write", content: query, source: "auto" },
         }).catch(() => { /* non-fatal */ });
       }
     } catch (e) {
