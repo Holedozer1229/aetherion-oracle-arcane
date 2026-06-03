@@ -13,8 +13,8 @@ import { detectWallets, connect, inscribeText, type Wallet as BtcWallet } from "
 interface TokenRow {
   id: string;
   tick: string;
-  max: string;
-  lim: string;
+  max: number | string;
+  lim: number | string;
   status: string;
   reveal_tx: string | null;
   inscription_id: string | null;
@@ -58,7 +58,7 @@ export default function AdminBrc20() {
 
   async function refreshTokens() {
     const { data } = await supabase.from("brc20_tokens").select("*").order("created_at", { ascending: false }).limit(20);
-    setTokens((data as TokenRow[]) ?? []);
+    setTokens((data ?? []) as unknown as TokenRow[]);
   }
 
   async function handleBuild() {

@@ -11,8 +11,8 @@ import { detectWallets, connect, inscribeText, type Wallet as BtcWallet } from "
 interface TokenInfo {
   id: string;
   tick: string;
-  max: string;
-  lim: string;
+  max: number | string;
+  lim: number | string;
   status: string;
   inscription_id: string | null;
   reveal_tx: string | null;
@@ -33,7 +33,7 @@ export default function TokenAetx() {
       const { data: { session } } = await supabase.auth.getSession();
       setSignedIn(!!session);
       const { data } = await supabase.from("brc20_tokens").select("*").eq("tick", "AETX").eq("network", "mainnet").eq("status", "inscribed").maybeSingle();
-      setToken(data as TokenInfo | null);
+      setToken((data as unknown as TokenInfo) ?? null);
       setLoading(false);
     })();
   }, []);
