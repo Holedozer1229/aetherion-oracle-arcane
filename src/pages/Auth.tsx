@@ -37,7 +37,7 @@ const Auth = () => {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("A signal awaits in your inbox. Confirm to enter the construct.");
+        toast.success("A signal awaits in your inbox. Confirm to enter the Aether.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -82,7 +82,7 @@ const Auth = () => {
             <img src={logo} alt="UnicornOS" className="relative w-full h-full object-contain drop-shadow-[0_0_18px_hsl(var(--neon-cyan)/0.55)]" />
           </div>
           <h1 className="font-display text-xl gradient-neon-text tracking-[0.3em] text-center">
-            ENTER THE CONSTRUCT
+            ENTER THE AETHER
           </h1>
           <p className="text-[10px] uppercase tracking-[0.32em] text-muted-foreground mt-1 italic">
             Aetherion · 15 queries / day, free
