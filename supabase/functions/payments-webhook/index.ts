@@ -151,6 +151,55 @@ Deno.serve(async (req) => {
         }
         break;
       }
+      case "invoice.payment_succeeded":
+      case "invoice.paid": {
+        const invoice: any = event.data.object;
+        const stripe = createStripeClient(env);
+        // Resolve user via customer metadata
+        const customerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+        let userId: string | null = null;
+        if (customerId) {
+          const cust = await stripe.customers.retrieve(customerId);
+          if (cust && !cust.deleted) userId = (cust as any).metadata?.userId ?? null;
+        }
+        if (userId) {
+          await getSupabase().from("subscribers").update({
+            payment_status: "active",
+            latest_invoice_url: invoice.invoice_pdf ?? null,
+            latest_invoice_hosted_url: invoice.hosted_invoice_url ?? null,
+            updated_at: new Date().toISOString(),
+          }).eq("user_id", userId);
+          // Credit referrer (per-invoice). RPC is a no-op if no attribution exists.
+          if (invoice.amount_paid && invoice.amount_paid > 0) {
+            await getSupabase().rpc("credit_referral_invoice", {
+              _referred_user_id: userId,
+              _amount_paid_cents: invoice.amount_paid,
+              _invoice_id: invoice.id,
+            });
+          }
+        }
+        break;
+      }
+      case "invoice.payment_failed": {
+        const invoice: any = event.data.object;
+        const stripe = createStripeClient(env);
+        const customerId = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+        let userId: string | null = null;
+        if (customerId) {
+          const cust = await stripe.customers.retrieve(customerId);
+          if (cust && !cust.deleted) userId = (cust as any).metadata?.userId ?? null;
+        }
+        if (userId) {
+          await getSupabase().from("subscribers").update({
+            payment_status: "past_due",
+            last_payment_failed_at: new Date().toISOString(),
+            latest_invoice_url: invoice.invoice_pdf ?? null,
+            latest_invoice_hosted_url: invoice.hosted_invoice_url ?? null,
+            updated_at: new Date().toISOString(),
+          }).eq("user_id", userId);
+        }
+        break;
+      }
       default:
         console.log("Unhandled event:", event.type);
     }

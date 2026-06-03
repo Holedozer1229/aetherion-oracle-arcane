@@ -1,15 +1,30 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function CheckoutReturn() {
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
+  const [tier, setTier] = useState<string | null>(null);
 
-  // Refresh subscriber state (webhook should have already updated)
+  // Poll subscriber state until the webhook lands (up to ~30s)
   useEffect(() => {
-    supabase.auth.getSession();
-  }, []);
+    let cancelled = false;
+    const poll = async () => {
+      for (let i = 0; i < 15 && !cancelled; i++) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const { data } = await supabase.from("subscribers")
+            .select("subscription_tier, subscribed")
+            .eq("user_id", user.id).maybeSingle();
+          if (data?.subscribed && data.subscription_tier) { setTier(data.subscription_tier); return; }
+        }
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    };
+    if (sessionId) poll();
+    return () => { cancelled = true; };
+  }, [sessionId]);
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background px-6">
@@ -18,7 +33,7 @@ export default function CheckoutReturn() {
           <>
             <h1 className="font-display text-3xl text-primary">The rite is sealed.</h1>
             <p className="text-muted-foreground text-sm">
-              Your tier is being activated. It may take a moment to propagate.
+              {tier ? `Your tier (${tier}) is active.` : "Your tier is being activated. It may take a moment to propagate."}
             </p>
             <p className="font-mono text-[10px] break-all text-muted-foreground/60">{sessionId}</p>
           </>
