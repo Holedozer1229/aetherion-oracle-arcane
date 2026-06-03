@@ -14,6 +14,7 @@ import AdminAudit from "./pages/AdminAudit.tsx";
 import AdminBrc20 from "./pages/AdminBrc20.tsx";
 import TokenAetx from "./pages/TokenAetx.tsx";
 import Wallet from "./pages/Wallet.tsx";
+import { Terms, Privacy, Refund } from "./pages/Legal.tsx";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,9 @@ const App = () => (
           <Route path="/admin/brc20" element={<AdminBrc20 />} />
           <Route path="/token/aetx" element={<TokenAetx />} />
           <Route path="/wallet" element={<Wallet />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/refund" element={<Refund />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
