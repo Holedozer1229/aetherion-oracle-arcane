@@ -21,6 +21,12 @@ export default function CosmicAscension() {
   const [open, setOpen] = useState(false);
   const [whisper, setWhisper] = useState(WHISPERS[0]);
   const bufferRef = useRef("");
+  const tapsRef = useRef<number[]>([]);
+
+  const trigger = () => {
+    setWhisper(WHISPERS[Math.floor(Math.random() * WHISPERS.length)]);
+    setOpen(true);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -30,13 +36,27 @@ export default function CosmicAscension() {
       if (e.key.length !== 1) return;
       bufferRef.current = (bufferRef.current + e.key.toLowerCase()).slice(-12);
       if (bufferRef.current.endsWith(TRIGGER)) {
-        setWhisper(WHISPERS[Math.floor(Math.random() * WHISPERS.length)]);
-        setOpen(true);
+        trigger();
         bufferRef.current = "";
       }
     };
+    // Mobile trigger: 5 rapid taps within 2s anywhere on the page
+    const onTap = (e: TouchEvent | MouseEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "A") return;
+      const now = Date.now();
+      tapsRef.current = [...tapsRef.current.filter((t) => now - t < 2000), now];
+      if (tapsRef.current.length >= 5) {
+        tapsRef.current = [];
+        trigger();
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTap, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTap);
+    };
   }, []);
 
   useEffect(() => {
