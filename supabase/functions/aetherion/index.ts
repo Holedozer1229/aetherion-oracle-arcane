@@ -65,7 +65,9 @@ Deno.serve(async (req) => {
       word?: string; query?: string; history?: Msg[]; model?: string;
       useMemory?: boolean; search?: boolean; mode?: "oracle" | "agent";
     };
-    const word = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
+    const rawWord = (raw.word ?? "excalibur").slice(0, MAX_WORD_LEN);
+    // Sanitize word for safe injection into the system prompt + Caduceus seed.
+    const word = rawWord.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, MAX_WORD_LEN) || "excalibur";
     const query = (raw.query ?? "").slice(0, MAX_QUERY_LEN);
     const history: Msg[] = Array.isArray(raw.history) ? raw.history : [];
     const model = raw.model;
