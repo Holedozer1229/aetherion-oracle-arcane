@@ -123,7 +123,7 @@ const Auth = () => {
 
           {/* Hero headline — Audiowide letters burst from the logo */}
           <h1
-            className="font-saga chroma-split scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] text-[hsl(var(--neon-cyan))] sm:text-6xl lg:text-[5.2rem]"
+            className="font-saga neon-block scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[5.2rem]"
             aria-label="AETHERION"
           >
             {"AETHERION".split("").map((ch, i) => {
