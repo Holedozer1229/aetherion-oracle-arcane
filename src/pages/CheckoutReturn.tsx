@@ -33,7 +33,7 @@ export default function CheckoutReturn() {
           <>
             <h1 className="font-display text-3xl text-primary">The rite is sealed.</h1>
             <p className="text-muted-foreground text-sm">
-              Your tier is being activated. It may take a moment to propagate.
+              {tier ? `Your tier (${tier}) is active.` : "Your tier is being activated. It may take a moment to propagate."}
             </p>
             <p className="font-mono text-[10px] break-all text-muted-foreground/60">{sessionId}</p>
           </>
