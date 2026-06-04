@@ -375,28 +375,33 @@ export default function OracleDashboard() {
                           <div><span className="text-zinc-500">arb </span>{shorten(r.eth_recipient, 14, 8)}</div>
                         )}
                       </div>
-                      {r.status === "broadcast" && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {r.btc_txid && (
-                            <a
-                              href={`https://mempool.space/tx/${r.btc_txid}`}
-                              target="_blank" rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[10px] uppercase tracking-widest text-amber-200 hover:bg-amber-400/20"
-                            >
-                              <ExternalLink className="h-3 w-3" /> BTC Anchor
-                            </a>
-                          )}
-                          {r.eth_txid && (
-                            <a
-                              href={`https://arbiscan.io/tx/${r.eth_txid}`}
-                              target="_blank" rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-[10px] uppercase tracking-widest text-emerald-200 hover:bg-emerald-400/20"
-                            >
-                              <ExternalLink className="h-3 w-3" /> SKYNT Fuel
-                            </a>
-                          )}
-                        </div>
-                      )}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {r.status === "broadcast" && r.btc_txid && (
+                          <a
+                            href={`https://mempool.space/tx/${r.btc_txid}`}
+                            target="_blank" rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[10px] uppercase tracking-widest text-amber-200 hover:bg-amber-400/20"
+                          >
+                            <ExternalLink className="h-3 w-3" /> BTC Anchor
+                          </a>
+                        )}
+                        {r.status === "broadcast" && r.eth_txid && (
+                          <a
+                            href={`https://arbiscan.io/tx/${r.eth_txid}`}
+                            target="_blank" rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 text-[10px] uppercase tracking-widest text-emerald-200 hover:bg-emerald-400/20"
+                          >
+                            <ExternalLink className="h-3 w-3" /> SKYNT Fuel
+                          </a>
+                        )}
+                        <a
+                          href={`/petition/${r.id}`}
+                          target="_blank" rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] uppercase tracking-widest text-zinc-200 hover:bg-white/10"
+                        >
+                          <ExternalLink className="h-3 w-3" /> Share Sigil
+                        </a>
+                      </div>
                       {r.status === "failed" && r.error_message && (
                         <div className="mt-2 break-all rounded border border-rose-500/30 bg-rose-500/10 p-2 text-[10px] text-rose-300">
                           {r.error_message}
