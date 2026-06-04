@@ -391,6 +391,45 @@ export type Database = {
         }
         Relationships: []
       }
+      petitions: {
+        Row: {
+          btc_target: string
+          btc_txid: string | null
+          created_at: string
+          error_message: string | null
+          eth_recipient: string | null
+          eth_txid: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          btc_target: string
+          btc_txid?: string | null
+          created_at?: string
+          error_message?: string | null
+          eth_recipient?: string | null
+          eth_txid?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          btc_target?: string
+          btc_txid?: string | null
+          created_at?: string
+          error_message?: string | null
+          eth_recipient?: string | null
+          eth_txid?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       processed_stripe_events: {
         Row: {
           event_id: string
