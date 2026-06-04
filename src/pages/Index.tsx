@@ -323,6 +323,11 @@ const Index = () => {
   }, [tier]);
   useEffect(() => { saveUsage(usage); }, [usage]);
 
+  // Persist DreamState settings.
+  useEffect(() => {
+    localStorage.setItem("aetherion.dream", JSON.stringify(dreamSettings));
+  }, [dreamSettings]);
+
   // Persist voice toggle; cancel any ongoing speech when turning off.
   useEffect(() => {
     localStorage.setItem("aetherion.voice", voiceEnabled ? "1" : "0");
