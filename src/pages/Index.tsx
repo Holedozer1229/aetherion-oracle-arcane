@@ -103,6 +103,18 @@ const loadCrt = (): CrtSettings => {
   return CRT_DEFAULTS;
 };
 
+// DreamState defaults
+const DREAM_DEFAULTS = { idleSec: 45, intensity: 0.5, wakeDebounceMs: 0 };
+type DreamSettings = typeof DREAM_DEFAULTS;
+const loadDream = (): DreamSettings => {
+  try {
+    const raw = localStorage.getItem("aetherion.dream");
+    if (raw) return { ...DREAM_DEFAULTS, ...JSON.parse(raw) };
+  } catch { /* */ }
+  return DREAM_DEFAULTS;
+};
+
+
 const Index = () => {
   const navigate = useNavigate();
   const [session, setSession] = useState<Session | null>(null);
