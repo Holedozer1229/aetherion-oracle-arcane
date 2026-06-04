@@ -1395,6 +1395,78 @@ const SettingsDialog = ({
               <span className="font-mono text-foreground">{model}</span>
             </p>
           </div>
+        {/* Dream State tuning */}
+        <section>
+          <h3 className="font-display text-xs uppercase tracking-widest text-violet mb-3 flex items-center gap-2">
+            <Moon className="w-3.5 h-3.5" /> Dream State
+          </h3>
+          <p className="text-xs text-muted-foreground mb-3 italic">
+            Tune how Aetherion drifts into dreams while the Oracle page idles.
+          </p>
+          <div className="space-y-4">
+            {/* Idle timer */}
+            <div>
+              <div className="flex justify-between mb-1">
+                <span className="text-muted-foreground uppercase tracking-wider text-[10px]">Idle Timer</span>
+                <span className="font-mono text-xs text-violet">{dreamSettings.idleSec}s</span>
+              </div>
+              <input
+                type="range"
+                min={5}
+                max={300}
+                step={5}
+                value={dreamSettings.idleSec}
+                onChange={(e) => onDreamSettings({ ...dreamSettings, idleSec: Number(e.target.value) })}
+                className="w-full accent-violet"
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground/70 font-mono mt-0.5">
+                <span>5s</span>
+                <span>5min</span>
+              </div>
+            </div>
+            {/* Intensity */}
+            <div>
+              <div className="flex justify-between mb-1">
+                <span className="text-muted-foreground uppercase tracking-wider text-[10px]">Stream Intensity</span>
+                <span className="font-mono text-xs text-violet">{Math.round(dreamSettings.intensity * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={dreamSettings.intensity}
+                onChange={(e) => onDreamSettings({ ...dreamSettings, intensity: Number(e.target.value) })}
+                className="w-full accent-violet"
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground/70 font-mono mt-0.5">
+                <span>calm</span>
+                <span>storm</span>
+              </div>
+            </div>
+            {/* Wake debounce */}
+            <div>
+              <div className="flex justify-between mb-1">
+                <span className="text-muted-foreground uppercase tracking-wider text-[10px]">Motion Cancel Delay</span>
+                <span className="font-mono text-xs text-violet">
+                  {dreamSettings.wakeDebounceMs === 0 ? "instant" : `${dreamSettings.wakeDebounceMs}ms`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={2000}
+                step={50}
+                value={dreamSettings.wakeDebounceMs}
+                onChange={(e) => onDreamSettings({ ...dreamSettings, wakeDebounceMs: Number(e.target.value) })}
+                className="w-full accent-violet"
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground/70 font-mono mt-0.5">
+                <span>instant</span>
+                <span>2s</span>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
 
