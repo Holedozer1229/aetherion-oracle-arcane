@@ -1,9 +1,13 @@
-// vm-terminal — execute a single command on a remote SSH host.
-// Credentials are NOT persisted; the client sends host/user/auth per call.
-// Restricted to oracle_pro tier (or admin).
+// vm-terminal — execute a command on a remote SSH host with optional
+// live stdout/stderr streaming via Supabase Realtime broadcast.
 //
-// POST { host, port?, username, password? | privateKey?, command, timeoutMs? }
-// Returns { stdout, stderr, code, durationMs }
+// POST { host, port?, username, password? | privateKey?, command, timeoutMs?, sessionId? }
+//
+// When `sessionId` is provided, the function broadcasts events on topic
+// `vm-term:{sessionId}` as the command runs:
+//   { event: "chunk", payload: { stream: "stdout"|"stderr", text } }
+//   { event: "done",  payload: { code, durationMs } }
+// The final HTTP response still includes the full captured stdout/stderr.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { NodeSSH } from "npm:node-ssh@13.2.0";
@@ -22,6 +26,24 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status, headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+}
+
+// Send a single broadcast message via the Realtime HTTP API. Best-effort —
+// failures are swallowed so they never break command execution.
+async function broadcast(topic: string, event: string, payload: unknown) {
+  try {
+    await fetch(`${SUPABASE_URL}/realtime/v1/api/broadcast`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SERVICE_KEY,
+        Authorization: `Bearer ${SERVICE_KEY}`,
+      },
+      body: JSON.stringify({
+        messages: [{ topic, event, payload, private: false }],
+      }),
+    });
+  } catch (_) { /* ignore */ }
 }
 
 Deno.serve(async (req) => {
@@ -53,41 +75,68 @@ Deno.serve(async (req) => {
     const privateKey = body?.privateKey ? String(body.privateKey) : undefined;
     const command = String(body?.command ?? "").trim();
     const timeoutMs = Math.min(Number(body?.timeoutMs ?? 30_000), 60_000);
+    const sessionId = body?.sessionId ? String(body.sessionId).slice(0, 64) : null;
+    const topic = sessionId ? `vm-term:${sessionId}` : null;
 
     if (!host || !username || !command) return json({ error: "host, username, command required" }, 400);
     if (!password && !privateKey) return json({ error: "password or privateKey required" }, 400);
-    // Basic safety: refuse multi-line commands and obvious destructive patterns by default
     if (/\r|\n/.test(command)) return json({ error: "multi-line commands not allowed" }, 400);
 
     const ssh = new NodeSSH();
-    const connectPromise = ssh.connect({ host, port, username, password, privateKey, readyTimeout: 15_000 });
     await Promise.race([
-      connectPromise,
+      ssh.connect({ host, port, username, password, privateKey, readyTimeout: 15_000 }),
       new Promise((_, rej) => setTimeout(() => rej(new Error("connect timeout")), 15_000)),
     ]);
 
-    const exec = ssh.execCommand(command, { execOptions: { pty: false } });
-    const result = await Promise.race([
-      exec,
-      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("command timeout")), timeoutMs)),
-    ]);
+    if (topic) await broadcast(topic, "open", { host, command, at: Date.now() });
+
+    const decoder = new TextDecoder();
+    let stdout = "";
+    let stderr = "";
+    const onStdout = (chunk: Uint8Array) => {
+      const text = decoder.decode(chunk);
+      stdout += text;
+      if (topic) broadcast(topic, "chunk", { stream: "stdout", text });
+    };
+    const onStderr = (chunk: Uint8Array) => {
+      const text = decoder.decode(chunk);
+      stderr += text;
+      if (topic) broadcast(topic, "chunk", { stream: "stderr", text });
+    };
+
+    const execPromise = ssh.exec(command, [], {
+      stream: "both",
+      onStdout, onStderr,
+      execOptions: { pty: false },
+    }) as Promise<unknown>;
+
+    let code: number | null = 0;
+    try {
+      await Promise.race([
+        execPromise,
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("command timeout")), timeoutMs)),
+      ]);
+    } catch (e) {
+      code = 124;
+      const msg = e instanceof Error ? e.message : String(e);
+      stderr += `\n[${msg}]`;
+      if (topic) await broadcast(topic, "chunk", { stream: "stderr", text: `\n[${msg}]` });
+    }
     ssh.dispose();
 
-    const r = result as { stdout: string; stderr: string; code: number | null };
     const duration = Date.now() - started;
+    if (topic) await broadcast(topic, "done", { code, durationMs: duration });
 
     await admin.from("terminal_audit").insert({
       user_id: userId, command: `ssh:${command.slice(0, 200)}`,
-      args: { host, port, username }, tier,
-      credit_cost: 0, status: r.code === 0 ? "ok" : "error",
-      error: r.code !== 0 ? r.stderr.slice(0, 500) : null,
+      args: { host, port, username, streamed: !!topic }, tier,
+      credit_cost: 0, status: code === 0 ? "ok" : "error",
+      error: code !== 0 ? stderr.slice(0, 500) : null,
       duration_ms: duration,
     });
 
-    return json({
-      ok: r.code === 0, stdout: r.stdout, stderr: r.stderr, code: r.code, durationMs: duration,
-    });
-  } catch (e) {
+    return json({ ok: code === 0, stdout, stderr, code, durationMs: duration });
+  } catch (_e) {
     return json({ ok: false, error: "An internal error occurred. Please try again." }, 500);
   }
 });
