@@ -2,12 +2,14 @@
 // Anyone can view this page (no auth required).
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink } from "lucide-react";
+import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
+
+type VerifyResult = { ok: boolean; computed: string; expected: string; count: number; error?: string };
 
 interface PublicAtt {
   id: string;
