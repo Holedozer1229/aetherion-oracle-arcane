@@ -80,7 +80,8 @@ export const AgentTerminal = () => {
         const command = raw.slice(4);
         const sessionId = crypto.randomUUID();
         const topic = `vm-term:${sessionId}`;
-        let liveBuf = { stdout: "", stderr: "" };
+        const liveBuf = { stdout: "", stderr: "" };
+        let gotDone = false;
         const channel = supabase
           .channel(topic, { config: { broadcast: { self: true } } })
           .on("broadcast", { event: "chunk" }, (msg) => {
@@ -89,8 +90,25 @@ export const AgentTerminal = () => {
             append({ kind: p.stream === "stderr" ? "err" : "out", text: p.text.replace(/\n$/, "") });
           })
           .on("broadcast", { event: "done" }, (msg) => {
-            const p = msg.payload as { code: number; durationMs: number };
-            append({ kind: "info", text: `exit ${p.code} · ${p.durationMs}ms` });
+            gotDone = true;
+            const p = msg.payload as {
+              code: number; status: string; durationMs: number;
+              stdoutBytes: number; stderrBytes: number;
+              stdout: string; stderr: string; errorMessage: string | null;
+            };
+            // Recover any chunks that were dropped mid-stream
+            if (p.stdout && p.stdout.length > liveBuf.stdout.length) {
+              const missing = p.stdout.slice(liveBuf.stdout.length);
+              if (missing) append({ kind: "out", text: missing.replace(/\n$/, "") });
+            }
+            if (p.stderr && p.stderr.length > liveBuf.stderr.length) {
+              const missing = p.stderr.slice(liveBuf.stderr.length);
+              if (missing) append({ kind: "err", text: missing.replace(/\n$/, "") });
+            }
+            append({
+              kind: "info",
+              text: `exit ${p.code} · ${p.status} · ${p.durationMs}ms · stdout ${p.stdoutBytes}B · stderr ${p.stderrBytes}B`,
+            });
           });
         await new Promise<void>((resolve) => {
           channel.subscribe((status) => { if (status === "SUBSCRIBED") resolve(); });
@@ -101,9 +119,15 @@ export const AgentTerminal = () => {
             body: JSON.stringify({ ...ssh, command, sessionId }),
           });
           const j = await r.json();
-          // Fallback: if nothing streamed (e.g. broadcast was dropped), show captured output
-          if (!liveBuf.stdout && j.stdout) append({ kind: "out", text: j.stdout });
-          if (!liveBuf.stderr && j.stderr) append({ kind: "err", text: j.stderr });
+          // Final fallback: nothing streamed AND no done event arrived
+          if (!gotDone) {
+            if (!liveBuf.stdout && j.stdout) append({ kind: "out", text: j.stdout });
+            if (!liveBuf.stderr && j.stderr) append({ kind: "err", text: j.stderr });
+            append({
+              kind: "info",
+              text: `exit ${j.code ?? "?"} · ${j.status ?? "?"} · ${j.durationMs ?? "?"}ms (recovered from HTTP)`,
+            });
+          }
           if (!j.ok && j.error) append({ kind: "err", text: j.error });
         } finally {
           supabase.removeChannel(channel);
