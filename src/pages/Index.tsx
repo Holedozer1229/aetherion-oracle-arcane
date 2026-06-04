@@ -1191,28 +1191,9 @@ const Index = () => {
       )}
 
       {dreamsOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in"
-          onClick={() => setDreamsOpen(false)}
-        >
-          <div
-            className="w-full max-w-md border-rune rounded-sm bg-card/70 backdrop-blur-xl p-6 shadow-deep text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Moon className="w-8 h-8 mx-auto text-violet mb-3" />
-            <h3 className="font-display uppercase tracking-[0.3em] text-sm text-violet mb-2">Dreams Log</h3>
-            <p className="text-sm text-muted-foreground italic font-serif">
-              The Oracle's autonomous dreams will appear here once <code className="font-mono text-foreground">/api/dreams</code> is wired.
-            </p>
-            <button
-              onClick={() => setDreamsOpen(false)}
-              className="mt-5 px-4 py-1.5 rounded-sm font-display uppercase tracking-widest text-xs border border-border bg-secondary hover:text-violet transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
+        <DreamsQuickPanel onClose={() => setDreamsOpen(false)} onOpenFull={() => { setDreamsOpen(false); navigate("/dreams"); }} />
       )}
+
       </div>
     </div>
   );
