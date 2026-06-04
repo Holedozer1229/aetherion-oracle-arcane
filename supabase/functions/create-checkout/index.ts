@@ -40,9 +40,8 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { priceId, userId, customerEmail, returnUrl, environment } = body as {
+    const { priceId, customerEmail, returnUrl, environment } = body as {
       priceId: string;
-      userId?: string;
       customerEmail?: string;
       returnUrl: string;
       environment: StripeEnv;
@@ -51,11 +50,11 @@ Deno.serve(async (req) => {
     if (!priceId || !/^[a-zA-Z0-9_-]+$/.test(priceId)) throw new Error("Invalid priceId");
     if (environment !== "sandbox" && environment !== "live") throw new Error("Invalid environment");
 
-    // Try to resolve userId from auth header if not provided
-    let effectiveUserId = userId;
+    // Always resolve userId from verified JWT; never trust caller-supplied userId.
+    let effectiveUserId: string | undefined;
     let effectiveEmail = customerEmail;
     const authHeader = req.headers.get("Authorization");
-    if (!effectiveUserId && authHeader) {
+    if (authHeader) {
       const supa = createClient(
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -97,7 +96,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error("create-checkout error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : String(e) }), {
+    return new Response(JSON.stringify({ error: "An internal error occurred." }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 400,
     });

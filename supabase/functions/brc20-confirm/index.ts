@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         .eq('deployer_user_id', user.id)
         .select()
         .single();
-      if (tErr) return new Response(JSON.stringify({ error: tErr.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      if (tErr) { console.error('brc20-confirm token update:', tErr); return new Response(JSON.stringify({ error: 'Failed to confirm token.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }); }
 
       await service.from('memories').insert({
         user_id: user.id,
@@ -77,10 +77,10 @@ Deno.serve(async (req) => {
       raw_inscription_json: b.rawInscriptionJson,
       wallet_used: b.wallet,
     }).select().single();
-    if (oErr) return new Response(JSON.stringify({ error: oErr.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    if (oErr) { console.error('brc20-confirm op insert:', oErr); return new Response(JSON.stringify({ error: 'Failed to record operation.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }); }
 
     return new Response(JSON.stringify({ ok: true, operation: op }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e?.message ?? e) }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    console.error('brc20-confirm error:', e); return new Response(JSON.stringify({ error: 'An internal error occurred.' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
 });

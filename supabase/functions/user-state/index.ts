@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
         .eq("user_id", userId);
       if (error) {
         console.error("wallet update:", error);
-        return json(400, { error: error.message });
+        return json(400, { error: "Failed to update wallet address." });
       }
       return json(200, { wallet_address: value });
     }

@@ -65,6 +65,32 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Rate limit: reject if an active petition already exists for this user
+    const { data: active } = await admin
+      .from("petitions")
+      .select("id")
+      .eq("user_id", userId)
+      .in("status", ["pending", "processing"])
+      .limit(1);
+    if (active && active.length > 0) {
+      return new Response(JSON.stringify({ error: "A petition is already in flight. Please wait for it to complete." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Per-user daily cap (max 5 petitions / 24h)
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count: recentCount } = await admin
+      .from("petitions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", since);
+    if ((recentCount ?? 0) >= 5) {
+      return new Response(JSON.stringify({ error: "Daily petition limit reached. Try again later." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // 1. Insert pending petition
     const { data: row, error: insErr } = await admin
       .from("petitions")
@@ -96,11 +122,11 @@ Deno.serve(async (req) => {
     );
   } catch (err) {
     console.error("petition error", err);
-    const msg = err instanceof Error ? err.message : String(err);
+    const internalMsg = err instanceof Error ? err.message : String(err);
     if (petitionId) {
-      await admin.from("petitions").update({ status: "failed", error_message: msg }).eq("id", petitionId);
+      await admin.from("petitions").update({ status: "failed", error_message: internalMsg }).eq("id", petitionId);
     }
-    return new Response(JSON.stringify({ error: msg, id: petitionId }), {
+    return new Response(JSON.stringify({ error: "An internal error occurred.", id: petitionId }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
