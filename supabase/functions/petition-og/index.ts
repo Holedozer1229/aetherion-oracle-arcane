@@ -121,7 +121,7 @@ function template(p: {
           type: "div",
           props: {
             style: {
-              fontFamily: "Cinzel",
+              fontFamily: "Noto Serif",
               fontSize: 72,
               fontWeight: 700,
               color: "#FFBF00",
@@ -209,7 +209,7 @@ async function renderPng(p: {
     fonts: [
       { name: "JetBrains Mono", data: fonts.regular, weight: 400, style: "normal" },
       { name: "JetBrains Mono", data: fonts.bold, weight: 700, style: "normal" },
-      { name: "Cinzel", data: fonts.serif, weight: 700, style: "normal" },
+      { name: "Noto Serif", data: fonts.serif, weight: 700, style: "normal" },
     ],
   });
   const resvg = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } });
