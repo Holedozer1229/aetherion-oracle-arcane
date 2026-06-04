@@ -2,7 +2,7 @@
 // Anyone can view this page (no auth required).
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink, CheckCircle2, XCircle, Loader2, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
