@@ -100,6 +100,24 @@ const Ledger = () => {
     let attestationDetails: PublicAtt[] = [];
     let computedRoot: string | null = null;
     let verificationStatus: "unverified" | "valid" | "mismatch" = "unverified";
+    let concatenationOrder: Array<{
+      index: number;
+      attestation_id: string;
+      round_number: number;
+      verified_at: string | null;
+      attestation_hash: string;
+      hash_length_chars: number;
+      offset_chars: number;
+    }> = [];
+    let intermediateSteps: Array<{
+      step: number;
+      appended_attestation_id: string;
+      appended_hash: string;
+      concatenated_length_chars: number;
+      running_sha256: string;
+    }> = [];
+    let fullConcatenation: string | null = null;
+    let fullConcatenationSha256: string | null = null;
 
     if (ids.length > 0) {
       const { data } = await supabase
@@ -109,8 +127,34 @@ const Ledger = () => {
       attestationDetails = ((data ?? []) as PublicAtt[]).sort(
         (x, y) => ids.indexOf(x.id) - ids.indexOf(y.id)
       );
-      const hashes = attestationDetails.map((r) => r.attestation_hash);
-      computedRoot = (await sha256Hex(hashes.join(""))).toLowerCase();
+
+      let offset = 0;
+      let running = "";
+      for (let i = 0; i < attestationDetails.length; i++) {
+        const r = attestationDetails[i];
+        concatenationOrder.push({
+          index: i,
+          attestation_id: r.id,
+          round_number: r.round_number,
+          verified_at: r.verified_at,
+          attestation_hash: r.attestation_hash,
+          hash_length_chars: r.attestation_hash.length,
+          offset_chars: offset,
+        });
+        offset += r.attestation_hash.length;
+        running += r.attestation_hash;
+        const runningHash = (await sha256Hex(running)).toLowerCase();
+        intermediateSteps.push({
+          step: i + 1,
+          appended_attestation_id: r.id,
+          appended_hash: r.attestation_hash,
+          concatenated_length_chars: running.length,
+          running_sha256: runningHash,
+        });
+      }
+      fullConcatenation = running;
+      fullConcatenationSha256 = intermediateSteps[intermediateSteps.length - 1].running_sha256;
+      computedRoot = fullConcatenationSha256;
       verificationStatus = computedRoot === a.merkle_root.toLowerCase() ? "valid" : "mismatch";
     }
 
@@ -129,6 +173,19 @@ const Ledger = () => {
         attestation_ids: a.attestation_ids,
       },
       attestations: attestationDetails,
+      merkle_audit: {
+        algorithm: "sha256(concat(attestation_hash ORDER BY verified_at ASC))",
+        encoding: "Each attestation_hash is a lowercase hex string. Hashes are concatenated as-is (string concatenation, no separators, no 0x prefix stripping) in the order listed below, then a single SHA-256 is computed over the resulting string (UTF-8 bytes).",
+        ordering_source: "anchor.attestation_ids array (preserves the verified_at ordering used by public.build_mining_anchor)",
+        leaf_count: attestationDetails.length,
+        concatenation_order: concatenationOrder,
+        intermediate_steps: intermediateSteps,
+        full_concatenation: fullConcatenation,
+        full_concatenation_length_chars: fullConcatenation?.length ?? 0,
+        full_concatenation_sha256: fullConcatenationSha256,
+        reproduce_with_openssl:
+          "printf '%s' \"$(jq -r '.merkle_audit.full_concatenation' anchor.json)\" | openssl dgst -sha256",
+      },
       verification: {
         computed_root: computedRoot,
         expected_root: a.merkle_root,
