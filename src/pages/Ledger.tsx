@@ -2,7 +2,7 @@
 // Anyone can view this page (no auth required).
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink, CheckCircle2, XCircle, Loader2, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -95,6 +95,61 @@ const Ledger = () => {
     setVerifying((v) => ({ ...v, [a.id]: false }));
   };
 
+  const exportAnchor = async (a: Anchor) => {
+    const ids = a.attestation_ids ?? [];
+    let attestationDetails: PublicAtt[] = [];
+    let computedRoot: string | null = null;
+    let verificationStatus: "unverified" | "valid" | "mismatch" = "unverified";
+
+    if (ids.length > 0) {
+      const { data } = await supabase
+        .from("mining_attestations")
+        .select("id, round_number, word, harmony, sponge_harmonic, vitality, attestation_hash, wallet_address, status, onchain_tx_hash, verified_at, submitted_at")
+        .in("id", ids);
+      attestationDetails = ((data ?? []) as PublicAtt[]).sort(
+        (x, y) => ids.indexOf(x.id) - ids.indexOf(y.id)
+      );
+      const hashes = attestationDetails.map((r) => r.attestation_hash);
+      computedRoot = (await sha256Hex(hashes.join(""))).toLowerCase();
+      verificationStatus = computedRoot === a.merkle_root.toLowerCase() ? "valid" : "mismatch";
+    }
+
+    const payload = {
+      anchor: {
+        id: a.id,
+        period_start: a.period_start,
+        period_end: a.period_end,
+        merkle_root: a.merkle_root,
+        attestation_count: a.attestation_count,
+        chain_id: a.chain_id,
+        onchain_tx_hash: a.onchain_tx_hash,
+        contract_address: a.contract_address,
+        anchored_at: a.anchored_at,
+        created_at: a.created_at,
+        attestation_ids: a.attestation_ids,
+      },
+      attestations: attestationDetails,
+      verification: {
+        computed_root: computedRoot,
+        expected_root: a.merkle_root,
+        status: verificationStatus,
+        leaf_count: attestationDetails.length,
+        algorithm: "sha256(concat(attestation_hash ordered by verified_at))",
+      },
+      exported_at: new Date().toISOString(),
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `aetherion-anchor-${a.id.slice(0, 8)}-${new Date(a.period_end).toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const refresh = async () => {
     setLoading(true);
     const [{ data: ax }, { data: an }] = await Promise.all([
@@ -180,7 +235,7 @@ const Ledger = () => {
                       </a>
                     )}
                     <div className="pt-2 border-t border-border/50 space-y-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Button
                           size="sm"
                           variant="outline"
@@ -193,6 +248,15 @@ const Ledger = () => {
                           ) : (
                             <><ShieldCheck className="w-3 h-3 mr-1" /> verify merkle proof</>
                           )}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => exportAnchor(a)}
+                          disabled={!a.attestation_ids?.length}
+                          className="h-7 text-[11px] font-display uppercase tracking-widest"
+                        >
+                          <Download className="w-3 h-3 mr-1" /> export JSON
                         </Button>
                         {results[a.id] && (
                           results[a.id].ok ? (
