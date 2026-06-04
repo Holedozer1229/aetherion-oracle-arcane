@@ -2,12 +2,14 @@
 // Anyone can view this page (no auth required).
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink } from "lucide-react";
+import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
+
+type VerifyResult = { ok: boolean; computed: string; expected: string; count: number; error?: string };
 
 interface PublicAtt {
   id: string;
@@ -35,6 +37,40 @@ interface Anchor {
   contract_address: string | null;
   anchored_at: string | null;
   created_at: string;
+  attestation_ids: string[] | null;
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Reproduces public.build_mining_anchor's root computation:
+//   sha256( concat( attestation_hash ORDER BY verified_at ) )
+// `attestation_ids` is stored in that same verified_at order, so we fetch
+// hashes by id and re-sort by the anchor's id array before concatenating.
+async function verifyAnchor(anchor: Anchor): Promise<VerifyResult> {
+  const ids = anchor.attestation_ids ?? [];
+  const expected = anchor.merkle_root.toLowerCase();
+  if (ids.length === 0) {
+    return { ok: false, computed: "", expected, count: 0, error: "Anchor has no attestation_ids." };
+  }
+  const { data, error } = await supabase
+    .from("mining_attestations")
+    .select("id, attestation_hash")
+    .in("id", ids);
+  if (error) return { ok: false, computed: "", expected, count: 0, error: error.message };
+  const map = new Map<string, string>();
+  for (const r of (data ?? []) as { id: string; attestation_hash: string }[]) map.set(r.id, r.attestation_hash);
+  const ordered: string[] = [];
+  for (const id of ids) {
+    const h = map.get(id);
+    if (!h) return { ok: false, computed: "", expected, count: ids.length, error: `Missing attestation ${id.slice(0, 8)}…` };
+    ordered.push(h);
+  }
+  const computed = (await sha256Hex(ordered.join(""))).toLowerCase();
+  return { ok: computed === expected, computed, expected, count: ordered.length };
 }
 
 const CHAIN_EXPLORERS: Record<number, string> = {
@@ -49,6 +85,15 @@ const Ledger = () => {
   const [atts, setAtts] = useState<PublicAtt[]>([]);
   const [anchors, setAnchors] = useState<Anchor[]>([]);
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState<Record<string, boolean>>({});
+  const [results, setResults] = useState<Record<string, VerifyResult>>({});
+
+  const runVerify = async (a: Anchor) => {
+    setVerifying((v) => ({ ...v, [a.id]: true }));
+    const r = await verifyAnchor(a);
+    setResults((m) => ({ ...m, [a.id]: r }));
+    setVerifying((v) => ({ ...v, [a.id]: false }));
+  };
 
   const refresh = async () => {
     setLoading(true);
@@ -134,6 +179,50 @@ const Ledger = () => {
                         <ExternalLink className="w-3 h-3" /> {a.onchain_tx_hash}
                       </a>
                     )}
+                    <div className="pt-2 border-t border-border/50 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => runVerify(a)}
+                          disabled={verifying[a.id] || !a.attestation_ids?.length}
+                          className="h-7 text-[11px] font-display uppercase tracking-widest"
+                        >
+                          {verifying[a.id] ? (
+                            <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> verifying</>
+                          ) : (
+                            <><ShieldCheck className="w-3 h-3 mr-1" /> verify merkle proof</>
+                          )}
+                        </Button>
+                        {results[a.id] && (
+                          results[a.id].ok ? (
+                            <Badge className="bg-serpent/20 text-serpent border-serpent/60 font-display uppercase tracking-widest text-[10px]">
+                              <CheckCircle2 className="w-3 h-3 mr-1" /> valid · {results[a.id].count} leaves
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-destructive/20 text-destructive border-destructive/60 font-display uppercase tracking-widest text-[10px]">
+                              <XCircle className="w-3 h-3 mr-1" /> mismatch
+                            </Badge>
+                          )
+                        )}
+                      </div>
+                      {results[a.id] && !results[a.id].ok && (
+                        <div className="font-mono text-[10px] space-y-0.5 text-muted-foreground">
+                          {results[a.id].error && <div className="text-destructive">⚠ {results[a.id].error}</div>}
+                          {results[a.id].computed && (
+                            <>
+                              <div className="break-all">computed <span className="text-destructive">{results[a.id].computed}</span></div>
+                              <div className="break-all">expected <span className="text-serpent">{results[a.id].expected}</span></div>
+                            </>
+                          )}
+                        </div>
+                      )}
+                      {results[a.id]?.ok && (
+                        <p className="font-mono text-[10px] text-muted-foreground italic">
+                          sha256(concat hashes ordered by verified_at) = {results[a.id].computed.slice(0, 24)}…
+                        </p>
+                      )}
+                    </div>
                   </div>
                 );
               })}

@@ -18,6 +18,7 @@ import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
+import VoiceResonancePreview from "@/components/VoiceResonancePreview";
 
 import type { PaymentStatus } from "@/lib/tiers";
 
@@ -117,6 +118,9 @@ const Index = () => {
   const [model, setModel] = useState<string>(() => localStorage.getItem("aetherion.model") ?? DEFAULT_MODEL);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [listening, setListening] = useState<null | "word" | "query">(null);
+  const [voicePreview, setVoicePreview] = useState<string>("");
+  const [voicePreviewOpen, setVoicePreviewOpen] = useState(false);
+  const [micPermission, setMicPermission] = useState<"unknown" | "granted" | "denied" | "prompt">("unknown");
   const [crt, setCrt] = useState<CrtSettings>(loadCrt);
   // Tier system — frontend-only mock backed by localStorage.
   const initialTier = loadTierState();
@@ -325,6 +329,19 @@ const Index = () => {
     });
   }, [messages, loading, voiceEnabled, oracle]);
 
+  // Probe microphone permission state once on mount so we can warn early.
+  useEffect(() => {
+    const perms = (navigator as unknown as { permissions?: { query: (q: { name: PermissionName }) => Promise<PermissionStatus> } }).permissions;
+    if (!perms?.query) return;
+    perms.query({ name: "microphone" as PermissionName })
+      .then((status) => {
+        setMicPermission(status.state as "granted" | "denied" | "prompt");
+        status.onchange = () => setMicPermission(status.state as "granted" | "denied" | "prompt");
+      })
+      .catch(() => { /* unsupported — leave as "unknown" */ });
+  }, []);
+
+
 
   const chooseTier = (id: TierId) => {
     setTier(id);
@@ -388,11 +405,45 @@ const Index = () => {
     }
   };
 
+  // Pre-request microphone permission so the OS/browser prompt fires before
+  // SpeechRecognition starts. Returns true if access is granted.
+  const ensureMicPermission = useCallback(async (): Promise<boolean> => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      toast.error("This browser has no microphone API. Try Chrome, Edge, or Safari.");
+      setMicPermission("denied");
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // We don't actually need the audio track for Web Speech API — release it.
+      stream.getTracks().forEach((t) => t.stop());
+      setMicPermission("granted");
+      return true;
+    } catch (err: unknown) {
+      const e = err as { name?: string; message?: string };
+      if (e.name === "NotAllowedError" || e.name === "SecurityError") {
+        setMicPermission("denied");
+        toast.error("Microphone blocked. Click the lock icon in your browser's address bar, allow microphone, then retry.", { duration: 8000 });
+      } else if (e.name === "NotFoundError") {
+        toast.error("No microphone detected on this device.");
+      } else {
+        toast.error(`Microphone error: ${e.name ?? "unknown"}`);
+      }
+      return false;
+    }
+  }, []);
+
   // Web Speech API — recognize spoken words
-  const startListening = useCallback((target: "word" | "query") => {
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  const startListening = useCallback(async (target: "word" | "query") => {
+    const SR: any = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
+      || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
     if (!SR) {
-      toast.error("Your vessel does not channel speech. Try Chrome or Edge.");
+      toast.error("Your vessel does not channel speech. Try Chrome, Edge, or Safari.");
+      return;
+    }
+    const ok = await ensureMicPermission();
+    if (!ok) {
+      if (target === "query") { setVoicePreviewOpen(true); setVoicePreview(""); }
       return;
     }
     if (recognitionRef.current) {
@@ -404,8 +455,13 @@ const Index = () => {
     rec.continuous = false;
     rec.maxAlternatives = 1;
 
+    if (target === "query") {
+      setVoicePreview("");
+      setVoicePreviewOpen(true);
+    }
+
     let finalText = "";
-    rec.onresult = (e: any) => {
+    rec.onresult = (e: { resultIndex: number; results: { [k: number]: { transcript: string }; isFinal: boolean; length: number }[] }) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const t = e.results[i][0].transcript;
@@ -416,11 +472,14 @@ const Index = () => {
       if (target === "word") {
         if (!wordLocked) setDraftWord(sanitizeSpoken(live, "word"));
       } else {
-        setInput(sanitizeSpoken(live, "phrase"));
+        setVoicePreview(live);
       }
     };
-    rec.onerror = (e: any) => {
-      if (e.error !== "aborted" && e.error !== "no-speech") {
+    rec.onerror = (e: { error?: string }) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        setMicPermission("denied");
+        toast.error("Microphone permission denied. Enable it in your browser site settings.", { duration: 8000 });
+      } else if (e.error && e.error !== "aborted" && e.error !== "no-speech") {
         toast.error(`Resonance lost: ${e.error}`);
       }
       setListening(null);
@@ -434,7 +493,7 @@ const Index = () => {
         setWord(w);
         toast(`Word of Power heard: ${w}`, { className: "font-display" });
       } else if (target === "query" && finalText.trim()) {
-        setInput(sanitizeSpoken(finalText, "phrase"));
+        setVoicePreview(sanitizeSpoken(finalText, "phrase"));
       }
     };
     try {
@@ -443,13 +502,35 @@ const Index = () => {
       setListening(target);
     } catch (err) {
       console.error(err);
-      toast.error("The microphone refuses to open.");
+      toast.error("The microphone refuses to open. Reload the page and try again.");
     }
-  }, [wordLocked]);
+  }, [wordLocked, ensureMicPermission]);
 
   const stopListening = () => {
     try { recognitionRef.current?.stop(); } catch { /* */ }
     setListening(null);
+  };
+
+  const confirmVoicePreview = () => {
+    const t = voicePreview.trim();
+    if (!t) return;
+    setInput(t);
+    setVoicePreviewOpen(false);
+    setVoicePreview("");
+    // Defer send to next tick so input state propagates.
+    setTimeout(() => { void send(); }, 0);
+  };
+
+  const cancelVoicePreview = () => {
+    try { recognitionRef.current?.stop(); } catch { /* */ }
+    setListening(null);
+    setVoicePreviewOpen(false);
+    setVoicePreview("");
+  };
+
+  const retryVoicePreview = () => {
+    setVoicePreview("");
+    void startListening("query");
   };
 
   const send = async () => {
@@ -891,6 +972,18 @@ const Index = () => {
           )}
 
 
+          {voicePreviewOpen && (
+            <div className="mt-4">
+              <VoiceResonancePreview
+                transcript={voicePreview}
+                listening={listening === "query"}
+                permission={micPermission}
+                onSend={confirmVoicePreview}
+                onRetry={retryVoicePreview}
+                onCancel={cancelVoicePreview}
+              />
+            </div>
+          )}
 
           {/* Input */}
           <form
