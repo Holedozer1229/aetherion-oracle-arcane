@@ -418,6 +418,37 @@ export default function OracleDashboard() {
   );
 }
 
+const STATUS_PILL: Record<RealtimeStatus, { label: string; dot: string; ring: string; text: string; ping: boolean }> = {
+  connecting:   { label: "LATTICE: SYNCING",      dot: "bg-amber-400",   ring: "border-amber-500/40 bg-amber-500/5",     text: "text-amber-300",   ping: true  },
+  live:         { label: "LATTICE: HEALTHY",      dot: "bg-emerald-400", ring: "border-emerald-500/40 bg-emerald-500/5", text: "text-emerald-300", ping: true  },
+  reconnecting: { label: "LATTICE: RECONNECTING", dot: "bg-amber-400",   ring: "border-amber-500/40 bg-amber-500/5",     text: "text-amber-300",   ping: true  },
+  offline:      { label: "LATTICE: OFFLINE",      dot: "bg-zinc-500",    ring: "border-zinc-600/50 bg-zinc-700/10",       text: "text-zinc-300",    ping: false },
+  error:        { label: "LATTICE: DEGRADED",     dot: "bg-rose-500",    ring: "border-rose-500/50 bg-rose-500/10",       text: "text-rose-300",    ping: true  },
+};
+
+function LatticeStatusPill({ status }: { status: RealtimeStatus }) {
+  const meta = STATUS_PILL[status];
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      title={meta.label}
+      className={`flex items-center gap-2 rounded-full border px-3 py-1.5 ${meta.ring}`}
+    >
+      <span className="relative flex h-2 w-2">
+        {meta.ping && (
+          <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${meta.dot}`} />
+        )}
+        <span className={`relative inline-flex h-2 w-2 rounded-full ${meta.dot}`} />
+      </span>
+      <span className={`font-orbitron text-[10px] uppercase sm:text-xs ${meta.text}`}>
+        {meta.label}
+      </span>
+    </div>
+  );
+}
+
+
 function Field({
   label, icon, value, onChange, placeholder, disabled,
 }: {
