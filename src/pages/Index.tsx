@@ -959,6 +959,18 @@ const Index = () => {
           )}
 
 
+          {voicePreviewOpen && (
+            <div className="mt-4">
+              <VoiceResonancePreview
+                transcript={voicePreview}
+                listening={listening === "query"}
+                permission={micPermission}
+                onSend={confirmVoicePreview}
+                onRetry={retryVoicePreview}
+                onCancel={cancelVoicePreview}
+              />
+            </div>
+          )}
 
           {/* Input */}
           <form
