@@ -276,3 +276,97 @@ const SshConfigPanel = ({ initial, onSave, onClear }: {
     </div>
   );
 };
+
+interface SessionRow {
+  id: string;
+  session_id: string;
+  host: string;
+  username: string | null;
+  command: string;
+  stdout: string;
+  stderr: string;
+  exit_code: number | null;
+  duration_ms: number | null;
+  status: string;
+  error_message: string | null;
+  started_at: string;
+  ended_at: string | null;
+}
+
+const SessionHistoryPanel = ({ onClose }: { onClose: () => void }) => {
+  const [rows, setRows] = useState<SessionRow[] | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data, error } = await supabase
+        .from("vm_terminal_sessions")
+        .select("id,session_id,host,username,command,stdout,stderr,exit_code,duration_ms,status,error_message,started_at,ended_at")
+        .order("started_at", { ascending: false })
+        .limit(50);
+      if (error) setErr(error.message);
+      else setRows((data ?? []) as SessionRow[]);
+    })();
+  }, []);
+
+  return (
+    <div className="border-b border-primary/30 bg-card/40">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-primary/20">
+        <div className="text-[10px] uppercase tracking-widest text-primary">Past SSH Sessions</div>
+        <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">
+          <X className="w-3 h-3" />
+        </button>
+      </div>
+      <div className="max-h-64 overflow-y-auto">
+        {err && <div className="p-3 text-destructive text-[11px]">{err}</div>}
+        {!rows && !err && <div className="p-3 text-muted-foreground text-[11px]">Loading…</div>}
+        {rows && rows.length === 0 && <div className="p-3 text-muted-foreground text-[11px]">No sessions yet.</div>}
+        {rows?.map((r) => {
+          const isOpen = expanded === r.id;
+          const ok = r.status === "ok";
+          return (
+            <div key={r.id} className="border-b border-border/40 last:border-b-0">
+              <button
+                onClick={() => setExpanded(isOpen ? null : r.id)}
+                className="w-full text-left px-3 py-2 hover:bg-primary/5 flex items-center gap-2"
+              >
+                <span className={`text-[10px] uppercase tracking-widest ${ok ? "text-emerald-400" : "text-destructive"}`}>
+                  {r.status}
+                </span>
+                <span className="text-muted-foreground text-[10px]">
+                  {new Date(r.started_at).toLocaleString()}
+                </span>
+                <span className="text-foreground/80 truncate flex-1">
+                  {r.username ? `${r.username}@` : ""}{r.host}: {r.command}
+                </span>
+                <span className="text-muted-foreground text-[10px] whitespace-nowrap">
+                  exit {r.exit_code ?? "?"} · {r.duration_ms ?? "?"}ms
+                </span>
+              </button>
+              {isOpen && (
+                <div className="px-3 pb-3 space-y-2 bg-black/40">
+                  {r.stdout && (
+                    <div>
+                      <div className="text-[9px] uppercase tracking-widest text-muted-foreground mb-1">stdout · {r.stdout.length}B</div>
+                      <pre className="whitespace-pre-wrap break-words text-foreground/90 text-[11px]">{r.stdout}</pre>
+                    </div>
+                  )}
+                  {r.stderr && (
+                    <div>
+                      <div className="text-[9px] uppercase tracking-widest text-muted-foreground mb-1">stderr · {r.stderr.length}B</div>
+                      <pre className="whitespace-pre-wrap break-words text-destructive text-[11px]">{r.stderr}</pre>
+                    </div>
+                  )}
+                  {r.error_message && (
+                    <div className="text-destructive text-[11px]">error: {r.error_message}</div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
