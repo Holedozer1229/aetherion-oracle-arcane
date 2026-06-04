@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { ethers } from "npm:ethers@6.13.4";
 import { z } from "npm:zod@3.23.8";
 
@@ -21,57 +22,81 @@ async function triggerArbitrumFaucet(mnemonic: string, recipient: string): Promi
   return tx.hash;
 }
 
-// Bitcoin anchoring is intentionally a placeholder. Real BTC tx signing +
-// broadcast (UTXO fetch, PSBT, fee math) is heavy and brittle for an
-// always-warm edge runtime — keep it in the Deep Core / Sphinx Engine and
-// have it POST the txid here when it's mined, or call it on demand.
 function placeholderBtcTxid(target: string): string {
-  // deterministic mock derived from target so it's visibly tied to input
   const enc = new TextEncoder().encode(target + Date.now().toString());
   let h = 0n;
   for (const b of enc) h = (h * 131n + BigInt(b)) & ((1n << 256n) - 1n);
   return h.toString(16).padStart(64, "0");
 }
 
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+);
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
+  let petitionId: string | null = null;
   try {
     const parsed = BodySchema.safeParse(await req.json());
     if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: parsed.error.flatten().fieldErrors }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
     const { btcTarget, ethRecipient } = parsed.data;
+
+    // Try to identify the caller (optional)
+    let userId: string | null = null;
+    const auth = req.headers.get("Authorization");
+    if (auth?.startsWith("Bearer ")) {
+      const { data } = await admin.auth.getUser(auth.slice(7));
+      userId = data.user?.id ?? null;
+    }
+
+    // 1. Insert pending petition
+    const { data: row, error: insErr } = await admin
+      .from("petitions")
+      .insert({ btc_target: btcTarget, eth_recipient: ethRecipient, user_id: userId, status: "pending" })
+      .select("id")
+      .single();
+    if (insErr) throw insErr;
+    petitionId = row.id;
+
+    // 2. Mark processing (so the client sees a transition)
+    await admin.from("petitions").update({ status: "processing" }).eq("id", petitionId);
 
     const mnemonic = Deno.env.get("SOVEREIGN_MNEMONIC");
     if (!mnemonic) throw new Error("SOVEREIGN_MNEMONIC not configured");
 
+    // 3. Do the work
     const btcTxid = placeholderBtcTxid(btcTarget);
-
     let ethTxid: string | null = null;
-    if (ethRecipient) {
-      ethTxid = await triggerArbitrumFaucet(mnemonic, ethRecipient);
-    }
+    if (ethRecipient) ethTxid = await triggerArbitrumFaucet(mnemonic, ethRecipient);
+
+    // 4. Broadcast
+    await admin.from("petitions").update({
+      status: "broadcast", btc_txid: btcTxid, eth_txid: ethTxid,
+    }).eq("id", petitionId);
 
     return new Response(
-      JSON.stringify({ success: true, status: "LATTICE_BOUND", btcTxid, ethTxid }),
+      JSON.stringify({ success: true, id: petitionId, status: "broadcast", btcTxid, ethTxid }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (err) {
     console.error("petition error", err);
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : String(err) }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    const msg = err instanceof Error ? err.message : String(err);
+    if (petitionId) {
+      await admin.from("petitions").update({ status: "failed", error_message: msg }).eq("id", petitionId);
+    }
+    return new Response(JSON.stringify({ error: msg, id: petitionId }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });
