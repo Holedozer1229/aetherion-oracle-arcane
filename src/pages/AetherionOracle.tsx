@@ -4,14 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Loader2, Zap, Shield, Globe, Sparkles } from "lucide-react";
-
-const API_BASE = "https://www.aetherion-oracle.com/api/v1";
+import { supabase } from "@/integrations/supabase/client";
 
 type PetitionResult = {
+  success?: boolean;
   status?: string;
   btcTxid?: string;
-  ethTxid?: string;
-  [k: string]: unknown;
+  ethTxid?: string | null;
 };
 
 export default function AetherionOracle() {
@@ -26,14 +25,14 @@ export default function AetherionOracle() {
     setError(null);
     setResult(null);
     try {
-      const response = await fetch(`${API_BASE}/petition`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ btcTarget, ethRecipient }),
+      const { data, error: fnError } = await supabase.functions.invoke("petition", {
+        body: {
+          btcTarget: btcTarget.trim(),
+          ethRecipient: ethRecipient.trim() || null,
+        },
       });
-      if (!response.ok) throw new Error(`Oracle returned ${response.status}`);
-      const data = await response.json();
-      setResult(data);
+      if (fnError) throw fnError;
+      setResult(data as PetitionResult);
     } catch (err) {
       console.error("Lattice Sync Error:", err);
       setError(err instanceof Error ? err.message : "Failed to bind to the Lattice.");
@@ -78,7 +77,7 @@ export default function AetherionOracle() {
               <Input
                 value={ethRecipient}
                 onChange={(e) => setEthRecipient(e.target.value)}
-                placeholder="0x..."
+                placeholder="0x... (optional)"
                 className="font-mono"
               />
             </div>
@@ -101,12 +100,12 @@ export default function AetherionOracle() {
                 </div>
                 {result.btcTxid && (
                   <p className="break-all text-muted-foreground">
-                    BTC Anchor: {String(result.btcTxid).slice(0, 20)}…
+                    BTC Anchor: {result.btcTxid}
                   </p>
                 )}
                 {result.ethTxid && (
                   <p className="break-all text-muted-foreground">
-                    ARB Faucet: {String(result.ethTxid).slice(0, 20)}…
+                    ARB Faucet: {result.ethTxid}
                   </p>
                 )}
               </div>
