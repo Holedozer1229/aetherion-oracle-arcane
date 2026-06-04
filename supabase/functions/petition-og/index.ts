@@ -25,12 +25,11 @@ let fontPromise: Promise<{ regular: ArrayBuffer; bold: ArrayBuffer; serif: Array
 async function getFonts() {
   if (!fontPromise) {
     fontPromise = (async () => {
-      const [regular, bold, serif] = await Promise.all([
-        fetch("https://github.com/JetBrains/JetBrainsMono/raw/master/fonts/ttf/JetBrainsMono-Regular.ttf").then((r) => r.arrayBuffer()),
-        fetch("https://github.com/JetBrains/JetBrainsMono/raw/master/fonts/ttf/JetBrainsMono-Bold.ttf").then((r) => r.arrayBuffer()),
-        fetch("https://github.com/google/fonts/raw/main/ofl/notoserif/NotoSerif-Bold.ttf").then((r) => r.arrayBuffer()),
+      const [regular, bold] = await Promise.all([
+        fetch("https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@master/fonts/ttf/JetBrainsMono-Regular.ttf").then((r) => r.arrayBuffer()),
+        fetch("https://cdn.jsdelivr.net/gh/JetBrains/JetBrainsMono@master/fonts/ttf/JetBrainsMono-Bold.ttf").then((r) => r.arrayBuffer()),
       ]);
-      return { regular, bold, serif };
+      return { regular, bold, serif: bold };
     })();
   }
   return fontPromise;
@@ -121,7 +120,7 @@ function template(p: {
           type: "div",
           props: {
             style: {
-              fontFamily: "Noto Serif",
+              fontFamily: "JetBrains Mono",
               fontSize: 72,
               fontWeight: 700,
               color: "#FFBF00",
@@ -209,7 +208,6 @@ async function renderPng(p: {
     fonts: [
       { name: "JetBrains Mono", data: fonts.regular, weight: 400, style: "normal" },
       { name: "JetBrains Mono", data: fonts.bold, weight: 700, style: "normal" },
-      { name: "Noto Serif", data: fonts.serif, weight: 700, style: "normal" },
     ],
   });
   const resvg = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } });
