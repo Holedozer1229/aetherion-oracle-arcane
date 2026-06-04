@@ -196,6 +196,54 @@ export type Database = {
         }
         Relationships: []
       }
+      dreams: {
+        Row: {
+          body: string
+          created_at: string
+          harmony: number | null
+          id: string
+          interpretation: string | null
+          kind: string
+          model: string | null
+          source_text: string | null
+          sponge_harmonic: number | null
+          symbols: string[] | null
+          title: string | null
+          user_id: string
+          vitality: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          harmony?: number | null
+          id?: string
+          interpretation?: string | null
+          kind: string
+          model?: string | null
+          source_text?: string | null
+          sponge_harmonic?: number | null
+          symbols?: string[] | null
+          title?: string | null
+          user_id: string
+          vitality?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          harmony?: number | null
+          id?: string
+          interpretation?: string | null
+          kind?: string
+          model?: string | null
+          source_text?: string | null
+          sponge_harmonic?: number | null
+          symbols?: string[] | null
+          title?: string | null
+          user_id?: string
+          vitality?: string | null
+        }
+        Relationships: []
+      }
       memories: {
         Row: {
           content: string
@@ -1032,6 +1080,13 @@ export type Database = {
         Returns: Json
       }
       credits_balance: { Args: { _user_id: string }; Returns: number }
+      dream_already_today: { Args: { _user_id: string }; Returns: boolean }
+      dream_eligible_users: {
+        Args: never
+        Returns: {
+          user_id: string
+        }[]
+      }
       ensure_referral_code: { Args: { _user_id: string }; Returns: string }
       get_public_ledger: {
         Args: { _limit?: number }
