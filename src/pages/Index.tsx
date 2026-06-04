@@ -537,9 +537,9 @@ const Index = () => {
     setInput(t);
     setVoicePreviewOpen(false);
     setVoicePreview("");
-    // Defer send to next tick so input state propagates.
-    setTimeout(() => { void send(); }, 0);
+    void send(t);
   };
+
 
   const cancelVoicePreview = () => {
     try { recognitionRef.current?.stop(); } catch { /* */ }
