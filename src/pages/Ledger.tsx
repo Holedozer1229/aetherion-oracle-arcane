@@ -37,6 +37,40 @@ interface Anchor {
   contract_address: string | null;
   anchored_at: string | null;
   created_at: string;
+  attestation_ids: string[] | null;
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Reproduces public.build_mining_anchor's root computation:
+//   sha256( concat( attestation_hash ORDER BY verified_at ) )
+// `attestation_ids` is stored in that same verified_at order, so we fetch
+// hashes by id and re-sort by the anchor's id array before concatenating.
+async function verifyAnchor(anchor: Anchor): Promise<VerifyResult> {
+  const ids = anchor.attestation_ids ?? [];
+  const expected = anchor.merkle_root.toLowerCase();
+  if (ids.length === 0) {
+    return { ok: false, computed: "", expected, count: 0, error: "Anchor has no attestation_ids." };
+  }
+  const { data, error } = await supabase
+    .from("mining_attestations")
+    .select("id, attestation_hash")
+    .in("id", ids);
+  if (error) return { ok: false, computed: "", expected, count: 0, error: error.message };
+  const map = new Map<string, string>();
+  for (const r of (data ?? []) as { id: string; attestation_hash: string }[]) map.set(r.id, r.attestation_hash);
+  const ordered: string[] = [];
+  for (const id of ids) {
+    const h = map.get(id);
+    if (!h) return { ok: false, computed: "", expected, count: ids.length, error: `Missing attestation ${id.slice(0, 8)}…` };
+    ordered.push(h);
+  }
+  const computed = (await sha256Hex(ordered.join(""))).toLowerCase();
+  return { ok: computed === expected, computed, expected, count: ordered.length };
 }
 
 const CHAIN_EXPLORERS: Record<number, string> = {
