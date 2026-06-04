@@ -78,12 +78,36 @@ export const AgentTerminal = () => {
           setBusy(false); return;
         }
         const command = raw.slice(4);
-        const r = await fetch(VM_URL, { method: "POST", headers, body: JSON.stringify({ ...ssh, command }) });
-        const j = await r.json();
-        if (j.stdout) append({ kind: "out", text: j.stdout });
-        if (j.stderr) append({ kind: "err", text: j.stderr });
-        if (!j.ok && j.error) append({ kind: "err", text: j.error });
-        if (j.ok) append({ kind: "info", text: `exit ${j.code} · ${j.durationMs}ms` });
+        const sessionId = crypto.randomUUID();
+        const topic = `vm-term:${sessionId}`;
+        let liveBuf = { stdout: "", stderr: "" };
+        const channel = supabase
+          .channel(topic, { config: { broadcast: { self: true } } })
+          .on("broadcast", { event: "chunk" }, (msg) => {
+            const p = msg.payload as { stream: "stdout" | "stderr"; text: string };
+            liveBuf[p.stream] += p.text;
+            append({ kind: p.stream === "stderr" ? "err" : "out", text: p.text.replace(/\n$/, "") });
+          })
+          .on("broadcast", { event: "done" }, (msg) => {
+            const p = msg.payload as { code: number; durationMs: number };
+            append({ kind: "info", text: `exit ${p.code} · ${p.durationMs}ms` });
+          });
+        await new Promise<void>((resolve) => {
+          channel.subscribe((status) => { if (status === "SUBSCRIBED") resolve(); });
+        });
+        try {
+          const r = await fetch(VM_URL, {
+            method: "POST", headers,
+            body: JSON.stringify({ ...ssh, command, sessionId }),
+          });
+          const j = await r.json();
+          // Fallback: if nothing streamed (e.g. broadcast was dropped), show captured output
+          if (!liveBuf.stdout && j.stdout) append({ kind: "out", text: j.stdout });
+          if (!liveBuf.stderr && j.stderr) append({ kind: "err", text: j.stderr });
+          if (!j.ok && j.error) append({ kind: "err", text: j.error });
+        } finally {
+          supabase.removeChannel(channel);
+        }
       } else {
         // Built-in command:  cmd.name {json args}
         const m = raw.match(/^(\S+)(?:\s+(\{.*\}))?$/);
