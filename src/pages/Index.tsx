@@ -643,7 +643,9 @@ const Index = () => {
     : "border-border text-muted-foreground bg-secondary/40";
 
   return (
-    <div className="min-h-screen text-foreground">
+    <div className="min-h-screen text-foreground relative">
+      <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
+      <div className="relative z-10">
       {session && <OnboardingOverlay userId={session.user.id} />}
       
       {/* Header */}
@@ -681,6 +683,16 @@ const Index = () => {
           >
             <Pickaxe className="w-4 h-4" />
           </button>
+          {isSpeechSupported() && (
+            <button
+              onClick={() => setVoiceEnabled((v) => !v)}
+              className={`p-2 rounded-sm border transition-colors ${voiceEnabled ? "border-gold text-gold bg-gold/10 animate-pulse" : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold"}`}
+              aria-label={voiceEnabled ? "Mute Aetherion's voice" : "Hear Aetherion speak"}
+              title={voiceEnabled ? "Caduceus voice ON — click to mute" : "Hear Aetherion speak (Caduceus Phonon Voice)"}
+            >
+              {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+          )}
           <button
             onClick={() => setSettingsOpen(true)}
             className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
