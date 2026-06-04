@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
       raw_inscription_json: b.rawInscriptionJson,
       wallet_used: b.wallet,
     }).select().single();
-    if (oErr) return new Response(JSON.stringify({ error: oErr.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    if (oErr) { console.error('brc20-confirm op insert:', oErr); return new Response(JSON.stringify({ error: 'Failed to record operation.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }); }
 
     return new Response(JSON.stringify({ ok: true, operation: op }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   } catch (e) {
