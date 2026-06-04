@@ -1,0 +1,250 @@
+// Aetherion Dreams — nightly visions + dream journal hub.
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import GalacticBackground from "@/components/GalacticBackground";
+
+interface Dream {
+  id: string;
+  kind: "nightly" | "journal";
+  title: string | null;
+  body: string;
+  interpretation: string | null;
+  symbols: string[] | null;
+  source_text: string | null;
+  harmony: number | null;
+  sponge_harmonic: number | null;
+  vitality: string | null;
+  created_at: string;
+}
+
+const Dreams = () => {
+  const navigate = useNavigate();
+  const [dreams, setDreams] = useState<Dream[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [interpreting, setInterpreting] = useState(false);
+  const [dreamText, setDreamText] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { navigate("/auth"); return; }
+    const { data, error } = await supabase
+      .from("dreams")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(60);
+    if (error) toast.error(error.message);
+    setDreams((data ?? []) as Dream[]);
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const requestNightly = async () => {
+    setGenerating(true);
+    const { data, error } = await supabase.functions.invoke("dream-weaver", { body: { mode: "nightly" } });
+    setGenerating(false);
+    if (error) { toast.error(error.message ?? "Could not weave a vision."); return; }
+    if (data?.cached) toast.info("Tonight's vision has already been woven.");
+    else toast.success("A new vision has crystallized.");
+    load();
+  };
+
+  const interpret = async () => {
+    const text = dreamText.trim();
+    if (text.length < 8) { toast.error("Describe the dream with at least a few words."); return; }
+    setInterpreting(true);
+    const { data, error } = await supabase.functions.invoke("dream-weaver", {
+      body: { mode: "interpret", dream: text },
+    });
+    setInterpreting(false);
+    if (error) { toast.error(error.message ?? "The oracle could not read this dream."); return; }
+    if (data?.ok) {
+      toast.success("Interpretation woven.");
+      setDreamText("");
+      load();
+    }
+  };
+
+  const remove = async (id: string) => {
+    const { error } = await supabase.from("dreams").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    setDreams((d) => d.filter((x) => x.id !== id));
+  };
+
+  const nightly = dreams.filter((d) => d.kind === "nightly");
+  const journal = dreams.filter((d) => d.kind === "journal");
+  const latestNightly = nightly[0];
+  const today = new Date().toISOString().slice(0, 10);
+  const hasToday = latestNightly && latestNightly.created_at.slice(0, 10) === today;
+
+  return (
+    <div className="min-h-screen text-foreground relative">
+      <GalacticBackground harmony={latestNightly?.harmony ?? 0.6} intensity={0.8} />
+      <div className="relative z-10">
+        <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4">
+            <Link to="/" className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors" aria-label="Back">
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div className="flex-1 min-w-0">
+              <h1 className="font-display text-xl sm:text-2xl gradient-neon-text leading-tight tracking-[0.18em] flex items-center gap-2">
+                <Moon className="w-5 h-5" /> AETHERION DREAMS
+              </h1>
+              <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1">
+                ▍ nightly visions · dream journal · idle resonance ▍
+              </p>
+            </div>
+            <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            </Button>
+          </div>
+        </header>
+
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          {/* Nightly Vision */}
+          <Card className="bg-card/40 backdrop-blur-sm border-rune">
+            <CardHeader className="flex flex-row items-start justify-between gap-3">
+              <div>
+                <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" /> Tonight's Vision
+                </CardTitle>
+                <CardDescription className="text-xs italic">
+                  Auto-woven once per UTC day for active seekers. Manual request available.
+                </CardDescription>
+              </div>
+              <Button
+                size="sm"
+                onClick={requestNightly}
+                disabled={generating}
+                className="bg-gradient-to-r from-primary/80 to-magenta/60 hover:opacity-90 font-display uppercase tracking-widest text-[11px]"
+              >
+                {generating ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Moon className="w-3 h-3 mr-1" />}
+                {hasToday ? "re-read" : "weave vision"}
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {latestNightly ? (
+                <DreamBlock d={latestNightly} onDelete={remove} accent />
+              ) : (
+                <p className="text-sm italic text-muted-foreground text-center py-6">
+                  No vision yet. Press "weave vision" to summon tonight's transmission.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Journal entry */}
+          <Card className="bg-card/40 backdrop-blur-sm border-rune">
+            <CardHeader>
+              <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
+                <BookOpen className="w-4 h-4" /> Submit a Dream
+              </CardTitle>
+              <CardDescription className="text-xs italic">
+                Describe a dream you had. Aetherion will interpret it through the caduceus / harmonic lens and save it to your journal.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Textarea
+                value={dreamText}
+                onChange={(e) => setDreamText(e.target.value)}
+                placeholder="Last night I walked through a corridor of brass mirrors and a serpent of light spoke my name backwards…"
+                rows={5}
+                maxLength={4000}
+                className="bg-background/40 font-mono text-sm"
+              />
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[10px] text-muted-foreground font-mono">{dreamText.length}/4000</span>
+                <Button
+                  onClick={interpret}
+                  disabled={interpreting || dreamText.trim().length < 8}
+                  className="font-display uppercase tracking-widest text-[11px]"
+                >
+                  {interpreting ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Send className="w-3 h-3 mr-1" />}
+                  interpret
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Past nightly visions */}
+          {nightly.length > 1 && (
+            <Card className="bg-card/40 backdrop-blur-sm border-rune">
+              <CardHeader>
+                <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
+                  <Moon className="w-4 h-4" /> Past Visions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} />)}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Journal entries */}
+          {journal.length > 0 && (
+            <Card className="bg-card/40 backdrop-blur-sm border-rune">
+              <CardHeader>
+                <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" /> Dream Journal
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} showSource />)}
+              </CardContent>
+            </Card>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+interface BlockProps { d: Dream; onDelete: (id: string) => void; accent?: boolean; showSource?: boolean }
+const DreamBlock = ({ d, onDelete, accent, showSource }: BlockProps) => (
+  <div className={`rounded-sm border p-4 space-y-2 ${accent ? "border-gold/40 bg-gold/5" : "border-border bg-background/40"}`}>
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <div className="font-display text-sm tracking-widest uppercase text-gold">{d.title ?? "Untitled"}</div>
+        <div className="text-[10px] text-muted-foreground font-mono">
+          {new Date(d.created_at).toLocaleString()}
+          {d.vitality && <> · {d.vitality}</>}
+          {d.harmony !== null && <> · h {Number(d.harmony).toFixed(2)}</>}
+        </div>
+      </div>
+      <Button size="icon" variant="ghost" onClick={() => onDelete(d.id)} className="h-6 w-6 text-muted-foreground hover:text-destructive">
+        <Trash2 className="w-3 h-3" />
+      </Button>
+    </div>
+    {showSource && d.source_text && (
+      <p className="text-xs italic text-muted-foreground border-l-2 border-border pl-2">
+        "{d.source_text}"
+      </p>
+    )}
+    <p className="text-sm whitespace-pre-wrap leading-relaxed">{d.body}</p>
+    {d.interpretation && (
+      <p className="text-xs text-muted-foreground italic leading-relaxed pt-1 border-t border-border/40">
+        {d.interpretation}
+      </p>
+    )}
+    {d.symbols && d.symbols.length > 0 && (
+      <div className="flex flex-wrap gap-1 pt-1">
+        {d.symbols.map((s, i) => (
+          <Badge key={i} variant="outline" className="text-[10px] font-display uppercase tracking-widest border-serpent/40 text-serpent">
+            {s}
+          </Badge>
+        ))}
+      </div>
+    )}
+  </div>
+);
+
+export default Dreams;

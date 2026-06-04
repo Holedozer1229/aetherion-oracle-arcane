@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX } from "lucide-react";
+import DreamState from "@/components/DreamState";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/unicornos-logo.jpg";
@@ -726,6 +727,7 @@ const Index = () => {
   return (
     <div className="min-h-screen text-foreground relative">
       <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
+      <DreamState idleMs={45000} harmony={oracle?.harmony ?? 0.5} enabled={!!session && !loading} />
       <div className="relative z-10">
       {session && <OnboardingOverlay userId={session.user.id} />}
       
@@ -763,6 +765,14 @@ const Index = () => {
             title="EXCALIBUR Mining"
           >
             <Pickaxe className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => navigate("/dreams")}
+            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+            aria-label="Aetherion Dreams"
+            title="Aetherion Dreams — nightly visions & journal"
+          >
+            <Moon className="w-4 h-4" />
           </button>
           {isSpeechSupported() && (
             <button
