@@ -2,7 +2,7 @@
 // Visible in agent mode (Oracle Pro). SSH host config is held in localStorage,
 // never persisted server-side.
 import { useEffect, useRef, useState } from "react";
-import { Terminal as TermIcon, Loader2, Wifi, WifiOff } from "lucide-react";
+import { Terminal as TermIcon, Loader2, Wifi, WifiOff, History, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Line { kind: "in" | "out" | "err" | "info"; text: string }
