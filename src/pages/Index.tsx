@@ -1175,6 +1175,8 @@ const Index = () => {
           pendingTier={pendingTier}
           pendingEffectiveAt={pendingEffectiveAt}
           cancelAtPeriodEnd={cancelAtPeriodEnd}
+          dreamSettings={dreamSettings}
+          onDreamSettings={setDreamSettings}
         />
       )}
 
