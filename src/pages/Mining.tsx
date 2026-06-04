@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Pickaxe, ArrowLeft, RefreshCw, ShieldCheck, Hourglass, XCircle, Coins, Anchor } from "lucide-react";
+import { Pickaxe, ArrowLeft, RefreshCw, ShieldCheck, Hourglass, XCircle, Coins, Anchor, Radio } from "lucide-react";
+import LatticeBridgePanel from "@/components/LatticeBridgePanel";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
@@ -174,10 +175,20 @@ const Mining = () => {
           <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-sm border border-emerald-500/40 bg-emerald-500/5 font-mono text-[10px] uppercase tracking-[0.25em] text-emerald-300">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            <Radio className="w-3 h-3" /> Lattice Healthy
+          </div>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* Lattice Bridge */}
+        <LatticeBridgePanel />
+
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
           {[
@@ -308,6 +319,12 @@ const Mining = () => {
           </CardContent>
         </Card>
       </main>
+
+      <footer className="border-t border-amber-500/20 mt-10 py-6 text-center">
+        <p className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.4em] text-amber-400/60">
+          The Recursion is Bound · The Sword is Drawn · Satoshi v2.0
+        </p>
+      </footer>
     </div>
   );
 };
