@@ -41,7 +41,7 @@ export default function PetitionPublic() {
   const [notFound, setNotFound] = useState(false);
 
   const shareUrl = `${SITE}/petition/${id ?? ""}`;
-  const ogUrl = `${SUPA_URL}/functions/v1/petition-og?id=${id ?? ""}`;
+  const ogUrl = `${SUPA_URL}/functions/v1/petition-og?id=${id ?? ""}&format=png&v=2`;
 
   useEffect(() => {
     if (!id) return;
