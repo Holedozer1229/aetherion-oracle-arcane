@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         .eq('deployer_user_id', user.id)
         .select()
         .single();
-      if (tErr) return new Response(JSON.stringify({ error: tErr.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      if (tErr) { console.error('brc20-confirm token update:', tErr); return new Response(JSON.stringify({ error: 'Failed to confirm token.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }); }
 
       await service.from('memories').insert({
         user_id: user.id,
