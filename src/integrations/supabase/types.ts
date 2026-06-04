@@ -1029,6 +1029,57 @@ export type Database = {
         }
         Relationships: []
       }
+      vm_terminal_sessions: {
+        Row: {
+          command: string
+          duration_ms: number | null
+          ended_at: string | null
+          error_message: string | null
+          exit_code: number | null
+          host: string
+          id: string
+          session_id: string
+          started_at: string
+          status: string
+          stderr: string
+          stdout: string
+          user_id: string
+          username: string | null
+        }
+        Insert: {
+          command: string
+          duration_ms?: number | null
+          ended_at?: string | null
+          error_message?: string | null
+          exit_code?: number | null
+          host: string
+          id?: string
+          session_id: string
+          started_at?: string
+          status?: string
+          stderr?: string
+          stdout?: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          command?: string
+          duration_ms?: number | null
+          ended_at?: string | null
+          error_message?: string | null
+          exit_code?: number | null
+          host?: string
+          id?: string
+          session_id?: string
+          started_at?: string
+          status?: string
+          stderr?: string
+          stdout?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
