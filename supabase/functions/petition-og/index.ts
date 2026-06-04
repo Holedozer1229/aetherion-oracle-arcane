@@ -28,7 +28,7 @@ async function getFonts() {
       const [regular, bold, serif] = await Promise.all([
         fetch("https://github.com/JetBrains/JetBrainsMono/raw/master/fonts/ttf/JetBrainsMono-Regular.ttf").then((r) => r.arrayBuffer()),
         fetch("https://github.com/JetBrains/JetBrainsMono/raw/master/fonts/ttf/JetBrainsMono-Bold.ttf").then((r) => r.arrayBuffer()),
-        fetch("https://github.com/google/fonts/raw/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf").then((r) => r.arrayBuffer()),
+        fetch("https://github.com/google/fonts/raw/main/ofl/notoserif/NotoSerif-Bold.ttf").then((r) => r.arrayBuffer()),
       ]);
       return { regular, bold, serif };
     })();
