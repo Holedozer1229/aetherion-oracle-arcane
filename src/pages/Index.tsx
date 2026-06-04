@@ -765,6 +765,14 @@ const Index = () => {
           >
             <Pickaxe className="w-4 h-4" />
           </button>
+          <button
+            onClick={() => navigate("/dreams")}
+            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+            aria-label="Aetherion Dreams"
+            title="Aetherion Dreams — nightly visions & journal"
+          >
+            <Moon className="w-4 h-4" />
+          </button>
           {isSpeechSupported() && (
             <button
               onClick={() => setVoiceEnabled((v) => !v)}
