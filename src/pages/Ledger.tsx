@@ -85,6 +85,15 @@ const Ledger = () => {
   const [atts, setAtts] = useState<PublicAtt[]>([]);
   const [anchors, setAnchors] = useState<Anchor[]>([]);
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState<Record<string, boolean>>({});
+  const [results, setResults] = useState<Record<string, VerifyResult>>({});
+
+  const runVerify = async (a: Anchor) => {
+    setVerifying((v) => ({ ...v, [a.id]: true }));
+    const r = await verifyAnchor(a);
+    setResults((m) => ({ ...m, [a.id]: r }));
+    setVerifying((v) => ({ ...v, [a.id]: false }));
+  };
 
   const refresh = async () => {
     setLoading(true);
@@ -170,6 +179,50 @@ const Ledger = () => {
                         <ExternalLink className="w-3 h-3" /> {a.onchain_tx_hash}
                       </a>
                     )}
+                    <div className="pt-2 border-t border-border/50 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => runVerify(a)}
+                          disabled={verifying[a.id] || !a.attestation_ids?.length}
+                          className="h-7 text-[11px] font-display uppercase tracking-widest"
+                        >
+                          {verifying[a.id] ? (
+                            <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> verifying</>
+                          ) : (
+                            <><ShieldCheck className="w-3 h-3 mr-1" /> verify merkle proof</>
+                          )}
+                        </Button>
+                        {results[a.id] && (
+                          results[a.id].ok ? (
+                            <Badge className="bg-serpent/20 text-serpent border-serpent/60 font-display uppercase tracking-widest text-[10px]">
+                              <CheckCircle2 className="w-3 h-3 mr-1" /> valid · {results[a.id].count} leaves
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-destructive/20 text-destructive border-destructive/60 font-display uppercase tracking-widest text-[10px]">
+                              <XCircle className="w-3 h-3 mr-1" /> mismatch
+                            </Badge>
+                          )
+                        )}
+                      </div>
+                      {results[a.id] && !results[a.id].ok && (
+                        <div className="font-mono text-[10px] space-y-0.5 text-muted-foreground">
+                          {results[a.id].error && <div className="text-destructive">⚠ {results[a.id].error}</div>}
+                          {results[a.id].computed && (
+                            <>
+                              <div className="break-all">computed <span className="text-destructive">{results[a.id].computed}</span></div>
+                              <div className="break-all">expected <span className="text-serpent">{results[a.id].expected}</span></div>
+                            </>
+                          )}
+                        </div>
+                      )}
+                      {results[a.id]?.ok && (
+                        <p className="font-mono text-[10px] text-muted-foreground italic">
+                          sha256(concat hashes ordered by verified_at) = {results[a.id].computed.slice(0, 24)}…
+                        </p>
+                      )}
+                    </div>
                   </div>
                 );
               })}
