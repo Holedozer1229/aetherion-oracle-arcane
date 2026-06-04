@@ -17,3 +17,9 @@ verify_jwt = false
 
 [functions.create-portal-session]
 verify_jwt = false
+
+[functions.petition-public]
+verify_jwt = false
+
+[functions.petition-og]
+verify_jwt = false
