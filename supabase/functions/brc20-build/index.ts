@@ -86,7 +86,8 @@ Deno.serve(async (req) => {
         raw_inscription_json: json,
       }).select('id').single();
       if (error) {
-        return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+        console.error('brc20-build insert:', error);
+        return new Response(JSON.stringify({ error: 'Failed to create token draft.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
       tokenId = data.id;
     }
