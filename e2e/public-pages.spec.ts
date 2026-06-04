@@ -1,0 +1,43 @@
+// Smoke tests for the public surface of the Aetherion Oracle.
+// These run unauthenticated — they verify public pages load, render
+// their identity, and surface the right CTAs without runtime errors.
+import { test, expect } from "@playwright/test";
+
+const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegExp }> = [
+  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /Word of Power|Aetherion|Oracle/i },
+  { path: "/auth",        titleMatch: /Aetherion|Oracle/i, mustContain: /Sign in|sign up|email/i },
+  { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
+  { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
+  { path: "/refund",      titleMatch: /Aetherion|Oracle/i, mustContain: /Refund/i },
+  { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
+  { path: "/token/aetx",  titleMatch: /Aetherion|Oracle/i, mustContain: /AETX|token/i },
+];
+
+for (const page of PUBLIC_PAGES) {
+  test(`public page ${page.path} renders without runtime errors`, async ({ page: pw }) => {
+    const errors: string[] = [];
+    pw.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+    pw.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(`console.error: ${msg.text()}`);
+    });
+
+    await pw.goto(page.path, { waitUntil: "domcontentloaded" });
+    await expect(pw).toHaveTitle(page.titleMatch);
+    if (page.mustContain) {
+      const body = await pw.locator("body").innerText({ timeout: 5_000 }).catch(() => "");
+      expect(body).toMatch(page.mustContain);
+    }
+    // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect)
+    const fatal = errors.filter((e) =>
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal/i.test(e),
+    );
+    expect(fatal, fatal.join("\n")).toEqual([]);
+  });
+}
+
+test("404 page renders on unknown route", async ({ page }) => {
+  const response = await page.goto("/this-route-does-not-exist", { waitUntil: "domcontentloaded" });
+  expect(response?.status() ?? 200).toBeLessThan(500);
+  const body = await page.locator("body").innerText();
+  expect(body).toMatch(/404|not found|return/i);
+});
