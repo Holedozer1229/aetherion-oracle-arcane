@@ -537,9 +537,9 @@ const Index = () => {
     setInput(t);
     setVoicePreviewOpen(false);
     setVoicePreview("");
-    // Defer send to next tick so input state propagates.
-    setTimeout(() => { void send(); }, 0);
+    void send(t);
   };
+
 
   const cancelVoicePreview = () => {
     try { recognitionRef.current?.stop(); } catch { /* */ }
@@ -553,9 +553,10 @@ const Index = () => {
     void startListening("query");
   };
 
-  const send = async () => {
-    const query = input.trim();
+  const send = async (override?: string) => {
+    const query = (override ?? input).trim();
     if (!query || loading) return;
+
     if (!session) { navigate("/auth"); return; }
 
     // /remember <text> — manual memory write, no quota cost.
