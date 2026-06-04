@@ -936,7 +936,14 @@ const Index = () => {
                       <img src={logo} alt="" className="relative w-full h-full object-contain" />
                     </div>
                     <div className="flex-1 prose-oracle font-serif text-base leading-relaxed text-foreground/95">
-                      <ReactMarkdown>{m.content || "…"}</ReactMarkdown>
+                      <ReactMarkdown
+                        skipHtml
+                        disallowedElements={["script", "iframe", "object", "embed", "style", "form", "input"]}
+                        urlTransform={(url) => {
+                          const safe = /^(https?:|mailto:|\/|#)/i;
+                          return safe.test(url) ? url : "";
+                        }}
+                      >{m.content || "…"}</ReactMarkdown>
                     </div>
                   </div>
                 )}
