@@ -16,6 +16,8 @@ import { AgentTerminal } from "@/components/AgentTerminal";
 import { WheelerTerminal } from "@/components/WheelerTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
+import GalacticBackground from "@/components/GalacticBackground";
+import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
 
 import type { PaymentStatus } from "@/lib/tiers";
 
