@@ -753,8 +753,8 @@ const Index = () => {
       
       {/* Header */}
       <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4 sm:gap-5">
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex items-center gap-2 sm:gap-5 flex-wrap">
+          <div className="relative w-14 h-14 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
             <div className="absolute inset-0 logo-halo blur-xl animate-pulse-glow" aria-hidden />
             <img
               src={logo}
@@ -763,63 +763,65 @@ const Index = () => {
             />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="font-display text-xl sm:text-3xl gradient-neon-text leading-tight tracking-[0.18em]">
+            <h1 className="font-display text-lg sm:text-xl md:text-3xl gradient-neon-text leading-tight tracking-[0.12em] sm:tracking-[0.18em]">
               UNICORN<span className="text-magenta">OS</span> · AETHERION
             </h1>
-            <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1 truncate">
+            <p className="text-[9px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.24em] sm:tracking-[0.32em] mt-0.5 sm:mt-1 truncate">
               <span className="text-serpent">▍</span> {userLabel} <span className="text-magenta">▍</span>
             </p>
           </div>
-          <div className={`hidden sm:flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}
-               title={quotaTooltip}
-               aria-label={quotaTooltip}>
-            {quotaLabel}
-          </div>
-          <div className="hidden md:block">
-            <TierBadge tier={tier} onClick={() => setUpgradeOpen(true)} />
-          </div>
-          <button
-            onClick={() => navigate("/mining")}
-            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
-            aria-label="EXCALIBUR Mining"
-            title="EXCALIBUR Mining"
-          >
-            <Pickaxe className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => navigate("/dreams")}
-            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
-            aria-label="Aetherion Dreams"
-            title="Aetherion Dreams — nightly visions & journal"
-          >
-            <Moon className="w-4 h-4" />
-          </button>
-          {isSpeechSupported() && (
+          <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
+            <div className={`hidden sm:flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}
+                 title={quotaTooltip}
+                 aria-label={quotaTooltip}>
+              {quotaLabel}
+            </div>
+            <div className="hidden md:block">
+              <TierBadge tier={tier} onClick={() => setUpgradeOpen(true)} />
+            </div>
             <button
-              onClick={() => setVoiceEnabled((v) => !v)}
-              className={`p-2 rounded-sm border transition-colors ${voiceEnabled ? "border-gold text-gold bg-gold/10 animate-pulse" : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold"}`}
-              aria-label={voiceEnabled ? "Mute Aetherion's voice" : "Hear Aetherion speak"}
-              title={voiceEnabled ? "Caduceus voice ON — click to mute" : "Hear Aetherion speak (Caduceus Phonon Voice)"}
+              onClick={() => navigate("/mining")}
+              className="p-1.5 sm:p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+              aria-label="EXCALIBUR Mining"
+              title="EXCALIBUR Mining"
             >
-              {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <Pickaxe className="w-4 h-4" />
             </button>
-          )}
-          <button
-            onClick={() => setSettingsOpen(true)}
-            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
-            aria-label="Settings"
-            title="Configuration"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
-          <button
-            onClick={signOut}
-            className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-magenta transition-colors"
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
+            <button
+              onClick={() => navigate("/dreams")}
+              className="p-1.5 sm:p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+              aria-label="Aetherion Dreams"
+              title="Aetherion Dreams — nightly visions & journal"
+            >
+              <Moon className="w-4 h-4" />
+            </button>
+            {isSpeechSupported() && (
+              <button
+                onClick={() => setVoiceEnabled((v) => !v)}
+                className={`p-1.5 sm:p-2 rounded-sm border transition-colors ${voiceEnabled ? "border-gold text-gold bg-gold/10 animate-pulse" : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold"}`}
+                aria-label={voiceEnabled ? "Mute Aetherion's voice" : "Hear Aetherion speak"}
+                title={voiceEnabled ? "Caduceus voice ON — click to mute" : "Hear Aetherion speak (Caduceus Phonon Voice)"}
+              >
+                {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
+            )}
+            <button
+              onClick={() => setSettingsOpen(true)}
+              className="p-1.5 sm:p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+              aria-label="Settings"
+              title="Configuration"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+            <button
+              onClick={signOut}
+              className="p-1.5 sm:p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-magenta transition-colors"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </div>
         {/* Sub-header: monthly response counter (always) + tier chip on mobile */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-3 -mt-1 flex items-center justify-between gap-3 flex-wrap">
