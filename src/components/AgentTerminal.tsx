@@ -182,7 +182,7 @@ export const AgentTerminal = () => {
         </div>
       </div>
 
-      {showHistory && <SessionHistoryPanel onClose={() => setShowHistory(false)} />
+      {showHistory && <SessionHistoryPanel onClose={() => setShowHistory(false)} />}
 
       {showSsh && (
         <SshConfigPanel
