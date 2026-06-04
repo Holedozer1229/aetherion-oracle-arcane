@@ -34,6 +34,8 @@ function shorten(s: string | null | undefined, head = 10, tail = 6) {
   return s.length <= head + tail + 1 ? s : `${s.slice(0, head)}…${s.slice(-tail)}`;
 }
 
+type RealtimeStatus = "connecting" | "live" | "reconnecting" | "offline" | "error";
+
 export default function OracleDashboard() {
   const [btcTarget, setBtcTarget] = useState("");
   const [ethRecipient, setEthRecipient] = useState("");
@@ -41,60 +43,144 @@ export default function OracleDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [rows, setRows] = useState<PetitionRow[]>([]);
   const [wave, setWave] = useState(false);
+  const [rtStatus, setRtStatus] = useState<RealtimeStatus>("connecting");
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const prevStatuses = useRef<Map<string, PetitionStatus>>(new Map());
+  const reconnectAttempt = useRef(0);
+  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const uidRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
 
-  // Load initial rows + subscribe to user's petitions
+  // Subscribe lifecycle: initial load, realtime, auto-reconnect, cleanup on unmount/route change.
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      const uid = auth.user?.id;
+    mountedRef.current = true;
+
+    const fetchRows = async (uid: string | null) => {
       const q = supabase
         .from("petitions")
         .select("id,status,btc_target,eth_recipient,btc_txid,eth_txid,error_message,created_at")
         .order("created_at", { ascending: false })
         .limit(20);
       const { data } = uid ? await q.eq("user_id", uid) : await q;
-      if (!cancelled && data) setRows(data as PetitionRow[]);
-
-      if (uid) {
-        channelRef.current = supabase
-          .channel(`oracle-petitions:${uid}`)
-          .on(
-            "postgres_changes",
-            { event: "*", schema: "public", table: "petitions", filter: `user_id=eq.${uid}` },
-            (payload) => {
-              setRows((prev) => {
-                if (payload.eventType === "INSERT") {
-                  const row = payload.new as PetitionRow;
-                  return [row, ...prev.filter((r) => r.id !== row.id)].slice(0, 20);
-                }
-                if (payload.eventType === "UPDATE") {
-                  const row = payload.new as PetitionRow;
-                  const prevStatus = prevStatuses.current.get(row.id);
-                  if (prevStatus !== "broadcast" && row.status === "broadcast") {
-                    setWave(true);
-                    setTimeout(() => setWave(false), 1800);
-                  }
-                  prevStatuses.current.set(row.id, row.status);
-                  return prev.map((r) => (r.id === row.id ? { ...r, ...row } : r));
-                }
-                return prev;
-              });
-            },
-          )
-          .subscribe();
+      if (mountedRef.current && data) {
+        setRows(data as PetitionRow[]);
+        for (const r of data as PetitionRow[]) prevStatuses.current.set(r.id, r.status);
       }
-    })();
-    return () => {
-      cancelled = true;
+    };
+
+    const teardownChannel = () => {
       if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
+        try { supabase.removeChannel(channelRef.current); } catch { /* noop */ }
         channelRef.current = null;
       }
     };
+
+    const scheduleReconnect = () => {
+      if (!mountedRef.current) return;
+      if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
+      const attempt = Math.min(reconnectAttempt.current, 6);
+      const delay = Math.min(30_000, 1000 * 2 ** attempt) + Math.floor(Math.random() * 400);
+      reconnectAttempt.current = attempt + 1;
+      setRtStatus(navigator.onLine ? "reconnecting" : "offline");
+      reconnectTimer.current = setTimeout(() => {
+        if (!mountedRef.current) return;
+        connect();
+      }, delay);
+    };
+
+    const connect = () => {
+      const uid = uidRef.current;
+      if (!uid) return;
+      teardownChannel();
+      setRtStatus((s) => (s === "live" ? s : reconnectAttempt.current > 0 ? "reconnecting" : "connecting"));
+
+      const ch = supabase
+        .channel(`oracle-petitions:${uid}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "petitions", filter: `user_id=eq.${uid}` },
+          (payload) => {
+            setRows((prev) => {
+              if (payload.eventType === "INSERT") {
+                const row = payload.new as PetitionRow;
+                prevStatuses.current.set(row.id, row.status);
+                return [row, ...prev.filter((r) => r.id !== row.id)].slice(0, 20);
+              }
+              if (payload.eventType === "UPDATE") {
+                const row = payload.new as PetitionRow;
+                const prevStatus = prevStatuses.current.get(row.id);
+                if (prevStatus !== "broadcast" && row.status === "broadcast") {
+                  setWave(true);
+                  setTimeout(() => mountedRef.current && setWave(false), 1800);
+                }
+                prevStatuses.current.set(row.id, row.status);
+                return prev.map((r) => (r.id === row.id ? { ...r, ...row } : r));
+              }
+              if (payload.eventType === "DELETE") {
+                const row = payload.old as PetitionRow;
+                prevStatuses.current.delete(row.id);
+                return prev.filter((r) => r.id !== row.id);
+              }
+              return prev;
+            });
+          },
+        )
+        .subscribe((status) => {
+          if (!mountedRef.current) return;
+          if (status === "SUBSCRIBED") {
+            reconnectAttempt.current = 0;
+            setRtStatus("live");
+            // Refetch to backfill any events missed while disconnected.
+            void fetchRows(uidRef.current);
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            setRtStatus(status === "TIMED_OUT" ? "reconnecting" : "error");
+            scheduleReconnect();
+          }
+        });
+
+      channelRef.current = ch;
+    };
+
+    const onOnline = () => {
+      reconnectAttempt.current = 0;
+      if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
+      connect();
+    };
+    const onOffline = () => setRtStatus("offline");
+    const onVisibility = () => {
+      if (document.visibilityState === "visible" && rtStatusNotLive()) {
+        reconnectAttempt.current = 0;
+        connect();
+      }
+    };
+    const rtStatusNotLive = () => {
+      // Reads ref-like indicator via channel presence.
+      return !channelRef.current || (channelRef.current.state !== "joined");
+    };
+
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id ?? null;
+      uidRef.current = uid;
+      await fetchRows(uid);
+      if (uid) connect();
+      else setRtStatus("offline");
+    })();
+
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      mountedRef.current = false;
+      if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      document.removeEventListener("visibilitychange", onVisibility);
+      teardownChannel();
+    };
   }, []);
+
 
   const canSubmit = useMemo(() => btcTarget.trim().length >= 8 && !submitting, [btcTarget, submitting]);
 
