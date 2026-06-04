@@ -88,6 +88,15 @@ Deno.serve(async (req) => {
       new Promise((_, rej) => setTimeout(() => rej(new Error("connect timeout")), 15_000)),
     ]);
 
+    // Persist a session row up front so the user can find it even on crash.
+    let dbSessionId: string | null = null;
+    if (sessionId) {
+      const { data: srow } = await admin.from("vm_terminal_sessions").insert({
+        user_id: userId, session_id: sessionId, host, username, command, status: "running",
+      }).select("id").single();
+      dbSessionId = srow?.id ?? null;
+    }
+
     if (topic) await broadcast(topic, "open", { host, command, at: Date.now() });
 
     const decoder = new TextDecoder();
@@ -111,31 +120,53 @@ Deno.serve(async (req) => {
     }) as Promise<unknown>;
 
     let code: number | null = 0;
+    let timedOut = false;
+    let errorMessage: string | null = null;
     try {
       await Promise.race([
         execPromise,
         new Promise<never>((_, rej) => setTimeout(() => rej(new Error("command timeout")), timeoutMs)),
       ]);
     } catch (e) {
-      code = 124;
       const msg = e instanceof Error ? e.message : String(e);
+      errorMessage = msg;
+      timedOut = /timeout/i.test(msg);
+      code = timedOut ? 124 : 1;
       stderr += `\n[${msg}]`;
       if (topic) await broadcast(topic, "chunk", { stream: "stderr", text: `\n[${msg}]` });
     }
     ssh.dispose();
 
     const duration = Date.now() - started;
-    if (topic) await broadcast(topic, "done", { code, durationMs: duration });
+    const status = code === 0 ? "ok" : (timedOut ? "timeout" : "error");
+
+    // Persist final transcript (idempotent — update by session_id)
+    if (sessionId) {
+      await admin.from("vm_terminal_sessions").update({
+        stdout, stderr, exit_code: code, duration_ms: duration,
+        status, error_message: errorMessage, ended_at: new Date().toISOString(),
+      }).eq("session_id", sessionId);
+    }
+
+    // Final status carries totals so the UI can recover even if chunks dropped.
+    if (topic) await broadcast(topic, "done", {
+      code, status, durationMs: duration,
+      stdoutBytes: stdout.length, stderrBytes: stderr.length,
+      stdout, stderr, errorMessage, sessionId, dbSessionId,
+    });
 
     await admin.from("terminal_audit").insert({
       user_id: userId, command: `ssh:${command.slice(0, 200)}`,
-      args: { host, port, username, streamed: !!topic }, tier,
+      args: { host, port, username, streamed: !!topic, session_id: sessionId }, tier,
       credit_cost: 0, status: code === 0 ? "ok" : "error",
       error: code !== 0 ? stderr.slice(0, 500) : null,
       duration_ms: duration,
     });
 
-    return json({ ok: code === 0, stdout, stderr, code, durationMs: duration });
+    return json({
+      ok: code === 0, stdout, stderr, code, status,
+      durationMs: duration, sessionId, dbSessionId, errorMessage,
+    });
   } catch (_e) {
     return json({ ok: false, error: "An internal error occurred. Please try again." }, 500);
   }
