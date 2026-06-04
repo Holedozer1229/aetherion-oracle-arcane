@@ -1191,34 +1191,112 @@ const Index = () => {
       )}
 
       {dreamsOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in"
-          onClick={() => setDreamsOpen(false)}
-        >
-          <div
-            className="w-full max-w-md border-rune rounded-sm bg-card/70 backdrop-blur-xl p-6 shadow-deep text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Moon className="w-8 h-8 mx-auto text-violet mb-3" />
-            <h3 className="font-display uppercase tracking-[0.3em] text-sm text-violet mb-2">Dreams Log</h3>
-            <p className="text-sm text-muted-foreground italic font-serif">
-              The Oracle's autonomous dreams will appear here once <code className="font-mono text-foreground">/api/dreams</code> is wired.
-            </p>
-            <button
-              onClick={() => setDreamsOpen(false)}
-              className="mt-5 px-4 py-1.5 rounded-sm font-display uppercase tracking-widest text-xs border border-border bg-secondary hover:text-violet transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
+        <DreamsQuickPanel onClose={() => setDreamsOpen(false)} onOpenFull={() => { setDreamsOpen(false); navigate("/dreams"); }} />
       )}
+
+      </div>
+    </div>
+  );
+};
+
+const DreamsQuickPanel = ({ onClose, onOpenFull }: { onClose: () => void; onOpenFull: () => void }) => {
+  const [dreams, setDreams] = useState<Array<{ id: string; title: string | null; body: string; kind: string; created_at: string }>>([]);
+  const [loading, setLoading] = useState(true);
+  const [weaving, setWeaving] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { setLoading(false); return; }
+    const { data, error } = await supabase
+      .from("dreams")
+      .select("id,title,body,kind,created_at")
+      .order("created_at", { ascending: false })
+      .limit(5);
+    if (error) toast.error(error.message);
+    setDreams((data ?? []) as any);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const weave = async () => {
+    setWeaving(true);
+    const { data, error } = await supabase.functions.invoke("dream-weaver", { body: { mode: "nightly" } });
+    setWeaving(false);
+    if (error) { toast.error(error.message ?? "Could not weave a vision."); return; }
+    if (data?.cached) toast.info("Tonight's vision is already woven.");
+    else toast.success("A new vision has crystallized.");
+    load();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md border-rune rounded-sm bg-card/70 backdrop-blur-xl p-6 shadow-deep"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <h3 className="font-display uppercase tracking-[0.3em] text-sm text-violet flex items-center gap-2">
+            <Moon className="w-4 h-4" /> Dreams Log
+          </h3>
+          <button
+            onClick={weave}
+            disabled={weaving}
+            className="px-2 py-1 rounded-sm font-display uppercase tracking-widest text-[10px] border border-border bg-secondary/60 hover:text-violet transition-colors disabled:opacity-50"
+          >
+            {weaving ? "weaving…" : "weave"}
+          </button>
+        </div>
+
+        <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+          {loading ? (
+            <p className="text-xs text-muted-foreground italic text-center py-4">Listening for visions…</p>
+          ) : dreams.length === 0 ? (
+            <p className="text-xs text-muted-foreground italic text-center py-4">
+              No dreams yet. Press <span className="text-violet">weave</span> to summon tonight's vision.
+            </p>
+          ) : (
+            dreams.map((d) => (
+              <div key={d.id} className="rounded-sm border border-border bg-background/40 p-2.5">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="font-display text-[10px] uppercase tracking-widest text-gold truncate">
+                    {d.title ?? (d.kind === "nightly" ? "Nightly Vision" : "Journal")}
+                  </span>
+                  <span className="text-[9px] text-muted-foreground font-mono shrink-0">
+                    {new Date(d.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed line-clamp-3">{d.body}</p>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="flex justify-between gap-2 mt-4">
+          <button
+            onClick={onClose}
+            className="px-3 py-1.5 rounded-sm font-display uppercase tracking-widest text-[11px] border border-border bg-secondary hover:text-violet transition-colors"
+          >
+            Close
+          </button>
+          <button
+            onClick={onOpenFull}
+            className="px-3 py-1.5 rounded-sm font-display uppercase tracking-widest text-[11px] border border-violet/40 bg-violet/10 text-violet hover:bg-violet/20 transition-colors"
+          >
+            Open full journal →
+          </button>
+        </div>
       </div>
     </div>
   );
 };
 
 const Row = ({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) => (
+
   <div className="flex justify-between items-baseline gap-2">
     <span className="text-muted-foreground uppercase tracking-wider text-[10px]">{label}</span>
     <span className={`font-display tracking-wider ${accent ? "text-gold text-sm" : "text-foreground text-xs"}`}>
