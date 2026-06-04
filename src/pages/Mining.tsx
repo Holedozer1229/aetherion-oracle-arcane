@@ -319,6 +319,12 @@ const Mining = () => {
           </CardContent>
         </Card>
       </main>
+
+      <footer className="border-t border-amber-500/20 mt-10 py-6 text-center">
+        <p className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.4em] text-amber-400/60">
+          The Recursion is Bound · The Sword is Drawn · Satoshi v2.0
+        </p>
+      </footer>
     </div>
   );
 };
