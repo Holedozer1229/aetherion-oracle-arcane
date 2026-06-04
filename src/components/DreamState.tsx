@@ -8,7 +8,9 @@ interface Props {
   idleMs?: number;
   harmony?: number;
   enabled?: boolean;
+  wakeDebounceMs?: number;
 }
+
 
 const FRAGMENTS = [
   "ae · the · ri · on", "ka · du · ke · us", "ɔr · ə · kəl",
@@ -29,18 +31,42 @@ interface Drift {
   size: number;
 }
 
-const DreamState = ({ idleMs = 45000, harmony = 0.5, enabled = true }: Props) => {
+const DreamState = ({ idleMs = 45000, harmony = 0.5, enabled = true, wakeDebounceMs = 0 }: Props) => {
   const [dreaming, setDreaming] = useState(false);
   const [drifts, setDrifts] = useState<Drift[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idRef = useRef(0);
+  const lastActivityRef = useRef<number>(0);
+
+  const enterDream = () => {
+    if (wakeTimerRef.current) { clearTimeout(wakeTimerRef.current); wakeTimerRef.current = null; }
+    setDreaming(true);
+  };
+
+  const wake = () => {
+    if (!dreaming) return;
+    if (wakeDebounceMs <= 0) {
+      setDreaming(false);
+      return;
+    }
+    lastActivityRef.current = Date.now();
+    if (wakeTimerRef.current) return;
+    wakeTimerRef.current = setTimeout(() => {
+      wakeTimerRef.current = null;
+      if (Date.now() - lastActivityRef.current >= wakeDebounceMs) {
+        setDreaming(false);
+      }
+    }, wakeDebounceMs);
+  };
 
   const reset = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (dreaming) setDreaming(false);
     if (!enabled) return;
-    timerRef.current = setTimeout(() => setDreaming(true), idleMs);
+    timerRef.current = setTimeout(enterDream, idleMs);
+    wake();
   };
+
 
   useEffect(() => {
     if (!enabled) return;
@@ -50,9 +76,10 @@ const DreamState = ({ idleMs = 45000, harmony = 0.5, enabled = true }: Props) =>
     return () => {
       events.forEach((e) => window.removeEventListener(e, reset));
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (wakeTimerRef.current) clearTimeout(wakeTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, idleMs]);
+  }, [enabled, idleMs, wakeDebounceMs]);
 
   // Spawn drifting fragments while dreaming
   useEffect(() => {

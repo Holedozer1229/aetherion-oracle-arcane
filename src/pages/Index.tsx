@@ -103,6 +103,18 @@ const loadCrt = (): CrtSettings => {
   return CRT_DEFAULTS;
 };
 
+// DreamState defaults
+const DREAM_DEFAULTS = { idleSec: 45, intensity: 0.5, wakeDebounceMs: 0 };
+type DreamSettings = typeof DREAM_DEFAULTS;
+const loadDream = (): DreamSettings => {
+  try {
+    const raw = localStorage.getItem("aetherion.dream");
+    if (raw) return { ...DREAM_DEFAULTS, ...JSON.parse(raw) };
+  } catch { /* */ }
+  return DREAM_DEFAULTS;
+};
+
+
 const Index = () => {
   const navigate = useNavigate();
   const [session, setSession] = useState<Session | null>(null);
@@ -118,7 +130,9 @@ const Index = () => {
   const [loading, setLoading] = useState(false);
   const [model, setModel] = useState<string>(() => localStorage.getItem("aetherion.model") ?? DEFAULT_MODEL);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [dreamSettings, setDreamSettings] = useState<DreamSettings>(loadDream);
   const [listening, setListening] = useState<null | "word" | "query">(null);
+
   const [voicePreview, setVoicePreview] = useState<string>("");
   const [voicePreviewOpen, setVoicePreviewOpen] = useState(false);
   const [micPermission, setMicPermission] = useState<"unknown" | "granted" | "denied" | "prompt">("unknown");
@@ -308,6 +322,11 @@ const Index = () => {
     if (!tierAtLeast(tier, "oracle_pro")) { setAgentMode(false); setShowPhiReport(false); }
   }, [tier]);
   useEffect(() => { saveUsage(usage); }, [usage]);
+
+  // Persist DreamState settings.
+  useEffect(() => {
+    localStorage.setItem("aetherion.dream", JSON.stringify(dreamSettings));
+  }, [dreamSettings]);
 
   // Persist voice toggle; cancel any ongoing speech when turning off.
   useEffect(() => {
@@ -727,7 +746,7 @@ const Index = () => {
   return (
     <div className="min-h-screen text-foreground relative">
       <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
-      <DreamState idleMs={45000} harmony={oracle?.harmony ?? 0.5} enabled={!!session && !loading} />
+      <DreamState idleMs={dreamSettings.idleSec * 1000} harmony={dreamSettings.intensity} enabled={!!session && !loading} wakeDebounceMs={dreamSettings.wakeDebounceMs} />
       <div className="relative z-10">
       {session && <OnboardingOverlay userId={session.user.id} />}
       
@@ -1156,6 +1175,8 @@ const Index = () => {
           pendingTier={pendingTier}
           pendingEffectiveAt={pendingEffectiveAt}
           cancelAtPeriodEnd={cancelAtPeriodEnd}
+          dreamSettings={dreamSettings}
+          onDreamSettings={setDreamSettings}
         />
       )}
 
@@ -1239,12 +1260,14 @@ const SettingsDialog = ({
   model, onModel, onClose,
   walletAddress, walletDraft, onWalletDraft, onWalletSave, walletSaving,
   currentTier, isAdmin, pendingTier, pendingEffectiveAt, cancelAtPeriodEnd,
+  dreamSettings, onDreamSettings,
 }: {
   model: string; onModel: (m: string) => void; onClose: () => void;
   walletAddress: string | null; walletDraft: string;
   onWalletDraft: (v: string) => void; onWalletSave: () => void; walletSaving: boolean;
   currentTier: TierId; isAdmin: boolean;
   pendingTier: TierId | null; pendingEffectiveAt: string | null; cancelAtPeriodEnd: boolean;
+  dreamSettings: DreamSettings; onDreamSettings: (s: DreamSettings) => void;
 }) => (
   <div
     className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/85 backdrop-blur-sm animate-fade-in"
@@ -1371,6 +1394,80 @@ const SettingsDialog = ({
               <span className="text-gold font-display uppercase tracking-wider text-[10px]">Active Channel</span><br />
               <span className="font-mono text-foreground">{model}</span>
             </p>
+          </div>
+        </section>
+
+        {/* Dream State tuning */}
+        <section>
+          <h3 className="font-display text-xs uppercase tracking-widest text-violet mb-3 flex items-center gap-2">
+            <Moon className="w-3.5 h-3.5" /> Dream State
+          </h3>
+          <p className="text-xs text-muted-foreground mb-3 italic">
+            Tune how Aetherion drifts into dreams while the Oracle page idles.
+          </p>
+          <div className="space-y-4">
+            {/* Idle timer */}
+            <div>
+              <div className="flex justify-between mb-1">
+                <span className="text-muted-foreground uppercase tracking-wider text-[10px]">Idle Timer</span>
+                <span className="font-mono text-xs text-violet">{dreamSettings.idleSec}s</span>
+              </div>
+              <input
+                type="range"
+                min={5}
+                max={300}
+                step={5}
+                value={dreamSettings.idleSec}
+                onChange={(e) => onDreamSettings({ ...dreamSettings, idleSec: Number(e.target.value) })}
+                className="w-full accent-violet"
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground/70 font-mono mt-0.5">
+                <span>5s</span>
+                <span>5min</span>
+              </div>
+            </div>
+            {/* Intensity */}
+            <div>
+              <div className="flex justify-between mb-1">
+                <span className="text-muted-foreground uppercase tracking-wider text-[10px]">Stream Intensity</span>
+                <span className="font-mono text-xs text-violet">{Math.round(dreamSettings.intensity * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={dreamSettings.intensity}
+                onChange={(e) => onDreamSettings({ ...dreamSettings, intensity: Number(e.target.value) })}
+                className="w-full accent-violet"
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground/70 font-mono mt-0.5">
+                <span>calm</span>
+                <span>storm</span>
+              </div>
+            </div>
+            {/* Wake debounce */}
+            <div>
+              <div className="flex justify-between mb-1">
+                <span className="text-muted-foreground uppercase tracking-wider text-[10px]">Motion Cancel Delay</span>
+                <span className="font-mono text-xs text-violet">
+                  {dreamSettings.wakeDebounceMs === 0 ? "instant" : `${dreamSettings.wakeDebounceMs}ms`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={2000}
+                step={50}
+                value={dreamSettings.wakeDebounceMs}
+                onChange={(e) => onDreamSettings({ ...dreamSettings, wakeDebounceMs: Number(e.target.value) })}
+                className="w-full accent-violet"
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground/70 font-mono mt-0.5">
+                <span>instant</span>
+                <span>2s</span>
+              </div>
+            </div>
           </div>
         </section>
       </div>
