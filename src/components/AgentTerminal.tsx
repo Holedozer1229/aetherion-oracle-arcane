@@ -163,15 +163,26 @@ export const AgentTerminal = () => {
         <div className="flex items-center gap-2 text-primary font-display uppercase tracking-widest text-[11px]">
           <TermIcon className="w-3.5 h-3.5" /> Agent Terminal
         </div>
-        <button
-          onClick={() => setShowSsh((s) => !s)}
-          className={`flex items-center gap-1 px-2 py-1 rounded-sm border text-[10px] uppercase tracking-widest ${ssh ? "border-emerald-500/40 text-emerald-400" : "border-border text-muted-foreground"}`}
-          title="Configure remote VM"
-        >
-          {ssh ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-          {ssh ? ssh.host : "no vm"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowHistory((s) => !s)}
+            className="flex items-center gap-1 px-2 py-1 rounded-sm border border-border text-muted-foreground hover:text-primary hover:border-primary/40 text-[10px] uppercase tracking-widest"
+            title="Past SSH sessions"
+          >
+            <History className="w-3 h-3" /> Sessions
+          </button>
+          <button
+            onClick={() => setShowSsh((s) => !s)}
+            className={`flex items-center gap-1 px-2 py-1 rounded-sm border text-[10px] uppercase tracking-widest ${ssh ? "border-emerald-500/40 text-emerald-400" : "border-border text-muted-foreground"}`}
+            title="Configure remote VM"
+          >
+            {ssh ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+            {ssh ? ssh.host : "no vm"}
+          </button>
+        </div>
       </div>
+
+      {showHistory && <SessionHistoryPanel onClose={() => setShowHistory(false)} />
 
       {showSsh && (
         <SshConfigPanel
