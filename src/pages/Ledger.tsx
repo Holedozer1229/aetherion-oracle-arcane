@@ -235,7 +235,7 @@ const Ledger = () => {
                       </a>
                     )}
                     <div className="pt-2 border-t border-border/50 space-y-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Button
                           size="sm"
                           variant="outline"
@@ -248,6 +248,15 @@ const Ledger = () => {
                           ) : (
                             <><ShieldCheck className="w-3 h-3 mr-1" /> verify merkle proof</>
                           )}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => exportAnchor(a)}
+                          disabled={!a.attestation_ids?.length}
+                          className="h-7 text-[11px] font-display uppercase tracking-widest"
+                        >
+                          <Download className="w-3 h-3 mr-1" /> export JSON
                         </Button>
                         {results[a.id] && (
                           results[a.id].ok ? (
