@@ -1395,6 +1395,8 @@ const SettingsDialog = ({
               <span className="font-mono text-foreground">{model}</span>
             </p>
           </div>
+        </section>
+
         {/* Dream State tuning */}
         <section>
           <h3 className="font-display text-xs uppercase tracking-widest text-violet mb-3 flex items-center gap-2">
