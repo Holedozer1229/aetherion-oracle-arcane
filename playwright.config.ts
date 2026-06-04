@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // E2E smoke tests against the running preview/dev server.
 // Set PLAYWRIGHT_BASE_URL when running against a deployed environment.
+const iPhone = devices["iPhone 13"];
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
@@ -15,7 +17,21 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"], browserName: "chromium" } },
-    { name: "chromium-mobile",  use: { ...devices["iPhone 13"],      browserName: "chromium" } },
+    {
+      name: "chromium-desktop",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "chromium-mobile",
+      use: {
+        // Force chromium engine while keeping the iPhone 13 viewport / UA.
+        browserName: "chromium",
+        viewport: iPhone.viewport,
+        userAgent: iPhone.userAgent,
+        deviceScaleFactor: iPhone.deviceScaleFactor,
+        isMobile: iPhone.isMobile,
+        hasTouch: iPhone.hasTouch,
+      },
+    },
   ],
 });
