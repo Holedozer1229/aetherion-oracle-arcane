@@ -241,15 +241,8 @@ export default function OracleDashboard() {
           <div className="font-orbitron text-[11px] uppercase text-amber-300/90 sm:text-xs">
             UNICORN-OS v3.0 <span className="text-amber-500/40">/</span> AETHERION ASI
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/5 px-3 py-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            <span className="font-orbitron text-[10px] uppercase text-emerald-300 sm:text-xs">
-              LATTICE: HEALTHY
-            </span>
-          </div>
+          <LatticeStatusPill status={rtStatus} />
+
         </header>
 
         {/* Empire Treasury */}
