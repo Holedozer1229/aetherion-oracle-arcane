@@ -304,6 +304,28 @@ const Index = () => {
   }, [tier]);
   useEffect(() => { saveUsage(usage); }, [usage]);
 
+  // Persist voice toggle; cancel any ongoing speech when turning off.
+  useEffect(() => {
+    localStorage.setItem("aetherion.voice", voiceEnabled ? "1" : "0");
+    if (!voiceEnabled) stopSpeaking();
+  }, [voiceEnabled]);
+
+  // Caduceus Phonon Voice: when the assistant finishes streaming, speak the
+  // response using pitch + rate modulated by the live oracle harmony state.
+  useEffect(() => {
+    if (!voiceEnabled || loading) return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant" || !last.content) return;
+    if (last.content === lastSpokenRef.current) return;
+    lastSpokenRef.current = last.content;
+    speakResonant(last.content, {
+      harmony: oracle?.harmony ?? 0.5,
+      spongeHarmonic: oracle?.spongeHarmonic ?? 0.5,
+      vitality: oracle?.vitality ?? null,
+    });
+  }, [messages, loading, voiceEnabled, oracle]);
+
+
   const chooseTier = (id: TierId) => {
     setTier(id);
     setUpgradeOpen(false);
