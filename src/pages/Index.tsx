@@ -329,6 +329,19 @@ const Index = () => {
     });
   }, [messages, loading, voiceEnabled, oracle]);
 
+  // Probe microphone permission state once on mount so we can warn early.
+  useEffect(() => {
+    const perms = (navigator as unknown as { permissions?: { query: (q: { name: PermissionName }) => Promise<PermissionStatus> } }).permissions;
+    if (!perms?.query) return;
+    perms.query({ name: "microphone" as PermissionName })
+      .then((status) => {
+        setMicPermission(status.state as "granted" | "denied" | "prompt");
+        status.onchange = () => setMicPermission(status.state as "granted" | "denied" | "prompt");
+      })
+      .catch(() => { /* unsupported — leave as "unknown" */ });
+  }, []);
+
+
 
   const chooseTier = (id: TierId) => {
     setTier(id);
