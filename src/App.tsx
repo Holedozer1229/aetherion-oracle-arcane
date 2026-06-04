@@ -18,6 +18,7 @@ import TokenAetx from "./pages/TokenAetx.tsx";
 import Wallet from "./pages/Wallet.tsx";
 import { Terms, Privacy, Refund } from "./pages/Legal.tsx";
 import CheckoutReturn from "./pages/CheckoutReturn.tsx";
+import AetherionOracle from "./pages/AetherionOracle.tsx";
 
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => (
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/refund" element={<Refund />} />
           <Route path="/checkout/return" element={<CheckoutReturn />} />
+          <Route path="/oracle" element={<AetherionOracle />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
