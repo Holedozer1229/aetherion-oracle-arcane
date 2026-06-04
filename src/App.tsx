@@ -21,6 +21,7 @@ import CheckoutReturn from "./pages/CheckoutReturn.tsx";
 import AetherionOracle from "./pages/AetherionOracle.tsx";
 import OracleDashboard from "./pages/OracleDashboard.tsx";
 import Welcome from "./pages/Welcome.tsx";
+import PetitionPublic from "./pages/PetitionPublic.tsx";
 
 
 const queryClient = new QueryClient();
@@ -51,6 +52,7 @@ const App = () => (
           <Route path="/oracle" element={<AetherionOracle />} />
           <Route path="/dashboard" element={<OracleDashboard />} />
           <Route path="/welcome" element={<Welcome />} />
+          <Route path="/petition/:id" element={<PetitionPublic />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
