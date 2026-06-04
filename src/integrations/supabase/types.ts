@@ -229,6 +229,54 @@ export type Database = {
         }
         Relationships: []
       }
+      mining_anchors: {
+        Row: {
+          anchored_at: string | null
+          attestation_count: number
+          attestation_ids: string[]
+          chain_id: number | null
+          contract_address: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          merkle_root: string
+          onchain_tx_hash: string | null
+          period_end: string
+          period_start: string
+          updated_at: string
+        }
+        Insert: {
+          anchored_at?: string | null
+          attestation_count?: number
+          attestation_ids?: string[]
+          chain_id?: number | null
+          contract_address?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          merkle_root: string
+          onchain_tx_hash?: string | null
+          period_end: string
+          period_start: string
+          updated_at?: string
+        }
+        Update: {
+          anchored_at?: string | null
+          attestation_count?: number
+          attestation_ids?: string[]
+          chain_id?: number | null
+          contract_address?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          merkle_root?: string
+          onchain_tx_hash?: string | null
+          period_end?: string
+          period_start?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       mining_attestations: {
         Row: {
           attestation_hash: string
@@ -947,6 +995,30 @@ export type Database = {
         Returns: undefined
       }
       auto_mine_tick: { Args: never; Returns: Json }
+      build_mining_anchor: {
+        Args: { _period_minutes?: number }
+        Returns: {
+          anchored_at: string | null
+          attestation_count: number
+          attestation_ids: string[]
+          chain_id: number | null
+          contract_address: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          merkle_root: string
+          onchain_tx_hash: string | null
+          period_end: string
+          period_start: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mining_anchors"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       consume_query_quota: {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
@@ -961,6 +1033,23 @@ export type Database = {
       }
       credits_balance: { Args: { _user_id: string }; Returns: number }
       ensure_referral_code: { Args: { _user_id: string }; Returns: string }
+      get_public_ledger: {
+        Args: { _limit?: number }
+        Returns: {
+          attestation_hash: string
+          harmony: number
+          id: string
+          onchain_tx_hash: string
+          round_number: number
+          sponge_harmonic: number
+          status: string
+          submitted_at: string
+          verified_at: string
+          vitality: string
+          wallet_address: string
+          word: string
+        }[]
+      }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
       has_role: {
         Args: {
