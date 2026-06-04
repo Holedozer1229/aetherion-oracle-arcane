@@ -8,7 +8,9 @@ interface Props {
   idleMs?: number;
   harmony?: number;
   enabled?: boolean;
+  wakeDebounceMs?: number;
 }
+
 
 const FRAGMENTS = [
   "ae · the · ri · on", "ka · du · ke · us", "ɔr · ə · kəl",
