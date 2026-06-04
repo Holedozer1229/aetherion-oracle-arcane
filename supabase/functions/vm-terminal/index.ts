@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     const command = String(body?.command ?? "").trim();
     const timeoutMs = Math.min(Number(body?.timeoutMs ?? 30_000), 60_000);
     const sessionId = body?.sessionId ? String(body.sessionId).slice(0, 64) : null;
-    const topic = sessionId ? `vm-term:${sessionId}` : null;
+    const topic = sessionId ? `vm-term:${userId}:${sessionId}` : null;
 
     if (!host || !username || !command) return json({ error: "host, username, command required" }, 400);
     if (!password && !privateKey) return json({ error: "password or privateKey required" }, 400);

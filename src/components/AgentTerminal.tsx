@@ -80,7 +80,10 @@ export const AgentTerminal = () => {
         }
         const command = raw.slice(4);
         const sessionId = crypto.randomUUID();
-        const topic = `vm-term:${sessionId}`;
+        const { data: userData } = await supabase.auth.getUser();
+        const uid = userData.user?.id;
+        if (!uid) { append({ kind: "err", text: "Not signed in." }); setBusy(false); return; }
+        const topic = `vm-term:${uid}:${sessionId}`;
         const liveBuf = { stdout: "", stderr: "" };
         let gotDone = false;
         const channel = supabase
