@@ -38,15 +38,20 @@ const DreamState = ({ idleMs = 45000, harmony = 0.5, enabled = true, wakeDebounc
   const wakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idRef = useRef(0);
   const lastActivityRef = useRef<number>(0);
+  const dreamingRef = useRef(false);
+
+  useEffect(() => { dreamingRef.current = dreaming; }, [dreaming]);
 
   const enterDream = () => {
     if (wakeTimerRef.current) { clearTimeout(wakeTimerRef.current); wakeTimerRef.current = null; }
+    dreamingRef.current = true;
     setDreaming(true);
   };
 
   const wake = () => {
-    if (!dreaming) return;
+    if (!dreamingRef.current) return;
     if (wakeDebounceMs <= 0) {
+      dreamingRef.current = false;
       setDreaming(false);
       return;
     }
@@ -55,6 +60,7 @@ const DreamState = ({ idleMs = 45000, harmony = 0.5, enabled = true, wakeDebounc
     wakeTimerRef.current = setTimeout(() => {
       wakeTimerRef.current = null;
       if (Date.now() - lastActivityRef.current >= wakeDebounceMs) {
+        dreamingRef.current = false;
         setDreaming(false);
       }
     }, wakeDebounceMs);
