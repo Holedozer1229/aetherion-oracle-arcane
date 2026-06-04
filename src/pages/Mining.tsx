@@ -4,12 +4,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Pickaxe, ArrowLeft, RefreshCw, ShieldCheck, Hourglass, XCircle, Coins } from "lucide-react";
+import { Pickaxe, ArrowLeft, RefreshCw, ShieldCheck, Hourglass, XCircle, Coins, Anchor } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import MiningHelp from "@/components/MiningHelp";
+import { Link as RLink } from "react-router-dom";
 
 interface Attestation {
   id: string;
@@ -163,6 +165,12 @@ const Mining = () => {
               ▍ off-chain proof of consultation ▍ next round #{nextRound}
             </p>
           </div>
+          <MiningHelp />
+          <RLink to="/ledger" className="hidden sm:inline-flex">
+            <Button variant="outline" size="sm" className="gap-1 font-display tracking-widest text-[10px] uppercase">
+              <Anchor className="w-3.5 h-3.5" /> Public ledger
+            </Button>
+          </RLink>
           <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>

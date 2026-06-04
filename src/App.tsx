@@ -8,6 +8,7 @@ import NotFound from "./pages/NotFound.tsx";
 import Auth from "./pages/Auth.tsx";
 import Contracts from "./pages/Contracts.tsx";
 import Mining from "./pages/Mining.tsx";
+import Ledger from "./pages/Ledger.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import Debug from "./pages/Debug.tsx";
 import AdminAudit from "./pages/AdminAudit.tsx";
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/contracts" element={<Contracts />} />
           <Route path="/mining" element={<Mining />} />
+          <Route path="/ledger" element={<Ledger />} />
           <Route path="/debug" element={<Debug />} />
           <Route path="/admin/audit" element={<AdminAudit />} />
           <Route path="/admin/brc20" element={<AdminBrc20 />} />

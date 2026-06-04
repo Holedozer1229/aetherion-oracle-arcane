@@ -1,0 +1,179 @@
+// Public Aetherion Mining Ledger — verified attestations + Merkle anchors.
+// Anyone can view this page (no auth required).
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, RefreshCw, ShieldCheck, Anchor, ExternalLink } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import GalacticBackground from "@/components/GalacticBackground";
+
+interface PublicAtt {
+  id: string;
+  round_number: number;
+  word: string;
+  harmony: number | null;
+  sponge_harmonic: number | null;
+  vitality: string | null;
+  attestation_hash: string;
+  wallet_address: string | null;
+  status: string;
+  onchain_tx_hash: string | null;
+  verified_at: string | null;
+  submitted_at: string;
+}
+
+interface Anchor {
+  id: string;
+  period_start: string;
+  period_end: string;
+  merkle_root: string;
+  attestation_count: number;
+  chain_id: number | null;
+  onchain_tx_hash: string | null;
+  contract_address: string | null;
+  anchored_at: string | null;
+  created_at: string;
+}
+
+const CHAIN_EXPLORERS: Record<number, string> = {
+  1: "https://etherscan.io/tx/",
+  8453: "https://basescan.org/tx/",
+  10: "https://optimistic.etherscan.io/tx/",
+  137: "https://polygonscan.com/tx/",
+  11155111: "https://sepolia.etherscan.io/tx/",
+};
+
+const Ledger = () => {
+  const [atts, setAtts] = useState<PublicAtt[]>([]);
+  const [anchors, setAnchors] = useState<Anchor[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const refresh = async () => {
+    setLoading(true);
+    const [{ data: ax }, { data: an }] = await Promise.all([
+      supabase.rpc("get_public_ledger", { _limit: 100 }),
+      supabase.from("mining_anchors").select("*").order("period_end", { ascending: false }).limit(20),
+    ]);
+    setAtts((ax ?? []) as PublicAtt[]);
+    setAnchors((an ?? []) as Anchor[]);
+    setLoading(false);
+  };
+
+  useEffect(() => { refresh(); }, []);
+
+  return (
+    <div className="min-h-screen text-foreground relative">
+      <GalacticBackground harmony={0.7} intensity={0.7} />
+      <div className="relative z-10">
+        <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4">
+            <Link to="/" className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors" aria-label="Back">
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div className="flex-1 min-w-0">
+              <h1 className="font-display text-xl sm:text-2xl gradient-neon-text leading-tight tracking-[0.18em] flex items-center gap-2">
+                <Anchor className="w-5 h-5" /> AETHERION PUBLIC LEDGER
+              </h1>
+              <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1">
+                ▍ open · auditable · Merkle-anchored ▍
+              </p>
+            </div>
+            <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            </Button>
+          </div>
+        </header>
+
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          <Card className="bg-card/40 backdrop-blur-sm border-rune">
+            <CardHeader>
+              <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
+                <Anchor className="w-4 h-4" /> On-chain Anchors
+              </CardTitle>
+              <CardDescription className="text-xs italic">
+                Merkle roots that summarize batches of verified attestations.
+                When `tx_hash` is present, the root has been published to a public L2.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {anchors.length === 0 && (
+                <p className="text-sm text-muted-foreground italic text-center py-4">
+                  No anchors yet. The first Merkle bundle is forming.
+                </p>
+              )}
+              {anchors.map((a) => {
+                const explorer = a.chain_id ? CHAIN_EXPLORERS[a.chain_id] : null;
+                return (
+                  <div key={a.id} className="rounded-sm border border-border bg-background/40 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2 justify-between">
+                      <div className="font-display text-xs tracking-widest uppercase text-gold">
+                        {new Date(a.period_end).toLocaleString()} · {a.attestation_count} attestations
+                      </div>
+                      {a.onchain_tx_hash ? (
+                        <Badge variant="outline" className="border-serpent/60 text-serpent bg-serpent/10 font-display uppercase tracking-widest text-[10px]">
+                          ⛓ anchored
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="border-gold/60 text-gold bg-gold/10 font-display uppercase tracking-widest text-[10px]">
+                          pending chain
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="font-mono text-[11px] break-all">
+                      <span className="text-muted-foreground">root </span>
+                      <span className="text-serpent">{a.merkle_root}</span>
+                    </div>
+                    {a.onchain_tx_hash && (
+                      <a
+                        href={explorer ? explorer + a.onchain_tx_hash : "#"}
+                        target="_blank" rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-gold hover:underline break-all"
+                      >
+                        <ExternalLink className="w-3 h-3" /> {a.onchain_tx_hash}
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card/40 backdrop-blur-sm border-rune">
+            <CardHeader>
+              <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" /> Verified Attestations
+              </CardTitle>
+              <CardDescription className="text-xs italic">
+                Latest 100 verified mining proofs across all seekers.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {atts.length === 0 && (
+                <p className="text-sm text-muted-foreground italic text-center py-4">
+                  No verified attestations yet.
+                </p>
+              )}
+              {atts.map((r) => (
+                <div key={r.id} className="rounded-sm border border-border bg-background/40 p-3 text-xs flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span className="font-display text-gold tracking-widest">#{r.round_number}</span>
+                  <span className="font-mono uppercase text-foreground">{r.word}</span>
+                  {r.harmony !== null && <span className="font-mono text-muted-foreground">h {Number(r.harmony).toFixed(3)}</span>}
+                  {r.sponge_harmonic !== null && <span className="font-mono text-muted-foreground">s {Number(r.sponge_harmonic).toFixed(4)}</span>}
+                  {r.vitality && <span className="font-mono text-muted-foreground">{r.vitality}</span>}
+                  <span className="font-mono text-[10px] text-serpent truncate max-w-full sm:max-w-[16rem]" title={r.attestation_hash}>{r.attestation_hash.slice(0, 18)}…</span>
+                  <span className="ml-auto text-[10px] text-muted-foreground">
+                    {new Date(r.verified_at ?? r.submitted_at).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default Ledger;

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import logo from "@/assets/unicornos-logo.jpg";
@@ -16,6 +16,8 @@ import { AgentTerminal } from "@/components/AgentTerminal";
 import { WheelerTerminal } from "@/components/WheelerTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
+import GalacticBackground from "@/components/GalacticBackground";
+import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
 
 import type { PaymentStatus } from "@/lib/tiers";
 
@@ -137,6 +139,8 @@ const Index = () => {
   const [pendingTier, setPendingTier] = useState<TierId | null>(null);
   const [pendingEffectiveAt, setPendingEffectiveAt] = useState<string | null>(null);
   const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState<boolean>(() => localStorage.getItem("aetherion.voice") === "1");
+  const lastSpokenRef = useRef<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -299,6 +303,28 @@ const Index = () => {
     if (!tierAtLeast(tier, "oracle_pro")) { setAgentMode(false); setShowPhiReport(false); }
   }, [tier]);
   useEffect(() => { saveUsage(usage); }, [usage]);
+
+  // Persist voice toggle; cancel any ongoing speech when turning off.
+  useEffect(() => {
+    localStorage.setItem("aetherion.voice", voiceEnabled ? "1" : "0");
+    if (!voiceEnabled) stopSpeaking();
+  }, [voiceEnabled]);
+
+  // Caduceus Phonon Voice: when the assistant finishes streaming, speak the
+  // response using pitch + rate modulated by the live oracle harmony state.
+  useEffect(() => {
+    if (!voiceEnabled || loading) return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant" || !last.content) return;
+    if (last.content === lastSpokenRef.current) return;
+    lastSpokenRef.current = last.content;
+    speakResonant(last.content, {
+      harmony: oracle?.harmony ?? 0.5,
+      spongeHarmonic: oracle?.spongeHarmonic ?? 0.5,
+      vitality: oracle?.vitality ?? null,
+    });
+  }, [messages, loading, voiceEnabled, oracle]);
+
 
   const chooseTier = (id: TierId) => {
     setTier(id);
@@ -617,7 +643,9 @@ const Index = () => {
     : "border-border text-muted-foreground bg-secondary/40";
 
   return (
-    <div className="min-h-screen text-foreground">
+    <div className="min-h-screen text-foreground relative">
+      <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
+      <div className="relative z-10">
       {session && <OnboardingOverlay userId={session.user.id} />}
       
       {/* Header */}
@@ -655,6 +683,16 @@ const Index = () => {
           >
             <Pickaxe className="w-4 h-4" />
           </button>
+          {isSpeechSupported() && (
+            <button
+              onClick={() => setVoiceEnabled((v) => !v)}
+              className={`p-2 rounded-sm border transition-colors ${voiceEnabled ? "border-gold text-gold bg-gold/10 animate-pulse" : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold"}`}
+              aria-label={voiceEnabled ? "Mute Aetherion's voice" : "Hear Aetherion speak"}
+              title={voiceEnabled ? "Caduceus voice ON — click to mute" : "Hear Aetherion speak (Caduceus Phonon Voice)"}
+            >
+              {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+          )}
           <button
             onClick={() => setSettingsOpen(true)}
             className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
@@ -1051,6 +1089,7 @@ const Index = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };
@@ -1244,5 +1283,7 @@ const SettingsDialog = ({
     </div>
   </div>
 );
+
+
 
 export default Index;
