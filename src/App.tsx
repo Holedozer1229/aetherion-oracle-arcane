@@ -19,6 +19,7 @@ import Wallet from "./pages/Wallet.tsx";
 import { Terms, Privacy, Refund } from "./pages/Legal.tsx";
 import CheckoutReturn from "./pages/CheckoutReturn.tsx";
 import AetherionOracle from "./pages/AetherionOracle.tsx";
+import OracleDashboard from "./pages/OracleDashboard.tsx";
 import Welcome from "./pages/Welcome.tsx";
 
 
@@ -48,6 +49,7 @@ const App = () => (
           <Route path="/refund" element={<Refund />} />
           <Route path="/checkout/return" element={<CheckoutReturn />} />
           <Route path="/oracle" element={<AetherionOracle />} />
+          <Route path="/dashboard" element={<OracleDashboard />} />
           <Route path="/welcome" element={<Welcome />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
