@@ -130,7 +130,9 @@ const Index = () => {
   const [loading, setLoading] = useState(false);
   const [model, setModel] = useState<string>(() => localStorage.getItem("aetherion.model") ?? DEFAULT_MODEL);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [dreamSettings, setDreamSettings] = useState<DreamSettings>(loadDream);
   const [listening, setListening] = useState<null | "word" | "query">(null);
+
   const [voicePreview, setVoicePreview] = useState<string>("");
   const [voicePreviewOpen, setVoicePreviewOpen] = useState(false);
   const [micPermission, setMicPermission] = useState<"unknown" | "granted" | "denied" | "prompt">("unknown");
