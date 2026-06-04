@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Pickaxe, ArrowLeft, RefreshCw, ShieldCheck, Hourglass, XCircle, Coins, Anchor } from "lucide-react";
+import { Pickaxe, ArrowLeft, RefreshCw, ShieldCheck, Hourglass, XCircle, Coins, Anchor, Radio } from "lucide-react";
+import LatticeBridgePanel from "@/components/LatticeBridgePanel";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
