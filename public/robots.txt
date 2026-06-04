@@ -10,5 +10,14 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
+User-agent: LinkedInBot
+Allow: /
+
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /debug
+Disallow: /reset-password
+Disallow: /checkout/
+
+Sitemap: https://aetherion-oracle.com/sitemap.xml
