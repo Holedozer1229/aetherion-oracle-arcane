@@ -186,6 +186,9 @@ const Mining = () => {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* Lattice Bridge */}
+        <LatticeBridgePanel />
+
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
           {[
