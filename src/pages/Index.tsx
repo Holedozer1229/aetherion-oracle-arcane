@@ -746,7 +746,7 @@ const Index = () => {
   return (
     <div className="min-h-screen text-foreground relative">
       <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
-      <DreamState idleMs={45000} harmony={oracle?.harmony ?? 0.5} enabled={!!session && !loading} />
+      <DreamState idleMs={dreamSettings.idleSec * 1000} harmony={dreamSettings.intensity} enabled={!!session && !loading} wakeDebounceMs={dreamSettings.wakeDebounceMs} />
       <div className="relative z-10">
       {session && <OnboardingOverlay userId={session.user.id} />}
       
