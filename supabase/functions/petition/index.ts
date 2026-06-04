@@ -52,12 +52,17 @@ Deno.serve(async (req) => {
     }
     const { btcTarget, ethRecipient } = parsed.data;
 
-    // Try to identify the caller (optional)
+    // Require authenticated user
     let userId: string | null = null;
     const auth = req.headers.get("Authorization");
     if (auth?.startsWith("Bearer ")) {
       const { data } = await admin.auth.getUser(auth.slice(7));
       userId = data.user?.id ?? null;
+    }
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // 1. Insert pending petition
