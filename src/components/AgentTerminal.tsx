@@ -33,6 +33,7 @@ export const AgentTerminal = () => {
   const [busy, setBusy] = useState(false);
   const [ssh, setSsh] = useState<SshCfg | null>(null);
   const [showSsh, setShowSsh] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem(LS_HISTORY) ?? "[]"); } catch { return []; }
   });
