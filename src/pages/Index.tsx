@@ -553,9 +553,10 @@ const Index = () => {
     void startListening("query");
   };
 
-  const send = async () => {
-    const query = input.trim();
+  const send = async (override?: string) => {
+    const query = (override ?? input).trim();
     if (!query || loading) return;
+
     if (!session) { navigate("/auth"); return; }
 
     // /remember <text> — manual memory write, no quota cost.
