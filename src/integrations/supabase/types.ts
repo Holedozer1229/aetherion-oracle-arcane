@@ -455,6 +455,12 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          llm_api_key_encrypted: string | null
+          llm_base_url: string | null
+          llm_last_error: string | null
+          llm_last_ok_at: string | null
+          llm_model: string | null
+          llm_provider: string
           updated_at: string
           user_id: string
           wallet_address: string | null
@@ -465,6 +471,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          llm_api_key_encrypted?: string | null
+          llm_base_url?: string | null
+          llm_last_error?: string | null
+          llm_last_ok_at?: string | null
+          llm_model?: string | null
+          llm_provider?: string
           updated_at?: string
           user_id: string
           wallet_address?: string | null
@@ -475,6 +487,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          llm_api_key_encrypted?: string | null
+          llm_base_url?: string | null
+          llm_last_error?: string | null
+          llm_last_ok_at?: string | null
+          llm_model?: string | null
+          llm_provider?: string
           updated_at?: string
           user_id?: string
           wallet_address?: string | null
@@ -571,6 +589,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          llm_provider: string | null
           query_count: number
           updated_at: string
           usage_date: string
@@ -579,6 +598,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          llm_provider?: string | null
           query_count?: number
           updated_at?: string
           usage_date?: string
@@ -587,6 +607,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          llm_provider?: string | null
           query_count?: number
           updated_at?: string
           usage_date?: string
