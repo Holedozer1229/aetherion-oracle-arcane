@@ -22,6 +22,7 @@ import AetherionOracle from "./pages/AetherionOracle.tsx";
 import OracleDashboard from "./pages/OracleDashboard.tsx";
 import Welcome from "./pages/Welcome.tsx";
 import PetitionPublic from "./pages/PetitionPublic.tsx";
+import SharedDream from "./pages/SharedDream.tsx";
 
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => (
           <Route path="/mining" element={<Mining />} />
           <Route path="/ledger" element={<Ledger />} />
           <Route path="/dreams" element={<Dreams />} />
+          <Route path="/d/:token" element={<SharedDream />} />
           <Route path="/debug" element={<Debug />} />
           <Route path="/admin/audit" element={<AdminAudit />} />
           <Route path="/admin/brc20" element={<AdminBrc20 />} />
