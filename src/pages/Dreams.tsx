@@ -36,6 +36,37 @@ const Dreams = () => {
   const [generating, setGenerating] = useState(false);
   const [interpreting, setInterpreting] = useState(false);
   const [dreamText, setDreamText] = useState("");
+  const [isPro, setIsPro] = useState(false);
+  const [usedThisMonth, setUsedThisMonth] = useState(0);
+  const [busyMedia, setBusyMedia] = useState<string | null>(null); // `${dreamId}:${kind}`
+
+  const loadQuota = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const [{ data: sub }, { data: used }] = await Promise.all([
+      supabase.from("subscribers").select("subscribed").eq("user_id", user.id).maybeSingle(),
+      supabase.rpc("media_quota_used_this_month", { _user_id: user.id } as never),
+    ]);
+    setIsPro(!!sub?.subscribed);
+    setUsedThisMonth(Number(used ?? 0));
+  };
+
+  const generateMedia = async (dreamId: string, kind: "image" | "video") => {
+    setBusyMedia(`${dreamId}:${kind}`);
+    const { data, error } = await supabase.functions.invoke("generate-media", { body: { dream_id: dreamId, kind } });
+    setBusyMedia(null);
+    if (error || data?.error) {
+      const msg = String(data?.error ?? error?.message ?? "");
+      if (msg === "QUOTA_EXCEEDED") {
+        toast.error("Free monthly quota reached. Upgrade to Pro for unlimited.");
+      } else {
+        toast.error(msg || `Could not generate ${kind}.`);
+      }
+      return;
+    }
+    toast.success(`${kind === "image" ? "Vision" : "Cinema"} woven.`);
+    await Promise.all([load(), loadQuota()]);
+  };
 
   const load = async () => {
     setLoading(true);
