@@ -47,7 +47,7 @@ const Dreams = () => {
       .order("created_at", { ascending: false })
       .limit(60);
     if (error) toast.error(error.message);
-    setDreams((data ?? []) as Dream[]);
+    setDreams(((data ?? []) as unknown) as Dream[]);
     setLoading(false);
   };
 
