@@ -146,8 +146,23 @@ const Dreams = () => {
         </header>
 
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          {/* Quota banner */}
+          <div className="flex items-center justify-between gap-3 rounded-sm border border-rune bg-card/40 backdrop-blur-sm px-4 py-2 text-xs">
+            <div className="flex items-center gap-2 font-mono uppercase tracking-widest">
+              {isPro ? (
+                <><Crown className="w-3 h-3 text-gold" /> <span className="text-gold">Pro</span> · unlimited visions</>
+              ) : (
+                <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, FREE_QUOTA - usedThisMonth)}/{FREE_QUOTA} visions left this month</>
+              )}
+            </div>
+            {!isPro && (
+              <Link to="/wallet" className="text-[10px] text-gold hover:underline uppercase tracking-widest">upgrade</Link>
+            )}
+          </div>
+
           {/* Nightly Vision */}
           <Card className="bg-card/40 backdrop-blur-sm border-rune">
+
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>
                 <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
