@@ -1,7 +1,7 @@
 // Aetherion Dreams — nightly visions + dream journal hub.
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw, Image as ImageIcon, Film, Crown } from "lucide-react";
+import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw, Image as ImageIcon, Film, Crown, Download, Share2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -237,7 +237,7 @@ const Dreams = () => {
             </CardHeader>
             <CardContent>
               {latestNightly ? (
-                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} accent />
+                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} isPro={isPro} accent />
               ) : (
                 <p className="text-sm italic text-muted-foreground text-center py-6">
                   No vision yet. Press "weave vision" to summon tonight's transmission.
@@ -288,7 +288,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} />)}
+                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} isPro={isPro} />)}
               </CardContent>
             </Card>
           )}
@@ -302,7 +302,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} showSource />)}
+                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} isPro={isPro} showSource />)}
               </CardContent>
             </Card>
           )}
@@ -317,12 +317,67 @@ interface BlockProps {
   onDelete: (id: string) => void;
   onGenerate: (id: string, kind: "image" | "video") => void;
   pendingJobs: Set<string>;
+  isPro: boolean;
   accent?: boolean;
   showSource?: boolean;
 }
-const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, accent, showSource }: BlockProps) => {
+
+async function downloadMedia(url: string, filename: string) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`download failed (${r.status})`);
+    const blob = await r.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = objectUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+  } catch (e) {
+    toast.error((e as Error).message);
+  }
+}
+
+async function shareDream(dreamId: string, title: string | null, isPro: boolean) {
+  if (!isPro) {
+    toast.error("Sharing is a Pro feature. Upgrade to mint shareable links.");
+    return;
+  }
+  const { data, error } = await supabase.functions.invoke("dream-share", {
+    body: { action: "create", dream_id: dreamId },
+  });
+  if (error || data?.error) {
+    const msg = String(data?.error ?? error?.message ?? "");
+    if (msg === "PRO_ONLY") toast.error("Sharing is a Pro feature.");
+    else toast.error(msg || "Could not create share link.");
+    return;
+  }
+  const token = String(data?.token ?? "");
+  if (!token) { toast.error("No token returned."); return; }
+  const shareUrl = `${window.location.origin}/d/${token}`;
+
+  // Try Web Share API, fall back to clipboard
+  const shareData = { title: title ?? "Aetherion Vision", text: title ?? "A vision from Aetherion", url: shareUrl };
+  try {
+    if (navigator.share && typeof navigator.canShare === "function" && navigator.canShare(shareData)) {
+      await navigator.share(shareData);
+      return;
+    }
+  } catch { /* fall through to clipboard */ }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    toast.success("Share link copied to clipboard.");
+  } catch {
+    toast.success(shareUrl);
+  }
+}
+
+const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, isPro, accent, showSource }: BlockProps) => {
   const imgBusy = pendingJobs.has(`${d.id}:image`);
   const vidBusy = pendingJobs.has(`${d.id}:video`);
+  const slug = (d.title ?? "vision").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 40) || "vision";
   return (
     <div className={`rounded-sm border p-4 space-y-2 ${accent ? "border-gold/40 bg-gold/5" : "border-border bg-background/40"}`}>
       <div className="flex items-start justify-between gap-3">
@@ -358,12 +413,41 @@ const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, accent, showSource }
           ))}
         </div>
       )}
-      {/* Generated media */}
+      {/* Generated image with actions */}
       {d.image_url && (
-        <img src={d.image_url} alt={d.title ?? "Dream vision"} loading="lazy" className="w-full rounded-sm border border-rune mt-2" />
+        <div className="space-y-1 mt-2">
+          <img src={d.image_url} alt={d.title ?? "Dream vision"} loading="lazy" className="w-full rounded-sm border border-rune" />
+          <div className="flex flex-wrap gap-1">
+            <Button size="sm" variant="ghost" onClick={() => downloadMedia(d.image_url!, `aetherion-${slug}.jpg`)} className="h-6 px-2 text-[10px] font-display uppercase tracking-widest">
+              <Download className="w-3 h-3 mr-1" /> download
+            </Button>
+          </div>
+        </div>
       )}
+      {/* Generated video with actions */}
       {d.video_url && (
-        <video src={d.video_url} controls playsInline className="w-full rounded-sm border border-rune mt-2" />
+        <div className="space-y-1 mt-2">
+          <video src={d.video_url} controls playsInline className="w-full rounded-sm border border-rune" />
+          <div className="flex flex-wrap gap-1">
+            <Button size="sm" variant="ghost" onClick={() => downloadMedia(d.video_url!, `aetherion-${slug}.mp4`)} className="h-6 px-2 text-[10px] font-display uppercase tracking-widest">
+              <Download className="w-3 h-3 mr-1" /> download
+            </Button>
+          </div>
+        </div>
+      )}
+      {/* Share dream (whole vision) — Pro only */}
+      {(d.image_url || d.video_url) && (
+        <div className="pt-1">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => shareDream(d.id, d.title, isPro)}
+            className="h-6 px-2 text-[10px] font-display uppercase tracking-widest text-gold hover:text-gold"
+          >
+            {isPro ? <Share2 className="w-3 h-3 mr-1" /> : <Lock className="w-3 h-3 mr-1" />}
+            {isPro ? "share vision" : "share (pro)"}
+          </Button>
+        </div>
       )}
       {/* Generation buttons */}
       <div className="flex flex-wrap gap-2 pt-2 border-t border-border/40">
@@ -387,7 +471,7 @@ const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, accent, showSource }
           {vidBusy ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Film className="w-3 h-3 mr-1" />}
           {d.video_url ? "regenerate cinema" : "summon cinema"}
         </Button>
-        {vidBusy && (
+        {(imgBusy || vidBusy) && (
           <span className="text-[10px] italic text-muted-foreground self-center">weaving in background — you'll be notified</span>
         )}
       </div>
@@ -396,4 +480,5 @@ const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, accent, showSource }
 };
 
 export default Dreams;
+
 
