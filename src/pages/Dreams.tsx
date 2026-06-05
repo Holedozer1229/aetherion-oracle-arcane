@@ -1,7 +1,7 @@
 // Aetherion Dreams — nightly visions + dream journal hub.
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw, Image as ImageIcon, Film, Crown } from "lucide-react";
+import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw, Image as ImageIcon, Film, Crown, Download, Share2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
