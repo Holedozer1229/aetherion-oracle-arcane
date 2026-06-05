@@ -38,7 +38,8 @@ const Dreams = () => {
   const [dreamText, setDreamText] = useState("");
   const [isPro, setIsPro] = useState(false);
   const [usedThisMonth, setUsedThisMonth] = useState(0);
-  const [busyMedia, setBusyMedia] = useState<string | null>(null); // `${dreamId}:${kind}`
+  // Set of `${dreamId}:${kind}` currently pending (driven by media_generations table + realtime)
+  const [pendingJobs, setPendingJobs] = useState<Set<string>>(new Set());
 
   const loadQuota = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -51,21 +52,38 @@ const Dreams = () => {
     setUsedThisMonth(Number(used ?? 0));
   };
 
+  const loadPending = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    // media_generations not yet in regenerated supabase types — bypass typing
+    const client = supabase as unknown as {
+      from: (t: string) => {
+        select: (c: string) => { eq: (c: string, v: string) => { eq: (c: string, v: string) => Promise<{ data: { dream_id: string | null; kind: string }[] | null }> } };
+      };
+    };
+    const { data } = await client.from("media_generations").select("dream_id, kind").eq("user_id", user.id).eq("status", "pending");
+    const rows = data ?? [];
+    setPendingJobs(new Set(rows.filter((r) => r.dream_id).map((r) => `${r.dream_id}:${r.kind}`)));
+  };
+
+
+
   const generateMedia = async (dreamId: string, kind: "image" | "video") => {
-    setBusyMedia(`${dreamId}:${kind}`);
+    // Optimistic: mark pending immediately
+    setPendingJobs((s) => new Set(s).add(`${dreamId}:${kind}`));
     const { data, error } = await supabase.functions.invoke("generate-media", { body: { dream_id: dreamId, kind } });
-    setBusyMedia(null);
     if (error || data?.error) {
+      setPendingJobs((s) => { const n = new Set(s); n.delete(`${dreamId}:${kind}`); return n; });
       const msg = String(data?.error ?? error?.message ?? "");
       if (msg === "QUOTA_EXCEEDED") {
         toast.error("Free monthly quota reached. Upgrade to Pro for unlimited.");
       } else {
-        toast.error(msg || `Could not generate ${kind}.`);
+        toast.error(msg || `Could not enqueue ${kind}.`);
       }
       return;
     }
-    toast.success(`${kind === "image" ? "Vision" : "Cinema"} woven.`);
-    await Promise.all([load(), loadQuota()]);
+    toast.info(`${kind === "image" ? "Vision" : "Cinema"} queued — you'll be notified when it's ready.`);
+    loadQuota();
   };
 
   const load = async () => {
@@ -82,7 +100,42 @@ const Dreams = () => {
     setLoading(false);
   };
 
-  useEffect(() => { load(); loadQuota(); }, []);
+  useEffect(() => { load(); loadQuota(); loadPending(); }, []);
+
+  // Realtime subscription for media_generations: notify + refresh when jobs complete
+  useEffect(() => {
+    let userId: string | null = null;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      userId = user.id;
+      channel = supabase
+        .channel(`media-gen-${userId}`)
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "media_generations", filter: `user_id=eq.${userId}` },
+          (payload) => {
+            const row = payload.new as { id: string; dream_id: string | null; kind: string; status: string; error: string | null };
+            if (!row.dream_id) return;
+            const key = `${row.dream_id}:${row.kind}`;
+            if (row.status === "completed") {
+              setPendingJobs((s) => { const n = new Set(s); n.delete(key); return n; });
+              toast.success(`${row.kind === "image" ? "Vision" : "Cinema"} is ready.`);
+              load();
+              loadQuota();
+            } else if (row.status === "failed") {
+              setPendingJobs((s) => { const n = new Set(s); n.delete(key); return n; });
+              toast.error(`${row.kind === "image" ? "Vision" : "Cinema"} failed${row.error ? `: ${row.error.slice(0, 80)}` : "."}`);
+              loadQuota();
+            }
+          },
+        )
+        .subscribe();
+    })();
+    return () => { if (channel) supabase.removeChannel(channel); };
+  }, []);
+
 
   const requestNightly = async () => {
     setGenerating(true);
@@ -184,7 +237,7 @@ const Dreams = () => {
             </CardHeader>
             <CardContent>
               {latestNightly ? (
-                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} accent />
+                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} accent />
               ) : (
                 <p className="text-sm italic text-muted-foreground text-center py-6">
                   No vision yet. Press "weave vision" to summon tonight's transmission.
@@ -235,7 +288,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} />)}
+                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} />)}
               </CardContent>
             </Card>
           )}
@@ -249,7 +302,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} showSource />)}
+                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} showSource />)}
               </CardContent>
             </Card>
           )}
@@ -263,13 +316,13 @@ interface BlockProps {
   d: Dream;
   onDelete: (id: string) => void;
   onGenerate: (id: string, kind: "image" | "video") => void;
-  busyMedia: string | null;
+  pendingJobs: Set<string>;
   accent?: boolean;
   showSource?: boolean;
 }
-const DreamBlock = ({ d, onDelete, onGenerate, busyMedia, accent, showSource }: BlockProps) => {
-  const imgBusy = busyMedia === `${d.id}:image`;
-  const vidBusy = busyMedia === `${d.id}:video`;
+const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, accent, showSource }: BlockProps) => {
+  const imgBusy = pendingJobs.has(`${d.id}:image`);
+  const vidBusy = pendingJobs.has(`${d.id}:video`);
   return (
     <div className={`rounded-sm border p-4 space-y-2 ${accent ? "border-gold/40 bg-gold/5" : "border-border bg-background/40"}`}>
       <div className="flex items-start justify-between gap-3">
@@ -335,7 +388,7 @@ const DreamBlock = ({ d, onDelete, onGenerate, busyMedia, accent, showSource }: 
           {d.video_url ? "regenerate cinema" : "summon cinema"}
         </Button>
         {vidBusy && (
-          <span className="text-[10px] italic text-muted-foreground self-center">video weaving may take ~1–3 min…</span>
+          <span className="text-[10px] italic text-muted-foreground self-center">weaving in background — you'll be notified</span>
         )}
       </div>
     </div>

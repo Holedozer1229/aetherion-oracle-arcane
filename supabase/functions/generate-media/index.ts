@@ -1,4 +1,8 @@
-// Aetherion — generate dream image or oracle video via Replicate (through Lovable connector gateway).
+// Aetherion — enqueue an image or video generation job via Replicate (async).
+// Creates a Replicate prediction with a webhook back to `replicate-webhook`, inserts a
+// `media_generations` row with status='pending', and returns immediately. The webhook
+// finalizes the job and the client gets notified via realtime.
+//
 // Free tier: 3 generations / month (image + video combined). Pro subscribers: unlimited.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -11,56 +15,16 @@ const FREE_MONTHLY_QUOTA = 3;
 const GW = "https://connector-gateway.lovable.dev/replicate/v1";
 
 const IMAGE_MODEL = "black-forest-labs/flux-schnell";
-// wan-2.2 text-to-video — fast (~1 min), good cinematic output
 const VIDEO_MODEL = "minimax/video-01";
 
-interface Body {
-  dream_id?: string;
-  kind?: "image" | "video";
-}
+interface Body { dream_id?: string; kind?: "image" | "video" }
 
-async function replicate(path: string, init: RequestInit = {}) {
-  const lovableKey = Deno.env.get("LOVABLE_API_KEY");
-  const repKey = Deno.env.get("LOVABLE_CONNECTOR_REPLICATE_API_KEY") ?? Deno.env.get("REPLICATE_API_KEY");
-  if (!lovableKey || !repKey) throw new Error("Replicate connector not configured");
-  const r = await fetch(`${GW}${path}`, {
-    ...init,
-    headers: {
-      ...(init.headers ?? {}),
-      "Authorization": `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": repKey,
-    },
-  });
-  if (!r.ok) {
-    const t = await r.text();
-    throw new Error(`Replicate ${r.status}: ${t.slice(0, 300)}`);
-  }
-  return r.json();
-}
-
-async function createAndPoll(model: string, input: Record<string, unknown>): Promise<string> {
-  const pred = await replicate(`/models/${model}/predictions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ input }),
-  });
-  const id = pred.id;
-  if (!id) throw new Error("no prediction id");
-  // poll up to ~15 min: video can take a while
-  for (let i = 0; i < 180; i++) {
-    await new Promise((res) => setTimeout(res, i < 5 ? 3000 : 8000));
-    const r = await replicate(`/predictions/${id}`);
-    if (r.status === "succeeded") {
-      const out = r.output;
-      const url = Array.isArray(out) ? out[0] : out;
-      if (typeof url !== "string") throw new Error("unexpected output shape");
-      return url;
-    }
-    if (r.status === "failed" || r.status === "canceled") {
-      throw new Error(`prediction ${r.status}: ${r.error ?? "unknown"}`);
-    }
-  }
-  throw new Error("prediction timeout");
+async function deriveWebhookToken(): Promise<string> {
+  // Stable per-project token derived from service role key; used to authenticate the webhook.
+  const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const buf = new TextEncoder().encode(`replicate-webhook:${secret}`);
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hash)).slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(async (req) => {
@@ -92,13 +56,12 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "dream_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // Load dream (must belong to user)
     const { data: dream, error: dErr } = await admin.from("dreams").select("*").eq("id", dreamId).eq("user_id", userId).maybeSingle();
     if (dErr || !dream) {
       return new Response(JSON.stringify({ error: "dream not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // Quota: pro subscribers unlimited, else 3/month
+    // Quota — pending counts so we don't allow spamming requests
     const { data: sub } = await admin.from("subscribers").select("subscribed").eq("user_id", userId).maybeSingle();
     const isPro = !!sub?.subscribed;
     if (!isPro) {
@@ -106,70 +69,53 @@ Deno.serve(async (req) => {
       const usedCount = Number(used ?? 0);
       if (usedCount >= FREE_MONTHLY_QUOTA) {
         return new Response(JSON.stringify({
-          error: "QUOTA_EXCEEDED",
-          used: usedCount,
-          limit: FREE_MONTHLY_QUOTA,
+          error: "QUOTA_EXCEEDED", used: usedCount, limit: FREE_MONTHLY_QUOTA,
         }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     }
 
-    // Build prompt from dream
+    // Insert pending row first (so quota counts it even if Replicate call races)
+    const { data: job, error: jErr } = await admin.from("media_generations").insert({
+      user_id: userId, dream_id: dreamId, kind, status: "pending",
+    }).select("id").single();
+    if (jErr || !job) throw new Error(`db: ${jErr?.message ?? "no job"}`);
+
+    // Build prompt
     const symbols = (dream.symbols ?? []).slice(0, 6).join(", ");
     const corePrompt = `${dream.title ?? "vision"}: ${dream.body.slice(0, 400)}. Symbols: ${symbols}. Mythic, cinematic, esoteric, painterly, golden hour, occult symbolism, high detail.`;
+    const model = kind === "image" ? IMAGE_MODEL : VIDEO_MODEL;
+    const input: Record<string, unknown> = kind === "image"
+      ? { prompt: corePrompt, aspect_ratio: "3:4", output_format: "jpg", output_quality: 90, num_outputs: 1 }
+      : { prompt: corePrompt.slice(0, 1000) };
 
-    let outputUrl: string;
-    if (kind === "image") {
-      outputUrl = await createAndPoll(IMAGE_MODEL, {
-        prompt: corePrompt,
-        aspect_ratio: "3:4",
-        output_format: "jpg",
-        output_quality: 90,
-        num_outputs: 1,
-      });
-    } else {
-      outputUrl = await createAndPoll(VIDEO_MODEL, {
-        prompt: corePrompt.slice(0, 1000),
-      });
-    }
+    // Replicate webhook back to us, with auth token in URL (Replicate doesn't forward headers)
+    const projectRef = SUPABASE_URL.replace("https://", "").split(".")[0];
+    const wToken = await deriveWebhookToken();
+    const webhookUrl = `https://${projectRef}.supabase.co/functions/v1/replicate-webhook?token=${wToken}&job=${job.id}`;
 
-    // Download & re-upload to public storage so URL doesn't expire
-    const mediaResp = await fetch(outputUrl);
-    if (!mediaResp.ok) throw new Error(`fetch output ${mediaResp.status}`);
-    const bytes = new Uint8Array(await mediaResp.arrayBuffer());
-    const ext = kind === "image" ? "jpg" : "mp4";
-    const contentType = kind === "image" ? "image/jpeg" : "video/mp4";
-    const path = `${userId}/${dreamId}-${kind}-${Date.now()}.${ext}`;
-    const { error: upErr } = await admin.storage.from("dream-media").upload(path, bytes, {
-      contentType,
-      upsert: true,
+    const lovableKey = Deno.env.get("LOVABLE_API_KEY");
+    const repKey = Deno.env.get("LOVABLE_CONNECTOR_REPLICATE_API_KEY") ?? Deno.env.get("REPLICATE_API_KEY");
+    if (!lovableKey || !repKey) throw new Error("Replicate connector not configured");
+
+    const r = await fetch(`${GW}/models/${model}/predictions`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${lovableKey}`,
+        "X-Connection-Api-Key": repKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ input, webhook: webhookUrl, webhook_events_filter: ["completed"] }),
     });
-    if (upErr) throw new Error(`storage: ${upErr.message}`);
-    const { data: pub } = admin.storage.from("dream-media").getPublicUrl(path);
-    const publicUrl = pub.publicUrl;
-
-    // Update dream + log generation
-    const col = kind === "image" ? "image_url" : "video_url";
-    await admin.from("dreams").update({ [col]: publicUrl }).eq("id", dreamId);
-    await admin.from("media_generations").insert({
-      user_id: userId,
-      dream_id: dreamId,
-      kind,
-      storage_path: path,
-    });
-
-    // recompute remaining for client UX
-    let remaining: number | null = null;
-    if (!isPro) {
-      const { data: used2 } = await admin.rpc("media_quota_used_this_month", { _user_id: userId });
-      remaining = Math.max(0, FREE_MONTHLY_QUOTA - Number(used2 ?? 0));
+    if (!r.ok) {
+      const t = await r.text();
+      await admin.from("media_generations").update({ status: "failed", error: `replicate ${r.status}: ${t.slice(0, 300)}` }).eq("id", job.id);
+      throw new Error(`Replicate ${r.status}: ${t.slice(0, 300)}`);
     }
+    const pred = await r.json();
+    await admin.from("media_generations").update({ prediction_id: pred.id }).eq("id", job.id);
 
     return new Response(JSON.stringify({
-      ok: true,
-      url: publicUrl,
-      kind,
-      pro: isPro,
-      remaining,
+      ok: true, job_id: job.id, kind, status: "pending", pro: isPro,
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
     console.error("generate-media error:", e);
