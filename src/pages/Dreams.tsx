@@ -55,15 +55,17 @@ const Dreams = () => {
   const loadPending = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    type Row = { dream_id: string | null; kind: string };
-    const { data } = await (supabase.from("media_generations") as unknown as {
-      select: (cols: string) => {
-        eq: (c: string, v: string) => { eq: (c: string, v: string) => Promise<{ data: Row[] | null }> };
+    // media_generations not yet in regenerated supabase types — bypass typing
+    const client = supabase as unknown as {
+      from: (t: string) => {
+        select: (c: string) => { eq: (c: string, v: string) => { eq: (c: string, v: string) => Promise<{ data: { dream_id: string | null; kind: string }[] | null }> } };
       };
-    }).select("dream_id, kind").eq("user_id", user.id).eq("status", "pending");
+    };
+    const { data } = await client.from("media_generations").select("dream_id, kind").eq("user_id", user.id).eq("status", "pending");
     const rows = data ?? [];
     setPendingJobs(new Set(rows.filter((r) => r.dream_id).map((r) => `${r.dream_id}:${r.kind}`)));
   };
+
 
 
   const generateMedia = async (dreamId: string, kind: "image" | "video") => {
