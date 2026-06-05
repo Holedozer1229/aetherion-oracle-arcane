@@ -1,79 +1,95 @@
-# Plan: BRC-20 AETX (UniSat + Xverse, mainnet) + Security/UI polish
+# Aetherion sovereignty plan: own ord node + BYO-LLM
 
-## 1. Drop OrdinalsBot, switch to in-browser wallet signing
+Two independent tracks. Either can ship first.
 
-No secrets needed. Wallet pays the BTC fee directly. App never touches private keys or BTC.
+---
 
-**Removed from earlier plan**
-- `ORDINALSBOT_API_KEY` / `ORDINALSBOT_WEBHOOK_SECRET` secrets — not requested
-- `brc20-order` edge function — not created
-- `brc20-webhook` edge function — not created
-- OrdinalsBot polling in `brc20-status` — replaced
+## Track A — Drop Hiro / mempool.space, run our own indexer
 
-## 2. Database (one migration)
+### What currently depends on outside APIs
+- `supabase/functions/brc20-build/index.ts` → `api.hiro.so/ordinals/v1/brc-20/tokens?ticker=...` (tick-taken check)
+- `src/pages/TokenAetx.tsx` + `AdminBrc20` → `mempool.space/tx/...` and `ordinals.com/inscription/...` (display links only, not data calls)
+- Implicit: any future "is this inscription confirmed" / "supply minted so far" lookups
 
-`brc20_tokens` — canonical record per deploy
-- `tick` (text, 4 chars, unique-per-network), `max`, `lim`, `dec`, `network` ('mainnet')
-- `deployer_user_id`, `deployer_btc_address`
-- `status` ('draft' | 'broadcast' | 'inscribed' | 'failed')
-- `reveal_tx`, `inscription_id`, `fee_rate`
-- `wallet_used` ('unisat' | 'xverse')
-
-`brc20_operations` — mint/transfer rows under a token
-- `token_id`, `op`, `amount`, `to_address`, `reveal_tx`, `inscription_id`, `status`, `raw_inscription_json`, `wallet_used`
-
-RLS: deployer + admin read/write own rows; public read on `brc20_tokens` where `status='inscribed'` so the `/token/aetx` page works for everyone.
-
-## 3. Edge functions
-
-**`brc20-build`** — server validates `{tick:'AETX', max:'21000000', lim:'1000', dec:'18'}`, checks tick isn't already inscribed on mainnet via `https://api.hiro.so/ordinals/v1/brc-20/tokens?ticker=AETX`, returns canonical JSON string the client will inscribe.
-
-**`brc20-confirm`** — client POSTs `{tokenId, revealTx, inscriptionId, wallet}` after the wallet returns success. Function updates the row to `status='inscribed'` and writes a memory-chain entry into `memories` with `source='brc20'`.
-
-## 4. Client wallet adapter
-
-`src/lib/btcWallet.ts` — single API surface:
-
-```ts
-type Wallet = 'unisat' | 'xverse';
-detectWallets(): Wallet[]            // checks window.unisat + sats-connect
-connect(w: Wallet): Promise<{address, pubkey}>
-inscribe(w: Wallet, content: string): Promise<{revealTx, inscriptionId}>
+### Target architecture
+```text
+bitcoind (pruned=0, txindex=1)  ── 600 GB
+   └── ord server (mainnet)     ── ~100 GB extra, exposes :80/api/v1/...
+         └── electrs (optional, for address/utxo queries)
+              └── Cloudflare Tunnel → ord.aetherion-oracle.com
+                    └── edge functions + frontend call this host
 ```
 
-- UniSat path: `window.unisat.requestAccounts()` + `window.unisat.inscribeTransfer` for transfers; for deploy/mint a generic text inscription via `window.unisat.sendInscription` flow OR fall back to opening UniSat's hosted inscribe page with the JSON prefilled (deploy is rare enough to justify the hosted fallback).
-- Xverse path: `sats-connect` `request('ord_inscribe', { content, contentType: 'text/plain;charset=utf-8', payloadType: 'PLAIN_TEXT', network: 'Mainnet' })`. Returns `txid`. Inscription id is fetched from hiro by tx.
+### Migration steps
+1. **New shared module** `supabase/functions/_shared/ord-client.ts`
+   - `ORD_BASE_URL` from secret (default falls back to `https://api.hiro.so` so nothing breaks before the node is live)
+   - `getBrc20Token(tick)`, `getInscription(id)`, `getTxStatus(txid)` — uniform shape regardless of backend
+   - Adapter pattern: `provider: 'ord' | 'hiro'` chosen by env, so we can run hybrid while the node syncs
+2. **Replace Hiro call** in `brc20-build` with `getBrc20Token(tick)` from the shared client
+3. **New edge function** `brc20-status` (already referenced in `.lovable/plan.md` but currently unused) — polls our ord node for `reveal_tx` confirmations and flips `brc20_tokens.status` from `broadcast` → `inscribed`. Cron via `pg_cron` every 60s.
+4. **Frontend link helper** `src/lib/explorerLinks.ts` — central place that returns either `mempool.space` (default) or `mempool.aetherion-oracle.com` (if user has self-hosted mempool too). One-line swap later.
+5. **Secrets needed** (added later, when the node is reachable):
+   - `ORD_BASE_URL` — `https://ord.aetherion-oracle.com`
+   - `ORD_API_KEY` — optional, if we put basic auth in front of the tunnel
+6. **Docs** `docs/self-hosted-node.md` — bitcoind.conf, ord systemd unit, Cloudflare Tunnel config. Not auto-deployed; this is ops you run on your box.
 
-Adds one dep: `sats-connect`.
+### What stays on Lovable Cloud
+Database, auth, edge functions, the AETX BRC-20 metadata table. Only the on-chain *reads* move to your node. Inscribing still happens in the user's UniSat/Xverse wallet — already fully sovereign.
 
-## 5. UI
+---
 
-**`/admin/brc20`** (admin-gated, uses `has_role`)
-- Form: tick `AETX` (locked), max `21000000`, lim `1000`, dec `18`, fee-rate (sats/vB)
-- "Detect wallet" → shows UniSat/Xverse buttons that are enabled
-- "Build inscription" → calls `brc20-build`, shows the JSON preview + estimated bytes
-- "Inscribe with UniSat" / "Inscribe with Xverse" → wallet flow → `brc20-confirm` → success state with mempool + ordinals.com links
+## Track B — Hybrid LLM with user-supplied endpoint
 
-**`/token/aetx`** (public)
-- Shows token state from `brc20_tokens`
-- "Mint AETX" panel (builds mint inscription, same wallet flow, writes to `brc20_operations`)
-- Links to inscription id, supply progress
+### Current state
+Every AI-calling edge function (`aetherion`, `dream-weaver`, `terminal-command`, `vm-terminal`, `wheeler`, `caduceus`) talks to Lovable AI Gateway with `LOVABLE_API_KEY`. Cost is on the workspace.
 
-## 6. Security + Stripe audit (Pass 1, before UI polish)
+### Target: three-tier resolution per call
+```text
+1. User has BYO endpoint configured → use theirs (Ollama / OpenAI-compatible / Groq / Together / OpenRouter)
+2. Else → Lovable AI Gateway (current default, paid by workspace)
+3. Else (gateway down/402) → return graceful error in oracle voice
+```
 
-- Run `security--run_security_scan` + `supabase--linter`
-- Revoke broad `EXECUTE` on SECURITY DEFINER functions; keep only the four payment/referral ones callable by `authenticated, anon`
-- Add unique constraint on `processed_stripe_events.event_id` if missing
-- E2E re-verify webhook idempotency and that `interval` + `referral_code` from checkout land correctly on `subscribers` after `checkout.session.completed`
+### Database
+New migration adds to `profiles`:
+- `llm_provider` text — `'lovable' | 'custom'`, default `'lovable'`
+- `llm_base_url` text — e.g. `http://user-ollama.tail-abc.ts.net:11434/v1`
+- `llm_model` text — e.g. `llama3.3:70b`
+- `llm_api_key_encrypted` text — encrypted with `pgsodium` (or stored in Vault); never returned to client raw
+- `llm_last_ok_at`, `llm_last_error` — for the "test connection" UI
 
-## 7. UI polish (Pass 2)
+RLS: user can read/update only their own row (already true on profiles).
 
-BillingPanel, UpgradeModal, AgentTerminal, Index — spacing, contrast, responsive, loading states.
+### Shared LLM client
+New `supabase/functions/_shared/llm-client.ts`:
+- `resolveLlmConfig(userId)` → reads profile, falls back to Lovable AI Gateway
+- `chat({ system, messages, model? })` → returns `{ text, provider, model, tokensIn, tokensOut }`
+- Uses `@ai-sdk/openai-compatible` for both paths (Lovable Gateway is already OpenAI-compatible, and so are Ollama/Groq/Together/OpenRouter — one code path covers all)
+- Per-call timeout 30s, one retry on 5xx, surfaces 402/429 distinctly
 
-## 8. Build + publish
+All six AI edge functions are refactored to call `llm-client.chat(...)` instead of building their own provider.
 
-`bun run build` clean, linter clean, smoke flow: signup → upgrade → terminal → BRC-20 build → wallet inscribe (dry-run on UniSat testnet toggle first to confirm UI, then mainnet for the real AETX deploy).
+### Frontend: Settings → "Bring your own LLM"
+New panel on the Wallet/Profile page (or new `/settings/llm`):
+- Toggle: Lovable AI (default) ↔ Custom endpoint
+- Fields: Base URL, model name, API key (masked), advanced (temperature, max tokens)
+- "Test connection" button → calls new edge function `llm-test` which does a 1-token ping and returns latency + model echo
+- Presets dropdown: Ollama (localhost via Tailscale), Groq, Together, Fireworks, OpenRouter, OpenAI, Anthropic-compatible — prefills base URL + model placeholder
+- Help text explains: "Your endpoint must be OpenAI-compatible (`/v1/chat/completions`). For Ollama, run `ollama serve` then expose via Tailscale or Cloudflare Tunnel."
 
-## Confirmations still needed
-1. AETX is your final tick choice — if it's already inscribed on mainnet when `brc20-build` checks, do I (a) fail and ask, or (b) auto-suggest a fallback like `AETH`/`EXCB`?
-2. Admin BTC address — entered fresh in the form each time, or pulled from a saved value on your profile?
+### Cost / billing implication
+When a user is on `custom`, their oracle responses don't burn workspace credits. We can use this to offer a "Sovereign" tier that bypasses normal `query_usage` limits since they're paying their own inference. Not building that tier yet — just leaving the door open by recording `provider` on each row in `query_usage`.
+
+### Security notes
+- BYO base URL is validated server-side: must be `https://` (or `http://` only for `*.ts.net` / `*.local` / `localhost` — Tailscale/local dev escape hatch)
+- API keys encrypted at rest via `pgsodium`; decrypted only inside the edge function that's about to use them; never logged
+- Rate limit per user on `llm-test` (5/min) to prevent using us as a port scanner
+
+---
+
+## Suggested order
+1. **Track B first** — gives users immediate value (privacy, no rate limits) and reduces workspace AI spend. ~1 day of work.
+2. **Track A in parallel** as you stand up the node. The adapter pattern means the code change is small once `ORD_BASE_URL` is set; the long pole is the ~2-day bitcoind+ord initial sync on your hardware.
+
+## Open question before I build
+**For BYO-LLM, do you want it user-scoped (each signed-in user configures their own) or admin-scoped (you set one endpoint that all oracle calls route through, no per-user override)?** Admin-scoped is simpler (one secret, no profile columns, no settings UI) and matches "Aetherion runs on Llama" branding. User-scoped is what I planned above and is more flexible but more surface area.

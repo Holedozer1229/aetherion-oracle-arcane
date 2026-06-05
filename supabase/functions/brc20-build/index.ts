@@ -1,6 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
+import { getBrc20Token, backendName } from '../_shared/ord-client.ts';
 
 const BodySchema = z.object({
   op: z.enum(['deploy', 'mint', 'transfer']),
@@ -16,14 +17,8 @@ const BodySchema = z.object({
 });
 
 async function isTickTaken(tick: string): Promise<boolean> {
-  try {
-    const r = await fetch(`https://api.hiro.so/ordinals/v1/brc-20/tokens?ticker=${encodeURIComponent(tick)}`);
-    if (!r.ok) return false;
-    const j = await r.json();
-    return Array.isArray(j?.results) && j.results.length > 0;
-  } catch {
-    return false;
-  }
+  const info = await getBrc20Token(tick);
+  return info.exists;
 }
 
 Deno.serve(async (req) => {
