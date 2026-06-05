@@ -237,7 +237,7 @@ const Dreams = () => {
             </CardHeader>
             <CardContent>
               {latestNightly ? (
-                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} accent />
+                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} accent />
               ) : (
                 <p className="text-sm italic text-muted-foreground text-center py-6">
                   No vision yet. Press "weave vision" to summon tonight's transmission.
@@ -288,7 +288,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} />)}
+                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} />)}
               </CardContent>
             </Card>
           )}
@@ -302,7 +302,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} showSource />)}
+                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} showSource />)}
               </CardContent>
             </Card>
           )}
@@ -316,13 +316,13 @@ interface BlockProps {
   d: Dream;
   onDelete: (id: string) => void;
   onGenerate: (id: string, kind: "image" | "video") => void;
-  busyMedia: string | null;
+  pendingJobs: Set<string>;
   accent?: boolean;
   showSource?: boolean;
 }
-const DreamBlock = ({ d, onDelete, onGenerate, busyMedia, accent, showSource }: BlockProps) => {
-  const imgBusy = busyMedia === `${d.id}:image`;
-  const vidBusy = busyMedia === `${d.id}:video`;
+const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, accent, showSource }: BlockProps) => {
+  const imgBusy = pendingJobs.has(`${d.id}:image`);
+  const vidBusy = pendingJobs.has(`${d.id}:video`);
   return (
     <div className={`rounded-sm border p-4 space-y-2 ${accent ? "border-gold/40 bg-gold/5" : "border-border bg-background/40"}`}>
       <div className="flex items-start justify-between gap-3">
