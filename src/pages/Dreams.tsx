@@ -45,7 +45,7 @@ const Dreams = () => {
     if (!user) return;
     const [{ data: sub }, { data: used }] = await Promise.all([
       supabase.from("subscribers").select("subscribed").eq("user_id", user.id).maybeSingle(),
-      supabase.rpc("media_quota_used_this_month", { _user_id: user.id } as never),
+      (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: number | null }>)("media_quota_used_this_month", { _user_id: user.id }),
     ]);
     setIsPro(!!sub?.subscribed);
     setUsedThisMonth(Number(used ?? 0));
