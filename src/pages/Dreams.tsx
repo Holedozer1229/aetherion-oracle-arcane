@@ -237,7 +237,7 @@ const Dreams = () => {
             </CardHeader>
             <CardContent>
               {latestNightly ? (
-                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} accent />
+                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} isPro={isPro} accent />
               ) : (
                 <p className="text-sm italic text-muted-foreground text-center py-6">
                   No vision yet. Press "weave vision" to summon tonight's transmission.
@@ -288,7 +288,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} />)}
+                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} isPro={isPro} />)}
               </CardContent>
             </Card>
           )}
@@ -302,7 +302,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} showSource />)}
+                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} pendingJobs={pendingJobs} isPro={isPro} showSource />)}
               </CardContent>
             </Card>
           )}
