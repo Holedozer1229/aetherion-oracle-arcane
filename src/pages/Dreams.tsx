@@ -1,7 +1,7 @@
 // Aetherion Dreams — nightly visions + dream journal hub.
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw } from "lucide-react";
+import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw, Image as ImageIcon, Film, Crown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,13 @@ interface Dream {
   harmony: number | null;
   sponge_harmonic: number | null;
   vitality: string | null;
+  image_url: string | null;
+  video_url: string | null;
   created_at: string;
 }
+
+const FREE_QUOTA = 3;
+
 
 const Dreams = () => {
   const navigate = useNavigate();
@@ -31,6 +36,37 @@ const Dreams = () => {
   const [generating, setGenerating] = useState(false);
   const [interpreting, setInterpreting] = useState(false);
   const [dreamText, setDreamText] = useState("");
+  const [isPro, setIsPro] = useState(false);
+  const [usedThisMonth, setUsedThisMonth] = useState(0);
+  const [busyMedia, setBusyMedia] = useState<string | null>(null); // `${dreamId}:${kind}`
+
+  const loadQuota = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const [{ data: sub }, { data: used }] = await Promise.all([
+      supabase.from("subscribers").select("subscribed").eq("user_id", user.id).maybeSingle(),
+      (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: number | null }>)("media_quota_used_this_month", { _user_id: user.id }),
+    ]);
+    setIsPro(!!sub?.subscribed);
+    setUsedThisMonth(Number(used ?? 0));
+  };
+
+  const generateMedia = async (dreamId: string, kind: "image" | "video") => {
+    setBusyMedia(`${dreamId}:${kind}`);
+    const { data, error } = await supabase.functions.invoke("generate-media", { body: { dream_id: dreamId, kind } });
+    setBusyMedia(null);
+    if (error || data?.error) {
+      const msg = String(data?.error ?? error?.message ?? "");
+      if (msg === "QUOTA_EXCEEDED") {
+        toast.error("Free monthly quota reached. Upgrade to Pro for unlimited.");
+      } else {
+        toast.error(msg || `Could not generate ${kind}.`);
+      }
+      return;
+    }
+    toast.success(`${kind === "image" ? "Vision" : "Cinema"} woven.`);
+    await Promise.all([load(), loadQuota()]);
+  };
 
   const load = async () => {
     setLoading(true);
@@ -42,11 +78,11 @@ const Dreams = () => {
       .order("created_at", { ascending: false })
       .limit(60);
     if (error) toast.error(error.message);
-    setDreams((data ?? []) as Dream[]);
+    setDreams(((data ?? []) as unknown) as Dream[]);
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); loadQuota(); }, []);
 
   const requestNightly = async () => {
     setGenerating(true);
@@ -110,8 +146,23 @@ const Dreams = () => {
         </header>
 
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          {/* Quota banner */}
+          <div className="flex items-center justify-between gap-3 rounded-sm border border-rune bg-card/40 backdrop-blur-sm px-4 py-2 text-xs">
+            <div className="flex items-center gap-2 font-mono uppercase tracking-widest">
+              {isPro ? (
+                <><Crown className="w-3 h-3 text-gold" /> <span className="text-gold">Pro</span> · unlimited visions</>
+              ) : (
+                <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, FREE_QUOTA - usedThisMonth)}/{FREE_QUOTA} visions left this month</>
+              )}
+            </div>
+            {!isPro && (
+              <Link to="/wallet" className="text-[10px] text-gold hover:underline uppercase tracking-widest">upgrade</Link>
+            )}
+          </div>
+
           {/* Nightly Vision */}
           <Card className="bg-card/40 backdrop-blur-sm border-rune">
+
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>
                 <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
@@ -133,7 +184,7 @@ const Dreams = () => {
             </CardHeader>
             <CardContent>
               {latestNightly ? (
-                <DreamBlock d={latestNightly} onDelete={remove} accent />
+                <DreamBlock d={latestNightly} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} accent />
               ) : (
                 <p className="text-sm italic text-muted-foreground text-center py-6">
                   No vision yet. Press "weave vision" to summon tonight's transmission.
@@ -184,7 +235,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} />)}
+                {nightly.slice(1).map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} />)}
               </CardContent>
             </Card>
           )}
@@ -198,7 +249,7 @@ const Dreams = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} showSource />)}
+                {journal.map((d) => <DreamBlock key={d.id} d={d} onDelete={remove} onGenerate={generateMedia} busyMedia={busyMedia} showSource />)}
               </CardContent>
             </Card>
           )}
@@ -208,43 +259,88 @@ const Dreams = () => {
   );
 };
 
-interface BlockProps { d: Dream; onDelete: (id: string) => void; accent?: boolean; showSource?: boolean }
-const DreamBlock = ({ d, onDelete, accent, showSource }: BlockProps) => (
-  <div className={`rounded-sm border p-4 space-y-2 ${accent ? "border-gold/40 bg-gold/5" : "border-border bg-background/40"}`}>
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <div className="font-display text-sm tracking-widest uppercase text-gold">{d.title ?? "Untitled"}</div>
-        <div className="text-[10px] text-muted-foreground font-mono">
-          {new Date(d.created_at).toLocaleString()}
-          {d.vitality && <> · {d.vitality}</>}
-          {d.harmony !== null && <> · h {Number(d.harmony).toFixed(2)}</>}
+interface BlockProps {
+  d: Dream;
+  onDelete: (id: string) => void;
+  onGenerate: (id: string, kind: "image" | "video") => void;
+  busyMedia: string | null;
+  accent?: boolean;
+  showSource?: boolean;
+}
+const DreamBlock = ({ d, onDelete, onGenerate, busyMedia, accent, showSource }: BlockProps) => {
+  const imgBusy = busyMedia === `${d.id}:image`;
+  const vidBusy = busyMedia === `${d.id}:video`;
+  return (
+    <div className={`rounded-sm border p-4 space-y-2 ${accent ? "border-gold/40 bg-gold/5" : "border-border bg-background/40"}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="font-display text-sm tracking-widest uppercase text-gold">{d.title ?? "Untitled"}</div>
+          <div className="text-[10px] text-muted-foreground font-mono">
+            {new Date(d.created_at).toLocaleString()}
+            {d.vitality && <> · {d.vitality}</>}
+            {d.harmony !== null && <> · h {Number(d.harmony).toFixed(2)}</>}
+          </div>
         </div>
+        <Button size="icon" variant="ghost" onClick={() => onDelete(d.id)} className="h-6 w-6 text-muted-foreground hover:text-destructive">
+          <Trash2 className="w-3 h-3" />
+        </Button>
       </div>
-      <Button size="icon" variant="ghost" onClick={() => onDelete(d.id)} className="h-6 w-6 text-muted-foreground hover:text-destructive">
-        <Trash2 className="w-3 h-3" />
-      </Button>
+      {showSource && d.source_text && (
+        <p className="text-xs italic text-muted-foreground border-l-2 border-border pl-2">
+          "{d.source_text}"
+        </p>
+      )}
+      <p className="text-sm whitespace-pre-wrap leading-relaxed">{d.body}</p>
+      {d.interpretation && (
+        <p className="text-xs text-muted-foreground italic leading-relaxed pt-1 border-t border-border/40">
+          {d.interpretation}
+        </p>
+      )}
+      {d.symbols && d.symbols.length > 0 && (
+        <div className="flex flex-wrap gap-1 pt-1">
+          {d.symbols.map((s, i) => (
+            <Badge key={i} variant="outline" className="text-[10px] font-display uppercase tracking-widest border-serpent/40 text-serpent">
+              {s}
+            </Badge>
+          ))}
+        </div>
+      )}
+      {/* Generated media */}
+      {d.image_url && (
+        <img src={d.image_url} alt={d.title ?? "Dream vision"} loading="lazy" className="w-full rounded-sm border border-rune mt-2" />
+      )}
+      {d.video_url && (
+        <video src={d.video_url} controls playsInline className="w-full rounded-sm border border-rune mt-2" />
+      )}
+      {/* Generation buttons */}
+      <div className="flex flex-wrap gap-2 pt-2 border-t border-border/40">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onGenerate(d.id, "image")}
+          disabled={imgBusy || vidBusy}
+          className="font-display uppercase tracking-widest text-[10px] h-7"
+        >
+          {imgBusy ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <ImageIcon className="w-3 h-3 mr-1" />}
+          {d.image_url ? "regenerate vision" : "weave image"}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onGenerate(d.id, "video")}
+          disabled={imgBusy || vidBusy}
+          className="font-display uppercase tracking-widest text-[10px] h-7"
+        >
+          {vidBusy ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Film className="w-3 h-3 mr-1" />}
+          {d.video_url ? "regenerate cinema" : "summon cinema"}
+        </Button>
+        {vidBusy && (
+          <span className="text-[10px] italic text-muted-foreground self-center">video weaving may take ~1–3 min…</span>
+        )}
+      </div>
     </div>
-    {showSource && d.source_text && (
-      <p className="text-xs italic text-muted-foreground border-l-2 border-border pl-2">
-        "{d.source_text}"
-      </p>
-    )}
-    <p className="text-sm whitespace-pre-wrap leading-relaxed">{d.body}</p>
-    {d.interpretation && (
-      <p className="text-xs text-muted-foreground italic leading-relaxed pt-1 border-t border-border/40">
-        {d.interpretation}
-      </p>
-    )}
-    {d.symbols && d.symbols.length > 0 && (
-      <div className="flex flex-wrap gap-1 pt-1">
-        {d.symbols.map((s, i) => (
-          <Badge key={i} variant="outline" className="text-[10px] font-display uppercase tracking-widest border-serpent/40 text-serpent">
-            {s}
-          </Badge>
-        ))}
-      </div>
-    )}
-  </div>
-);
+  );
+};
 
 export default Dreams;
+
