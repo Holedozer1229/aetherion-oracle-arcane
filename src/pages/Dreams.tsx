@@ -388,7 +388,7 @@ const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, accent, showSource }
           {d.video_url ? "regenerate cinema" : "summon cinema"}
         </Button>
         {vidBusy && (
-          <span className="text-[10px] italic text-muted-foreground self-center">video weaving may take ~1–3 min…</span>
+          <span className="text-[10px] italic text-muted-foreground self-center">weaving in background — you'll be notified</span>
         )}
       </div>
     </div>
