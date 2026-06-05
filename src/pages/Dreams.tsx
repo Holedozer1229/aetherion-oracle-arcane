@@ -82,7 +82,7 @@ const Dreams = () => {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); loadQuota(); }, []);
 
   const requestNightly = async () => {
     setGenerating(true);
