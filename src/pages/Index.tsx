@@ -781,6 +781,11 @@ const Index = () => {
             <img
               src={logo}
               alt="UnicornOS — SphinxQASI Oracle"
+              width={96}
+              height={96}
+              fetchPriority="high"
+              decoding="async"
+              loading="eager"
               className="relative w-full h-full object-contain drop-shadow-[0_0_18px_hsl(var(--neon-cyan)/0.55)]"
             />
           </div>
