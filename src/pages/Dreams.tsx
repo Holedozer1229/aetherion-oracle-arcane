@@ -28,7 +28,7 @@ interface Dream {
   created_at: string;
 }
 
-const FREE_QUOTA = 3;
+const FREE_QUOTA_BASE = 5;
 
 
 const Dreams = () => {
@@ -40,19 +40,25 @@ const Dreams = () => {
   const [dreamText, setDreamText] = useState("");
   const [isPro, setIsPro] = useState(false);
   const [usedThisMonth, setUsedThisMonth] = useState(0);
+  const [imageBonus, setImageBonus] = useState(0);
   // Set of `${dreamId}:${kind}` currently pending (driven by media_generations table + realtime)
   const [pendingJobs, setPendingJobs] = useState<Set<string>>(new Set());
+
+  const effectiveQuota = FREE_QUOTA_BASE + imageBonus;
 
   const loadQuota = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    const [{ data: sub }, { data: used }] = await Promise.all([
+    const [{ data: sub }, { data: used }, { data: bonuses }] = await Promise.all([
       supabase.from("subscribers").select("subscribed").eq("user_id", user.id).maybeSingle(),
       (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: number | null }>)("media_quota_used_this_month", { _user_id: user.id }),
+      (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: { bonus_dream_images?: number } | null }>)("get_user_bonuses", { _user_id: user.id }),
     ]);
     setIsPro(!!sub?.subscribed);
     setUsedThisMonth(Number(used ?? 0));
+    setImageBonus(Number(bonuses?.bonus_dream_images ?? 0));
   };
+
 
   const loadPending = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -214,7 +220,7 @@ const Dreams = () => {
               {isPro ? (
                 <><Crown className="w-3 h-3 text-gold" /> <span className="text-gold">Pro</span> · unlimited visions</>
               ) : (
-                <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, FREE_QUOTA - usedThisMonth)}/{FREE_QUOTA} visions left this month</>
+                <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, effectiveQuota - usedThisMonth)}/{effectiveQuota} visions left this month{imageBonus > 0 ? ` (+${imageBonus} referral bonus)` : ""}</>
               )}
             </div>
             {!isPro && (
