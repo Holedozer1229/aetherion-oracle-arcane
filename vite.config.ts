@@ -13,6 +13,10 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  define: {
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    __BUILD_MODE__: JSON.stringify(mode),
+  },
   build: {
     // Emit source maps for production builds so Lighthouse / Sentry / browser
     // devtools can resolve minified stack traces back to original sources.

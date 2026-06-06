@@ -31,6 +31,7 @@ import Tarot from "./pages/Tarot.tsx";
 import VerifyDivination from "./pages/VerifyDivination.tsx";
 import Lp from "./pages/Lp.tsx";
 import FunnelDashboard from "./pages/admin/FunnelDashboard.tsx";
+import Status from "./pages/Status.tsx";
 
 
 const queryClient = new QueryClient();
@@ -81,6 +82,7 @@ const App = () => (
           <Route path="/dashboard" element={<OracleDashboard />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/petition/:id" element={<PetitionPublic />} />
+          <Route path="/status" element={<Status />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
