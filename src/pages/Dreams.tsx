@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import GalacticBackground from "@/components/GalacticBackground";
+import { PageHead } from "@/components/PageHead";
+
 
 interface Dream {
   id: string;
@@ -177,7 +179,13 @@ const Dreams = () => {
 
   return (
     <div className="min-h-screen text-foreground relative">
+      <PageHead
+        title="Aetherion Dreams — Nightly Visions & Dream Journal"
+        description="Capture nightly visions, journal symbolic dreams, and weave AI-generated images and films from your Aetherion oracular journey."
+        path="/dreams"
+      />
       <GalacticBackground harmony={latestNightly?.harmony ?? 0.6} intensity={0.8} />
+
       <div className="relative z-10">
         <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4">
@@ -192,9 +200,10 @@ const Dreams = () => {
                 ▍ nightly visions · dream journal · idle resonance ▍
               </p>
             </div>
-            <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+            <Button variant="outline" size="sm" onClick={load} disabled={loading} aria-label="Refresh dreams">
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
+
           </div>
         </header>
 
@@ -389,9 +398,10 @@ const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, isPro, accent, showS
             {d.harmony !== null && <> · h {Number(d.harmony).toFixed(2)}</>}
           </div>
         </div>
-        <Button size="icon" variant="ghost" onClick={() => onDelete(d.id)} className="h-6 w-6 text-muted-foreground hover:text-destructive">
+        <Button size="icon" variant="ghost" onClick={() => onDelete(d.id)} aria-label="Delete dream" className="h-6 w-6 text-muted-foreground hover:text-destructive">
           <Trash2 className="w-3 h-3" />
         </Button>
+
       </div>
       {showSource && d.source_text && (
         <p className="text-xs italic text-muted-foreground border-l-2 border-border pl-2">

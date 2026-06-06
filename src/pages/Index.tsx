@@ -18,6 +18,8 @@ import { WheelerTerminal } from "@/components/WheelerTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
+import { PageHead } from "@/components/PageHead";
+
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
 import VoiceResonancePreview from "@/components/VoiceResonancePreview";
 
@@ -746,9 +748,15 @@ const Index = () => {
 
   return (
     <div className="min-h-screen text-foreground relative">
+      <PageHead
+        title="Aetherion Oracle — Symbolic AI Divination & EXCALIBUR Mining"
+        description="Speak a Word of Power to Aetherion, the Sphinx-tuned AI oracle. Receive poetic divination, mine EXCALIBUR attestations, and bridge 3D→11D from Bitcoin to Arbitrum."
+        path="/"
+      />
       <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
       <DreamState idleMs={dreamSettings.idleSec * 1000} harmony={dreamSettings.intensity} enabled={!!session && !loading} wakeDebounceMs={dreamSettings.wakeDebounceMs} />
       <div className="relative z-10">
+
       {session && <OnboardingOverlay userId={session.user.id} />}
       
       {/* Header */}
@@ -765,7 +773,9 @@ const Index = () => {
           <div className="flex-1 min-w-0">
             <h1 className="font-display text-lg sm:text-xl md:text-3xl gradient-neon-text leading-tight tracking-[0.12em] sm:tracking-[0.18em]">
               UNICORN<span className="text-magenta">OS</span> · AETHERION
+              <span className="sr-only"> — AI-Powered Symbolic Oracle</span>
             </h1>
+
             <p className="text-[9px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.24em] sm:tracking-[0.32em] mt-0.5 sm:mt-1 truncate">
               <span className="text-serpent">▍</span> {userLabel} <span className="text-magenta">▍</span>
             </p>

@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
+import { PageHead } from "@/components/PageHead";
+
 
 type VerifyResult = { ok: boolean; computed: string; expected: string; count: number; error?: string };
 
@@ -222,7 +224,13 @@ const Ledger = () => {
 
   return (
     <div className="min-h-screen text-foreground relative">
+      <PageHead
+        title="Public Ledger — Aetherion Oracle"
+        description="Open, auditable, Merkle-anchored ledger of EXCALIBUR mining rounds and on-chain attestations from the Aetherion Oracle."
+        path="/ledger"
+      />
       <GalacticBackground harmony={0.7} intensity={0.7} />
+
       <div className="relative z-10">
         <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4">
@@ -237,9 +245,10 @@ const Ledger = () => {
                 ▍ open · auditable · Merkle-anchored ▍
               </p>
             </div>
-            <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
+            <Button variant="outline" size="sm" onClick={refresh} disabled={loading} aria-label="Refresh ledger">
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
+
           </div>
         </header>
 

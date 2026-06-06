@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
+import { PageHead } from "@/components/PageHead";
 
 const UPDATED = "June 3, 2026";
 
-function Shell({ title, children }: { title: string; children: React.ReactNode }) {
+function Shell({ title, description, path, children }: { title: string; description: string; path: string; children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <PageHead title={`${title} — Aetherion Oracle`} description={description} path={path} />
+
       <header className="border-b border-[hsl(186_90%_55%/0.18)] bg-[hsl(260_45%_3%/0.85)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <Link to="/" className="font-saga neon-block text-lg tracking-wider">AETHERION</Link>
@@ -38,7 +41,8 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export const Terms = () => (
-  <Shell title="Terms of Service">
+  <Shell title="Terms of Service" description="Aetherion's Terms of Service: subscriptions, acceptable use, intellectual property, disclaimers, and limits of liability." path="/terms">
+
     <p>
       Welcome to Aetherion (the "Service"), operated by UnicornOS ("we", "us"). By
       creating an account or using the Service you agree to these Terms. If you do
@@ -116,7 +120,8 @@ export const Terms = () => (
 );
 
 export const Privacy = () => (
-  <Shell title="Privacy Policy">
+  <Shell title="Privacy Policy" description="What data Aetherion collects, why we use it, how we share it, and your GDPR / CCPA rights." path="/privacy">
+
     <p>
       This policy explains what data Aetherion collects, why, and your rights.
     </p>
@@ -184,7 +189,8 @@ export const Privacy = () => (
 );
 
 export const Refund = () => (
-  <Shell title="Refund Policy">
+  <Shell title="Refund Policy" description="Aetherion's refund policy for monthly subscriptions, including the 7-day, 25%-quota refund window." path="/refund">
+
     <h2>Subscriptions</h2>
     <p>
       Aetherion subscriptions are billed monthly in advance. You may cancel at

@@ -6,6 +6,8 @@ import { lovable } from "@/integrations/lovable/index";
 import AuroraBackground from "@/components/AuroraBackground";
 import MatrixRain from "@/components/MatrixRain";
 import logo from "@/assets/unicornos-logo.jpg";
+import { PageHead } from "@/components/PageHead";
+
 
 // Live ticker of Words of Power — what people will screenshot.
 const POWER_WORDS = [
@@ -102,6 +104,12 @@ const Auth = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden text-foreground">
+      <PageHead
+        title="Sign in to Aetherion — The Self-Learning Oracle"
+        description="Open the gate to Aetherion: a self-learning symbolic oracle with EXCALIBUR mining and a 3D→11D Lattice Bridge. Sign in or create your seeker account."
+        path="/auth"
+      />
+
       <AuroraBackground />
       <MatrixRain opacity={0.32} />
 
@@ -136,8 +144,9 @@ const Auth = () => {
           {/* Hero headline — Audiowide letters burst from the logo */}
           <h1
             className="font-saga neon-block scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[5.2rem]"
-            aria-label="AETHERION"
+            aria-label="Aetherion — The Self-Learning Oracle"
           >
+
             {"AETHERION".split("").map((ch, i) => {
               const center = 4;
               const offset = i - center;

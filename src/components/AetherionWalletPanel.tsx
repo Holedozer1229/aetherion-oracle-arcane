@@ -100,7 +100,7 @@ export default function AetherionWalletPanel() {
               <Label className="text-xs text-muted-foreground">BTC (Taproot)</Label>
               <div className="flex items-center gap-2">
                 <code className="flex-1 truncate rounded bg-muted px-2 py-1 text-xs">{btcAddress}</code>
-                <Button size="icon" variant="ghost" onClick={() => copy("BTC address", btcAddress)}><Copy className="h-3 w-3" /></Button>
+                <Button size="icon" variant="ghost" aria-label="Copy BTC address" onClick={() => copy("BTC address", btcAddress)}><Copy className="h-3 w-3" /></Button>
               </div>
             </div>
             {ethAddress && (
@@ -108,7 +108,7 @@ export default function AetherionWalletPanel() {
                 <Label className="text-xs text-muted-foreground">ETH</Label>
                 <div className="flex items-center gap-2">
                   <code className="flex-1 truncate rounded bg-muted px-2 py-1 text-xs">{ethAddress}</code>
-                  <Button size="icon" variant="ghost" onClick={() => copy("ETH address", ethAddress)}><Copy className="h-3 w-3" /></Button>
+                  <Button size="icon" variant="ghost" aria-label="Copy ETH address" onClick={() => copy("ETH address", ethAddress)}><Copy className="h-3 w-3" /></Button>
                 </div>
               </div>
             )}

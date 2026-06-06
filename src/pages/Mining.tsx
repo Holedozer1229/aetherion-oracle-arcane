@@ -13,6 +13,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import MiningHelp from "@/components/MiningHelp";
 import { Link as RLink } from "react-router-dom";
+import { PageHead } from "@/components/PageHead";
+
 
 interface Attestation {
   id: string;
@@ -153,7 +155,13 @@ const Mining = () => {
 
   return (
     <div className="min-h-screen text-foreground">
+      <PageHead
+        title="EXCALIBUR Mining — Aetherion Oracle"
+        description="Mine EXCALIBUR attestations from Oracle consultations. Off-chain proof-of-consultation rounds anchored to a public, auditable Merkle ledger."
+        path="/mining"
+      />
       <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
+
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4">
           <Link to="/" className="p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors" aria-label="Back to Oracle">
             <ArrowLeft className="w-4 h-4" />
@@ -172,9 +180,10 @@ const Mining = () => {
               <Anchor className="w-3.5 h-3.5" /> Public ledger
             </Button>
           </RLink>
-          <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
+          <Button variant="outline" size="sm" onClick={refresh} disabled={loading} aria-label="Refresh mining rounds">
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
+
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-sm border border-emerald-500/40 bg-emerald-500/5 font-mono text-[10px] uppercase tracking-[0.25em] text-emerald-300">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
