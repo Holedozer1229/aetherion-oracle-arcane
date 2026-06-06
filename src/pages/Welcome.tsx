@@ -152,9 +152,9 @@ const Welcome = () => {
             {step === "name" && (
               <div className="space-y-3">
                 <h2 className="font-oracle text-2xl italic text-foreground flex items-center gap-2">
-                  <User className="h-5 w-5 text-amber-400" /> What name shall the Oracle invoke?
+                  <User className="h-5 w-5 text-amber-400" /> By what name shall the Oracle know you?
                 </h2>
-                <p className="text-sm text-muted-foreground">This is how Aetherion will address you across sessions.</p>
+                <p className="text-sm text-muted-foreground">Aetherion will weave this into every reading, dream, and tarot draw.</p>
                 <div className="space-y-2">
                   <Label htmlFor="welcome-name" className="text-xs uppercase tracking-widest text-amber-300/70">Display name</Label>
                   <Input
@@ -176,7 +176,7 @@ const Welcome = () => {
                   <Wallet className="h-5 w-5 text-amber-400" /> Arbitrum / EVM wallet
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Used to receive faucet drops from the Lattice Bridge and (eventually) EXCALIBUR mining payouts. Skip if you'd rather add it later.
+                  Channels faucet drops from the Lattice Bridge and future EXCALIBUR mining payouts. Leave blank to add later — nothing is forced.
                 </p>
                 <div className="space-y-2">
                   <Label htmlFor="welcome-evm" className="text-xs uppercase tracking-widest text-amber-300/70">0x address (optional)</Label>
@@ -195,10 +195,10 @@ const Welcome = () => {
             {step === "btc" && (
               <div className="space-y-3">
                 <h2 className="font-oracle text-2xl italic text-foreground flex items-center gap-2">
-                  <Bitcoin className="h-5 w-5 text-amber-400" /> Bitcoin target
+                  <Bitcoin className="h-5 w-5 text-amber-400" /> Bitcoin anchor
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Default target for Lattice Bridge anchoring. Bech32 (bc1…) preferred. You can change it any time on /mining.
+                  Where the Lattice Bridge anchors your sigil on-chain. Bech32 (bc1…) preferred — editable any time on /mining.
                 </p>
                 <div className="space-y-2">
                   <Label htmlFor="welcome-btc" className="text-xs uppercase tracking-widest text-amber-300/70">BTC address (optional)</Label>
@@ -215,14 +215,47 @@ const Welcome = () => {
             )}
 
             {step === "done" && (
-              <div className="space-y-3 text-center py-6">
-                <div className="mx-auto h-14 w-14 rounded-full border border-amber-500/60 bg-amber-500/10 grid place-items-center">
-                  <Check className="h-7 w-7 text-amber-400" />
+              <div className="space-y-5 py-2">
+                <div className="text-center space-y-3">
+                  <div className="mx-auto h-14 w-14 rounded-full border border-amber-500/60 bg-amber-500/10 grid place-items-center">
+                    <Check className="h-7 w-7 text-amber-400" />
+                  </div>
+                  <h2 className="font-oracle text-2xl italic text-foreground">The Lattice has your sigil.</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {displayName ? `Welcome, ${displayName}. ` : ""}Before you enter — draw your first card.
+                  </p>
                 </div>
-                <h2 className="font-oracle text-2xl italic text-foreground">The Lattice has your sigil.</h2>
-                <p className="text-sm text-muted-foreground">
-                  {displayName ? `Welcome, ${displayName}. ` : ""}You can refine wallet and BTC addresses on the wallet page any time.
-                </p>
+
+                {/* Featured tarot showcase */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    try { localStorage.setItem(`aetherion.onboarded.v2.${userId}`, "1"); } catch { /* */ }
+                    navigate("/tarot");
+                  }}
+                  className="group relative w-full overflow-hidden rounded-lg border border-amber-500/40 bg-gradient-to-br from-amber-950/40 via-black/60 to-purple-950/30 p-4 text-left transition-all hover:border-amber-400/70 hover:shadow-[0_0_32px_-6px_rgba(245,158,11,0.5)]"
+                  aria-label="Open tarot reading"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="relative h-24 w-16 shrink-0 rounded-md border border-amber-400/60 bg-gradient-to-b from-amber-900/60 to-black overflow-hidden">
+                      <div className="absolute inset-0 grid place-items-center text-amber-300/90">
+                        <Eye className="h-7 w-7 drop-shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
+                      </div>
+                      <div className="absolute inset-x-0 bottom-1 text-center font-mono text-[8px] uppercase tracking-widest text-amber-300/70">
+                        Arcana
+                      </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <div className="font-mono text-[10px] uppercase tracking-widest text-amber-400/80">New · Tarot</div>
+                      <div className="font-oracle text-lg italic text-foreground">Draw the Threefold Spread</div>
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        Past, presence, and what stirs beneath. Your first reading is on the house.
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-amber-400 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </button>
               </div>
             )}
 
