@@ -182,6 +182,49 @@ Deno.serve(async (req) => {
     const fallback = Math.max(0, 1 - reversedCount / 3);
     const harmony = quantum ? phaseHarmony[quantum.aetherion] ?? fallback : fallback;
 
+    // === Persist the receipt so the nonce can be verified exactly once ===
+    // Service-role client so RLS doesn't apply; the table is locked to
+    // owner-read otherwise. Receipt expires in 90 days.
+    let userId: string | null = null;
+    try {
+      const authHeader = req.headers.get("Authorization") ?? "";
+      const jwt = authHeader.replace(/^Bearer\s+/i, "");
+      if (jwt) {
+        const userClient = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_ANON_KEY")!,
+          { global: { headers: { Authorization: `Bearer ${jwt}` } } },
+        );
+        const { data: u } = await userClient.auth.getUser();
+        userId = u.user?.id ?? null;
+      }
+    } catch { /* anonymous seeker */ }
+
+    try {
+      const admin = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      await admin.from("divination_receipts").insert({
+        user_id: userId,
+        wallet_address: wallet || null,
+        nonce,
+        commitment_hash: divinationHash,
+        question_excerpt: question.slice(0, 240),
+        cards,
+        quantum: quantum ? {
+          sphinx_chern: quantum.sphinx.chern,
+          anubis_chern: quantum.anubis.chern,
+          aetherion_phase: quantum.aetherion,
+          topological_tension: quantum.topologicalTension,
+          commitment: quantum.commitment,
+        } : null,
+      });
+    } catch (e) {
+      // Receipt persistence is best-effort — never block the reading.
+      console.warn("receipt persist failed:", (e as Error).message);
+    }
+
     return new Response(JSON.stringify({
       cards,
       interpretation,
@@ -191,6 +234,7 @@ Deno.serve(async (req) => {
         hash: divinationHash,
         wallet: wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : null,
         boundAt: new Date().toISOString(),
+        verifyUrl: `/verify?nonce=${nonce}&hash=${divinationHash}`,
       },
       quantum: quantum ? {
         sphinxChern: quantum.sphinx.chern,
