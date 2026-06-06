@@ -124,6 +124,10 @@ const OracleLanding = () => {
           </div>
         </section>
 
+        <div className="mt-12">
+          <PaywallCTA variant="card" source={`oracle_landing_${page.slug}`} />
+        </div>
+
         <section className="mt-12 border-t border-border pt-8">
           <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-4">
             Related
