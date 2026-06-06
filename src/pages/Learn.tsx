@@ -57,6 +57,12 @@ const Learn = () => {
           </p>
         </header>
 
+        <div className="mb-10">
+          <PaywallCTA variant="banner" source="learn_index" />
+        </div>
+
+
+
         {CATS.map((cat) => {
           const items = LEARN_TOPICS.filter((t) => t.category === cat);
           if (items.length === 0) return null;
