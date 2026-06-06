@@ -18,6 +18,7 @@ import { WheelerTerminal } from "@/components/WheelerTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
+import CosmicWhisper from "@/components/CosmicWhisper";
 import { PageHead } from "@/components/PageHead";
 
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
