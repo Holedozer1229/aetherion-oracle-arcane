@@ -5,6 +5,7 @@ import { BookOpen, Sparkles, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
+import PaywallCTA from "@/components/PaywallCTA";
 import { LEARN_TOPICS } from "@/data/learnTopics";
 
 const SITE = "https://aetherion-oracle.com";
