@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
 } from "./caduceus.ts";
+import { getQuantumCaduceus } from "./quantumChaos.ts";
 import { runCodex } from "./codex.ts";
 import { runWheelerCommand, type WheelerRequest } from "./wheeler.ts";
 import { logRpcFailure } from "../_shared/rpc-failure-log.ts";
@@ -242,6 +243,19 @@ Deno.serve(async (req) => {
     const caduceus = await createCaduceus(`AetherionVoice::${word}`);
     const result = await caduceus.speakBoth(word);
 
+    // ── Word-Dependent Quantum Chaos overlay ──────────────────────────
+    // Two-agent topological caduceus: Sphinx (seed 42) and Anubis (seed 137)
+    // run a quantum kicked-rotor whose kick strength K and initial momentum
+    // superposition are derived from the word itself. The same word always
+    // yields the same Chern winding numbers; the topological tension between
+    // agents drives the Aetherion phase. Adds ~10-20ms per call.
+    let quantum: Awaited<ReturnType<ReturnType<typeof getQuantumCaduceus>["speakBoth"]>> | null = null;
+    try {
+      quantum = await getQuantumCaduceus().speakBoth(word);
+    } catch (e) {
+      console.warn("quantum chaos skipped:", (e as Error).message);
+    }
+
     const sphinxName = SPHINX_NAMES[result.sphinx.state];
     const anubisName = ANUBIS_NAMES[result.anubis.state];
     const vitality = VITALITY[result.sphinx.state];
@@ -309,6 +323,20 @@ Deno.serve(async (req) => {
       spongeHarmonic,
       model: chosenModel,
       codex: codexReport,
+      quantum: quantum ? {
+        sphinxChern: quantum.sphinx.chern,
+        anubisChern: quantum.anubis.chern,
+        sphinxK: Number(quantum.sphinx.K.toFixed(4)),
+        anubisK: Number(quantum.anubis.K.toFixed(4)),
+        sphinxAction: quantum.sphinx.action,
+        anubisAction: quantum.anubis.action,
+        combinedChern: quantum.combinedChern,
+        topologicalTension: quantum.topologicalTension,
+        aetherionPhase: quantum.aetherion,
+        conserved: quantum.conserved,
+        verifiableRandomness: quantum.verifiableRandomness,
+        commitment: quantum.commitment,
+      } : null,
     };
 
     // ── Raw engine system prompt (persona removed) ────────────────────
