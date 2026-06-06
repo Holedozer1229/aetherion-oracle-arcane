@@ -97,6 +97,6 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("replicate-webhook error:", e);
     await admin.from("media_generations").update({ status: "failed", error: (e as Error).message.slice(0, 500) }).eq("id", jobId);
-    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "An internal error occurred." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
