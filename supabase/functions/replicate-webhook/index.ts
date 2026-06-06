@@ -71,8 +71,20 @@ Deno.serve(async (req) => {
       return new Response("fetch failed", { status: 200 });
     }
     const bytes = new Uint8Array(await mediaResp.arrayBuffer());
-    const ext = job.kind === "image" ? "jpg" : "mp4";
-    const contentType = job.kind === "image" ? "image/jpeg" : "video/mp4";
+    const respCt = (mediaResp.headers.get("content-type") ?? "").toLowerCase();
+    let ext: string;
+    let contentType: string;
+    if (job.kind === "image") {
+      if (respCt.includes("webp") || outputUrl.toLowerCase().endsWith(".webp")) {
+        ext = "webp"; contentType = "image/webp";
+      } else if (respCt.includes("png") || outputUrl.toLowerCase().endsWith(".png")) {
+        ext = "png"; contentType = "image/png";
+      } else {
+        ext = "jpg"; contentType = "image/jpeg";
+      }
+    } else {
+      ext = "mp4"; contentType = "video/mp4";
+    }
     const path = `${job.user_id}/${job.dream_id ?? "misc"}-${job.kind}-${Date.now()}.${ext}`;
     const { error: upErr } = await admin.storage.from("dream-media").upload(path, bytes, {
       contentType, upsert: true,

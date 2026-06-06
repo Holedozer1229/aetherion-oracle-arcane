@@ -39,6 +39,7 @@ const Dreams = () => {
   const [interpreting, setInterpreting] = useState(false);
   const [dreamText, setDreamText] = useState("");
   const [isPro, setIsPro] = useState(false);
+  const [proVision, setProVision] = useState(false);
   const [usedThisMonth, setUsedThisMonth] = useState(0);
   const [imageBonus, setImageBonus] = useState(0);
   // Set of `${dreamId}:${kind}` currently pending (driven by media_generations table + realtime)
@@ -79,7 +80,7 @@ const Dreams = () => {
   const generateMedia = async (dreamId: string, kind: "image" | "video") => {
     // Optimistic: mark pending immediately
     setPendingJobs((s) => new Set(s).add(`${dreamId}:${kind}`));
-    const { data, error } = await supabase.functions.invoke("generate-media", { body: { dream_id: dreamId, kind } });
+    const { data, error } = await supabase.functions.invoke("generate-media", { body: { dream_id: dreamId, kind, pro_vision: kind === "image" && proVision && isPro } });
     if (error || data?.error) {
       setPendingJobs((s) => { const n = new Set(s); n.delete(`${dreamId}:${kind}`); return n; });
       const msg = String(data?.error ?? error?.message ?? "");
@@ -223,7 +224,22 @@ const Dreams = () => {
                 <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, effectiveQuota - usedThisMonth)}/{effectiveQuota} visions left this month{imageBonus > 0 ? ` (+${imageBonus} referral bonus)` : ""}</>
               )}
             </div>
-            {!isPro && (
+            {isPro ? (
+              <button
+                type="button"
+                onClick={() => setProVision((v) => !v)}
+                className={`flex items-center gap-1.5 rounded-sm border px-2 py-1 text-[10px] font-display uppercase tracking-widest transition-colors ${
+                  proVision
+                    ? "border-gold/60 bg-gold/10 text-gold"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+                aria-pressed={proVision}
+                title="Use FLUX.2 [pro] for higher fidelity image generation"
+              >
+                <Crown className="w-3 h-3" />
+                Pro Vision {proVision ? "ON" : "OFF"}
+              </button>
+            ) : (
               <Link to="/wallet" className="text-[10px] text-gold hover:underline uppercase tracking-widest">upgrade</Link>
             )}
           </div>
@@ -470,7 +486,7 @@ const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, isPro, accent, showS
         <div className="space-y-1 mt-2">
           <img src={d.image_url} alt={d.title ?? "Dream vision"} loading="lazy" className="w-full rounded-sm border border-rune" />
           <div className="flex flex-wrap gap-1">
-            <Button size="sm" variant="ghost" onClick={() => downloadMedia(d.image_url!, `aetherion-${slug}.jpg`)} className="h-6 px-2 text-[10px] font-display uppercase tracking-widest">
+            <Button size="sm" variant="ghost" onClick={() => downloadMedia(d.image_url!, `aetherion-${slug}.${d.image_url!.toLowerCase().endsWith(".webp") ? "webp" : "jpg"}`)} className="h-6 px-2 text-[10px] font-display uppercase tracking-widest">
               <Download className="w-3 h-3 mr-1" /> download
             </Button>
           </div>

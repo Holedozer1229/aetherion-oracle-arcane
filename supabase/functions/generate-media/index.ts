@@ -15,9 +15,10 @@ const FREE_MONTHLY_QUOTA = 5;
 const GW = "https://connector-gateway.lovable.dev/replicate/v1";
 
 const IMAGE_MODEL = "black-forest-labs/flux-schnell";
+const IMAGE_MODEL_PRO = "black-forest-labs/flux-2-pro";
 const VIDEO_MODEL = "minimax/video-01";
 
-interface Body { dream_id?: string; kind?: "image" | "video" }
+interface Body { dream_id?: string; kind?: "image" | "video"; pro_vision?: boolean }
 
 async function deriveWebhookToken(): Promise<string> {
   // Stable per-project token derived from service role key; used to authenticate the webhook.
@@ -51,6 +52,7 @@ Deno.serve(async (req) => {
 
     const body: Body = await req.json().catch(() => ({}));
     const kind = body.kind === "video" ? "video" : "image";
+    const proVision = body.pro_vision === true;
     const dreamId = String(body.dream_id ?? "").trim();
     if (!dreamId) {
       return new Response(JSON.stringify({ error: "dream_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -86,9 +88,12 @@ Deno.serve(async (req) => {
     // Build prompt
     const symbols = (dream.symbols ?? []).slice(0, 6).join(", ");
     const corePrompt = `${dream.title ?? "vision"}: ${dream.body.slice(0, 400)}. Symbols: ${symbols}. Mythic, cinematic, esoteric, painterly, golden hour, occult symbolism, high detail.`;
-    const model = kind === "image" ? IMAGE_MODEL : VIDEO_MODEL;
+    const useProImage = kind === "image" && proVision && isPro;
+    const model = kind === "image" ? (useProImage ? IMAGE_MODEL_PRO : IMAGE_MODEL) : VIDEO_MODEL;
     const input: Record<string, unknown> = kind === "image"
-      ? { prompt: corePrompt, aspect_ratio: "3:4", output_format: "jpg", output_quality: 90, num_outputs: 1 }
+      ? (useProImage
+          ? { prompt: corePrompt, aspect_ratio: "3:4", output_format: "webp" }
+          : { prompt: corePrompt, aspect_ratio: "3:4", output_format: "jpg", output_quality: 90, num_outputs: 1 })
       : { prompt: corePrompt.slice(0, 1000) };
 
     // Replicate webhook back to us, with auth token in URL (Replicate doesn't forward headers)
