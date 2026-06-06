@@ -357,7 +357,7 @@ Deno.serve(async (req) => {
               payment_status: needsAction,
               last_payment_failed_at: new Date().toISOString(),
               latest_invoice_url: inv.invoice_pdf ?? null,
-              latest_invoice_hosted_url: inv.hosted_invoke_url ?? null,
+              latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
             });
           }
 
