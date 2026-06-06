@@ -295,6 +295,7 @@ const Tarot = () => {
                   </Card>
 
                   {reading.divination && <VerifyThisTarot divination={reading.divination} />}
+                  <ReferralCard />
                 </motion.div>
               )}
             </motion.section>
