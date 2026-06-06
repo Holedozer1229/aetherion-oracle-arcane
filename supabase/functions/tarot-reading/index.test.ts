@@ -48,7 +48,9 @@ async function makeSeeker() {
 }
 
 async function cleanup(userId: string, nonce?: string) {
-  if (nonce) await admin.from("divination_receipts").delete().eq("nonce", nonce).catch(() => {});
+  if (nonce) {
+    try { await admin.from("divination_receipts").delete().eq("nonce", nonce); } catch { /* ignore */ }
+  }
   await admin.auth.admin.deleteUser(userId).catch(() => {});
 }
 
