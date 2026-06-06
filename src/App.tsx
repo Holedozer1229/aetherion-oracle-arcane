@@ -54,7 +54,9 @@ const App = () => (
           <Route path="/d/:token" element={<SharedDream />} />
           <Route path="/debug" element={<Debug />} />
           <Route path="/admin/audit" element={<AdminAudit />} />
+          <Route path="/admin/funnel" element={<FunnelDashboard />} />
           <Route path="/admin/brc20" element={<AdminBrc20 />} />
+          <Route path="/lp" element={<Lp />} />
           <Route path="/token/aetx" element={<TokenAetx />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/terms" element={<Terms />} />
