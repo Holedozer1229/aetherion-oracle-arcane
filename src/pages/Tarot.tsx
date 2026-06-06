@@ -273,14 +273,21 @@ const Tarot = () => {
                         >
                           {/* Back */}
                           <div
-                            className="absolute inset-0 rounded-lg border border-primary/40 bg-gradient-to-br from-primary/30 via-card to-card flex items-center justify-center"
-                            style={{ backfaceVisibility: "hidden" }}
+                            className="absolute inset-0 rounded-lg border border-primary/50 overflow-hidden flex items-center justify-center"
+                            style={{
+                              backfaceVisibility: "hidden",
+                              background: "radial-gradient(circle at 50% 35%, hsl(var(--primary) / 0.35), hsl(var(--card)) 70%)",
+                              boxShadow: "inset 0 0 30px hsl(var(--primary) / 0.25), 0 0 20px hsl(var(--primary) / 0.15)",
+                            }}
                           >
+                            <div className="absolute inset-2 rounded-md border border-primary/20" aria-hidden />
+                            <div className="absolute inset-4 rounded-md border border-primary/10" aria-hidden />
                             <motion.div
-                              animate={phase === "shuffling" ? { rotate: [0, 8, -8, 0] } : { rotate: 0 }}
-                              transition={{ duration: 0.6, repeat: phase === "shuffling" ? Infinity : 0 }}
+                              animate={phase === "shuffling" ? { rotate: 360 } : { rotate: 0 }}
+                              transition={{ duration: 4, repeat: phase === "shuffling" ? Infinity : 0, ease: "linear" }}
+                              className="relative"
                             >
-                              <Sparkles className="h-8 w-8 text-primary/70" aria-hidden />
+                              <Sparkles className="h-8 w-8 text-primary drop-shadow-[0_0_8px_hsl(var(--primary))]" aria-hidden />
                             </motion.div>
                           </div>
                           {/* Front */}
