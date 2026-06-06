@@ -266,25 +266,13 @@ const Tarot = () => {
               )}
 
               {reading && (
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
                   <Card className="border-primary/40 bg-card/70 backdrop-blur">
                     <CardContent className="p-6 space-y-4">
                       <h2 className="text-2xl font-semibold">The Reading</h2>
                       <div className="prose prose-invert max-w-none whitespace-pre-wrap text-foreground/90 leading-relaxed">
                         {reading.interpretation}
                       </div>
-                      {reading.divination && (
-                        <div className="pt-2 border-t border-border/40 text-[11px] text-muted-foreground font-mono space-y-0.5">
-                          <div>
-                            divination ·{" "}
-                            <span className="text-primary/80">
-                              {reading.divination.wallet ?? "anonymous seeker"}
-                            </span>
-                          </div>
-                          <div className="truncate">commit · {reading.divination.hash.slice(0, 32)}…</div>
-                          <div className="truncate">nonce · {reading.divination.nonce}</div>
-                        </div>
-                      )}
                       <div className="flex flex-wrap gap-2 pt-2">
                         <Button onClick={resetReading} variant="outline">
                           <RotateCw className="mr-2 h-4 w-4" /> Another question
@@ -292,14 +280,11 @@ const Tarot = () => {
                         <Button asChild>
                           <Link to="/dreams">Bring a dream to Aetherion</Link>
                         </Button>
-                        {reading.divination?.verifyUrl && (
-                          <Button asChild variant="ghost" size="sm">
-                            <Link to={reading.divination.verifyUrl}>Seal &amp; verify receipt</Link>
-                          </Button>
-                        )}
                       </div>
                     </CardContent>
                   </Card>
+
+                  {reading.divination && <VerifyThisTarot divination={reading.divination} />}
                 </motion.div>
               )}
             </motion.section>
