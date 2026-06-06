@@ -77,10 +77,34 @@ function drawThree(rand: () => number) {
   return drawn;
 }
 
+// Simple in-memory per-IP rate limit: 5 requests per 60 seconds.
+const RL_LIMIT = 5;
+const RL_WINDOW_MS = 60_000;
+const rlBuckets = new Map<string, number[]>();
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const arr = (rlBuckets.get(ip) ?? []).filter((t) => now - t < RL_WINDOW_MS);
+  if (arr.length >= RL_LIMIT) { rlBuckets.set(ip, arr); return true; }
+  arr.push(now);
+  rlBuckets.set(ip, arr);
+  if (rlBuckets.size > 5000) {
+    // best-effort prune
+    for (const [k, v] of rlBuckets) if (v.every((t) => now - t >= RL_WINDOW_MS)) rlBuckets.delete(k);
+  }
+  return false;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+    if (rateLimited(ip)) {
+      return new Response(JSON.stringify({ error: "Too many casts — try again in a minute." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" },
+      });
+    }
+
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) {
       return new Response(JSON.stringify({ error: "Caduceus engine offline." }), {
