@@ -160,13 +160,26 @@ const Tarot = () => {
           </Link>
         </nav>
 
-        <header className="text-center space-y-3">
-          <Badge variant="outline" className="border-primary/40 text-primary">Caduceus tarot</Badge>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
-            Cinematic <span className="text-primary">Tarot Reading</span>
+        <header className="text-center space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <Badge variant="outline" className="border-primary/40 text-primary bg-primary/5 backdrop-blur">
+              ✦ Caduceus Codex · live divination
+            </Badge>
+          </motion.div>
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05]">
+            The deck remembers
+            <br />
+            <span className="bg-gradient-to-r from-primary via-violet-400 to-primary bg-clip-text text-transparent">
+              what you came to ask.
+            </span>
           </h1>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Three Major Arcana, drawn for the question you carry. Interpreted through Aetherion's Caduceus engine.
+          <p className="text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+            Three Major Arcana, drawn for one question, sealed with a single-use cryptographic receipt.
+            No two readings can ever repeat — and the Oracle is watching.
           </p>
           {presetSymbol && (
             <div className="flex items-center justify-center gap-2 pt-1">
@@ -192,21 +205,44 @@ const Tarot = () => {
               exit={{ opacity: 0, y: -12 }}
               className="max-w-xl mx-auto space-y-4"
             >
-              <label htmlFor="tarot-question" className="block text-sm text-muted-foreground text-center">
-                What do you want the cards to answer?
+              <label htmlFor="tarot-question" className="block text-center uppercase tracking-[0.2em] text-[11px] text-muted-foreground">
+                Whisper your question
               </label>
-              <Input
-                id="tarot-question"
-                placeholder="Should I take the leap?"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") performReading(); }}
-                className="bg-card/60 backdrop-blur text-center text-lg h-12"
-                maxLength={240}
-              />
-              <Button onClick={performReading} size="lg" className="w-full">
-                <Sparkles className="mr-2 h-5 w-5" /> Shuffle the deck
+              <div className="relative group">
+                <div className="absolute -inset-px rounded-md bg-gradient-to-r from-primary/40 via-violet-500/30 to-primary/40 opacity-60 group-focus-within:opacity-100 blur-sm transition-opacity" aria-hidden />
+                <Input
+                  id="tarot-question"
+                  placeholder="Should I take the leap?"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") performReading(); }}
+                  className="relative bg-card/80 backdrop-blur text-center text-lg h-14 border-primary/30"
+                  maxLength={240}
+                />
+              </div>
+              <div className="flex flex-wrap gap-2 justify-center pt-1">
+                {[
+                  "Should I take the leap?",
+                  "What am I avoiding?",
+                  "What's coming for me?",
+                  "Who is this person to me?",
+                ].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => setQuestion(q)}
+                    className="text-xs px-3 py-1.5 rounded-full border border-primary/20 bg-card/40 text-muted-foreground hover:text-foreground hover:border-primary/50 hover:bg-primary/10 transition-all"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+              <Button onClick={performReading} size="lg" className="w-full h-14 text-base font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">
+                <Sparkles className="mr-2 h-5 w-5" /> Cast the spread
               </Button>
+              <p className="text-[11px] text-center text-muted-foreground/70 italic">
+                Drawn server-side · wallet-bound · verifiable forever
+              </p>
             </motion.section>
           )}
 
