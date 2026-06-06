@@ -335,6 +335,8 @@ export default function OracleCard() {
 
   const dedication = (params.get("d") ?? "").slice(0, MAX_DEDICATION);
 
+  const hash = useMemo(() => cardHash(seed, palette, sigil, dedication), [seed, palette, sigil, dedication]);
+
   function patchParams(next: Record<string, string | undefined>) {
     const merged = new URLSearchParams(params);
     for (const [k, v] of Object.entries(next)) {
