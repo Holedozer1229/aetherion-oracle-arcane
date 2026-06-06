@@ -203,6 +203,10 @@ const Tarot = () => {
           )}
         </header>
 
+        <PhaseOfTheHour />
+
+
+
         <AnimatePresence mode="wait">
           {phase === "ask" && (
             <motion.section
