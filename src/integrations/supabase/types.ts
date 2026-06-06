@@ -1487,6 +1487,14 @@ export type Database = {
           total: number
         }[]
       }
+      public_stats: {
+        Args: never
+        Returns: {
+          dreams_total: number
+          readings_today: number
+          readings_total: number
+        }[]
+      }
       record_mining_attestation: {
         Args: {
           _attestation_hash: string
