@@ -32,6 +32,9 @@ import VerifyDivination from "./pages/VerifyDivination.tsx";
 import Lp from "./pages/Lp.tsx";
 import FunnelDashboard from "./pages/admin/FunnelDashboard.tsx";
 import Status from "./pages/Status.tsx";
+import OracleLanding from "./pages/OracleLanding.tsx";
+import Learn from "./pages/Learn.tsx";
+import LearnArticle from "./pages/LearnArticle.tsx";
 
 
 const queryClient = new QueryClient();
@@ -81,6 +84,9 @@ const App = () => (
           <Route path="/oracle" element={<AetherionOracle />} />
           <Route path="/dashboard" element={<OracleDashboard />} />
           <Route path="/welcome" element={<Welcome />} />
+          <Route path="/oracle/:slug" element={<OracleLanding />} />
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/learn/:slug" element={<LearnArticle />} />
           <Route path="/petition/:id" element={<PetitionPublic />} />
           <Route path="/status" element={<Status />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

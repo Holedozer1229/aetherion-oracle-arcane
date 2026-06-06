@@ -381,6 +381,39 @@ export type Database = {
         }
         Relationships: []
       }
+      learn_articles: {
+        Row: {
+          body_markdown: string
+          created_at: string
+          keyword: string | null
+          model: string | null
+          slug: string
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body_markdown: string
+          created_at?: string
+          keyword?: string | null
+          model?: string | null
+          slug: string
+          summary: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body_markdown?: string
+          created_at?: string
+          keyword?: string | null
+          model?: string | null
+          slug?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       media_generations: {
         Row: {
           created_at: string
@@ -1485,6 +1518,14 @@ export type Database = {
           cnt: number
           phase: string
           total: number
+        }[]
+      }
+      public_stats: {
+        Args: never
+        Returns: {
+          dreams_total: number
+          readings_today: number
+          readings_total: number
         }[]
       }
       record_mining_attestation: {

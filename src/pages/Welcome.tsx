@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import SocialProofBar from "@/components/SocialProofBar";
 
 type StepKey = "name" | "evm" | "btc" | "done";
 
@@ -129,7 +130,8 @@ const Welcome = () => {
       </Helmet>
 
       <main className="min-h-dvh bg-background px-4 py-10 text-foreground flex items-center justify-center">
-        <Card className="w-full max-w-lg border-amber-500/30 bg-black/60 shadow-[0_0_60px_-20px_rgba(245,158,11,0.4)]">
+        <div className="w-full max-w-lg space-y-4">
+        <Card className="w-full border-amber-500/30 bg-black/60 shadow-[0_0_60px_-20px_rgba(245,158,11,0.4)]">
           <CardHeader>
             <CardTitle className="font-mono uppercase tracking-[0.3em] text-amber-400 text-sm flex items-center gap-2">
               <Sparkles className="h-4 w-4" /> First-run rite · {idx + 1} / {STEP_ORDER.length}
@@ -300,6 +302,13 @@ const Welcome = () => {
             </div>
           </CardContent>
         </Card>
+        <div className="rounded-lg border border-amber-500/20 bg-black/40 backdrop-blur p-4">
+          <p className="text-[10px] uppercase tracking-widest text-amber-300/70 mb-2 text-center">
+            Live across the Lattice
+          </p>
+          <SocialProofBar />
+        </div>
+        </div>
       </main>
     </>
   );
