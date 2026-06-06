@@ -4,8 +4,10 @@ import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Download, Share2, Sparkles, Shuffle, Feather, Loader2 } from "lucide-react";
+import { Download, Share2, Sparkles, Shuffle, Feather, Loader2, Palette, Wand2 } from "lucide-react";
 import { detectWallets, connect, inscribeText, type Wallet } from "@/lib/btcWallet";
 
 // --- Oracle data ---------------------------------------------------------
