@@ -327,8 +327,64 @@ const Tarot = () => {
                 <Sparkles className="mr-2 h-5 w-5" /> Cast the spread
               </Button>
               <p className="text-[11px] text-center text-muted-foreground/70 italic">
-                Drawn server-side · wallet-bound · verifiable forever
+                1 free reading per day · {credits > 0 ? `${credits} paid reading${credits === 1 ? "" : "s"} in your pocket` : "$1.99 each or 10 for $14.99"}
               </p>
+
+              {paywall && (
+                <Card className="border-primary/50 bg-gradient-to-br from-primary/10 via-card/80 to-card/80 backdrop-blur">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="text-center space-y-1">
+                      <h3 className="text-base font-semibold">
+                        {paywall.reason === "signin" ? "Sign in to keep casting" : "Today's free reading is spent"}
+                      </h3>
+                      <p className="text-xs text-muted-foreground">{paywall.message}</p>
+                    </div>
+                    {paywall.reason === "signin" ? (
+                      <Button asChild className="w-full">
+                        <Link to={`/auth?redirect=${encodeURIComponent("/tarot")}`}>Sign in to continue</Link>
+                      </Button>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          disabled={purchasing !== null}
+                          onClick={() => buyPack("single")}
+                          className="group text-left rounded-lg border border-primary/30 bg-card/60 hover:bg-primary/10 hover:border-primary/60 transition-all p-4 disabled:opacity-50"
+                        >
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-sm font-semibold">1 Reading</span>
+                            <span className="text-lg font-bold">$1.99</span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1">Unlock one more cast today.</p>
+                          {purchasing === "single" && (
+                            <Loader2 className="mt-2 h-4 w-4 animate-spin text-primary" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={purchasing !== null}
+                          onClick={() => buyPack("pack10")}
+                          className="group text-left rounded-lg border border-primary/60 bg-primary/10 hover:bg-primary/20 transition-all p-4 disabled:opacity-50 relative"
+                        >
+                          <Badge className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[9px] uppercase tracking-widest">Best value</Badge>
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-sm font-semibold">Pack of 10</span>
+                            <span className="text-lg font-bold">$14.99</span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1">Save 25% · ~$1.50 per cast.</p>
+                          {purchasing === "pack10" && (
+                            <Loader2 className="mt-2 h-4 w-4 animate-spin text-primary" />
+                          )}
+                        </button>
+                      </div>
+                    )}
+                    <p className="text-[10px] text-center text-muted-foreground/70">
+                      Or go Oracle Pro for unlimited casts + sealed BRC-20 receipts.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
             </motion.section>
           )}
 
