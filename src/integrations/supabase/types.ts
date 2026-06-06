@@ -381,6 +381,48 @@ export type Database = {
         }
         Relationships: []
       }
+      media_generations: {
+        Row: {
+          created_at: string
+          dream_id: string | null
+          error: string | null
+          id: string
+          kind: string
+          output_url: string | null
+          prediction_id: string | null
+          status: string
+          storage_path: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dream_id?: string | null
+          error?: string | null
+          id?: string
+          kind: string
+          output_url?: string | null
+          prediction_id?: string | null
+          status?: string
+          storage_path?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dream_id?: string | null
+          error?: string | null
+          id?: string
+          kind?: string
+          output_url?: string | null
+          prediction_id?: string | null
+          status?: string
+          storage_path?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       memories: {
         Row: {
           content: string
@@ -1416,6 +1458,10 @@ export type Database = {
           similarity: number
           summary: string
         }[]
+      }
+      media_quota_used_this_month: {
+        Args: { _user_id: string }
+        Returns: number
       }
       record_mining_attestation: {
         Args: {
