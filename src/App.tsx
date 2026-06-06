@@ -26,6 +26,7 @@ import SharedDream from "./pages/SharedDream.tsx";
 import DreamSymbol from "./pages/DreamSymbol.tsx";
 import DreamSymbolsIndex from "./pages/DreamSymbolsIndex.tsx";
 import Tarot from "./pages/Tarot.tsx";
+import VerifyDivination from "./pages/VerifyDivination.tsx";
 
 
 const queryClient = new QueryClient();
@@ -47,6 +48,7 @@ const App = () => (
           <Route path="/dreams/symbols" element={<DreamSymbolsIndex />} />
           <Route path="/dreams/symbols/:slug" element={<DreamSymbol />} />
           <Route path="/tarot" element={<Tarot />} />
+          <Route path="/verify" element={<VerifyDivination />} />
           <Route path="/d/:token" element={<SharedDream />} />
           <Route path="/debug" element={<Debug />} />
           <Route path="/admin/audit" element={<AdminAudit />} />

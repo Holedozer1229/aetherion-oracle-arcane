@@ -196,6 +196,51 @@ export type Database = {
         }
         Relationships: []
       }
+      divination_receipts: {
+        Row: {
+          cards: Json | null
+          commitment_hash: string
+          expires_at: string
+          id: string
+          issued_at: string
+          nonce: string
+          quantum: Json | null
+          question_excerpt: string | null
+          user_id: string | null
+          verified_at: string | null
+          verified_by: string | null
+          wallet_address: string | null
+        }
+        Insert: {
+          cards?: Json | null
+          commitment_hash: string
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          nonce: string
+          quantum?: Json | null
+          question_excerpt?: string | null
+          user_id?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          wallet_address?: string | null
+        }
+        Update: {
+          cards?: Json | null
+          commitment_hash?: string
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          nonce?: string
+          quantum?: Json | null
+          question_excerpt?: string | null
+          user_id?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          wallet_address?: string | null
+        }
+        Relationships: []
+      }
       dream_shares: {
         Row: {
           created_at: string
@@ -1323,6 +1368,10 @@ export type Database = {
           _ref?: string
           _user_id: string
         }
+        Returns: Json
+      }
+      verify_divination_receipt: {
+        Args: { _commitment_hash: string; _nonce: string }
         Returns: Json
       }
     }

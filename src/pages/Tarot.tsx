@@ -33,7 +33,7 @@ const SPREAD = [
 ];
 
 interface DrawnCard { name: string; reversed: boolean; position?: string; role?: string }
-interface Divination { nonce: string; hash: string; wallet: string | null; boundAt: string }
+interface Divination { nonce: string; hash: string; wallet: string | null; boundAt: string; verifyUrl?: string }
 interface Reading {
   cards: DrawnCard[];
   interpretation: string;
@@ -292,6 +292,11 @@ const Tarot = () => {
                         <Button asChild>
                           <Link to="/dreams">Bring a dream to Aetherion</Link>
                         </Button>
+                        {reading.divination?.verifyUrl && (
+                          <Button asChild variant="ghost" size="sm">
+                            <Link to={reading.divination.verifyUrl}>Seal &amp; verify receipt</Link>
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
