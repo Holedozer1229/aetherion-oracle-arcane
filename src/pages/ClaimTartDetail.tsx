@@ -34,7 +34,7 @@ type Claim = {
   updated_at: string;
 };
 
-const TICK = "TART";
+const TICK = "ATART";
 
 const statusTone: Record<Claim["status"], string> = {
   pending: "border-amber-500/50 text-amber-300",
@@ -143,7 +143,7 @@ const ClaimTartDetail = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>TART claim {id?.slice(0, 8)} | Aetherion</title>
+        <title>ATART claim {id?.slice(0, 8)} | Aetherion</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
@@ -179,7 +179,7 @@ const ClaimTartDetail = () => {
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
               <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
                 <Bitcoin className="h-6 w-6 text-amber-400" />
-                {claim.amount} TART → Bitcoin
+                {claim.amount} ATART → Bitcoin
               </h1>
               <p className="text-xs text-muted-foreground mt-1 font-mono">{claim.id}</p>
             </motion.div>
@@ -191,7 +191,7 @@ const ClaimTartDetail = () => {
               <CardContent className="grid grid-cols-2 gap-3 text-xs">
                 <div>
                   <div className="text-muted-foreground">Amount reserved</div>
-                  <div className="font-semibold text-base">{claim.amount} TART</div>
+                  <div className="font-semibold text-base">{claim.amount} ATART</div>
                 </div>
                 <div>
                   <div className="text-muted-foreground">Requested</div>
@@ -220,7 +220,7 @@ const ClaimTartDetail = () => {
                     title="1. Mint inscription"
                     icon={<Hammer className="h-3 w-3" />}
                     json={payloads.mint}
-                    hint="Inscribe this JSON first to claim the TART supply for this batch."
+                    hint="Inscribe this JSON first to claim the ATART supply for this batch."
                   />
                   <PayloadBlock
                     title="2. Transfer inscription"
@@ -282,7 +282,7 @@ const ClaimTartDetail = () => {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-primary underline text-[11px]"
                   >
-                    View TART on UniSat <ExternalLink className="h-3 w-3" />
+                    View ATART on UniSat <ExternalLink className="h-3 w-3" />
                   </a>
                 </CardContent>
               </Card>
@@ -291,7 +291,7 @@ const ClaimTartDetail = () => {
             {claim.status === "failed" || claim.status === "canceled" ? (
               <Card className="border-destructive/40 bg-destructive/5">
                 <CardContent className="p-4 text-xs">
-                  This claim was {claim.status}. The {claim.amount} TART has been refunded to your balance.
+                  This claim was {claim.status}. The {claim.amount} ATART has been refunded to your balance.
                 </CardContent>
               </Card>
             ) : null}

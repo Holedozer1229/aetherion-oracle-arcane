@@ -1,4 +1,4 @@
-// Admin worker: processes pending TART claims by generating BRC-20 mint+transfer
+// Admin worker: processes pending ATART claims by generating BRC-20 mint+transfer
 // inscription payloads. Marks claims as `inscribing` and records pending
 // `brc20_operations` rows so an admin can broadcast via UniSat/Xverse.
 //
@@ -13,7 +13,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 
-const TICK = "TART";
+const TICK = "ATART";
 const MAX_SUPPLY = "21000000";
 const PER_MINT = "1";
 
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, claim: updated });
     }
 
-    // ----- fail / cancel: refund TART back to the user's ledger
+    // ----- fail / cancel: refund ATART back to the user's ledger
     if (args.action === "fail" || args.action === "cancel") {
       if (!args.claim_id) return json({ error: "claim_id required" }, 400);
       const { data: claim, error: cErr } = await admin
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
         mint_json: JSON.stringify(mint),
         transfer_json: JSON.stringify(transfer),
         instructions:
-          `1) Inscribe ${JSON.stringify(mint)} to claim ${c.amount} TART, ` +
+          `1) Inscribe ${JSON.stringify(mint)} to claim ${c.amount} ATART, ` +
           `2) Inscribe ${JSON.stringify(transfer)} and send it to ${c.btc_address}, ` +
           `3) Call this function again with action="mark_inscribed", claim_id="${c.id}", inscription_id="…".`,
       };
