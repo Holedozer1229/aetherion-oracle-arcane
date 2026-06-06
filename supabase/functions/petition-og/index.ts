@@ -306,6 +306,7 @@ Deno.serve(async (req) => {
       });
     }
   } catch (err) {
-    return new Response(`error: ${err}`, { status: 500 });
+    console.error("petition-og error:", err);
+    return new Response("error: An internal error occurred.", { status: 500 });
   }
 });
