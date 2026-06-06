@@ -805,6 +805,14 @@ const Index = () => {
             >
               <Moon className="w-4 h-4" />
             </button>
+            <button
+              onClick={() => navigate(word ? `/tarot?symbol=${encodeURIComponent(word)}` : "/tarot")}
+              className="p-1.5 sm:p-2 rounded-sm border border-violet/40 bg-violet/10 text-violet hover:bg-violet/20 hover:text-foreground transition-colors"
+              aria-label="Cinematic Tarot Reading"
+              title={word ? `Cast a cinematic Tarot reading on "${word}"` : "Cinematic Tarot — wallet-bound divination"}
+            >
+              <Sparkles className="w-4 h-4" />
+            </button>
             {isSpeechSupported() && (
               <button
                 onClick={() => setVoiceEnabled((v) => !v)}
