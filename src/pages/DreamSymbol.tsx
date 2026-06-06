@@ -100,11 +100,18 @@ const DreamSymbol = () => {
                 </p>
               </div>
             </div>
-            <Button asChild className="shrink-0">
-              <Link to="/dreams">
-                Ask Aetherion <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+              <Button asChild>
+                <Link to="/dreams">
+                  Ask Aetherion <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to={`/tarot?symbol=${symbol.slug}`}>
+                  <Sparkles className="mr-2 h-4 w-4" /> Cast tarot
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
@@ -154,9 +161,16 @@ const DreamSymbol = () => {
             <p className="text-muted-foreground">
               Symbol dictionaries give the archetype. Aetherion gives the reading — for your dream, your life, this moment.
             </p>
-            <Button asChild size="lg">
-              <Link to="/dreams">Open the Dream Oracle</Link>
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2 justify-center pt-1">
+              <Button asChild size="lg">
+                <Link to="/dreams">Open the Dream Oracle</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link to={`/tarot?symbol=${symbol.slug}`}>
+                  <Sparkles className="mr-2 h-4 w-4" /> Cast a {symbol.symbol} spread
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
