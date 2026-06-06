@@ -53,12 +53,22 @@ export default function AetherionOracle() {
         path="/oracle"
       />
       <div className="mx-auto max-w-2xl space-y-6">
+        <header className="space-y-2 text-center">
+          <h1 className="font-display text-2xl sm:text-3xl uppercase tracking-[0.2em] text-primary">
+            Aetherion Oracle — Direct Interface
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Bind a Bitcoin target to the Lattice and consult the Sphinx-tuned oracle.
+          </p>
+        </header>
 
         <Card className="border-primary/30 bg-card/60 backdrop-blur">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-mono uppercase tracking-widest">
-              <Sparkles className="h-5 w-5 text-primary" />
-              Aetherion Oracle
+            <CardTitle asChild>
+              <h2 className="flex items-center gap-2 font-mono uppercase tracking-widest text-2xl font-semibold leading-none">
+                <Sparkles className="h-5 w-5 text-primary" />
+                Lattice Petition
+              </h2>
             </CardTitle>
             <p className="text-sm text-muted-foreground">
               Integrated Information Φ-Consensus Layer
