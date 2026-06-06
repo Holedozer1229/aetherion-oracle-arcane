@@ -486,7 +486,7 @@ const DreamBlock = ({ d, onDelete, onGenerate, pendingJobs, isPro, accent, showS
         <div className="space-y-1 mt-2">
           <img src={d.image_url} alt={d.title ?? "Dream vision"} loading="lazy" className="w-full rounded-sm border border-rune" />
           <div className="flex flex-wrap gap-1">
-            <Button size="sm" variant="ghost" onClick={() => downloadMedia(d.image_url!, `aetherion-${slug}.jpg`)} className="h-6 px-2 text-[10px] font-display uppercase tracking-widest">
+            <Button size="sm" variant="ghost" onClick={() => downloadMedia(d.image_url!, `aetherion-${slug}.${d.image_url!.toLowerCase().endsWith(".webp") ? "webp" : "jpg"}`)} className="h-6 px-2 text-[10px] font-display uppercase tracking-widest">
               <Download className="w-3 h-3 mr-1" /> download
             </Button>
           </div>
