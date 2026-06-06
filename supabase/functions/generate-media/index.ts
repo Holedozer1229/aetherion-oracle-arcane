@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
 
     const body: Body = await req.json().catch(() => ({}));
     const kind = body.kind === "video" ? "video" : "image";
+    const proVision = body.pro_vision === true;
     const dreamId = String(body.dream_id ?? "").trim();
     if (!dreamId) {
       return new Response(JSON.stringify({ error: "dream_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
