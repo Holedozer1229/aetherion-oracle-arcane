@@ -194,7 +194,24 @@ Deno.serve(async (req) => {
     switch (event.type) {
       case "checkout.session.completed": {
         const s = event.data.object as Stripe.Checkout.Session;
+
+        // === One-time tarot pack purchase ===
+        if (s.mode === "payment") {
+          const meta = (s.metadata ?? {}) as Record<string, string>;
+          const userId = meta.supabase_user_id;
+          const qty = parseInt(meta.tarot_pack_quantity ?? "0", 10);
+          if (userId && qty > 0 && s.payment_status === "paid") {
+            const { error: gErr } = await admin.rpc("grant_tarot_credits", {
+              _user_id: userId, _amount: qty,
+            });
+            if (gErr) console.error("grant_tarot_credits failed:", gErr);
+            else console.log("granted tarot credits:", userId, qty);
+          }
+          break;
+        }
+
         if (s.mode !== "subscription" || !s.subscription) break;
+
         const subscription = await stripe.subscriptions.retrieve(s.subscription as string);
         const meta = { ...(s.metadata ?? {}), ...(subscription.metadata ?? {}) } as Record<string, string>;
         const item = subscription.items.data[0];

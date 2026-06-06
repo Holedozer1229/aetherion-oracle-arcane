@@ -123,6 +123,71 @@ Deno.serve(async (req) => {
       });
     }
 
+    // === Daily-quota gate ===
+    // Signed-in: admins + Acolyte/Oracle Pro cast freely; everyone else gets
+    // 1 free cast/day, then must have tarot_credits.
+    // Anonymous: 1 free cast/day per IP, then must sign in.
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    let quotaUserId: string | null = null;
+    try {
+      const authHeader = req.headers.get("Authorization") ?? "";
+      const jwt = authHeader.replace(/^Bearer\s+/i, "");
+      if (jwt) {
+        const userClient = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_ANON_KEY")!,
+          { global: { headers: { Authorization: `Bearer ${jwt}` } } },
+        );
+        const { data: u } = await userClient.auth.getUser();
+        quotaUserId = u.user?.id ?? null;
+      }
+    } catch { /* treat as anonymous */ }
+
+    if (quotaUserId) {
+      const { data: q, error: qErr } = await supabaseAdmin.rpc("consume_tarot_quota", {
+        _user_id: quotaUserId,
+      });
+      if (qErr) {
+        console.error("consume_tarot_quota failed:", qErr);
+        return new Response(JSON.stringify({ error: "Quota check failed." }), {
+          status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const res = q as { allowed?: boolean; reason?: string; credits_remaining?: number };
+      if (!res?.allowed) {
+        return new Response(JSON.stringify({
+          error: "Your free reading for today is spent. Unlock another for $1.99, or get 10 for $14.99.",
+          requires_purchase: true,
+          credits_remaining: res?.credits_remaining ?? 0,
+        }), {
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } else {
+      const { data: q, error: qErr } = await supabaseAdmin.rpc("consume_tarot_quota_anonymous", {
+        _ip: ip,
+      });
+      if (qErr) {
+        console.error("consume_tarot_quota_anonymous failed:", qErr);
+        return new Response(JSON.stringify({ error: "Quota check failed." }), {
+          status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const res = q as { allowed?: boolean; reason?: string; requires_signin?: boolean };
+      if (!res?.allowed) {
+        return new Response(JSON.stringify({
+          error: "You've used today's free reading. Sign in to unlock another for $1.99, or 10 for $14.99.",
+          requires_signin: true,
+        }), {
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
+
     // === Fresh entropy — this is what makes every cast mysterious ===
     const nonceBytes = new Uint8Array(16);
     crypto.getRandomValues(nonceBytes);

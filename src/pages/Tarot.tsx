@@ -70,24 +70,53 @@ const Tarot = () => {
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
   const [wallet, setWallet] = useState<string>("");
+  const [paywall, setPaywall] = useState<null | { reason: "purchase" | "signin"; message: string }>(null);
+  const [purchasing, setPurchasing] = useState<null | "single" | "pack10">(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [credits, setCredits] = useState<number>(0);
 
   // Capture UTM context for any /tarot landing, especially deep links from /lp.
   useUtm();
 
-
-
-  // Fetch the seeker's wallet so the divination is bound to it.
+  // Fetch the seeker's wallet + tarot credit balance.
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+      setUserId(user.id);
       const { data } = await supabase
         .from("profiles")
-        .select("wallet_address")
+        .select("wallet_address, tarot_credits")
         .eq("user_id", user.id)
         .maybeSingle();
       if (data?.wallet_address) setWallet(data.wallet_address);
+      if (typeof (data as { tarot_credits?: number } | null)?.tarot_credits === "number") {
+        setCredits((data as { tarot_credits: number }).tarot_credits);
+      }
     })();
+  }, []);
+
+  // After returning from Stripe success, refresh balance.
+  useEffect(() => {
+    if (searchParams.get("purchase") === "success") {
+      toast.success("Tarot pack unlocked — cast away.");
+      (async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        // Webhook is async — poll briefly for updated balance.
+        for (let i = 0; i < 6; i++) {
+          const { data } = await supabase.from("profiles")
+            .select("tarot_credits").eq("user_id", user.id).maybeSingle();
+          const c = (data as { tarot_credits?: number } | null)?.tarot_credits ?? 0;
+          if (c > credits) { setCredits(c); break; }
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      })();
+      const next = new URLSearchParams(searchParams);
+      next.delete("purchase"); next.delete("pack");
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-cast the spread once when arrived via /tarot?symbol=<slug>
@@ -101,10 +130,12 @@ const Tarot = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presetSymbol]);
 
+
   async function performReading() {
     const q = question.trim();
     if (!q) { toast.error("Whisper a question to the deck first."); return; }
 
+    setPaywall(null);
     setPhase("shuffling");
     setCards([]);
 
@@ -117,9 +148,31 @@ const Tarot = () => {
     await new Promise((r) => setTimeout(r, 1400));
 
     const { data, error } = await requestPromise;
-    if (error || !data || (data as { error?: string }).error) {
-      const msg = (error?.message) || (data as { error?: string })?.error || "The cards fell silent.";
-      toast.error(msg);
+
+    // Handle 402 paywall — supabase-js wraps non-2xx in `error`, body is on
+    // error.context (a Response).
+    if (error) {
+      let body: { error?: string; requires_purchase?: boolean; requires_signin?: boolean } = {};
+      try {
+        const ctx = (error as unknown as { context?: Response }).context;
+        if (ctx && typeof ctx.json === "function") body = await ctx.json();
+      } catch { /* ignore */ }
+      if (body.requires_signin) {
+        setPaywall({ reason: "signin", message: body.error ?? "Sign in to keep casting." });
+        setPhase("ask");
+        return;
+      }
+      if (body.requires_purchase) {
+        setPaywall({ reason: "purchase", message: body.error ?? "Unlock another reading." });
+        setPhase("ask");
+        return;
+      }
+      toast.error(body.error || error.message || "The cards fell silent.");
+      setPhase("ask");
+      return;
+    }
+    if (!data || (data as { error?: string }).error) {
+      toast.error((data as { error?: string })?.error || "The cards fell silent.");
       setPhase("ask");
       return;
     }
@@ -134,6 +187,27 @@ const Tarot = () => {
       void trackEvent("lp_cast_completed", { nonce: payload.divination?.nonce ?? null });
     }
   }
+
+  async function buyPack(pack: "single" | "pack10") {
+    if (!userId) {
+      window.location.href = `/auth?redirect=${encodeURIComponent("/tarot")}`;
+      return;
+    }
+    setPurchasing(pack);
+    try {
+      const { data, error } = await supabase.functions.invoke("tarot-pack-checkout", {
+        body: { pack },
+      });
+      if (error || !data?.url) {
+        toast.error(error?.message || "Could not start checkout.");
+        return;
+      }
+      window.location.href = data.url as string;
+    } finally {
+      setPurchasing(null);
+    }
+  }
+
 
   function resetReading() {
     setReading(null);
@@ -253,8 +327,64 @@ const Tarot = () => {
                 <Sparkles className="mr-2 h-5 w-5" /> Cast the spread
               </Button>
               <p className="text-[11px] text-center text-muted-foreground/70 italic">
-                Drawn server-side · wallet-bound · verifiable forever
+                1 free reading per day · {credits > 0 ? `${credits} paid reading${credits === 1 ? "" : "s"} in your pocket` : "$1.99 each or 10 for $14.99"}
               </p>
+
+              {paywall && (
+                <Card className="border-primary/50 bg-gradient-to-br from-primary/10 via-card/80 to-card/80 backdrop-blur">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="text-center space-y-1">
+                      <h3 className="text-base font-semibold">
+                        {paywall.reason === "signin" ? "Sign in to keep casting" : "Today's free reading is spent"}
+                      </h3>
+                      <p className="text-xs text-muted-foreground">{paywall.message}</p>
+                    </div>
+                    {paywall.reason === "signin" ? (
+                      <Button asChild className="w-full">
+                        <Link to={`/auth?redirect=${encodeURIComponent("/tarot")}`}>Sign in to continue</Link>
+                      </Button>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          disabled={purchasing !== null}
+                          onClick={() => buyPack("single")}
+                          className="group text-left rounded-lg border border-primary/30 bg-card/60 hover:bg-primary/10 hover:border-primary/60 transition-all p-4 disabled:opacity-50"
+                        >
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-sm font-semibold">1 Reading</span>
+                            <span className="text-lg font-bold">$1.99</span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1">Unlock one more cast today.</p>
+                          {purchasing === "single" && (
+                            <Loader2 className="mt-2 h-4 w-4 animate-spin text-primary" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={purchasing !== null}
+                          onClick={() => buyPack("pack10")}
+                          className="group text-left rounded-lg border border-primary/60 bg-primary/10 hover:bg-primary/20 transition-all p-4 disabled:opacity-50 relative"
+                        >
+                          <Badge className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[9px] uppercase tracking-widest">Best value</Badge>
+                          <div className="flex items-baseline justify-between">
+                            <span className="text-sm font-semibold">Pack of 10</span>
+                            <span className="text-lg font-bold">$14.99</span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1">Save 25% · ~$1.50 per cast.</p>
+                          {purchasing === "pack10" && (
+                            <Loader2 className="mt-2 h-4 w-4 animate-spin text-primary" />
+                          )}
+                        </button>
+                      </div>
+                    )}
+                    <p className="text-[10px] text-center text-muted-foreground/70">
+                      Or go Oracle Pro for unlimited casts + sealed BRC-20 receipts.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
             </motion.section>
           )}
 
