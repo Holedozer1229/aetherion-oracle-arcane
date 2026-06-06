@@ -200,6 +200,45 @@ Deno.serve(async (req) => {
       }
     } catch { /* anonymous seeker */ }
 
+    // === Echo from another seeker ===
+    // Find one anonymized prior reading that shares a card with this cast,
+    // under the same Aetherion phase. Makes the oracle feel populated and alive.
+    let echo: {
+      cards: Array<{ name: string; reversed: boolean; position?: string }>;
+      phase: string;
+      issued_at: string;
+      shared: string[];
+    } | null = null;
+    if (quantum) {
+      try {
+        const admin = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        const cardNames = cards.map((c) => c.name);
+        const { data: echoRows } = await admin.rpc("find_echo_reading", {
+          _card_names: cardNames,
+          _phase: quantum.aetherion,
+          _exclude_nonce: nonce,
+        });
+        const row = Array.isArray(echoRows) ? echoRows[0] : null;
+        if (row && Array.isArray(row.cards)) {
+          const echoCards = row.cards as Array<{ name: string; reversed: boolean; position?: string }>;
+          const shared = echoCards
+            .map((c) => c.name)
+            .filter((n) => cardNames.includes(n));
+          echo = {
+            cards: echoCards,
+            phase: row.phase,
+            issued_at: row.issued_at,
+            shared,
+          };
+        }
+      } catch (e) {
+        console.warn("echo lookup failed:", (e as Error).message);
+      }
+    }
+
     try {
       const admin = createClient(
         Deno.env.get("SUPABASE_URL")!,
@@ -243,6 +282,7 @@ Deno.serve(async (req) => {
         topologicalTension: quantum.topologicalTension,
         commitment: quantum.commitment,
       } : null,
+      echo,
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

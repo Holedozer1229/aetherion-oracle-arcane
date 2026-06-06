@@ -1411,6 +1411,15 @@ export type Database = {
         }[]
       }
       ensure_referral_code: { Args: { _user_id: string }; Returns: string }
+      find_echo_reading: {
+        Args: { _card_names: string[]; _exclude_nonce: string; _phase: string }
+        Returns: {
+          cards: Json
+          issued_at: string
+          phase: string
+          tension: number
+        }[]
+      }
       funnel_summary: { Args: { _window_days?: number }; Returns: Json }
       get_public_ledger: {
         Args: { _limit?: number }
@@ -1462,6 +1471,14 @@ export type Database = {
       media_quota_used_this_month: {
         Args: { _user_id: string }
         Returns: number
+      }
+      phase_of_the_hour: {
+        Args: never
+        Returns: {
+          cnt: number
+          phase: string
+          total: number
+        }[]
       }
       record_mining_attestation: {
         Args: {

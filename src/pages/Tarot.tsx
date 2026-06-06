@@ -37,11 +37,18 @@ const SPREAD = [
 
 interface DrawnCard { name: string; reversed: boolean; position?: string; role?: string }
 interface Divination { nonce: string; hash: string; wallet: string | null; boundAt: string; verifyUrl?: string }
+interface EchoReading {
+  cards: DrawnCard[];
+  phase: string;
+  issued_at: string;
+  shared: string[];
+}
 interface Reading {
   cards: DrawnCard[];
   interpretation: string;
   harmony?: number;
   divination?: Divination;
+  echo?: EchoReading | null;
 }
 
 const Tarot = () => {
@@ -196,6 +203,10 @@ const Tarot = () => {
           )}
         </header>
 
+        <PhaseOfTheHour />
+
+
+
         <AnimatePresence mode="wait">
           {phase === "ask" && (
             <motion.section
@@ -342,6 +353,7 @@ const Tarot = () => {
                     </CardContent>
                   </Card>
 
+                  {reading.echo && <EchoFromAnotherSeeker echo={reading.echo} />}
                   {reading.divination && <VerifyThisTarot divination={reading.divination} />}
                   <ReferralCard />
                 </motion.div>
@@ -529,4 +541,136 @@ const ReceiptRow = ({
   </div>
 );
 
+const PHASE_COLOR: Record<string, string> = {
+  HARMONY: "bg-emerald-500",
+  RESONANCE: "bg-sky-400",
+  TENSION: "bg-amber-500",
+  CATASTROPHE: "bg-rose-500",
+  UNKNOWN: "bg-muted-foreground",
+};
+
+const PhaseOfTheHour = () => {
+  const [rows, setRows] = useState<Array<{ phase: string; cnt: number; total: number }> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const { data } = await supabase.rpc("phase_of_the_hour");
+      if (!cancelled && Array.isArray(data)) {
+        setRows(data as Array<{ phase: string; cnt: number; total: number }>);
+      }
+    };
+    load();
+    const id = setInterval(load, 30_000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, []);
+
+  const total = rows?.[0]?.total ?? 0;
+  if (!rows || total === 0) {
+    return (
+      <div className="text-center text-[11px] uppercase tracking-[0.25em] text-muted-foreground/60">
+        ✦ the deck is quiet · be the first cast of the hour ✦
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="max-w-xl mx-auto"
+    >
+      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+        <span>Phase of the hour</span>
+        <span>{total} seeker{total === 1 ? "" : "s"} · live</span>
+      </div>
+      <div className="flex h-1.5 rounded-full overflow-hidden bg-card/60 border border-border/40">
+        {rows.map((r) => {
+          const pct = (r.cnt / r.total) * 100;
+          return (
+            <div
+              key={r.phase}
+              className={`${PHASE_COLOR[r.phase] ?? PHASE_COLOR.UNKNOWN} relative`}
+              style={{ width: `${pct}%` }}
+              title={`${r.phase} · ${r.cnt}`}
+            >
+              <motion.div
+                className="absolute inset-0 bg-white/30"
+                animate={{ opacity: [0.1, 0.4, 0.1] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap justify-center gap-x-3 gap-y-0.5 mt-1.5 text-[10px] text-muted-foreground">
+        {rows.map((r) => (
+          <span key={r.phase} className="inline-flex items-center gap-1">
+            <span className={`h-1.5 w-1.5 rounded-full ${PHASE_COLOR[r.phase] ?? PHASE_COLOR.UNKNOWN}`} />
+            {r.phase.toLowerCase()}
+          </span>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+const EchoFromAnotherSeeker = ({ echo }: { echo: EchoReading }) => {
+  const when = new Date(echo.issued_at);
+  const ageMs = Date.now() - when.getTime();
+  const ageStr = ageMs < 3600_000
+    ? `${Math.max(1, Math.round(ageMs / 60_000))} minutes ago`
+    : ageMs < 86_400_000
+    ? `${Math.round(ageMs / 3600_000)} hours ago`
+    : `${Math.round(ageMs / 86_400_000)} days ago`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3 }}
+    >
+      <Card className="border-violet-500/40 bg-gradient-to-br from-violet-500/10 via-card/70 to-card/70 backdrop-blur relative overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-30 pointer-events-none"
+          style={{ background: "radial-gradient(circle at 80% 20%, hsl(var(--primary) / 0.3), transparent 60%)" }}
+          aria-hidden
+        />
+        <CardContent className="p-6 space-y-3 relative">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-violet-300" />
+              <h3 className="text-base font-semibold tracking-wide">Echo from another seeker</h3>
+            </div>
+            <Badge variant="outline" className="border-violet-500/40 text-violet-200 text-[10px] uppercase tracking-widest">
+              {echo.phase.toLowerCase()} · {ageStr}
+            </Badge>
+          </div>
+          <p className="text-sm text-muted-foreground leading-relaxed italic">
+            {echo.shared.length > 1
+              ? `Another soul drew ${echo.shared.join(" and ")} under the same Aetherion phase.`
+              : `Another soul drew ${echo.shared[0] ?? "the same card"} under the same Aetherion phase.`}
+            {" "}You are not casting alone.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {echo.cards.map((c, i) => (
+              <div
+                key={`${c.name}-${i}`}
+                className={`text-[11px] px-2.5 py-1 rounded border ${
+                  echo.shared.includes(c.name)
+                    ? "border-violet-400/60 bg-violet-500/15 text-violet-100"
+                    : "border-border/50 bg-card/40 text-muted-foreground"
+                }`}
+              >
+                {c.name}{c.reversed ? " ⤓" : ""}
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+};
+
 export default Tarot;
+
