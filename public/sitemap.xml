@@ -60,4 +60,7 @@
   <url><loc>https://aetherion-oracle.com/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://aetherion-oracle.com/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://aetherion-oracle.com/refund</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://aetherion-oracle.com/oracle-card</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/verify</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://aetherion-oracle.com/claim/tart</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>
