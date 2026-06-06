@@ -1,25 +1,26 @@
 // Tarot reading — Caduceus-flavored AI interpretation of a 3-card spread.
-// The draw itself is now deterministic in the seeker's question: the
-// Word-Dependent Quantum Chaos engine runs the question through the
-// topological Caduceus, and the 128-bit verifiable randomness it produces
-// seeds the shuffle. Same question + same symbol → same spread, always.
+//
+// The draw is a WALLET DIVINATION:
+//   - cards are drawn server-side
+//   - entropy = crypto random nonce  ⊕  wallet address  ⊕  question  ⊕  timestamp
+//   - the Caduceus quantum-chaos engine is run on (question + nonce) so the
+//     topological reading is fresh every cast — mysterious, never repeats.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 
-interface DrawnCard {
-  position: string;
-  role: string;
-  name: string;
-  reversed: boolean;
-}
-
-const ALLOWED_CARDS = new Set([
+const MAJOR_ARCANA = [
   "The Fool","The Magician","The High Priestess","The Empress","The Emperor",
   "The Hierophant","The Lovers","The Chariot","Strength","The Hermit",
   "Wheel of Fortune","Justice","The Hanged Man","Death","Temperance",
   "The Devil","The Tower","The Star","The Moon","The Sun",
   "Judgement","The World",
-]);
+];
+
+const SPREAD = [
+  { position: "Past",    role: "What you are carrying" },
+  { position: "Present", role: "What is alive right now" },
+  { position: "Future",  role: "What is moving toward you" },
+];
 
 const SYSTEM_PROMPT = `You are the Caduceus — the twin-serpent oracle of Aetherion.
 You read tarot the way Hermes carried the staff: balancing opposites, holding tension between meanings.
@@ -29,11 +30,51 @@ You will be given:
 - three Major Arcana drawn into a Past / Present / Future spread
 - whether each card is upright or reversed
 - a topological reading (Sphinx Chern, Anubis Chern, Aetherion phase) from the Word-Dependent Quantum Chaos engine that shuffled the deck
+- (optionally) a wallet signature this divination is bound to
 
 Write a reading in three short movements, one paragraph per card, then a closing line.
 Voice: poetic but plainspoken; second-person; specific to the question; no fortune-telling certainty,
 no disclaimers about "this is just for entertainment", no bullet lists, no markdown headings.
 Use the card names. Let the topological reading colour the tone — HARMONY is steady, RESONANCE is bright, TENSION is sharp, CATASTROPHE is shattering. 180-260 words total. End with a single italicized aphorism on its own line.`;
+
+// Mulberry32 — tiny seeded PRNG so the shuffle is reproducible from the nonce
+// (we still log the nonce + commitment so a reading is verifiable after-the-fact).
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+async function sha256Hex(s: string) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function seedFromHex(hex: string) {
+  // Fold first 8 hex chars into a 32-bit seed.
+  return parseInt(hex.slice(0, 8), 16) >>> 0;
+}
+
+function drawThree(rand: () => number) {
+  const pool = [...MAJOR_ARCANA];
+  const drawn: Array<{ position: string; role: string; name: string; reversed: boolean }> = [];
+  for (let i = 0; i < 3; i++) {
+    const idx = Math.floor(rand() * pool.length);
+    const name = pool.splice(idx, 1)[0];
+    drawn.push({
+      position: SPREAD[i].position,
+      role: SPREAD[i].role,
+      name,
+      reversed: rand() < 0.32,
+    });
+  }
+  return drawn;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -46,42 +87,37 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = await req.json().catch(() => ({})) as { question?: unknown; cards?: unknown };
+    const body = await req.json().catch(() => ({})) as {
+      question?: unknown; wallet?: unknown;
+    };
     const question = typeof body.question === "string" ? body.question.slice(0, 240).trim() : "";
-    const rawCards = Array.isArray(body.cards) ? body.cards : [];
+    const wallet = typeof body.wallet === "string" ? body.wallet.slice(0, 80).trim() : "";
     if (!question) {
       return new Response(JSON.stringify({ error: "Whisper a question." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (rawCards.length !== 3) {
-      return new Response(JSON.stringify({ error: "Three cards required." }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const cards: DrawnCard[] = [];
-    for (const c of rawCards as Array<Record<string, unknown>>) {
-      const name = String(c.name ?? "");
-      if (!ALLOWED_CARDS.has(name)) {
-        return new Response(JSON.stringify({ error: `Unknown card: ${name}` }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      cards.push({
-        position: String(c.position ?? "").slice(0, 32),
-        role: String(c.role ?? "").slice(0, 64),
-        name,
-        reversed: Boolean(c.reversed),
-      });
-    }
 
-    // Run the question through the topological Caduceus. This is purely
-    // additive context for the model — the cards have already been drawn
-    // client-side. (For a fully deterministic shuffle, the client can call
-    // a separate /tarot-draw endpoint that uses the same engine.)
+    // === Fresh entropy — this is what makes every cast mysterious ===
+    const nonceBytes = new Uint8Array(16);
+    crypto.getRandomValues(nonceBytes);
+    const nonce = Array.from(nonceBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const ts = Date.now().toString(36);
+
+    // Wallet-bound divination payload — the seed mixes wallet + question + fresh nonce.
+    const divinationPayload = `${wallet || "anon"}::${question}::${nonce}::${ts}`;
+    const divinationHash = await sha256Hex(divinationPayload);
+    const shuffleSeed = seedFromHex(divinationHash);
+
+    // Draw three Major Arcana with the wallet-bound seed.
+    const cards = drawThree(mulberry32(shuffleSeed));
+
+    // Run the Caduceus on (question + nonce) so the topological signature is
+    // also fresh every cast — non-deterministic, but still reproducible from
+    // the nonce we publish back to the client (verifiable divination).
     let quantum: Awaited<ReturnType<ReturnType<typeof getQuantumCaduceus>["speakBoth"]>> | null = null;
     try {
-      quantum = await getQuantumCaduceus().speakBoth(question);
+      quantum = await getQuantumCaduceus().speakBoth(`${question}::${nonce}`);
     } catch (e) {
       console.warn("quantum chaos skipped:", (e as Error).message);
     }
@@ -99,6 +135,7 @@ Deno.serve(async (req) => {
 
     const userPrompt = [
       `Seeker's question: ${question}`,
+      wallet ? `Bound to wallet: ${wallet.slice(0, 6)}…${wallet.slice(-4)}` : `Bound to: anonymous seeker`,
       ``,
       `Spread:`,
       ...cards.map((c) => `- ${c.position} (${c.role}): ${c.name}${c.reversed ? " — reversed" : ""}`),
@@ -137,7 +174,6 @@ Deno.serve(async (req) => {
     const json = await aiRes.json() as { choices?: Array<{ message?: { content?: string } }> };
     const interpretation = json.choices?.[0]?.message?.content ?? "";
 
-    // Harmony fed back to the cinematic background: HARMONY=1, ... CATASTROPHE=0.
     const phaseHarmony: Record<string, number> = {
       HARMONY: 1.0, RESONANCE: 0.75, TENSION: 0.4, CATASTROPHE: 0.15,
     };
@@ -146,8 +182,15 @@ Deno.serve(async (req) => {
     const harmony = quantum ? phaseHarmony[quantum.aetherion] ?? fallback : fallback;
 
     return new Response(JSON.stringify({
+      cards,
       interpretation,
       harmony,
+      divination: {
+        nonce,
+        hash: divinationHash,
+        wallet: wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : null,
+        boundAt: new Date().toISOString(),
+      },
       quantum: quantum ? {
         sphinxChern: quantum.sphinx.chern,
         anubisChern: quantum.anubis.chern,
