@@ -233,8 +233,8 @@ function Sigil({ seed, sigil, hues, reversed }: { seed: string; sigil: SigilId; 
   );
 }
 
-function CardArtwork({ card, palette, sigil, dedication }: {
-  card: OracleCard; palette: PaletteId; sigil: SigilId; dedication: string;
+function CardArtwork({ card, palette, sigil, dedication, hash }: {
+  card: OracleCard; palette: PaletteId; sigil: SigilId; dedication: string; hash: string;
 }) {
   const { arcanum, whisper, reversed, number, seed } = card;
   const pal = PALETTES[palette];
@@ -294,9 +294,14 @@ function CardArtwork({ card, palette, sigil, dedication }: {
         </div>
       )}
 
-      <div className="absolute bottom-6 left-0 right-0 flex items-center justify-between px-10 text-white/55 text-[10px] tracking-[0.25em] uppercase">
-        <span>aetherion-oracle.com</span>
-        <span>seed · {seed}</span>
+      <div className="absolute bottom-6 left-0 right-0 px-10 space-y-1">
+        <div className="flex items-center justify-between text-white/55 text-[10px] tracking-[0.25em] uppercase">
+          <span>aetherion-oracle.com</span>
+          <span>seed · {seed}</span>
+        </div>
+        <div className="text-center text-white/40 text-[9px] tracking-[0.2em] font-mono uppercase">
+          verify · {hash}
+        </div>
       </div>
     </div>
   );
