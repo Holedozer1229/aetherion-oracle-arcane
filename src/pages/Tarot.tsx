@@ -44,9 +44,13 @@ interface Reading {
 const Tarot = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const symbolSlug = searchParams.get("symbol") ?? "";
+  const presetQuestion = searchParams.get("q") ?? "";
+  const fromLp = searchParams.get("from") === "lp";
   const presetSymbol = symbolSlug ? getDreamSymbol(symbolSlug) : undefined;
 
-  const defaultQuestion = presetSymbol
+  const defaultQuestion = presetQuestion
+    ? presetQuestion.slice(0, 240)
+    : presetSymbol
     ? `What does the ${presetSymbol.symbol.toLowerCase()} in my dream want me to know?`
     : "";
 
