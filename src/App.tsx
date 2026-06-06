@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { initPixels } from "@/lib/pixels";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -33,12 +35,24 @@ import FunnelDashboard from "./pages/admin/FunnelDashboard.tsx";
 
 const queryClient = new QueryClient();
 
+const PIXEL_ROUTES = ["/lp", "/tarot", "/auth"];
+function PixelGate() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (PIXEL_ROUTES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+      initPixels();
+    }
+  }, [pathname]);
+  return null;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <PixelGate />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
