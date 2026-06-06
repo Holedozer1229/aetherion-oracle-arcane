@@ -6,6 +6,7 @@
 //   - the Caduceus quantum-chaos engine is run on (question + nonce) so the
 //     topological reading is fresh every cast — mysterious, never repeats.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 
 const MAJOR_ARCANA = [
