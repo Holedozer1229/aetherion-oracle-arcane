@@ -7,7 +7,7 @@
     <!-- Security headers (meta fallback; canonical values served via public/_headers).
          Note: frame-ancestors is intentionally omitted here — browsers ignore it in
          <meta> CSP. It is enforced via the HTTP header in public/_headers. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://cdn.gpteng.co https://*.lovable.app https://*.lovable.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.gpteng.co; img-src 'self' data: blob: https:; connect-src 'self' https://zdnulzxymjdtidlqnjoe.supabase.co wss://zdnulzxymjdtidlqnjoe.supabase.co https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://*.alchemy.com https://*.g.alchemy.com https://cdn.gpteng.co https://*.lovable.app https://*.lovable.dev; frame-src 'self' https://js.stripe.com https://hooks.stripe.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://cdn.gpteng.co https://*.lovable.app https://*.lovable.dev https://connect.facebook.net https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.gpteng.co; img-src 'self' data: blob: https:; connect-src 'self' https://zdnulzxymjdtidlqnjoe.supabase.co wss://zdnulzxymjdtidlqnjoe.supabase.co https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://*.alchemy.com https://*.g.alchemy.com https://cdn.gpteng.co https://*.lovable.app https://*.lovable.dev https://www.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://stats.g.doubleclick.net https://*.facebook.com https://*.facebook.net; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://td.doubleclick.net https://*.facebook.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="color-scheme" content="dark light" />
@@ -72,6 +72,21 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Ad pixel IDs (publishable). Fill any/all to activate. No IDs => no pixels load.
+         Loaded only on /lp, /tarot, /auth via PixelLoader. -->
+    <script>
+      window.AETHERION_PIXELS = {
+        metaPixelId: "",          // e.g. "123456789012345"
+        ga4Id: "",                // e.g. "G-XXXXXXXXXX"
+        gadsConversionId: "",     // e.g. "AW-123456789"
+        gadsLabels: {
+          lp_cast_completed: "",     // Google Ads conversion label for free cast
+          waitlist_submitted: "",    // ...for waitlist email capture
+          auth_completed: "",        // ...for signup
+          first_paid_conversion: ""  // ...for first paid subscription
+        }
+      };
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

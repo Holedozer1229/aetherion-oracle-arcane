@@ -4,6 +4,7 @@
 // in the edge function; client cannot write to funnel_events directly.
 
 import { supabase } from "@/integrations/supabase/client";
+import { pixelTrack } from "./pixels";
 
 const SESSION_KEY = "ae_funnel_session";
 const UTM_KEY = "ae_funnel_utm";
@@ -96,6 +97,10 @@ export async function trackEvent(
   event: FunnelEvent,
   metadata: Record<string, unknown> = {},
 ): Promise<void> {
+  // Mirror to ad pixels first (synchronous, in-page) so conversions fire
+  // even if the network call below is slow or blocked.
+  try { pixelTrack(event, metadata); } catch { /* noop */ }
+
   try {
     const utm = getUtm();
     await supabase.functions.invoke("track-funnel-event", {
