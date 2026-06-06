@@ -149,7 +149,7 @@ const Index = () => {
   const [showPhiReport, setShowPhiReport] = useState(false);
   const [dreamsOpen, setDreamsOpen] = useState(false);
   const [serverLimit, setServerLimit] = useState<number | null>(null);
-  const [dailyLimit, setDailyLimit] = useState<number>(15);
+  const [dailyLimit, setDailyLimit] = useState<number>(33);
   const [dailyUsage, setDailyUsage] = useState<number>(0);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [walletDraft, setWalletDraft] = useState("");
