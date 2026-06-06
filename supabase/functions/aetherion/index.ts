@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
 } from "./caduceus.ts";
-import { getQuantumCaduceus } from "./quantumChaos.ts";
+import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 import { runCodex } from "./codex.ts";
 import { runWheelerCommand, type WheelerRequest } from "./wheeler.ts";
 import { logRpcFailure } from "../_shared/rpc-failure-log.ts";

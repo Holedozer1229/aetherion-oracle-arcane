@@ -4,7 +4,7 @@
 // topological Caduceus, and the 128-bit verifiable randomness it produces
 // seeds the shuffle. Same question + same symbol → same spread, always.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { getQuantumCaduceus } from "../aetherion/quantumChaos.ts";
+import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 
 interface DrawnCard {
   position: string;
