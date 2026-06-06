@@ -14,6 +14,9 @@ import { toast } from "sonner";
 import GalacticBackground from "@/components/GalacticBackground";
 import { supabase } from "@/integrations/supabase/client";
 import { getDreamSymbol } from "@/data/dreamSymbols";
+import { ReferralCard } from "@/components/funnel/ReferralCard";
+import { trackEvent } from "@/lib/funnel";
+import { useUtm } from "@/hooks/useUtm";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -44,9 +47,13 @@ interface Reading {
 const Tarot = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const symbolSlug = searchParams.get("symbol") ?? "";
+  const presetQuestion = searchParams.get("q") ?? "";
+  const fromLp = searchParams.get("from") === "lp";
   const presetSymbol = symbolSlug ? getDreamSymbol(symbolSlug) : undefined;
 
-  const defaultQuestion = presetSymbol
+  const defaultQuestion = presetQuestion
+    ? presetQuestion.slice(0, 240)
+    : presetSymbol
     ? `What does the ${presetSymbol.symbol.toLowerCase()} in my dream want me to know?`
     : "";
 
@@ -55,6 +62,11 @@ const Tarot = () => {
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
   const [wallet, setWallet] = useState<string>("");
+
+  // Capture UTM context for any /tarot landing, especially deep links from /lp.
+  useUtm();
+
+
 
   // Fetch the seeker's wallet so the divination is bound to it.
   useEffect(() => {
@@ -110,6 +122,9 @@ const Tarot = () => {
     await new Promise((r) => setTimeout(r, 1800));
     setPhase("reading");
     setReading(payload);
+    if (fromLp) {
+      void trackEvent("lp_cast_completed", { nonce: payload.divination?.nonce ?? null });
+    }
   }
 
   function resetReading() {
@@ -285,6 +300,7 @@ const Tarot = () => {
                   </Card>
 
                   {reading.divination && <VerifyThisTarot divination={reading.divination} />}
+                  <ReferralCard />
                 </motion.div>
               )}
             </motion.section>
