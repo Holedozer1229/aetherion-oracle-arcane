@@ -1,6 +1,8 @@
 // /tarot — cinematic tarot reading powered by the Caduceus engine.
-import { useState } from "react";
-import { Link } from "react-router-dom";
+// Supports ?symbol=<slug> deep-links from /dreams/symbols/* to preselect
+// a symbol-themed question and auto-cast the spread.
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Sparkles, Loader2, RotateCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import GalacticBackground from "@/components/GalacticBackground";
 import { supabase } from "@/integrations/supabase/client";
+import { getDreamSymbol } from "@/data/dreamSymbols";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -44,7 +47,15 @@ function drawThree(): DrawnCard[] {
 }
 
 const Tarot = () => {
-  const [question, setQuestion] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const symbolSlug = searchParams.get("symbol") ?? "";
+  const presetSymbol = symbolSlug ? getDreamSymbol(symbolSlug) : undefined;
+
+  const defaultQuestion = presetSymbol
+    ? `What does the ${presetSymbol.symbol.toLowerCase()} in my dream want me to know?`
+    : "";
+
+  const [question, setQuestion] = useState(defaultQuestion);
   const [phase, setPhase] = useState<"ask" | "shuffling" | "revealing" | "reading">("ask");
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
