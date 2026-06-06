@@ -37,11 +37,18 @@ const SPREAD = [
 
 interface DrawnCard { name: string; reversed: boolean; position?: string; role?: string }
 interface Divination { nonce: string; hash: string; wallet: string | null; boundAt: string; verifyUrl?: string }
+interface EchoReading {
+  cards: DrawnCard[];
+  phase: string;
+  issued_at: string;
+  shared: string[];
+}
 interface Reading {
   cards: DrawnCard[];
   interpretation: string;
   harmony?: number;
   divination?: Divination;
+  echo?: EchoReading | null;
 }
 
 const Tarot = () => {
