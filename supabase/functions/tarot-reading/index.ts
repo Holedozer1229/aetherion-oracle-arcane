@@ -282,6 +282,7 @@ Deno.serve(async (req) => {
         topologicalTension: quantum.topologicalTension,
         commitment: quantum.commitment,
       } : null,
+      echo,
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
