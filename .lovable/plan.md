@@ -1,95 +1,86 @@
-# Aetherion sovereignty plan: own ord node + BYO-LLM
+# Traffic + Ad Funnel — All Three, Sequenced
 
-Two independent tracks. Either can ship first.
+A single sequenced funnel optimized for **Google Search** ads and **crypto/BTC community** drops, tracked entirely in Lovable Cloud (no GA4, no Meta Pixel, no cookie banner required).
 
----
-
-## Track A — Drop Hiro / mempool.space, run our own indexer
-
-### What currently depends on outside APIs
-- `supabase/functions/brc20-build/index.ts` → `api.hiro.so/ordinals/v1/brc-20/tokens?ticker=...` (tick-taken check)
-- `src/pages/TokenAetx.tsx` + `AdminBrc20` → `mempool.space/tx/...` and `ordinals.com/inscription/...` (display links only, not data calls)
-- Implicit: any future "is this inscription confirmed" / "supply minted so far" lookups
-
-### Target architecture
-```text
-bitcoind (pruned=0, txindex=1)  ── 600 GB
-   └── ord server (mainnet)     ── ~100 GB extra, exposes :80/api/v1/...
-         └── electrs (optional, for address/utxo queries)
-              └── Cloudflare Tunnel → ord.aetherion-oracle.com
-                    └── edge functions + frontend call this host
+```
+Google Search ad   ─┐
+                    │
+Reddit/HN/Nostr/X ──┼──►  /lp  ──►  Try free tarot  ──►  /tarot
+                    │      │              │                 │
+                    │      └─ exit-intent │                 │
+                    │         email modal │                 │
+                    │              │      │                 │
+                    │              ▼      ▼                 ▼
+                    │       waitlist   convert         post-reading
+                    │           │      to seeker       referral card
+                    │           ▼          │            "share & both
+                    │      drip later      │             earn +3"
+                    └────────── attribution stitched via session_id + utm
 ```
 
-### Migration steps
-1. **New shared module** `supabase/functions/_shared/ord-client.ts`
-   - `ORD_BASE_URL` from secret (default falls back to `https://api.hiro.so` so nothing breaks before the node is live)
-   - `getBrc20Token(tick)`, `getInscription(id)`, `getTxStatus(txid)` — uniform shape regardless of backend
-   - Adapter pattern: `provider: 'ord' | 'hiro'` chosen by env, so we can run hybrid while the node syncs
-2. **Replace Hiro call** in `brc20-build` with `getBrc20Token(tick)` from the shared client
-3. **New edge function** `brc20-status` (already referenced in `.lovable/plan.md` but currently unused) — polls our ord node for `reveal_tx` confirmations and flips `brc20_tokens.status` from `broadcast` → `inscribed`. Cron via `pg_cron` every 60s.
-4. **Frontend link helper** `src/lib/explorerLinks.ts` — central place that returns either `mempool.space` (default) or `mempool.aetherion-oracle.com` (if user has self-hosted mempool too). One-line swap later.
-5. **Secrets needed** (added later, when the node is reachable):
-   - `ORD_BASE_URL` — `https://ord.aetherion-oracle.com`
-   - `ORD_API_KEY` — optional, if we put basic auth in front of the tunnel
-6. **Docs** `docs/self-hosted-node.md` — bitcoind.conf, ord systemd unit, Cloudflare Tunnel config. Not auto-deployed; this is ops you run on your box.
+## Stage 1 — Landing page `/lp`
 
-### What stays on Lovable Cloud
-Database, auth, edge functions, the AETX BRC-20 metadata table. Only the on-chain *reads* move to your node. Inscribing still happens in the user's UniSat/Xverse wallet — already fully sovereign.
+Single-purpose conversion page distinct from the cinematic home, built to answer the literal Google query *"free AI tarot reading"* / *"on-chain divination"*:
 
----
+- H1 + sub: **"A tarot reading you can actually verify."** — wallet-bound, sha-256-sealed, replay-protected.
+- Inline question input → "Cast for free" (no signup required, anonymous quota = 1).
+- 3-card proof strip: the receipt, the commitment hash, the on-chain verify link.
+- Social proof row (live count from `divination_receipts`).
+- FAQ targeting Google's "People Also Ask" for the chosen keywords.
+- Secondary CTA: exit-intent email modal — "Get a fresh sealed reading every morning."
+- SEO: unique title/meta/canonical/og + FAQPage JSON-LD; added to `sitemap.xml`.
 
-## Track B — Hybrid LLM with user-supplied endpoint
+## Stage 2 — Email capture (non-converters)
 
-### Current state
-Every AI-calling edge function (`aetherion`, `dream-weaver`, `terminal-command`, `vm-terminal`, `wheeler`, `caduceus`) talks to Lovable AI Gateway with `LOVABLE_API_KEY`. Cost is on the workspace.
+Lightweight modal triggered by exit-intent or 30s dwell on `/lp` without a cast.
 
-### Target: three-tier resolution per call
-```text
-1. User has BYO endpoint configured → use theirs (Ollama / OpenAI-compatible / Groq / Together / OpenRouter)
-2. Else → Lovable AI Gateway (current default, paid by workspace)
-3. Else (gateway down/402) → return graceful error in oracle voice
-```
+- POST → `waitlist-signup` edge function.
+- Stores `email`, `source`, full `utm_*`, originating `session_id`, optional `referred_by_code`.
+- Magic-link signup later turns waitlist rows into real users (attribution preserved).
 
-### Database
-New migration adds to `profiles`:
-- `llm_provider` text — `'lovable' | 'custom'`, default `'lovable'`
-- `llm_base_url` text — e.g. `http://user-ollama.tail-abc.ts.net:11434/v1`
-- `llm_model` text — e.g. `llama3.3:70b`
-- `llm_api_key_encrypted` text — encrypted with `pgsodium` (or stored in Vault); never returned to client raw
-- `llm_last_ok_at`, `llm_last_error` — for the "test connection" UI
+## Stage 3 — Referral loop (converters)
 
-RLS: user can read/update only their own row (already true on profiles).
+After any signed-in user finishes a tarot reading:
 
-### Shared LLM client
-New `supabase/functions/_shared/llm-client.ts`:
-- `resolveLlmConfig(userId)` → reads profile, falls back to Lovable AI Gateway
-- `chat({ system, messages, model? })` → returns `{ text, provider, model, tokensIn, tokensOut }`
-- Uses `@ai-sdk/openai-compatible` for both paths (Lovable Gateway is already OpenAI-compatible, and so are Ollama/Groq/Together/OpenRouter — one code path covers all)
-- Per-call timeout 30s, one retry on 5xx, surfaces 402/429 distinctly
+- New `ReferralCard` on `/tarot` + `/`: pulls `ensure_referral_code(auth.uid())`, shows shareable URL `https://…/lp?ref=CODE`, copy + native share.
+- Reward copy: **"Both you and your friend get +3 free oracle queries when they cast their first reading."**
+- `/lp` reads `?ref=` → stores it → on signup calls existing `record_referral_signup`. We add a small bonus grant via `credits_ledger` on first reading.
 
-All six AI edge functions are refactored to call `llm-client.chat(...)` instead of building their own provider.
+## Tracking — first-party only
 
-### Frontend: Settings → "Bring your own LLM"
-New panel on the Wallet/Profile page (or new `/settings/llm`):
-- Toggle: Lovable AI (default) ↔ Custom endpoint
-- Fields: Base URL, model name, API key (masked), advanced (temperature, max tokens)
-- "Test connection" button → calls new edge function `llm-test` which does a 1-token ping and returns latency + model echo
-- Presets dropdown: Ollama (localhost via Tailscale), Groq, Together, Fireworks, OpenRouter, OpenAI, Anthropic-compatible — prefills base URL + model placeholder
-- Help text explains: "Your endpoint must be OpenAI-compatible (`/v1/chat/completions`). For Ollama, run `ollama serve` then expose via Tailscale or Cloudflare Tunnel."
+New `funnel_events` table (no PII, anonymous-safe). One edge function `track-funnel-event` accepts and validates events. Key event names:
 
-### Cost / billing implication
-When a user is on `custom`, their oracle responses don't burn workspace credits. We can use this to offer a "Sovereign" tier that bypasses normal `query_usage` limits since they're paying their own inference. Not building that tier yet — just leaving the door open by recording `provider` on each row in `query_usage`.
+`lp_visit · lp_cast_started · lp_cast_completed · waitlist_submitted · auth_started · auth_completed · referral_link_copied · referral_signup_attributed · first_paid_conversion`
 
-### Security notes
-- BYO base URL is validated server-side: must be `https://` (or `http://` only for `*.ts.net` / `*.local` / `localhost` — Tailscale/local dev escape hatch)
-- API keys encrypted at rest via `pgsodium`; decrypted only inside the edge function that's about to use them; never logged
-- Rate limit per user on `llm-test` (5/min) to prevent using us as a port scanner
+`useUtm()` hook captures `utm_source/medium/campaign/term/content` + `ref` on first paint, stashes in `sessionStorage`, attaches to every event.
 
----
+Admin view: extend `/admin/audit` with a Funnel tab — counts per event, per `utm_source`, per day, plus a simple conversion rate (visit → cast → waitlist/auth → paid).
 
-## Suggested order
-1. **Track B first** — gives users immediate value (privacy, no rate limits) and reduces workspace AI spend. ~1 day of work.
-2. **Track A in parallel** as you stand up the node. The adapter pattern means the code change is small once `ORD_BASE_URL` is set; the long pole is the ~2-day bitcoind+ord initial sync on your hardware.
+## Files
 
-## Open question before I build
-**For BYO-LLM, do you want it user-scoped (each signed-in user configures their own) or admin-scoped (you set one endpoint that all oracle calls route through, no per-user override)?** Admin-scoped is simpler (one secret, no profile columns, no settings UI) and matches "Aetherion runs on Llama" branding. User-scoped is what I planned above and is more flexible but more surface area.
+**New**
+- `supabase/migrations/<ts>_funnel.sql` — `funnel_events`, `waitlist` (RLS: anon insert via edge function only; admin read)
+- `supabase/functions/track-funnel-event/index.ts`
+- `supabase/functions/waitlist-signup/index.ts`
+- `src/pages/Lp.tsx` + `src/components/lp/*` (Hero, ProofStrip, FaqSection, ExitIntentModal)
+- `src/components/funnel/ReferralCard.tsx`
+- `src/hooks/useUtm.ts`, `src/lib/funnel.ts`
+- `src/pages/admin/FunnelDashboard.tsx`
+
+**Edited**
+- `src/App.tsx` — add `/lp` route
+- `src/pages/Tarot.tsx`, `src/pages/Index.tsx` — mount `ReferralCard` for signed-in users
+- `src/pages/Auth.tsx` — read stored `ref`, fire `record_referral_signup` post-signup
+- `public/sitemap.xml`, `public/robots.txt` — include `/lp`
+- `src/pages/AdminAudit.tsx` — Funnel tab
+
+## What I'll need from you
+
+- One **primary keyword** to anchor the LP copy + Google ad headlines. Default if you don't pick: **"free AI tarot reading"** (Semrush-validated next; we can pivot the page in one edit).
+- I'll draft the Google Search ad copy (3 RSA headlines + 2 descriptions) and the BTC/Nostr/Reddit post variants as a `/mnt/documents/ad-funnel-launch-kit.md` artifact at the end.
+
+## Out of scope (call out, not building tonight)
+
+- GA4 / Meta Pixel wiring (you opted Cloud-only).
+- Paid ad account creation, billing, audience setup — those happen inside Google Ads.
+- Email drip sender (we capture; sending needs a verified email domain — flag for next pass).

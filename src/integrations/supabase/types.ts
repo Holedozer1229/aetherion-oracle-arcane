@@ -324,6 +324,63 @@ export type Database = {
         }
         Relationships: []
       }
+      funnel_events: {
+        Row: {
+          created_at: string
+          event_name: string
+          id: string
+          metadata: Json
+          path: string | null
+          ref_code: string | null
+          referrer: string | null
+          session_id: string
+          source: string | null
+          user_agent: string | null
+          user_id: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_name: string
+          id?: string
+          metadata?: Json
+          path?: string | null
+          ref_code?: string | null
+          referrer?: string | null
+          session_id: string
+          source?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_name?: string
+          id?: string
+          metadata?: Json
+          path?: string | null
+          ref_code?: string | null
+          referrer?: string | null
+          session_id?: string
+          source?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
       memories: {
         Row: {
           content: string
@@ -1160,6 +1217,60 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist: {
+        Row: {
+          converted_user_id: string | null
+          created_at: string
+          email: string
+          id: string
+          metadata: Json
+          ref_code: string | null
+          session_id: string | null
+          source: string | null
+          updated_at: string
+          user_agent: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          converted_user_id?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          metadata?: Json
+          ref_code?: string | null
+          session_id?: string | null
+          source?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          converted_user_id?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          metadata?: Json
+          ref_code?: string | null
+          session_id?: string | null
+          source?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1258,6 +1369,7 @@ export type Database = {
         }[]
       }
       ensure_referral_code: { Args: { _user_id: string }; Returns: string }
+      funnel_summary: { Args: { _window_days?: number }; Returns: Json }
       get_public_ledger: {
         Args: { _limit?: number }
         Returns: {
