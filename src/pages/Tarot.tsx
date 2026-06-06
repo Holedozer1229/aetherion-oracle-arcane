@@ -32,18 +32,13 @@ const SPREAD = [
   { position: "Future", role: "What is moving toward you" },
 ];
 
-interface DrawnCard { name: string; reversed: boolean; }
-interface Reading { cards: DrawnCard[]; interpretation: string; harmony?: number }
-
-function drawThree(): DrawnCard[] {
-  const pool = [...MAJOR_ARCANA];
-  const out: DrawnCard[] = [];
-  for (let i = 0; i < 3; i++) {
-    const idx = Math.floor(Math.random() * pool.length);
-    out.push({ name: pool[idx], reversed: Math.random() < 0.3 });
-    pool.splice(idx, 1);
-  }
-  return out;
+interface DrawnCard { name: string; reversed: boolean; position?: string; role?: string }
+interface Divination { nonce: string; hash: string; wallet: string | null; boundAt: string }
+interface Reading {
+  cards: DrawnCard[];
+  interpretation: string;
+  harmony?: number;
+  divination?: Divination;
 }
 
 const Tarot = () => {
@@ -59,13 +54,27 @@ const Tarot = () => {
   const [phase, setPhase] = useState<"ask" | "shuffling" | "revealing" | "reading">("ask");
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
+  const [wallet, setWallet] = useState<string>("");
+
+  // Fetch the seeker's wallet so the divination is bound to it.
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("wallet_address")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (data?.wallet_address) setWallet(data.wallet_address);
+    })();
+  }, []);
 
   // Auto-cast the spread once when arrived via /tarot?symbol=<slug>
   const autoCastRef = useRef(false);
   useEffect(() => {
     if (presetSymbol && !autoCastRef.current && phase === "ask") {
       autoCastRef.current = true;
-      // Tiny delay so the deck render mounts before shuffle animation
       const t = setTimeout(() => { performReading(); }, 300);
       return () => clearTimeout(t);
     }
@@ -77,38 +86,30 @@ const Tarot = () => {
     if (!q) { toast.error("Whisper a question to the deck first."); return; }
 
     setPhase("shuffling");
-    const drawn = drawThree();
-    setCards(drawn);
+    setCards([]);
 
-    // Cinematic beat: shuffle ~1.4s, then flip cards one by one.
+    // Kick off the wallet-bound divination on the server (cards drawn there).
+    const requestPromise = supabase.functions.invoke("tarot-reading", {
+      body: { question: q, wallet: wallet || undefined },
+    });
+
+    // Cinematic shuffle beat — runs in parallel with the network call.
     await new Promise((r) => setTimeout(r, 1400));
+
+    const { data, error } = await requestPromise;
+    if (error || !data || (data as { error?: string }).error) {
+      const msg = (error?.message) || (data as { error?: string })?.error || "The cards fell silent.";
+      toast.error(msg);
+      setPhase("ask");
+      return;
+    }
+
+    const payload = data as Reading;
+    setCards(payload.cards);
     setPhase("revealing");
     await new Promise((r) => setTimeout(r, 1800));
     setPhase("reading");
-
-    try {
-      const { data, error } = await supabase.functions.invoke("tarot-reading", {
-        body: {
-          question: q,
-          cards: drawn.map((c, i) => ({
-            position: SPREAD[i].position,
-            role: SPREAD[i].role,
-            name: c.name,
-            reversed: c.reversed,
-          })),
-        },
-      });
-      if (error) throw error;
-      setReading({
-        cards: drawn,
-        interpretation: (data as { interpretation: string }).interpretation,
-        harmony: (data as { harmony?: number }).harmony,
-      });
-    } catch (e) {
-      const msg = (e as Error).message ?? "The cards fell silent.";
-      toast.error(msg);
-      setPhase("ask");
-    }
+    setReading(payload);
   }
 
   function resetReading() {
@@ -116,7 +117,7 @@ const Tarot = () => {
     setCards([]);
     setQuestion("");
     setPhase("ask");
-    autoCastRef.current = true; // prevent auto re-cast after manual reset
+    autoCastRef.current = true;
     if (symbolSlug) setSearchParams({}, { replace: true });
   }
 
