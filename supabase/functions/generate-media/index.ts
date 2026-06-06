@@ -112,7 +112,15 @@ Deno.serve(async (req) => {
     if (!r.ok) {
       const t = await r.text();
       await admin.from("media_generations").update({ status: "failed", error: `replicate ${r.status}: ${t.slice(0, 300)}` }).eq("id", job.id);
-      throw new Error(`Replicate ${r.status}: ${t.slice(0, 300)}`);
+      let detail = t.slice(0, 300);
+      try { const j = JSON.parse(t); detail = j.detail ?? j.title ?? detail; } catch { /* */ }
+      if (r.status === 402) {
+        return new Response(JSON.stringify({ error: "CREDITS_EXHAUSTED", detail: "The vision service is out of credit. Please try again shortly." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      if (r.status === 429) {
+        return new Response(JSON.stringify({ error: "RATE_LIMITED", detail: "The vision service is throttled. Please wait a moment and try again." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      throw new Error(`Replicate ${r.status}: ${detail}`);
     }
     const pred = await r.json();
     await admin.from("media_generations").update({ prediction_id: pred.id }).eq("id", job.id);
