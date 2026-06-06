@@ -302,6 +302,13 @@ const Welcome = () => {
             </div>
           </CardContent>
         </Card>
+        <div className="rounded-lg border border-amber-500/20 bg-black/40 backdrop-blur p-4">
+          <p className="text-[10px] uppercase tracking-widest text-amber-300/70 mb-2 text-center">
+            Live across the Lattice
+          </p>
+          <SocialProofBar />
+        </div>
+        </div>
       </main>
     </>
   );
