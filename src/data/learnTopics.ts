@@ -17,6 +17,8 @@ export const LEARN_TOPICS: LearnTopic[] = [
   { slug: "three-card-spread-guide", topic: "How to read a three-card tarot spread", keyword: "three card tarot spread", category: "Tarot", blurb: "Past / present / future and the four other classic three-card layouts, with prompts." },
   { slug: "celtic-cross-spread-guide", topic: "The Celtic Cross spread: a step-by-step guide", keyword: "celtic cross tarot spread", category: "Tarot", blurb: "Ten positions, ten questions — the deepest classical spread, demystified." },
   { slug: "tarot-yes-or-no-readings", topic: "Yes-or-no tarot readings and why they usually mislead", keyword: "yes or no tarot", category: "Tarot", blurb: "When binary questions help, when they don't, and how Aetherion reframes them." },
+  { slug: "ai-tarot-guide", topic: "AI tarot vs traditional tarot: how to get an accurate, verifiable AI tarot reading", keyword: "ai tarot", category: "Tarot", blurb: "How AI tarot actually works, where free AI generators fall short, and why Aetherion's wallet-bound, sha-256-sealed readings are verifiable." },
+  { slug: "tarot-reading-free-guide", topic: "Free tarot reading online: how to get a meaningful free tarot reading without spam", keyword: "tarot reading free", category: "Tarot", blurb: "What 'free tarot reading' really gets you, what to avoid, and how to pull a free verifiable cast on Aetherion." },
 
   // Oracle
   { slug: "what-is-an-ai-oracle", topic: "What is an AI oracle and how does it differ from a chatbot", keyword: "what is an AI oracle", category: "Oracle", blurb: "Definitions, mechanics, and the line between divination and prompt engineering." },
