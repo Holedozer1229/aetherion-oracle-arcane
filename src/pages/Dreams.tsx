@@ -80,7 +80,7 @@ const Dreams = () => {
   const generateMedia = async (dreamId: string, kind: "image" | "video") => {
     // Optimistic: mark pending immediately
     setPendingJobs((s) => new Set(s).add(`${dreamId}:${kind}`));
-    const { data, error } = await supabase.functions.invoke("generate-media", { body: { dream_id: dreamId, kind } });
+    const { data, error } = await supabase.functions.invoke("generate-media", { body: { dream_id: dreamId, kind, pro_vision: kind === "image" && proVision && isPro } });
     if (error || data?.error) {
       setPendingJobs((s) => { const n = new Set(s); n.delete(`${dreamId}:${kind}`); return n; });
       const msg = String(data?.error ?? error?.message ?? "");
