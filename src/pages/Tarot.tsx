@@ -60,6 +60,18 @@ const Tarot = () => {
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
 
+  // Auto-cast the spread once when arrived via /tarot?symbol=<slug>
+  const autoCastRef = useRef(false);
+  useEffect(() => {
+    if (presetSymbol && !autoCastRef.current && phase === "ask") {
+      autoCastRef.current = true;
+      // Tiny delay so the deck render mounts before shuffle animation
+      const t = setTimeout(() => { performReading(); }, 300);
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetSymbol]);
+
   async function performReading() {
     const q = question.trim();
     if (!q) { toast.error("Whisper a question to the deck first."); return; }
@@ -104,6 +116,8 @@ const Tarot = () => {
     setCards([]);
     setQuestion("");
     setPhase("ask");
+    autoCastRef.current = true; // prevent auto re-cast after manual reset
+    if (symbolSlug) setSearchParams({}, { replace: true });
   }
 
   return (
