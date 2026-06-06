@@ -135,6 +135,7 @@ const Tarot = () => {
     const q = question.trim();
     if (!q) { toast.error("Whisper a question to the deck first."); return; }
 
+    setPaywall(null);
     setPhase("shuffling");
     setCards([]);
 
@@ -147,9 +148,31 @@ const Tarot = () => {
     await new Promise((r) => setTimeout(r, 1400));
 
     const { data, error } = await requestPromise;
-    if (error || !data || (data as { error?: string }).error) {
-      const msg = (error?.message) || (data as { error?: string })?.error || "The cards fell silent.";
-      toast.error(msg);
+
+    // Handle 402 paywall — supabase-js wraps non-2xx in `error`, body is on
+    // error.context (a Response).
+    if (error) {
+      let body: { error?: string; requires_purchase?: boolean; requires_signin?: boolean } = {};
+      try {
+        const ctx = (error as unknown as { context?: Response }).context;
+        if (ctx && typeof ctx.json === "function") body = await ctx.json();
+      } catch { /* ignore */ }
+      if (body.requires_signin) {
+        setPaywall({ reason: "signin", message: body.error ?? "Sign in to keep casting." });
+        setPhase("ask");
+        return;
+      }
+      if (body.requires_purchase) {
+        setPaywall({ reason: "purchase", message: body.error ?? "Unlock another reading." });
+        setPhase("ask");
+        return;
+      }
+      toast.error(body.error || error.message || "The cards fell silent.");
+      setPhase("ask");
+      return;
+    }
+    if (!data || (data as { error?: string }).error) {
+      toast.error((data as { error?: string })?.error || "The cards fell silent.");
       setPhase("ask");
       return;
     }
@@ -164,6 +187,27 @@ const Tarot = () => {
       void trackEvent("lp_cast_completed", { nonce: payload.divination?.nonce ?? null });
     }
   }
+
+  async function buyPack(pack: "single" | "pack10") {
+    if (!userId) {
+      window.location.href = `/auth?redirect=${encodeURIComponent("/tarot")}`;
+      return;
+    }
+    setPurchasing(pack);
+    try {
+      const { data, error } = await supabase.functions.invoke("tarot-pack-checkout", {
+        body: { pack },
+      });
+      if (error || !data?.url) {
+        toast.error(error?.message || "Could not start checkout.");
+        return;
+      }
+      window.location.href = data.url as string;
+    } finally {
+      setPurchasing(null);
+    }
+  }
+
 
   function resetReading() {
     setReading(null);
