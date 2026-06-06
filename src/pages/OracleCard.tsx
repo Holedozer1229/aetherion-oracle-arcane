@@ -106,6 +106,22 @@ function deriveCard(seed: string): OracleCard {
   const num = Math.floor(rnd() * 10000).toString().padStart(4, "0");
   return { seed, arcanum, whisper, reversed, hue, number: num };
 }
+function cardHash(seed: string, palette: PaletteId, sigil: SigilId, dedication: string): string {
+  const input = `${seed}::${palette}::${sigil}::${dedication}`;
+  let h1 = 0x811c9dc5 >>> 0;
+  let h2 = 0xcbf29ce4 >>> 0;
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= c;
+    h2 = Math.imul(h2, 0x01000193);
+    h1 ^= (h2 >>> 16);
+    h2 ^= (h1 >>> 16);
+  }
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, "0");
+  return `0x${hex(h1)}${hex(h2)}`;
+}
 
 // --- Customization ------------------------------------------------------
 export const PALETTES = {
