@@ -216,6 +216,7 @@ const Dreams = () => {
         </header>
 
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          <h2 className="sr-only">Your Dream Journal</h2>
           {/* Quota banner */}
           <div className="flex items-center justify-between gap-3 rounded-sm border border-rune bg-card/40 backdrop-blur-sm px-4 py-2 text-xs">
             <div className="flex items-center gap-2 font-mono uppercase tracking-widest">
