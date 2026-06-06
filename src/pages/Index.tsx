@@ -832,6 +832,14 @@ const Index = () => {
             >
               <Sparkles className="w-4 h-4" />
             </button>
+            <button
+              onClick={() => navigate("/gallery")}
+              className="p-1.5 sm:p-2 rounded-sm border border-border bg-secondary/50 hover:bg-secondary hover:text-gold transition-colors"
+              aria-label="Gallery"
+              title="Your image & video gallery"
+            >
+              <Image className="w-4 h-4" />
+            </button>
             {isSpeechSupported() && (
               <button
                 onClick={() => setVoiceEnabled((v) => !v)}
