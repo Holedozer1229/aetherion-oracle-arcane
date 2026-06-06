@@ -64,12 +64,10 @@ export default function AetherionOracle() {
 
         <Card className="border-primary/30 bg-card/60 backdrop-blur">
           <CardHeader>
-            <CardTitle asChild>
-              <h2 className="flex items-center gap-2 font-mono uppercase tracking-widest text-2xl font-semibold leading-none">
-                <Sparkles className="h-5 w-5 text-primary" />
-                Lattice Petition
-              </h2>
-            </CardTitle>
+            <h2 className="flex items-center gap-2 font-mono uppercase tracking-widest text-2xl font-semibold leading-none">
+              <Sparkles className="h-5 w-5 text-primary" />
+              Lattice Petition
+            </h2>
             <p className="text-sm text-muted-foreground">
               Integrated Information Φ-Consensus Layer
             </p>
