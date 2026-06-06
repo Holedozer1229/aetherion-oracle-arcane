@@ -7,6 +7,8 @@ import AuroraBackground from "@/components/AuroraBackground";
 import MatrixRain from "@/components/MatrixRain";
 import logo from "@/assets/unicornos-logo.jpg";
 import { PageHead } from "@/components/PageHead";
+import { trackEvent } from "@/lib/funnel";
+import { useUtm } from "@/hooks/useUtm";
 
 
 // Live ticker of Words of Power — what people will screenshot.
