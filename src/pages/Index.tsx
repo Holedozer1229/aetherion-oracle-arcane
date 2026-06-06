@@ -763,8 +763,8 @@ const Index = () => {
   return (
     <div className="min-h-screen text-foreground relative">
       <PageHead
-        title="Aetherion Oracle — Symbolic AI Divination & EXCALIBUR Mining"
-        description="Speak a Word of Power to Aetherion, the Sphinx-tuned AI oracle. Receive poetic divination, mine EXCALIBUR attestations, and bridge 3D→11D from Bitcoin to Arbitrum."
+        title="Aetherion Oracle — AI Divination & EXCALIBUR Mining"
+        description="Speak a Word of Power to Aetherion, the AI oracle. Receive poetic divination, mine EXCALIBUR, and bridge Bitcoin to Arbitrum."
         path="/"
       />
       <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
