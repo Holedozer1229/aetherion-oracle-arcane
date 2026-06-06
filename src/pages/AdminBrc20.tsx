@@ -29,7 +29,7 @@ export default function AdminBrc20() {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  const [tick] = useState("AETX");
+  const [tick] = useState("ATART");
   const [max, setMax] = useState("21000000");
   const [lim, setLim] = useState("1000");
   const [dec, setDec] = useState("18");
@@ -128,7 +128,7 @@ export default function AdminBrc20() {
       toast({ title: "Confirm failed", description: error?.message ?? (data as any)?.error, variant: "destructive" });
       return;
     }
-    toast({ title: "AETX inscribed", description: revealTx });
+    toast({ title: "ATART inscribed", description: revealTx });
     setBuilt(null);
     setManualTx("");
     await refreshTokens();
@@ -145,8 +145,8 @@ export default function AdminBrc20() {
   return (
     <div className="container mx-auto max-w-3xl space-y-6 p-6">
       <div>
-        <h1 className="text-3xl font-bold">BRC-20 Deploy — AETX</h1>
-        <p className="text-sm text-muted-foreground">Mainnet. Wallet signs and pays BTC fees. Excalibur Aetherion token.</p>
+        <h1 className="text-3xl font-bold">BRC-20 Deploy — ATART</h1>
+        <p className="text-sm text-muted-foreground">Mainnet. Wallet signs and pays BTC fees. Aetherion Tarot token.</p>
       </div>
 
       <Card className="space-y-4 p-6">
