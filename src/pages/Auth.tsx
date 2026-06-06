@@ -139,6 +139,11 @@ const Auth = () => {
             <img
               src={logo}
               alt="Aetherion"
+              width={208}
+              height={208}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
               className="relative h-full w-full object-contain drop-shadow-[0_0_28px_hsl(186_100%_55%/0.65)]"
             />
           </div>
