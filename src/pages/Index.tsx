@@ -229,7 +229,7 @@ const Index = () => {
         setSubscribed(!!state.subscribed);
         setWalletAddress(state.wallet_address);
         setWalletDraft(state.wallet_address ?? "");
-        setDailyLimit(state.daily_limit ?? 15);
+        setDailyLimit(state.daily_limit ?? 33);
         setDailyUsage(state.daily_usage ?? 0);
         setQuotaRemaining(state.subscribed ? -1 : (state.daily_remaining ?? 0));
         setIsAdmin(!!state.is_admin);
