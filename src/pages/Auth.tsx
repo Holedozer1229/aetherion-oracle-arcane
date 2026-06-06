@@ -34,7 +34,10 @@ const Auth = () => {
     return () => clearInterval(t);
   }, []);
 
-  // Redirect if already signed in + record referral attribution
+  // Capture UTM on landing + fire auth_started on first visit.
+  useUtm("auth_started");
+
+  // Redirect if already signed in + record referral attribution + fire funnel events
   useEffect(() => {
     const recordRef = async () => {
       try {
@@ -44,15 +47,20 @@ const Auth = () => {
         const code = (localStorage.getItem("aetherion_ref") ?? "").toUpperCase();
         const { data: { user } } = await supabase.auth.getUser();
         if (user && code) {
-          await supabase.rpc("record_referral_signup", { _referred_user_id: user.id, _code: code });
+          const { data: ok } = await supabase.rpc("record_referral_signup", { _referred_user_id: user.id, _code: code });
+          if (ok) void trackEvent("referral_signup_attributed", { code });
         }
       } catch { /* ignore */ }
     };
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) navigate("/", { replace: true });
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
-      if (session) { recordRef(); navigate("/", { replace: true }); }
+    const { data: sub } = supabase.auth.onAuthStateChange((evt, session) => {
+      if (session) {
+        if (evt === "SIGNED_IN") void trackEvent("auth_completed");
+        recordRef();
+        navigate("/", { replace: true });
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
