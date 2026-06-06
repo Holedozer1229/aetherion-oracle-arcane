@@ -203,7 +203,7 @@ export const fetchUsage = async (): Promise<{
       monthly_usage: s.monthly_usage,
       monthly_limit: s.monthly_limit,
       daily_usage: s.daily_usage ?? 0,
-      daily_limit: s.daily_limit ?? 15,
+      daily_limit: s.daily_limit ?? 33,
       daily_remaining: s.daily_remaining ?? 0,
       subscribed: !!s.subscribed,
     };
