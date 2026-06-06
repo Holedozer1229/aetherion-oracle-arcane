@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import GalacticBackground from "@/components/GalacticBackground";
+import PaywallCTA from "@/components/PaywallCTA";
 import { PageHead } from "@/components/PageHead";
 
 
@@ -240,9 +241,22 @@ const Dreams = () => {
                 Pro Vision {proVision ? "ON" : "OFF"}
               </button>
             ) : (
-              <Link to="/wallet" className="text-[10px] text-gold hover:underline uppercase tracking-widest">upgrade</Link>
+              <PaywallCTA variant="inline" source="dreams_quota_pill" headline="upgrade for Pro Vision" />
             )}
           </div>
+
+          {/* Inline paywall once quota gets tight */}
+          {!isPro && usedThisMonth >= Math.floor(effectiveQuota * 0.6) && (
+            <PaywallCTA
+              variant="banner"
+              source="dreams_quota_banner"
+              headline={
+                usedThisMonth >= effectiveQuota
+                  ? "You've used your free dream visions this month"
+                  : `Only ${Math.max(0, effectiveQuota - usedThisMonth)} dream visions left this month`
+              }
+              subline="Oracle Pro lifts the cap, unlocks FLUX.2 [pro] image fidelity, and lets you share dreams publicly."
+            />
 
           {/* Nightly Vision */}
           <Card className="bg-card/40 backdrop-blur-sm border-rune">
