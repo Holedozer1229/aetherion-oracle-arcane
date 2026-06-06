@@ -220,7 +220,7 @@ const Dreams = () => {
               {isPro ? (
                 <><Crown className="w-3 h-3 text-gold" /> <span className="text-gold">Pro</span> · unlimited visions</>
               ) : (
-                <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, FREE_QUOTA - usedThisMonth)}/{FREE_QUOTA} visions left this month</>
+                <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, effectiveQuota - usedThisMonth)}/{effectiveQuota} visions left this month{imageBonus > 0 ? ` (+${imageBonus} referral bonus)` : ""}</>
               )}
             </div>
             {!isPro && (
