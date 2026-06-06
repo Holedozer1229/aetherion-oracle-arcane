@@ -39,6 +39,7 @@ const Dreams = () => {
   const [interpreting, setInterpreting] = useState(false);
   const [dreamText, setDreamText] = useState("");
   const [isPro, setIsPro] = useState(false);
+  const [proVision, setProVision] = useState(false);
   const [usedThisMonth, setUsedThisMonth] = useState(0);
   const [imageBonus, setImageBonus] = useState(0);
   // Set of `${dreamId}:${kind}` currently pending (driven by media_generations table + realtime)
