@@ -70,24 +70,53 @@ const Tarot = () => {
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
   const [wallet, setWallet] = useState<string>("");
+  const [paywall, setPaywall] = useState<null | { reason: "purchase" | "signin"; message: string }>(null);
+  const [purchasing, setPurchasing] = useState<null | "single" | "pack10">(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [credits, setCredits] = useState<number>(0);
 
   // Capture UTM context for any /tarot landing, especially deep links from /lp.
   useUtm();
 
-
-
-  // Fetch the seeker's wallet so the divination is bound to it.
+  // Fetch the seeker's wallet + tarot credit balance.
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+      setUserId(user.id);
       const { data } = await supabase
         .from("profiles")
-        .select("wallet_address")
+        .select("wallet_address, tarot_credits")
         .eq("user_id", user.id)
         .maybeSingle();
       if (data?.wallet_address) setWallet(data.wallet_address);
+      if (typeof (data as { tarot_credits?: number } | null)?.tarot_credits === "number") {
+        setCredits((data as { tarot_credits: number }).tarot_credits);
+      }
     })();
+  }, []);
+
+  // After returning from Stripe success, refresh balance.
+  useEffect(() => {
+    if (searchParams.get("purchase") === "success") {
+      toast.success("Tarot pack unlocked — cast away.");
+      (async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        // Webhook is async — poll briefly for updated balance.
+        for (let i = 0; i < 6; i++) {
+          const { data } = await supabase.from("profiles")
+            .select("tarot_credits").eq("user_id", user.id).maybeSingle();
+          const c = (data as { tarot_credits?: number } | null)?.tarot_credits ?? 0;
+          if (c > credits) { setCredits(c); break; }
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      })();
+      const next = new URLSearchParams(searchParams);
+      next.delete("purchase"); next.delete("pack");
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-cast the spread once when arrived via /tarot?symbol=<slug>
@@ -100,6 +129,7 @@ const Tarot = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presetSymbol]);
+
 
   async function performReading() {
     const q = question.trim();
