@@ -5,7 +5,29 @@
   <url><loc>https://aetherion-oracle.com/dashboard</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://aetherion-oracle.com/mining</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://aetherion-oracle.com/ledger</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://aetherion-oracle.com/dreams</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/snake</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/falling</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/teeth</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/water</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/flying</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/death</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/fire</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/house</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/being-chased</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/baby</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/spider</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/naked-in-public</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/ex-partner</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/car-accident</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/pregnancy</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/money</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/wolf</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/blood</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/ocean</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/dreams/symbols/mirror</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aetherion-oracle.com/tarot</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://aetherion-oracle.com/contracts</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://aetherion-oracle.com/token/aetx</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://aetherion-oracle.com/wallet</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>

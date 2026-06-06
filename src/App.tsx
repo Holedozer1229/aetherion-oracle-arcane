@@ -23,6 +23,9 @@ import OracleDashboard from "./pages/OracleDashboard.tsx";
 import Welcome from "./pages/Welcome.tsx";
 import PetitionPublic from "./pages/PetitionPublic.tsx";
 import SharedDream from "./pages/SharedDream.tsx";
+import DreamSymbol from "./pages/DreamSymbol.tsx";
+import DreamSymbolsIndex from "./pages/DreamSymbolsIndex.tsx";
+import Tarot from "./pages/Tarot.tsx";
 
 
 const queryClient = new QueryClient();
@@ -41,6 +44,9 @@ const App = () => (
           <Route path="/mining" element={<Mining />} />
           <Route path="/ledger" element={<Ledger />} />
           <Route path="/dreams" element={<Dreams />} />
+          <Route path="/dreams/symbols" element={<DreamSymbolsIndex />} />
+          <Route path="/dreams/symbols/:slug" element={<DreamSymbol />} />
+          <Route path="/tarot" element={<Tarot />} />
           <Route path="/d/:token" element={<SharedDream />} />
           <Route path="/debug" element={<Debug />} />
           <Route path="/admin/audit" element={<AdminAudit />} />

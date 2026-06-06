@@ -288,6 +288,42 @@ const Dreams = () => {
             </CardContent>
           </Card>
 
+          {/* Divination — symbol library + cinematic tarot */}
+          <Card className="bg-gradient-to-br from-primary/10 via-card/40 to-magenta/10 backdrop-blur-sm border-rune">
+            <CardHeader>
+              <CardTitle className="font-display text-gold tracking-widest text-base uppercase flex items-center gap-2">
+                <Sparkles className="w-4 h-4" /> Divination
+              </CardTitle>
+              <CardDescription className="text-xs italic">
+                Browse the symbol library or cast a cinematic tarot spread through the Caduceus engine.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid sm:grid-cols-2 gap-3">
+              <Link to="/dreams/symbols" className="group">
+                <div className="h-full rounded-md border border-rune bg-background/30 p-4 hover:border-primary/60 transition-colors">
+                  <div className="flex items-center gap-2 text-gold font-display uppercase tracking-widest text-xs">
+                    <BookOpen className="w-3.5 h-3.5" /> Dream Symbols
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Snake, falling, teeth, water, flying… 20 symbol pages with archetypal meanings.
+                  </p>
+                  <p className="text-[11px] text-primary mt-3 group-hover:underline">Open library →</p>
+                </div>
+              </Link>
+              <Link to="/tarot" className="group">
+                <div className="h-full rounded-md border border-rune bg-background/30 p-4 hover:border-primary/60 transition-colors">
+                  <div className="flex items-center gap-2 text-gold font-display uppercase tracking-widest text-xs">
+                    <Sparkles className="w-3.5 h-3.5" /> Cinematic Tarot
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Three Major Arcana, shuffled and read through the Caduceus engine.
+                  </p>
+                  <p className="text-[11px] text-primary mt-3 group-hover:underline">Cast a spread →</p>
+                </div>
+              </Link>
+            </CardContent>
+          </Card>
+
           {/* Past nightly visions */}
           {nightly.length > 1 && (
             <Card className="bg-card/40 backdrop-blur-sm border-rune">
