@@ -549,7 +549,7 @@ const VerifyThisTarot = ({ divination }: { divination: Divination }) => {
         tartBalance: res.tart_balance,
       });
       if (res.tart_awarded) {
-        toast.success(`Sealed — +1 TART minted (balance: ${res.tart_balance ?? 1})`);
+        toast.success(`Sealed — +1 ATART minted (balance: ${res.tart_balance ?? 1})`);
       } else {
         toast.success("Receipt sealed — replay protection engaged");
       }
@@ -635,12 +635,12 @@ const VerifyThisTarot = ({ divination }: { divination: Divination }) => {
               {state.tartAwarded && (
                 <>
                   <ReceiptRow
-                    label="TART"
+                    label="ATART"
                     value={`+1 minted · balance ${state.tartBalance ?? 1}`}
                   />
                   <div className="pt-1">
                     <Link to="/claim/tart" className="text-[11px] text-primary underline">
-                      Claim TART on Bitcoin →
+                      Claim ATART on Bitcoin →
                     </Link>
                   </div>
                 </>

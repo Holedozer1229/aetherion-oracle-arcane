@@ -88,17 +88,17 @@ const ClaimTart = () => {
       toast.error(error.message || "Claim failed");
       return;
     }
-    toast.success(`Claim queued — ${amount} TART reserved for inscription`);
+    toast.success(`Claim queued — ${amount} ATART reserved for inscription`);
     await refresh();
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>Claim TART — On-chain BRC-20 inscription | Aetherion</title>
+        <title>Claim ATART — On-chain BRC-20 inscription | Aetherion</title>
         <meta
           name="description"
-          content="Convert your earned TART tarot tokens into a real BRC-20 inscription on Bitcoin, sent to your wallet."
+          content="Convert your earned ATART tarot tokens into a real BRC-20 inscription on Bitcoin, sent to your wallet."
         />
         <link rel="canonical" href="https://aetherion-oracle.com/claim/tart" />
       </Helmet>
@@ -111,7 +111,7 @@ const ClaimTart = () => {
             </Link>
           </Button>
           <Badge variant="outline" className="border-primary/40 text-primary">
-            <Coins className="h-3 w-3 mr-1" /> TART balance: {balance.toLocaleString()}
+            <Coins className="h-3 w-3 mr-1" /> ATART balance: {balance.toLocaleString()}
           </Badge>
         </div>
       </header>
@@ -120,10 +120,10 @@ const ClaimTart = () => {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
             <Bitcoin className="h-7 w-7 text-amber-400" />
-            Claim your TART on Bitcoin
+            Claim your ATART on Bitcoin
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
-            Every verified tarot reading mints <strong>+1 TART</strong> to your off-chain balance. Request a claim
+            Every verified tarot reading mints <strong>+1 ATART</strong> to your off-chain balance. Request a claim
             below and your tokens will be inscribed as a real BRC-20 transfer to your Bitcoin wallet.
           </p>
         </motion.div>
@@ -131,7 +131,7 @@ const ClaimTart = () => {
         {authed === false && (
           <Card className="border-amber-500/40">
             <CardContent className="p-6 text-sm">
-              You need to be signed in to claim TART.{" "}
+              You need to be signed in to claim ATART.{" "}
               <Link to="/auth" className="text-primary underline">
                 Sign in
               </Link>
@@ -186,13 +186,13 @@ const ClaimTart = () => {
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Reserving…
                   </>
                 ) : (
-                  <>Claim {amount} TART on-chain</>
+                  <>Claim {amount} ATART on-chain</>
                 )}
               </Button>
 
               {balance === 0 && (
                 <p className="text-xs text-muted-foreground text-center">
-                  No TART yet — verify a tarot reading first to mint one.
+                  No ATART yet — verify a tarot reading first to mint one.
                 </p>
               )}
             </CardContent>
@@ -215,7 +215,7 @@ const ClaimTart = () => {
                 >
                   <div className="space-y-0.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <strong>{c.amount} TART</strong>
+                      <strong>{c.amount} ATART</strong>
                       <Badge variant="outline" className={statusTone[c.status] ?? ""}>
                         {c.status}
                       </Badge>
