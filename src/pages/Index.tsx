@@ -792,7 +792,8 @@ const Index = () => {
           <div className="flex-1 min-w-0">
             <h1 className="font-display text-sm sm:text-xl md:text-3xl gradient-neon-text leading-tight tracking-[0.1em] sm:tracking-[0.18em] truncate">
               UNICORN<span className="text-magenta">OS</span> · AETHERION
-              <span className="sr-only"> — AI-Powered Symbolic Oracle</span>
+              <span className="hidden md:inline text-muted-foreground/80 font-normal normal-case tracking-normal text-sm md:text-base"> — AI Symbolic Oracle</span>
+              <span className="md:hidden sr-only"> — AI Symbolic Oracle</span>
             </h1>
 
             <p className="hidden sm:block text-[9px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.24em] sm:tracking-[0.32em] mt-0.5 sm:mt-1 truncate">
