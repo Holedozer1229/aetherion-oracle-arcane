@@ -292,6 +292,11 @@ const Tarot = () => {
                         <Button asChild>
                           <Link to="/dreams">Bring a dream to Aetherion</Link>
                         </Button>
+                        {reading.divination?.verifyUrl && (
+                          <Button asChild variant="ghost" size="sm">
+                            <Link to={reading.divination.verifyUrl}>Seal &amp; verify receipt</Link>
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
