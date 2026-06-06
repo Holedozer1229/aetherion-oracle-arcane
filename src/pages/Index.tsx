@@ -149,7 +149,7 @@ const Index = () => {
   const [showPhiReport, setShowPhiReport] = useState(false);
   const [dreamsOpen, setDreamsOpen] = useState(false);
   const [serverLimit, setServerLimit] = useState<number | null>(null);
-  const [dailyLimit, setDailyLimit] = useState<number>(15);
+  const [dailyLimit, setDailyLimit] = useState<number>(33);
   const [dailyUsage, setDailyUsage] = useState<number>(0);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [walletDraft, setWalletDraft] = useState("");
@@ -229,7 +229,7 @@ const Index = () => {
         setSubscribed(!!state.subscribed);
         setWalletAddress(state.wallet_address);
         setWalletDraft(state.wallet_address ?? "");
-        setDailyLimit(state.daily_limit ?? 15);
+        setDailyLimit(state.daily_limit ?? 33);
         setDailyUsage(state.daily_usage ?? 0);
         setQuotaRemaining(state.subscribed ? -1 : (state.daily_remaining ?? 0));
         setIsAdmin(!!state.is_admin);

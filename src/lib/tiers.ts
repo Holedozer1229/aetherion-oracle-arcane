@@ -23,13 +23,15 @@ export const TIERS: Record<TierId, Tier> = {
     badge: "Seeker · Free",
     price: "Free",
     priceNumeric: 0,
-    monthlyLimit: 450, // 15/day soft cap; the real wall is daily.
+    monthlyLimit: 999, // 33/day soft cap; the real wall is daily.
     features: [
       "Poetic hexagram divination",
       "Sphinx · Anubis · Aetherion state",
-      "15 oracle responses / day (resets 00:00 UTC)",
+      "Tarot codex + verifiable receipts",
+      "5 dream images / month",
+      "33 oracle responses / day (resets 00:00 UTC)",
     ],
-    highlights: ["Chat oracle", "Hexagrams + vitality", "Word of Power"],
+    highlights: ["Chat oracle", "Tarot + receipts", "Hexagrams + vitality", "5 dream images / mo"],
     accent: "cyan",
   },
   acolyte: {
@@ -201,7 +203,7 @@ export const fetchUsage = async (): Promise<{
       monthly_usage: s.monthly_usage,
       monthly_limit: s.monthly_limit,
       daily_usage: s.daily_usage ?? 0,
-      daily_limit: s.daily_limit ?? 15,
+      daily_limit: s.daily_limit ?? 33,
       daily_remaining: s.daily_remaining ?? 0,
       subscribed: !!s.subscribed,
     };

@@ -11,7 +11,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const FREE_MONTHLY_QUOTA = 3;
+const FREE_MONTHLY_QUOTA = 5;
 const GW = "https://connector-gateway.lovable.dev/replicate/v1";
 
 const IMAGE_MODEL = "black-forest-labs/flux-schnell";
