@@ -273,6 +273,18 @@ const Tarot = () => {
                       <div className="prose prose-invert max-w-none whitespace-pre-wrap text-foreground/90 leading-relaxed">
                         {reading.interpretation}
                       </div>
+                      {reading.divination && (
+                        <div className="pt-2 border-t border-border/40 text-[11px] text-muted-foreground font-mono space-y-0.5">
+                          <div>
+                            divination ·{" "}
+                            <span className="text-primary/80">
+                              {reading.divination.wallet ?? "anonymous seeker"}
+                            </span>
+                          </div>
+                          <div className="truncate">commit · {reading.divination.hash.slice(0, 32)}…</div>
+                          <div className="truncate">nonce · {reading.divination.nonce}</div>
+                        </div>
+                      )}
                       <div className="flex flex-wrap gap-2 pt-2">
                         <Button onClick={resetReading} variant="outline">
                           <RotateCw className="mr-2 h-4 w-4" /> Another question
