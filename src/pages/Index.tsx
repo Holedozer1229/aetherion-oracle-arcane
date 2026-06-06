@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX, Sparkles } from "lucide-react";
 import DreamState from "@/components/DreamState";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
@@ -804,6 +804,14 @@ const Index = () => {
               title="Aetherion Dreams — nightly visions & journal"
             >
               <Moon className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => navigate(word ? `/tarot?symbol=${encodeURIComponent(word)}` : "/tarot")}
+              className="p-1.5 sm:p-2 rounded-sm border border-violet/40 bg-violet/10 text-violet hover:bg-violet/20 hover:text-foreground transition-colors"
+              aria-label="Cinematic Tarot Reading"
+              title={word ? `Cast a cinematic Tarot reading on "${word}"` : "Cinematic Tarot — wallet-bound divination"}
+            >
+              <Sparkles className="w-4 h-4" />
             </button>
             {isSpeechSupported() && (
               <button
