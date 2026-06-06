@@ -167,7 +167,8 @@ Deno.serve(async (req) => {
     }
     if (!aiRes.ok) {
       const txt = await aiRes.text();
-      return new Response(JSON.stringify({ error: `Caduceus error: ${txt.slice(0, 200)}` }), {
+      console.error("tarot AI gateway error:", aiRes.status, txt.slice(0, 500));
+      return new Response(JSON.stringify({ error: "AI service temporarily unavailable." }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
