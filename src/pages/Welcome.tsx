@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Wallet, Bitcoin, User, ChevronRight, ChevronLeft, Check, Sparkles } from "lucide-react";
+import { Loader2, Wallet, Bitcoin, User, ChevronRight, ChevronLeft, Check, Sparkles, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
