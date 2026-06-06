@@ -72,6 +72,7 @@ const App = () => (
           <Route path="/dreams/symbols/:slug" element={<DreamSymbol />} />
           <Route path="/tarot" element={<Tarot />} />
           <Route path="/claim/tart" element={<ClaimTart />} />
+          <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
           <Route path="/verify" element={<VerifyDivination />} />
           <Route path="/d/:token" element={<SharedDream />} />
           <Route path="/debug" element={<Debug />} />
