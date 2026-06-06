@@ -353,6 +353,7 @@ const Tarot = () => {
                     </CardContent>
                   </Card>
 
+                  {reading.echo && <EchoFromAnotherSeeker echo={reading.echo} />}
                   {reading.divination && <VerifyThisTarot divination={reading.divination} />}
                   <ReferralCard />
                 </motion.div>
