@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Sparkles, Loader2, RotateCw } from "lucide-react";
+import { ArrowLeft, Sparkles, Loader2, RotateCw, ShieldCheck, ShieldAlert, Copy, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
