@@ -208,9 +208,10 @@ const ClaimTart = () => {
               <p className="text-xs text-muted-foreground">No claim requests yet.</p>
             ) : (
               claims.map((c) => (
-                <div
+                <Link
                   key={c.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-md border border-border/40 text-xs"
+                  to={`/claim/tart/${c.id}`}
+                  className="flex items-center justify-between gap-3 p-3 rounded-md border border-border/40 text-xs hover:border-primary/50 hover:bg-card/50 transition-colors"
                 >
                   <div className="space-y-0.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -221,20 +222,15 @@ const ClaimTart = () => {
                     </div>
                     <div className="font-mono text-[10px] text-muted-foreground truncate">{c.btc_address}</div>
                     {c.inscription_id && (
-                      <a
-                        href={`https://ordinals.com/inscription/${c.inscription_id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-primary underline font-mono text-[10px]"
-                      >
-                        {c.inscription_id.slice(0, 18)}…
-                      </a>
+                      <div className="text-primary font-mono text-[10px] truncate">
+                        {c.inscription_id.slice(0, 24)}…
+                      </div>
                     )}
                   </div>
                   <div className="text-[10px] text-muted-foreground whitespace-nowrap">
                     {new Date(c.created_at).toLocaleDateString()}
                   </div>
-                </div>
+                </Link>
               ))
             )}
           </CardContent>
