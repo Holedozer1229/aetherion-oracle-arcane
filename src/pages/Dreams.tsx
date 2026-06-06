@@ -257,6 +257,7 @@ const Dreams = () => {
               }
               subline="Oracle Pro lifts the cap, unlocks FLUX.2 [pro] image fidelity, and lets you share dreams publicly."
             />
+          )}
 
           {/* Nightly Vision */}
           <Card className="bg-card/40 backdrop-blur-sm border-rune">
