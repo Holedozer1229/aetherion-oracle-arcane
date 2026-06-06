@@ -31,6 +31,7 @@ import Tarot from "./pages/Tarot.tsx";
 import VerifyDivination from "./pages/VerifyDivination.tsx";
 import Lp from "./pages/Lp.tsx";
 import FunnelDashboard from "./pages/admin/FunnelDashboard.tsx";
+import AdminSettings from "./pages/admin/Settings.tsx";
 import Status from "./pages/Status.tsx";
 import OracleLanding from "./pages/OracleLanding.tsx";
 import Learn from "./pages/Learn.tsx";
@@ -81,6 +82,7 @@ const App = () => (
           <Route path="/admin/audit" element={<AdminAudit />} />
           <Route path="/admin/funnel" element={<FunnelDashboard />} />
           <Route path="/admin/brc20" element={<AdminBrc20 />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/lp" element={<Lp />} />
           <Route path="/token/aetx" element={<TokenAetx />} />
           <Route path="/wallet" element={<Wallet />} />
