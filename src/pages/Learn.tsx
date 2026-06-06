@@ -5,6 +5,7 @@ import { BookOpen, Sparkles, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
+import PaywallCTA from "@/components/PaywallCTA";
 import { LEARN_TOPICS } from "@/data/learnTopics";
 
 const SITE = "https://aetherion-oracle.com";
@@ -55,6 +56,12 @@ const Learn = () => {
             the first time someone reads it.
           </p>
         </header>
+
+        <div className="mb-10">
+          <PaywallCTA variant="banner" source="learn_index" />
+        </div>
+
+
 
         {CATS.map((cat) => {
           const items = LEARN_TOPICS.filter((t) => t.category === cat);

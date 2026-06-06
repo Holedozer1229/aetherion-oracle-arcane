@@ -10,6 +10,7 @@ import GalacticBackground from "@/components/GalacticBackground";
 import SocialProofBar from "@/components/SocialProofBar";
 import { supabase } from "@/integrations/supabase/client";
 import { getLearnTopic, LEARN_TOPICS } from "@/data/learnTopics";
+import PaywallCTA from "@/components/PaywallCTA";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -229,6 +230,10 @@ const LearnArticle = () => {
             </Button>
           </div>
         </section>
+
+        <div className="mt-10">
+          <PaywallCTA variant="card" source={`learn_${slug}`} />
+        </div>
 
         {related.length > 0 && (
           <section className="mt-10">

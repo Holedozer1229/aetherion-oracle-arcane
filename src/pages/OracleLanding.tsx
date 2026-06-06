@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import { getLandingPage } from "@/data/landingPages";
 import SocialProofBar from "@/components/SocialProofBar";
+import PaywallCTA from "@/components/PaywallCTA";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -122,6 +123,10 @@ const OracleLanding = () => {
             ))}
           </div>
         </section>
+
+        <div className="mt-12">
+          <PaywallCTA variant="card" source={`oracle_landing_${page.slug}`} />
+        </div>
 
         <section className="mt-12 border-t border-border pt-8">
           <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-4">

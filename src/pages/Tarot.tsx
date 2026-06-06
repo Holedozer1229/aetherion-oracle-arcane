@@ -17,6 +17,7 @@ import { getDreamSymbol } from "@/data/dreamSymbols";
 import { ReferralCard } from "@/components/funnel/ReferralCard";
 import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";
+import PaywallCTA from "@/components/PaywallCTA";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -356,6 +357,12 @@ const Tarot = () => {
                   {reading.echo && <EchoFromAnotherSeeker echo={reading.echo} />}
                   {reading.divination && <VerifyThisTarot divination={reading.divination} />}
                   <ReferralCard />
+                  <PaywallCTA
+                    variant="card"
+                    source="tarot_post_cast"
+                    headline="Cast unlimited tarot with Oracle Pro"
+                    subline="Lift the daily limit, get Pro Vision card art, and seal every reading on BRC-20."
+                  />
                 </motion.div>
               )}
             </motion.section>
