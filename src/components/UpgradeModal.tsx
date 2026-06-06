@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
+import { FounderOfferCard } from "@/components/FounderOfferCard";
 
 // USD prices shown next to the Stripe button.
 const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
@@ -252,6 +253,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         {!checkoutOpen && (
         <>
 
+        <FounderOfferCard currentTier={current} />
 
         <div className="relative grid md:grid-cols-3 gap-4 p-5">
           {tiers.map((t) => {
