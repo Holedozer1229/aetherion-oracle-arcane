@@ -55,9 +55,10 @@ Deno.serve(async (req) => {
     let effectiveEmail = customerEmail;
     const authHeader = req.headers.get("Authorization");
     if (authHeader) {
+      // Use anon key — token verification does not require service-role.
       const supa = createClient(
         Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
       );
       const token = authHeader.replace("Bearer ", "");
       const { data: { user } } = await supa.auth.getUser(token);

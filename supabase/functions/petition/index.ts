@@ -52,11 +52,21 @@ Deno.serve(async (req) => {
     }
     const { btcTarget, ethRecipient } = parsed.data;
 
-    // Require authenticated user
+    // Require authenticated user — verify via anon-key client scoped to caller's JWT.
     let userId: string | null = null;
     const auth = req.headers.get("Authorization");
-    if (auth?.startsWith("Bearer ")) {
-      const { data } = await admin.auth.getUser(auth.slice(7));
+    if (!auth?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: auth } } },
+    );
+    {
+      const { data } = await userClient.auth.getUser();
       userId = data.user?.id ?? null;
     }
     if (!userId) {
@@ -65,11 +75,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Rate limit: reject if an active petition already exists for this user
-    const { data: active } = await admin
+    // Rate limit: reject if an active petition already exists for this user.
+    // RLS ("Owners read own petitions") restricts results to auth.uid()'s rows.
+    const { data: active } = await userClient
       .from("petitions")
       .select("id")
-      .eq("user_id", userId)
       .in("status", ["pending", "processing"])
       .limit(1);
     if (active && active.length > 0) {
@@ -78,12 +88,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Per-user daily cap (max 5 petitions / 24h)
+    // Per-user daily cap (max 5 petitions / 24h) — RLS scopes to caller.
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { count: recentCount } = await admin
+    const { count: recentCount } = await userClient
       .from("petitions")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
       .gte("created_at", since);
     if ((recentCount ?? 0) >= 5) {
       return new Response(JSON.stringify({ error: "Daily petition limit reached. Try again later." }), {
@@ -91,8 +100,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 1. Insert pending petition
-    const { data: row, error: insErr } = await admin
+    // 1. Insert pending petition via user client — RLS WITH CHECK enforces user_id = auth.uid().
+    const { data: row, error: insErr } = await userClient
       .from("petitions")
       .insert({ btc_target: btcTarget, eth_recipient: ethRecipient, user_id: userId, status: "pending" })
       .select("id")

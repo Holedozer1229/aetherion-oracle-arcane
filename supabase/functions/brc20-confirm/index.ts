@@ -33,11 +33,11 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: parsed.error.flatten() }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const b = parsed.data;
-    const service = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-
+    // Use user-scoped client throughout — RLS policies enforce ownership on
+    // brc20_tokens, brc20_operations, and memories. Service role not needed.
     if (b.tokenId) {
       // Deploy confirmation
-      const { data: token, error: tErr } = await service.from('brc20_tokens')
+      const { data: token, error: tErr } = await supabase.from('brc20_tokens')
         .update({
           status: 'inscribed',
           reveal_tx: b.revealTx,
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
         .single();
       if (tErr) { console.error('brc20-confirm token update:', tErr); return new Response(JSON.stringify({ error: 'Failed to confirm token.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }); }
 
-      await service.from('memories').insert({
+      await supabase.from('memories').insert({
         user_id: user.id,
         source: 'brc20',
         content: `BRC-20 deploy: ${token.tick} (max=${token.max}, lim=${token.lim}) reveal=${b.revealTx}`,
@@ -64,8 +64,9 @@ Deno.serve(async (req) => {
     if (!b.op || !b.tick || !b.amount || !b.rawInscriptionJson) {
       return new Response(JSON.stringify({ error: 'op/tick/amount/rawInscriptionJson required for mint/transfer' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
-    const { data: tokenRow } = await service.from('brc20_tokens').select('id').eq('tick', b.tick.toUpperCase()).eq('network', 'mainnet').maybeSingle();
-    const { data: op, error: oErr } = await service.from('brc20_operations').insert({
+    // Public can view inscribed tokens; deployers can view own — RLS handles both.
+    const { data: tokenRow } = await supabase.from('brc20_tokens').select('id').eq('tick', b.tick.toUpperCase()).eq('network', 'mainnet').maybeSingle();
+    const { data: op, error: oErr } = await supabase.from('brc20_operations').insert({
       token_id: tokenRow?.id ?? null,
       user_id: user.id,
       op: b.op,

@@ -67,8 +67,8 @@ Deno.serve(async (req) => {
     // Persist draft row for deploys; mints/transfers handled by client + brc20-confirm
     let tokenId: string | null = null;
     if (body.op === 'deploy') {
-      const service = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-      const { data, error } = await service.from('brc20_tokens').insert({
+      // RLS "Deployer inserts own tokens" enforces auth.uid() = deployer_user_id.
+      const { data, error } = await supabase.from('brc20_tokens').insert({
         tick,
         max: body.max,
         lim: body.lim,
