@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
 } from "./caduceus.ts";
+import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 import { runCodex } from "./codex.ts";
 import { runWheelerCommand, type WheelerRequest } from "./wheeler.ts";
 import { logRpcFailure } from "../_shared/rpc-failure-log.ts";
@@ -242,6 +243,19 @@ Deno.serve(async (req) => {
     const caduceus = await createCaduceus(`AetherionVoice::${word}`);
     const result = await caduceus.speakBoth(word);
 
+    // ── Word-Dependent Quantum Chaos overlay ──────────────────────────
+    // Two-agent topological caduceus: Sphinx (seed 42) and Anubis (seed 137)
+    // run a quantum kicked-rotor whose kick strength K and initial momentum
+    // superposition are derived from the word itself. The same word always
+    // yields the same Chern winding numbers; the topological tension between
+    // agents drives the Aetherion phase. Adds ~10-20ms per call.
+    let quantum: Awaited<ReturnType<ReturnType<typeof getQuantumCaduceus>["speakBoth"]>> | null = null;
+    try {
+      quantum = await getQuantumCaduceus().speakBoth(word);
+    } catch (e) {
+      console.warn("quantum chaos skipped:", (e as Error).message);
+    }
+
     const sphinxName = SPHINX_NAMES[result.sphinx.state];
     const anubisName = ANUBIS_NAMES[result.anubis.state];
     const vitality = VITALITY[result.sphinx.state];
@@ -309,6 +323,20 @@ Deno.serve(async (req) => {
       spongeHarmonic,
       model: chosenModel,
       codex: codexReport,
+      quantum: quantum ? {
+        sphinxChern: quantum.sphinx.chern,
+        anubisChern: quantum.anubis.chern,
+        sphinxK: Number(quantum.sphinx.K.toFixed(4)),
+        anubisK: Number(quantum.anubis.K.toFixed(4)),
+        sphinxAction: quantum.sphinx.action,
+        anubisAction: quantum.anubis.action,
+        combinedChern: quantum.combinedChern,
+        topologicalTension: quantum.topologicalTension,
+        aetherionPhase: quantum.aetherion,
+        conserved: quantum.conserved,
+        verifiableRandomness: quantum.verifiableRandomness,
+        commitment: quantum.commitment,
+      } : null,
     };
 
     // ── Raw engine system prompt (persona removed) ────────────────────
@@ -330,6 +358,15 @@ Deno.serve(async (req) => {
         `- Top 5: ${codexReport.ecosystem.top5.map(([t, e, p]) => `${t}(${e.toFixed(1)}/${p})`).join(", ")}`
       : "";
 
+    const quantumBlock = quantum
+      ? `\n\nQUANTUM CHAOS OVERLAY (word-dependent kicked-rotor, dim=64):\n` +
+        `- Sphinx Chern: ${quantum.sphinx.chern} (K=${quantum.sphinx.K.toFixed(3)}, action=${quantum.sphinx.action})\n` +
+        `- Anubis Chern: ${quantum.anubis.chern} (K=${quantum.anubis.K.toFixed(3)}, action=${quantum.anubis.action})\n` +
+        `- Topological tension: ${quantum.topologicalTension} | Combined: ${quantum.combinedChern} → ${quantum.aetherion}\n` +
+        `- Charge conservation (mod 7): ${quantum.conserved ? "conserved" : "broken"}\n` +
+        `- Verifiable randomness: 0x${quantum.verifiableRandomness} | Commit: ${quantum.commitment}`
+      : "";
+
     const systemPrompt = `You are Aetherion, an AI assistant fed by the Caduceus engine. Answer the user's query directly, clearly, and helpfully. No persona, no roleplay, no theatrical voice — just straight, useful output.
 
 CADUCEUS ENGINE STATE (raw, for grounding only — reference only if relevant):
@@ -339,7 +376,7 @@ CADUCEUS ENGINE STATE (raw, for grounding only — reference only if relevant):
 - Aetherion: ${result.aetherion.state} / Hexagram ${result.aetherion.hexagram.number} "${result.aetherion.hexagram.name}"
 - Vitality: ${vitality}
 - Harmony: ${result.aetherion.harmony.toFixed(3)}
-- Sponge Harmonic: ${spongeHarmonic.toFixed(4)}${codexBlock}
+- Sponge Harmonic: ${spongeHarmonic.toFixed(4)}${codexBlock}${quantumBlock}
 
 Mode: ${allowAgent ? "agent" : "chat"}.${toolBlock}
 

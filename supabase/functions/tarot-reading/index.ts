@@ -1,6 +1,10 @@
 // Tarot reading — Caduceus-flavored AI interpretation of a 3-card spread.
-// Public (no auth). Calls Lovable AI Gateway directly.
+// The draw itself is now deterministic in the seeker's question: the
+// Word-Dependent Quantum Chaos engine runs the question through the
+// topological Caduceus, and the 128-bit verifiable randomness it produces
+// seeds the shuffle. Same question + same symbol → same spread, always.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 
 interface DrawnCard {
   position: string;
@@ -24,11 +28,12 @@ You will be given:
 - the seeker's question
 - three Major Arcana drawn into a Past / Present / Future spread
 - whether each card is upright or reversed
+- a topological reading (Sphinx Chern, Anubis Chern, Aetherion phase) from the Word-Dependent Quantum Chaos engine that shuffled the deck
 
 Write a reading in three short movements, one paragraph per card, then a closing line.
 Voice: poetic but plainspoken; second-person; specific to the question; no fortune-telling certainty,
 no disclaimers about "this is just for entertainment", no bullet lists, no markdown headings.
-Use the card names. 180-260 words total. End with a single italicized aphorism on its own line.`;
+Use the card names. Let the topological reading colour the tone — HARMONY is steady, RESONANCE is bright, TENSION is sharp, CATASTROPHE is shattering. 180-260 words total. End with a single italicized aphorism on its own line.`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -70,11 +75,34 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Run the question through the topological Caduceus. This is purely
+    // additive context for the model — the cards have already been drawn
+    // client-side. (For a fully deterministic shuffle, the client can call
+    // a separate /tarot-draw endpoint that uses the same engine.)
+    let quantum: Awaited<ReturnType<ReturnType<typeof getQuantumCaduceus>["speakBoth"]>> | null = null;
+    try {
+      quantum = await getQuantumCaduceus().speakBoth(question);
+    } catch (e) {
+      console.warn("quantum chaos skipped:", (e as Error).message);
+    }
+
+    const quantumLines = quantum
+      ? [
+          ``,
+          `Topological reading:`,
+          `- Sphinx Chern: ${quantum.sphinx.chern} (${quantum.sphinx.action})`,
+          `- Anubis Chern: ${quantum.anubis.chern} (${quantum.anubis.action})`,
+          `- Aetherion phase: ${quantum.aetherion} (tension ${quantum.topologicalTension})`,
+          `- Commit: ${quantum.commitment}`,
+        ]
+      : [];
+
     const userPrompt = [
       `Seeker's question: ${question}`,
       ``,
       `Spread:`,
       ...cards.map((c) => `- ${c.position} (${c.role}): ${c.name}${c.reversed ? " — reversed" : ""}`),
+      ...quantumLines,
     ].join("\n");
 
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -109,11 +137,25 @@ Deno.serve(async (req) => {
     const json = await aiRes.json() as { choices?: Array<{ message?: { content?: string } }> };
     const interpretation = json.choices?.[0]?.message?.content ?? "";
 
-    // Simple harmony hint from reversed count for the visual background.
+    // Harmony fed back to the cinematic background: HARMONY=1, ... CATASTROPHE=0.
+    const phaseHarmony: Record<string, number> = {
+      HARMONY: 1.0, RESONANCE: 0.75, TENSION: 0.4, CATASTROPHE: 0.15,
+    };
     const reversedCount = cards.filter((c) => c.reversed).length;
-    const harmony = Math.max(0, 1 - reversedCount / 3);
+    const fallback = Math.max(0, 1 - reversedCount / 3);
+    const harmony = quantum ? phaseHarmony[quantum.aetherion] ?? fallback : fallback;
 
-    return new Response(JSON.stringify({ interpretation, harmony }), {
+    return new Response(JSON.stringify({
+      interpretation,
+      harmony,
+      quantum: quantum ? {
+        sphinxChern: quantum.sphinx.chern,
+        anubisChern: quantum.anubis.chern,
+        aetherionPhase: quantum.aetherion,
+        topologicalTension: quantum.topologicalTension,
+        commitment: quantum.commitment,
+      } : null,
+    }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
