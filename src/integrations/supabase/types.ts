@@ -669,6 +669,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          tarot_credits: number
           updated_at: string
           user_id: string
           wallet_address: string | null
@@ -681,6 +682,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          tarot_credits?: number
           updated_at?: string
           user_id: string
           wallet_address?: string | null
@@ -693,6 +695,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          tarot_credits?: number
           updated_at?: string
           user_id?: string
           wallet_address?: string | null
@@ -1031,6 +1034,30 @@ export type Database = {
           subscription_tier?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      tarot_anonymous_usage: {
+        Row: {
+          cast_count: number
+          created_at: string
+          ip: string
+          updated_at: string
+          usage_date: string
+        }
+        Insert: {
+          cast_count?: number
+          created_at?: string
+          ip: string
+          updated_at?: string
+          usage_date: string
+        }
+        Update: {
+          cast_count?: number
+          created_at?: string
+          ip?: string
+          updated_at?: string
+          usage_date?: string
         }
         Relationships: []
       }
@@ -1433,6 +1460,8 @@ export type Database = {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
       }
+      consume_tarot_quota: { Args: { _user_id: string }; Returns: Json }
+      consume_tarot_quota_anonymous: { Args: { _ip: string }; Returns: Json }
       credit_referral_invoice: {
         Args: {
           _amount_paid_cents: number
@@ -1479,6 +1508,10 @@ export type Database = {
       }
       get_user_bonuses: { Args: { _user_id: string }; Returns: Json }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
+      grant_tarot_credits: {
+        Args: { _amount: number; _user_id: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
