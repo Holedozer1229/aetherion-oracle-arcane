@@ -27,6 +27,8 @@ import DreamSymbol from "./pages/DreamSymbol.tsx";
 import DreamSymbolsIndex from "./pages/DreamSymbolsIndex.tsx";
 import Tarot from "./pages/Tarot.tsx";
 import VerifyDivination from "./pages/VerifyDivination.tsx";
+import Lp from "./pages/Lp.tsx";
+import FunnelDashboard from "./pages/admin/FunnelDashboard.tsx";
 
 
 const queryClient = new QueryClient();
