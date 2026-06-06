@@ -769,6 +769,7 @@ const Index = () => {
         path="/"
       />
       <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
+      <CosmicWhisper />
       <DreamState idleMs={dreamSettings.idleSec * 1000} harmony={dreamSettings.intensity} enabled={!!session && !loading} wakeDebounceMs={dreamSettings.wakeDebounceMs} />
       <div className="relative z-10">
 
