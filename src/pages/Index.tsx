@@ -255,6 +255,20 @@ const Index = () => {
     return () => { cancelled = true; };
   }, [session]);
 
+  // Deep-link: open the upgrade modal when the URL says ?open=upgrade.
+  // Used by PaywallCTA across the app to funnel into checkout.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("open") === "upgrade") {
+      setUpgradeOpen(true);
+      params.delete("open");
+      // keep tier/interval/src for the modal/analytics if present
+      const qs = params.toString();
+      const clean = window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash;
+      window.history.replaceState({}, "", clean);
+    }
+  }, []);
+
   // Handle Stripe checkout return (?upgrade=success|cancelled). Polls tier
   // state for up to ~20s because the webhook lands a moment after redirect.
   useEffect(() => {
