@@ -147,7 +147,7 @@ const Tarot = () => {
   return (
     <div className="min-h-screen text-foreground relative overflow-hidden">
       <Helmet>
-        <title>Cinematic AI Tarot Reading — Caduceus Engine | Aetherion Oracle</title>
+        <title>Cinematic AI Tarot Reading | Aetherion Oracle</title>
         <meta
           name="description"
           content="A cinematic three-card AI tarot reading powered by Aetherion's Caduceus engine. Ask a question, watch the deck shuffle, receive a poetic interpretation."

@@ -73,8 +73,8 @@ const LandingPage = () => {
   return (
     <div className="relative min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>Free AI Tarot Reading — Wallet-Bound & On-Chain Verifiable | Aetherion</title>
-        <meta name="description" content="Pull a free tarot reading you can actually verify. Each cast is sealed with a sha-256 commitment, bound to your wallet, and replay-protected. No signup required." />
+        <title>Free AI Tarot Reading — Wallet-Bound & Verifiable</title>
+        <meta name="description" content="Pull a free AI tarot reading you can verify. Each cast is sealed with a sha-256 commitment, bound to your wallet, and replay-protected." />
         <link rel="canonical" href={`${SITE}/lp`} />
         <meta property="og:title" content="Free AI Tarot Reading — Verifiable, Wallet-Bound" />
         <meta property="og:description" content="A tarot reading sealed with a cryptographic commitment. Anyone can verify it; no one can replay it." />
