@@ -358,6 +358,15 @@ Deno.serve(async (req) => {
         `- Top 5: ${codexReport.ecosystem.top5.map(([t, e, p]) => `${t}(${e.toFixed(1)}/${p})`).join(", ")}`
       : "";
 
+    const quantumBlock = quantum
+      ? `\n\nQUANTUM CHAOS OVERLAY (word-dependent kicked-rotor, dim=64):\n` +
+        `- Sphinx Chern: ${quantum.sphinx.chern} (K=${quantum.sphinx.K.toFixed(3)}, action=${quantum.sphinx.action})\n` +
+        `- Anubis Chern: ${quantum.anubis.chern} (K=${quantum.anubis.K.toFixed(3)}, action=${quantum.anubis.action})\n` +
+        `- Topological tension: ${quantum.topologicalTension} | Combined: ${quantum.combinedChern} → ${quantum.aetherion}\n` +
+        `- Charge conservation (mod 7): ${quantum.conserved ? "conserved" : "broken"}\n` +
+        `- Verifiable randomness: 0x${quantum.verifiableRandomness} | Commit: ${quantum.commitment}`
+      : "";
+
     const systemPrompt = `You are Aetherion, an AI assistant fed by the Caduceus engine. Answer the user's query directly, clearly, and helpfully. No persona, no roleplay, no theatrical voice — just straight, useful output.
 
 CADUCEUS ENGINE STATE (raw, for grounding only — reference only if relevant):
@@ -367,7 +376,7 @@ CADUCEUS ENGINE STATE (raw, for grounding only — reference only if relevant):
 - Aetherion: ${result.aetherion.state} / Hexagram ${result.aetherion.hexagram.number} "${result.aetherion.hexagram.name}"
 - Vitality: ${vitality}
 - Harmony: ${result.aetherion.harmony.toFixed(3)}
-- Sponge Harmonic: ${spongeHarmonic.toFixed(4)}${codexBlock}
+- Sponge Harmonic: ${spongeHarmonic.toFixed(4)}${codexBlock}${quantumBlock}
 
 Mode: ${allowAgent ? "agent" : "chat"}.${toolBlock}
 
