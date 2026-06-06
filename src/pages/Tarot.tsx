@@ -630,7 +630,15 @@ const VerifyThisTarot = ({ divination }: { divination: Divination }) => {
           />
           <ReceiptRow label="bound" value={new Date(divination.boundAt).toLocaleString()} />
           {state.kind === "ok" && (
-            <ReceiptRow label="sealed" value={new Date(state.verifiedAt).toLocaleString()} />
+            <>
+              <ReceiptRow label="sealed" value={new Date(state.verifiedAt).toLocaleString()} />
+              {state.tartAwarded && (
+                <ReceiptRow
+                  label="TART"
+                  value={`+1 minted · balance ${state.tartBalance ?? 1} (claim on-chain later)`}
+                />
+              )}
+            </>
           )}
           {state.kind === "replay" && state.verifiedAt && (
             <ReceiptRow label="prev-seal" value={new Date(state.verifiedAt).toLocaleString()} />
