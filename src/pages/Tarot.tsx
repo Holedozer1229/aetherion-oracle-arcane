@@ -295,4 +295,179 @@ const Tarot = () => {
   );
 };
 
+type VerifyState =
+  | { kind: "idle" }
+  | { kind: "verifying" }
+  | { kind: "ok"; verifiedAt: string }
+  | { kind: "replay"; verifiedAt?: string }
+  | { kind: "err"; reason: string };
+
+const VerifyThisTarot = ({ divination }: { divination: Divination }) => {
+  const [state, setState] = useState<VerifyState>({ kind: "idle" });
+  const [copied, setCopied] = useState<"nonce" | "hash" | null>(null);
+
+  const copy = async (kind: "nonce" | "hash", value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(kind);
+      setTimeout(() => setCopied(null), 1200);
+    } catch {
+      toast.error("Clipboard unavailable");
+    }
+  };
+
+  const verify = async () => {
+    setState({ kind: "verifying" });
+    const { data, error } = await supabase.rpc("verify_divination_receipt", {
+      _nonce: divination.nonce,
+      _commitment_hash: divination.hash,
+    });
+    if (error) {
+      setState({ kind: "err", reason: error.message });
+      return;
+    }
+    const res = data as { ok: boolean; reason?: string; verified_at?: string };
+    if (res?.ok) {
+      setState({ kind: "ok", verifiedAt: res.verified_at ?? new Date().toISOString() });
+      toast.success("Receipt sealed — replay protection engaged");
+    } else if (res?.reason === "ALREADY_VERIFIED") {
+      setState({ kind: "replay", verifiedAt: res.verified_at });
+      toast("This receipt was already claimed — replay refused");
+    } else {
+      setState({ kind: "err", reason: res?.reason ?? "UNKNOWN" });
+    }
+  };
+
+  const statusBadge = (() => {
+    switch (state.kind) {
+      case "ok":
+        return (
+          <Badge className="bg-emerald-500/15 text-emerald-300 border-emerald-500/40">
+            <ShieldCheck className="h-3 w-3 mr-1" /> Sealed · single-use spent
+          </Badge>
+        );
+      case "replay":
+        return (
+          <Badge variant="outline" className="border-amber-500/50 text-amber-300">
+            <ShieldAlert className="h-3 w-3 mr-1" /> Replay refused
+          </Badge>
+        );
+      case "err":
+        return (
+          <Badge variant="outline" className="border-destructive/60 text-destructive">
+            <ShieldAlert className="h-3 w-3 mr-1" /> {state.reason}
+          </Badge>
+        );
+      case "verifying":
+        return (
+          <Badge variant="outline" className="border-primary/40 text-primary">
+            <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Verifying…
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="outline" className="border-primary/40 text-primary">
+            Unclaimed · one-shot
+          </Badge>
+        );
+    }
+  })();
+
+  return (
+    <Card className="border-violet-500/40 bg-card/60 backdrop-blur">
+      <CardContent className="p-6 space-y-4">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h3 className="text-lg font-semibold flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-primary" /> Verify this Tarot
+            </h3>
+            <p className="text-xs text-muted-foreground mt-1 max-w-md">
+              The Caduceus engine bound this reading to a nonce and a commitment hash. The
+              server will honour the receipt exactly once — any replay attempt is refused.
+            </p>
+          </div>
+          {statusBadge}
+        </div>
+
+        <div className="grid gap-2 text-[11px] font-mono">
+          <ReceiptRow label="wallet" value={divination.wallet ?? "anonymous seeker"} />
+          <ReceiptRow
+            label="nonce"
+            value={divination.nonce}
+            copyable
+            copied={copied === "nonce"}
+            onCopy={() => copy("nonce", divination.nonce)}
+          />
+          <ReceiptRow
+            label="commit"
+            value={divination.hash}
+            copyable
+            copied={copied === "hash"}
+            onCopy={() => copy("hash", divination.hash)}
+          />
+          <ReceiptRow label="bound" value={new Date(divination.boundAt).toLocaleString()} />
+          {state.kind === "ok" && (
+            <ReceiptRow label="sealed" value={new Date(state.verifiedAt).toLocaleString()} />
+          )}
+          {state.kind === "replay" && state.verifiedAt && (
+            <ReceiptRow label="prev-seal" value={new Date(state.verifiedAt).toLocaleString()} />
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button
+            onClick={verify}
+            disabled={state.kind === "verifying" || state.kind === "ok"}
+            size="sm"
+          >
+            {state.kind === "ok" ? (
+              <>
+                <Check className="mr-2 h-4 w-4" /> Sealed
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="mr-2 h-4 w-4" /> Verify now
+              </>
+            )}
+          </Button>
+          {divination.verifyUrl && (
+            <Button asChild variant="outline" size="sm">
+              <Link to={divination.verifyUrl}>Open shareable receipt</Link>
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+const ReceiptRow = ({
+  label,
+  value,
+  copyable,
+  copied,
+  onCopy,
+}: {
+  label: string;
+  value: string;
+  copyable?: boolean;
+  copied?: boolean;
+  onCopy?: () => void;
+}) => (
+  <div className="flex items-center gap-2 text-muted-foreground">
+    <span className="w-16 uppercase tracking-widest text-[9px] text-primary/70 shrink-0">{label}</span>
+    <span className="flex-1 truncate text-foreground/80">{value}</span>
+    {copyable && (
+      <button
+        type="button"
+        onClick={onCopy}
+        className="p-1 rounded hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors"
+        aria-label={`Copy ${label}`}
+      >
+        {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+      </button>
+    )}
+  </div>
+);
+
 export default Tarot;
