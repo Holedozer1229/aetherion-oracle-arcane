@@ -224,7 +224,22 @@ const Dreams = () => {
                 <><Sparkles className="w-3 h-3 text-primary" /> Free tier · {Math.max(0, effectiveQuota - usedThisMonth)}/{effectiveQuota} visions left this month{imageBonus > 0 ? ` (+${imageBonus} referral bonus)` : ""}</>
               )}
             </div>
-            {!isPro && (
+            {isPro ? (
+              <button
+                type="button"
+                onClick={() => setProVision((v) => !v)}
+                className={`flex items-center gap-1.5 rounded-sm border px-2 py-1 text-[10px] font-display uppercase tracking-widest transition-colors ${
+                  proVision
+                    ? "border-gold/60 bg-gold/10 text-gold"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+                aria-pressed={proVision}
+                title="Use FLUX.2 [pro] for higher fidelity image generation"
+              >
+                <Crown className="w-3 h-3" />
+                Pro Vision {proVision ? "ON" : "OFF"}
+              </button>
+            ) : (
               <Link to="/wallet" className="text-[10px] text-gold hover:underline uppercase tracking-widest">upgrade</Link>
             )}
           </div>
