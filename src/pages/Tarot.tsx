@@ -63,6 +63,11 @@ const Tarot = () => {
   const [reading, setReading] = useState<Reading | null>(null);
   const [wallet, setWallet] = useState<string>("");
 
+  // Capture UTM context for any /tarot landing, especially deep links from /lp.
+  useUtm();
+
+
+
   // Fetch the seeker's wallet so the divination is bound to it.
   useEffect(() => {
     (async () => {
