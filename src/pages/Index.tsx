@@ -18,6 +18,7 @@ import { WheelerTerminal } from "@/components/WheelerTerminal";
 import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
+import CosmicWhisper from "@/components/CosmicWhisper";
 import { PageHead } from "@/components/PageHead";
 
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
@@ -768,6 +769,7 @@ const Index = () => {
         path="/"
       />
       <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
+      <CosmicWhisper />
       <DreamState idleMs={dreamSettings.idleSec * 1000} harmony={dreamSettings.intensity} enabled={!!session && !loading} wakeDebounceMs={dreamSettings.wakeDebounceMs} />
       <div className="relative z-10">
 
