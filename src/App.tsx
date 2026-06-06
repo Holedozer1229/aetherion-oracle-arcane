@@ -37,6 +37,7 @@ import Learn from "./pages/Learn.tsx";
 import LearnArticle from "./pages/LearnArticle.tsx";
 import Gallery from "./pages/Gallery.tsx";
 import ClaimTart from "./pages/ClaimTart.tsx";
+import ClaimTartDetail from "./pages/ClaimTartDetail.tsx";
 
 
 const queryClient = new QueryClient();
