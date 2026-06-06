@@ -1061,6 +1061,86 @@ export type Database = {
         }
         Relationships: []
       }
+      tart_claims: {
+        Row: {
+          amount: number
+          btc_address: string
+          created_at: string
+          id: string
+          inscription_id: string | null
+          note: string | null
+          status: string
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          btc_address: string
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          note?: string | null
+          status?: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          btc_address?: string
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          note?: string | null
+          status?: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      tart_ledger: {
+        Row: {
+          claim_id: string | null
+          created_at: string
+          delta: number
+          id: string
+          metadata: Json
+          reason: string
+          receipt_id: string | null
+          user_id: string
+        }
+        Insert: {
+          claim_id?: string | null
+          created_at?: string
+          delta: number
+          id?: string
+          metadata?: Json
+          reason: string
+          receipt_id?: string | null
+          user_id: string
+        }
+        Update: {
+          claim_id?: string | null
+          created_at?: string
+          delta?: number
+          id?: string
+          metadata?: Json
+          reason?: string
+          receipt_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tart_ledger_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "divination_receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       terminal_audit: {
         Row: {
           args: Json
@@ -1432,6 +1512,10 @@ export type Database = {
         Returns: undefined
       }
       auto_mine_tick: { Args: never; Returns: Json }
+      award_tart_for_receipt: {
+        Args: { _amount?: number; _receipt_id: string; _user_id: string }
+        Returns: number
+      }
       build_mining_anchor: {
         Args: { _period_minutes?: number }
         Returns: {
@@ -1605,6 +1689,27 @@ export type Database = {
         Returns: boolean
       }
       redeem_promo_code: { Args: { _code: string }; Returns: Json }
+      request_tart_claim: {
+        Args: { _amount: number; _btc_address: string }
+        Returns: {
+          amount: number
+          btc_address: string
+          created_at: string
+          id: string
+          inscription_id: string | null
+          note: string | null
+          status: string
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tart_claims"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       rpc_failure_stats: {
         Args: { _window_minutes?: number }
         Returns: {
@@ -1626,6 +1731,7 @@ export type Database = {
         }
         Returns: Json
       }
+      tart_balance: { Args: { _user_id: string }; Returns: number }
       verify_divination_receipt: {
         Args: { _commitment_hash: string; _nonce: string }
         Returns: Json

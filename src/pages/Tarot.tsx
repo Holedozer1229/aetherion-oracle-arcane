@@ -506,7 +506,7 @@ const Tarot = () => {
 type VerifyState =
   | { kind: "idle" }
   | { kind: "verifying" }
-  | { kind: "ok"; verifiedAt: string }
+  | { kind: "ok"; verifiedAt: string; tartAwarded?: boolean; tartBalance?: number }
   | { kind: "replay"; verifiedAt?: string }
   | { kind: "err"; reason: string };
 
@@ -534,10 +534,25 @@ const VerifyThisTarot = ({ divination }: { divination: Divination }) => {
       setState({ kind: "err", reason: error.message });
       return;
     }
-    const res = data as { ok: boolean; reason?: string; verified_at?: string };
+    const res = data as {
+      ok: boolean;
+      reason?: string;
+      verified_at?: string;
+      tart_awarded?: boolean;
+      tart_balance?: number;
+    };
     if (res?.ok) {
-      setState({ kind: "ok", verifiedAt: res.verified_at ?? new Date().toISOString() });
-      toast.success("Receipt sealed — replay protection engaged");
+      setState({
+        kind: "ok",
+        verifiedAt: res.verified_at ?? new Date().toISOString(),
+        tartAwarded: res.tart_awarded,
+        tartBalance: res.tart_balance,
+      });
+      if (res.tart_awarded) {
+        toast.success(`Sealed — +1 TART minted (balance: ${res.tart_balance ?? 1})`);
+      } else {
+        toast.success("Receipt sealed — replay protection engaged");
+      }
     } else if (res?.reason === "ALREADY_VERIFIED") {
       setState({ kind: "replay", verifiedAt: res.verified_at });
       toast("This receipt was already claimed — replay refused");
@@ -615,7 +630,15 @@ const VerifyThisTarot = ({ divination }: { divination: Divination }) => {
           />
           <ReceiptRow label="bound" value={new Date(divination.boundAt).toLocaleString()} />
           {state.kind === "ok" && (
-            <ReceiptRow label="sealed" value={new Date(state.verifiedAt).toLocaleString()} />
+            <>
+              <ReceiptRow label="sealed" value={new Date(state.verifiedAt).toLocaleString()} />
+              {state.tartAwarded && (
+                <ReceiptRow
+                  label="TART"
+                  value={`+1 minted · balance ${state.tartBalance ?? 1} (claim on-chain later)`}
+                />
+              )}
+            </>
           )}
           {state.kind === "replay" && state.verifiedAt && (
             <ReceiptRow label="prev-seal" value={new Date(state.verifiedAt).toLocaleString()} />
