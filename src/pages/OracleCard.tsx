@@ -106,6 +106,22 @@ function deriveCard(seed: string): OracleCard {
   const num = Math.floor(rnd() * 10000).toString().padStart(4, "0");
   return { seed, arcanum, whisper, reversed, hue, number: num };
 }
+function cardHash(seed: string, palette: PaletteId, sigil: SigilId, dedication: string): string {
+  const input = `${seed}::${palette}::${sigil}::${dedication}`;
+  let h1 = 0x811c9dc5 >>> 0;
+  let h2 = 0xcbf29ce4 >>> 0;
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= c;
+    h2 = Math.imul(h2, 0x01000193);
+    h1 ^= (h2 >>> 16);
+    h2 ^= (h1 >>> 16);
+  }
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, "0");
+  return `0x${hex(h1)}${hex(h2)}`;
+}
 
 // --- Customization ------------------------------------------------------
 export const PALETTES = {
@@ -217,8 +233,8 @@ function Sigil({ seed, sigil, hues, reversed }: { seed: string; sigil: SigilId; 
   );
 }
 
-function CardArtwork({ card, palette, sigil, dedication }: {
-  card: OracleCard; palette: PaletteId; sigil: SigilId; dedication: string;
+function CardArtwork({ card, palette, sigil, dedication, hash }: {
+  card: OracleCard; palette: PaletteId; sigil: SigilId; dedication: string; hash: string;
 }) {
   const { arcanum, whisper, reversed, number, seed } = card;
   const pal = PALETTES[palette];
@@ -278,9 +294,14 @@ function CardArtwork({ card, palette, sigil, dedication }: {
         </div>
       )}
 
-      <div className="absolute bottom-6 left-0 right-0 flex items-center justify-between px-10 text-white/55 text-[10px] tracking-[0.25em] uppercase">
-        <span>aetherion-oracle.com</span>
-        <span>seed · {seed}</span>
+      <div className="absolute bottom-6 left-0 right-0 px-10 space-y-1">
+        <div className="flex items-center justify-between text-white/55 text-[10px] tracking-[0.25em] uppercase">
+          <span>aetherion-oracle.com</span>
+          <span>seed · {seed}</span>
+        </div>
+        <div className="text-center text-white/40 text-[9px] tracking-[0.2em] font-mono uppercase">
+          verify · {hash}
+        </div>
       </div>
     </div>
   );
@@ -313,6 +334,8 @@ export default function OracleCard() {
   }, [params, seed]);
 
   const dedication = (params.get("d") ?? "").slice(0, MAX_DEDICATION);
+
+  const hash = useMemo(() => cardHash(seed, palette, sigil, dedication), [seed, palette, sigil, dedication]);
 
   function patchParams(next: Record<string, string | undefined>) {
     const merged = new URLSearchParams(params);
@@ -390,6 +413,7 @@ export default function OracleCard() {
         whisper: card.whisper,
         style: { palette, sigil },
         dedication: dedication || undefined,
+        hash,
         url: shareUrl,
         ts: new Date().toISOString(),
       });
@@ -421,7 +445,7 @@ export default function OracleCard() {
         <div className="grid md:grid-cols-[auto,1fr] gap-8 items-start justify-center">
           <div className="flex justify-center">
             <div ref={cardRef}>
-              <CardArtwork card={card} palette={palette} sigil={sigil} dedication={dedication} />
+              <CardArtwork card={card} palette={palette} sigil={sigil} dedication={dedication} hash={hash} />
             </div>
           </div>
 
@@ -510,6 +534,7 @@ export default function OracleCard() {
 
         <div className="text-center mt-8 text-xs text-muted-foreground">
           <p className="break-all">Permalink: <code className="text-foreground/80">{shareUrl}</code></p>
+          <p className="mt-1 font-mono text-[10px] tracking-wide">Card hash: <code className="text-foreground/80">{hash}</code></p>
           <p className="mt-2">Need ATART? <Link to="/claim/tart" className="underline">Claim your tokens →</Link></p>
         </div>
       </div>
