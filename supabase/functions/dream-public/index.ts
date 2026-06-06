@@ -43,6 +43,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error("dream-public error:", e);
-    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    console.error("dream-public error:", e);
+    return new Response(JSON.stringify({ error: "An internal error occurred." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
