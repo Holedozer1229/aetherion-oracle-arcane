@@ -110,7 +110,7 @@ const Tarot = () => {
         <meta property="og:type" content="website" />
       </Helmet>
 
-      <GalacticBackground harmony={reading?.harmony ?? 0.6} spongeHarmonic={0.7} />
+      <GalacticBackground harmony={reading?.harmony ?? 0.6} />
 
       <div className="relative z-10 max-w-4xl mx-auto px-4 py-8 space-y-8">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">

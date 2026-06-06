@@ -41,7 +41,7 @@ const DreamSymbolsIndex = () => {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
-      <GalacticBackground harmony={0.5} spongeHarmonic={0.5} />
+      <GalacticBackground harmony={0.5} />
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 py-8 space-y-8">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
