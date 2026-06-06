@@ -26,6 +26,7 @@ import SharedDream from "./pages/SharedDream.tsx";
 import DreamSymbol from "./pages/DreamSymbol.tsx";
 import DreamSymbolsIndex from "./pages/DreamSymbolsIndex.tsx";
 import Tarot from "./pages/Tarot.tsx";
+import VerifyDivination from "./pages/VerifyDivination.tsx";
 
 
 const queryClient = new QueryClient();
