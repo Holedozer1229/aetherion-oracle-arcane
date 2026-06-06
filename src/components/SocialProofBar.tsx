@@ -24,23 +24,17 @@ const SocialProofBar = ({ compact = false }: Props) => {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const sinceMidnight = new Date();
-      sinceMidnight.setHours(0, 0, 0, 0);
-
-      const [rTotal, rToday, dTotal] = await Promise.all([
-        supabase.from("divination_receipts").select("*", { count: "exact", head: true }),
-        supabase
-          .from("divination_receipts")
-          .select("*", { count: "exact", head: true })
-          .gte("created_at", sinceMidnight.toISOString()),
-        supabase.from("dreams").select("*", { count: "exact", head: true }),
-      ]);
-
-      if (cancelled) return;
+      const { data, error } = await supabase.rpc("public_stats");
+      if (cancelled || error || !data || !data[0]) return;
+      const row = data[0] as {
+        readings_total: number;
+        readings_today: number;
+        dreams_total: number;
+      };
       setStats({
-        readingsTotal: rTotal.count ?? null,
-        readingsToday: rToday.count ?? null,
-        dreamsTotal: dTotal.count ?? null,
+        readingsTotal: Number(row.readings_total),
+        readingsToday: Number(row.readings_today),
+        dreamsTotal: Number(row.dreams_total),
       });
     })();
     return () => {
