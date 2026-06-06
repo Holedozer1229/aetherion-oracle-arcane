@@ -82,6 +82,7 @@ const App = () => (
           <Route path="/dashboard" element={<OracleDashboard />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/petition/:id" element={<PetitionPublic />} />
+          <Route path="/status" element={<Status />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
