@@ -630,6 +630,8 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bonus_dream_images: number
+          bonus_oracle_responses: number
           btc_address: string | null
           created_at: string
           display_name: string | null
@@ -640,6 +642,8 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          bonus_dream_images?: number
+          bonus_oracle_responses?: number
           btc_address?: string | null
           created_at?: string
           display_name?: string | null
@@ -650,6 +654,8 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          bonus_dream_images?: number
+          bonus_oracle_responses?: number
           btc_address?: string | null
           created_at?: string
           display_name?: string | null
@@ -1438,6 +1444,7 @@ export type Database = {
           word: string
         }[]
       }
+      get_user_bonuses: { Args: { _user_id: string }; Returns: Json }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
       has_role: {
         Args: {

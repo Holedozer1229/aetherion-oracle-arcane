@@ -65,11 +65,14 @@ Deno.serve(async (req) => {
     const { data: sub } = await admin.from("subscribers").select("subscribed").eq("user_id", userId).maybeSingle();
     const isPro = !!sub?.subscribed;
     if (!isPro) {
+      const { data: bonuses } = await admin.rpc("get_user_bonuses", { _user_id: userId });
+      const imageBonus = Number((bonuses as { bonus_dream_images?: number } | null)?.bonus_dream_images ?? 0);
+      const effectiveLimit = FREE_MONTHLY_QUOTA + imageBonus;
       const { data: used } = await admin.rpc("media_quota_used_this_month", { _user_id: userId });
       const usedCount = Number(used ?? 0);
-      if (usedCount >= FREE_MONTHLY_QUOTA) {
+      if (usedCount >= effectiveLimit) {
         return new Response(JSON.stringify({
-          error: "QUOTA_EXCEEDED", used: usedCount, limit: FREE_MONTHLY_QUOTA,
+          error: "QUOTA_EXCEEDED", used: usedCount, limit: effectiveLimit,
         }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     }
