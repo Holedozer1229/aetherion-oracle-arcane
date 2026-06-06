@@ -10,9 +10,10 @@ Deno.serve(async (req) => {
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) throw new Error("Unauthorized");
+    // Use anon key — token verification does not require service-role.
     const supa = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
     );
     const { data: { user }, error } = await supa.auth.getUser(authHeader.replace("Bearer ", ""));
     if (error || !user) throw new Error("Unauthorized");
