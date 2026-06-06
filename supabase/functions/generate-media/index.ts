@@ -15,9 +15,10 @@ const FREE_MONTHLY_QUOTA = 5;
 const GW = "https://connector-gateway.lovable.dev/replicate/v1";
 
 const IMAGE_MODEL = "black-forest-labs/flux-schnell";
+const IMAGE_MODEL_PRO = "black-forest-labs/flux-2-pro";
 const VIDEO_MODEL = "minimax/video-01";
 
-interface Body { dream_id?: string; kind?: "image" | "video" }
+interface Body { dream_id?: string; kind?: "image" | "video"; pro_vision?: boolean }
 
 async function deriveWebhookToken(): Promise<string> {
   // Stable per-project token derived from service role key; used to authenticate the webhook.
