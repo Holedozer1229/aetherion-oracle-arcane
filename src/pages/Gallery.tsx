@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { PaywallCTA } from "@/components/PaywallCTA";
+import PaywallCTA from "@/components/PaywallCTA";
 
 const SITE = "https://aetherion-oracle.com";
 
