@@ -31,6 +31,7 @@ import Tarot from "./pages/Tarot.tsx";
 import VerifyDivination from "./pages/VerifyDivination.tsx";
 import Lp from "./pages/Lp.tsx";
 import FunnelDashboard from "./pages/admin/FunnelDashboard.tsx";
+import Status from "./pages/Status.tsx";
 
 
 const queryClient = new QueryClient();
