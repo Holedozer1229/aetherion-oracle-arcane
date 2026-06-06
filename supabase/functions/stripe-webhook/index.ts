@@ -330,24 +330,56 @@ Deno.serve(async (req) => {
         if (resolved) {
           const needsAction = (inv as unknown as { next_payment_attempt: number | null }).next_payment_attempt
             ? "past_due" : "requires_action";
-          await setSubscriberMeta(resolved.userId, {
-            payment_status: needsAction,
-            last_payment_failed_at: new Date().toISOString(),
-            latest_invoice_url: inv.invoice_pdf ?? null,
-            latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
-          });
+          const billingReason = inv.billing_reason ?? "";
+          // Immediate downgrade for any renewal-cycle failure (no grace period).
+          const isRenewalFailure =
+            billingReason === "subscription_cycle" ||
+            billingReason === "subscription_update" ||
+            billingReason === "subscription";
+          const previousTier = await getCurrentTier(resolved.userId);
+
+          if (isRenewalFailure) {
+            await admin.from("subscribers").update({
+              subscribed: false,
+              subscription_tier: "seeker",
+              subscription_end: new Date().toISOString(),
+              payment_status: needsAction,
+              last_payment_failed_at: new Date().toISOString(),
+              latest_invoice_url: inv.invoice_pdf ?? null,
+              latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
+              pending_tier: null,
+              pending_tier_effective_at: null,
+              cancel_at_period_end: false,
+              updated_at: new Date().toISOString(),
+            }).eq("user_id", resolved.userId);
+          } else {
+            await setSubscriberMeta(resolved.userId, {
+              payment_status: needsAction,
+              last_payment_failed_at: new Date().toISOString(),
+              latest_invoice_url: inv.invoice_pdf ?? null,
+              latest_invoice_hosted_url: inv.hosted_invoice_url ?? null,
+            });
+          }
+
           await recordInvoice(resolved.userId, tierForInvoice ?? resolved.tier, inv);
           await recordAudit({
             user_id: resolved.userId, email: resolved.email,
-            from_tier: resolved.tier, to_tier: resolved.tier,
-            change_type: "payment_failed", stripe_event_id: event.id,
+            from_tier: previousTier ?? resolved.tier,
+            to_tier: isRenewalFailure ? "seeker" : resolved.tier,
+            change_type: isRenewalFailure ? "downgraded_payment_failed" : "payment_failed",
+            stripe_event_id: event.id,
             stripe_subscription_id: typeof inv.subscription === "string" ? inv.subscription : null,
             stripe_customer_id: typeof inv.customer === "string" ? inv.customer : null,
-            metadata: { status: needsAction, attempt_count: inv.attempt_count, next_attempt: inv.next_payment_attempt },
+            metadata: {
+              status: needsAction, attempt_count: inv.attempt_count,
+              next_attempt: inv.next_payment_attempt, billing_reason: billingReason,
+              immediate_downgrade: isRenewalFailure,
+            },
           });
           if (resolved.email) {
             await sendAlert(resolved.userId, resolved.email,
-              needsAction === "requires_action" ? "payment-requires-action" : "payment-failed", {
+              isRenewalFailure ? "subscription-downgraded"
+                : needsAction === "requires_action" ? "payment-requires-action" : "payment-failed", {
               event_id: event.id, tier: resolved.tier,
               amount_due: ((inv.amount_due ?? 0) / 100).toFixed(2),
               currency: (inv.currency ?? "usd").toUpperCase(),
@@ -365,19 +397,32 @@ Deno.serve(async (req) => {
         const fallbackTier = tierFromAmount(item?.price?.unit_amount, item?.price?.recurring?.interval);
         const resolved = await resolveUserAndTier(sub.metadata as Record<string, string>, sub.customer as string, fallbackTier);
         if (!resolved) break;
-        const periodEnd = new Date(sub.current_period_end * 1000);
+        const previousTier = await getCurrentTier(resolved.userId);
+        // Immediate downgrade — no end-of-period grace.
         await admin.from("subscribers").update({
-          subscribed: periodEnd > new Date(),
-          subscription_end: periodEnd.toISOString(),
+          subscribed: false,
+          subscription_tier: "seeker",
+          subscription_end: new Date().toISOString(),
           cancel_at_period_end: false,
+          pending_tier: null,
+          pending_tier_effective_at: null,
+          payment_status: "canceled",
+          updated_at: new Date().toISOString(),
         }).eq("user_id", resolved.userId);
         await recordAudit({
           user_id: resolved.userId, email: resolved.email,
-          from_tier: resolved.tier, to_tier: "seeker",
-          change_type: "canceled", effective_at: periodEnd.toISOString(),
+          from_tier: previousTier ?? resolved.tier, to_tier: "seeker",
+          change_type: "canceled", effective_at: new Date().toISOString(),
           stripe_event_id: event.id, stripe_subscription_id: sub.id,
           stripe_customer_id: sub.customer as string,
+          metadata: { immediate_downgrade: true, cancellation_reason: sub.cancellation_details?.reason ?? null },
         });
+        if (resolved.email) {
+          await sendAlert(resolved.userId, resolved.email, "subscription-downgraded", {
+            event_id: event.id, from_tier: previousTier ?? resolved.tier, to_tier: "seeker",
+            reason: "canceled",
+          });
+        }
         break;
       }
 
