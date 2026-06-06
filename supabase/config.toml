@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.petition-og]
 verify_jwt = false
+
+[functions.founder-offer]
+verify_jwt = false
