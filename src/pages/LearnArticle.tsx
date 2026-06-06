@@ -231,6 +231,10 @@ const LearnArticle = () => {
           </div>
         </section>
 
+        <div className="mt-10">
+          <PaywallCTA variant="card" source={`learn_${slug}`} />
+        </div>
+
         {related.length > 0 && (
           <section className="mt-10">
             <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-3">

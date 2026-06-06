@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import { getLandingPage } from "@/data/landingPages";
 import SocialProofBar from "@/components/SocialProofBar";
+import PaywallCTA from "@/components/PaywallCTA";
 
 const SITE = "https://aetherion-oracle.com";
 
