@@ -413,6 +413,7 @@ export default function OracleCard() {
         whisper: card.whisper,
         style: { palette, sigil },
         dedication: dedication || undefined,
+        hash,
         url: shareUrl,
         ts: new Date().toISOString(),
       });
@@ -444,7 +445,7 @@ export default function OracleCard() {
         <div className="grid md:grid-cols-[auto,1fr] gap-8 items-start justify-center">
           <div className="flex justify-center">
             <div ref={cardRef}>
-              <CardArtwork card={card} palette={palette} sigil={sigil} dedication={dedication} />
+              <CardArtwork card={card} palette={palette} sigil={sigil} dedication={dedication} hash={hash} />
             </div>
           </div>
 
@@ -533,6 +534,7 @@ export default function OracleCard() {
 
         <div className="text-center mt-8 text-xs text-muted-foreground">
           <p className="break-all">Permalink: <code className="text-foreground/80">{shareUrl}</code></p>
+          <p className="mt-1 font-mono text-[10px] tracking-wide">Card hash: <code className="text-foreground/80">{hash}</code></p>
           <p className="mt-2">Need ATART? <Link to="/claim/tart" className="underline">Claim your tokens →</Link></p>
         </div>
       </div>
