@@ -14,6 +14,9 @@ import { toast } from "sonner";
 import GalacticBackground from "@/components/GalacticBackground";
 import { supabase } from "@/integrations/supabase/client";
 import { getDreamSymbol } from "@/data/dreamSymbols";
+import { ReferralCard } from "@/components/funnel/ReferralCard";
+import { trackEvent } from "@/lib/funnel";
+import { useUtm } from "@/hooks/useUtm";
 
 const SITE = "https://aetherion-oracle.com";
 
