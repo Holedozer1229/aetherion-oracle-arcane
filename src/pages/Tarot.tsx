@@ -633,10 +633,17 @@ const VerifyThisTarot = ({ divination }: { divination: Divination }) => {
             <>
               <ReceiptRow label="sealed" value={new Date(state.verifiedAt).toLocaleString()} />
               {state.tartAwarded && (
-                <ReceiptRow
-                  label="TART"
-                  value={`+1 minted · balance ${state.tartBalance ?? 1} (claim on-chain later)`}
-                />
+                <>
+                  <ReceiptRow
+                    label="TART"
+                    value={`+1 minted · balance ${state.tartBalance ?? 1}`}
+                  />
+                  <div className="pt-1">
+                    <Link to="/claim/tart" className="text-[11px] text-primary underline">
+                      Claim TART on Bitcoin →
+                    </Link>
+                  </div>
+                </>
               )}
             </>
           )}
