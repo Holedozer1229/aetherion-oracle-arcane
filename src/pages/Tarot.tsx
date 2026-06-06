@@ -152,6 +152,19 @@ const Tarot = () => {
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
             Three Major Arcana, drawn for the question you carry. Interpreted through Aetherion's Caduceus engine.
           </p>
+          {presetSymbol && (
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <Badge className="bg-primary/20 text-primary border-primary/40">
+                Reading for: {presetSymbol.symbol}
+              </Badge>
+              <Link
+                to={`/dreams/symbols/${presetSymbol.slug}`}
+                className="text-xs text-muted-foreground hover:text-foreground underline"
+              >
+                back to symbol
+              </Link>
+            </div>
+          )}
         </header>
 
         <AnimatePresence mode="wait">
