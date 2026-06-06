@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Sparkles, ArrowLeft } from "lucide-react";
 import GalacticBackground from "@/components/GalacticBackground";
+import { PageHead } from "@/components/PageHead";
+
 
 interface SharedDream {
   id: string;
@@ -52,7 +54,13 @@ export default function SharedDreamPage() {
 
   return (
     <div className="min-h-screen text-foreground relative">
+      <PageHead
+        title={dream?.title ? `${dream.title} — Aetherion Dream` : "Aetherion Dream — Shared Vision"}
+        description={dream?.body?.slice(0, 155) ?? "A shared vision from the Aetherion dream lattice."}
+        path={`/d/${token ?? ""}`}
+      />
       <GalacticBackground harmony={dream?.harmony ?? 0.5} intensity={0.7} />
+
       <div className="relative z-10">
         <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-4">

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Activity, Bitcoin, ExternalLink, Globe, Loader2, ShieldAlert, Sparkles, Zap } from "lucide-react";
+import { PageHead } from "@/components/PageHead";
+
 
 type PetitionStatus = "pending" | "processing" | "broadcast" | "failed";
 
@@ -209,6 +211,12 @@ export default function OracleDashboard() {
       className="relative min-h-screen overflow-hidden bg-black text-zinc-100"
       style={{ fontFamily: "'JetBrains Mono', monospace" }}
     >
+      <PageHead
+        title="Oracle Dashboard — Aetherion Lattice Telemetry"
+        description="Live telemetry from the Aetherion lattice: Oracle consultations, Bitcoin anchors, EXCALIBUR mining rounds, and bridge activity."
+        path="/dashboard"
+      />
+
       {/* Fibonacci / lattice background */}
       <FibonacciBackdrop />
 

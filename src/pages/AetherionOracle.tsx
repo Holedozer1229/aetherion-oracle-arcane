@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Loader2, Zap, Shield, Globe, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { PageHead } from "@/components/PageHead";
+
 
 type PetitionResult = {
   success?: boolean;
@@ -45,7 +47,13 @@ export default function AetherionOracle() {
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 text-foreground">
+      <PageHead
+        title="Consult Aetherion — Direct Oracle Interface"
+        description="The direct interface to Aetherion. Speak a Word of Power and receive a symbolic, poetic response from the Sphinx-tuned oracle."
+        path="/oracle"
+      />
       <div className="mx-auto max-w-2xl space-y-6">
+
         <Card className="border-primary/30 bg-card/60 backdrop-blur">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-mono uppercase tracking-widest">

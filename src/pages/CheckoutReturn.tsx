@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { PageHead } from "@/components/PageHead";
+
 
 export default function CheckoutReturn() {
   const [searchParams] = useSearchParams();
@@ -28,7 +30,13 @@ export default function CheckoutReturn() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background px-6">
+      <PageHead
+        title="Checkout complete — Aetherion Oracle"
+        description="Your Aetherion subscription is being activated. The rite is sealed; your tier will propagate momentarily."
+        path="/checkout/return"
+      />
       <div className="max-w-md w-full text-center space-y-6 border border-primary/30 rounded-lg p-8 bg-card/60 backdrop-blur">
+
         {sessionId ? (
           <>
             <h1 className="font-display text-3xl text-primary">The rite is sealed.</h1>

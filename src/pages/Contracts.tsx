@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
+import { PageHead } from "@/components/PageHead";
+
 
 const KNIGHT_SOL = `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
@@ -146,7 +148,13 @@ export default function Contracts() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/80 text-foreground">
+      <PageHead
+        title="Knights of the Round Table — Deploy & Verify Contracts"
+        description="Forge your own Knight ERC-20 on Polygon zkEVM and verify its on-chain ownership through Aetherion's bytecode and owner() checks."
+        path="/contracts"
+      />
       <header className="border-b border-border/40 bg-background/60 backdrop-blur">
+
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">← Return to the Oracle</Link>
           <h1 className="font-serif text-lg tracking-wider">Knights of the Round Table</h1>
@@ -197,8 +205,9 @@ export default function Contracts() {
             </p>
             <div className="mt-4 space-y-3">
               <div>
-                <Label className="text-xs">Chain</Label>
+                <Label htmlFor="contract-chain" className="text-xs">Chain</Label>
                 <select
+                  id="contract-chain"
                   value={chainId}
                   onChange={(e) => setChainId(Number(e.target.value))}
                   className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
@@ -208,13 +217,14 @@ export default function Contracts() {
                 </select>
               </div>
               <div>
-                <Label className="text-xs">Contract address</Label>
-                <Input value={address} onChange={(e) => setAddress(e.target.value.trim())} placeholder="0x…" className="mt-1 font-mono text-xs" />
+                <Label htmlFor="contract-address" className="text-xs">Contract address</Label>
+                <Input id="contract-address" value={address} onChange={(e) => setAddress(e.target.value.trim())} placeholder="0x…" className="mt-1 font-mono text-xs" />
               </div>
               <div>
-                <Label className="text-xs">Deploy tx hash (optional)</Label>
-                <Input value={txHash} onChange={(e) => setTxHash(e.target.value.trim())} placeholder="0x…" className="mt-1 font-mono text-xs" />
+                <Label htmlFor="contract-txhash" className="text-xs">Deploy tx hash (optional)</Label>
+                <Input id="contract-txhash" value={txHash} onChange={(e) => setTxHash(e.target.value.trim())} placeholder="0x…" className="mt-1 font-mono text-xs" />
               </div>
+
               <Button onClick={verify} disabled={loading || !authed} className="w-full">
                 {loading ? "Verifying on-chain…" : authed ? "Verify on-chain" : "Sign in to verify"}
               </Button>

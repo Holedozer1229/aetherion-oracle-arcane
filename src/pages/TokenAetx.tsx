@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ExternalLink, Wallet } from "lucide-react";
+import { PageHead } from "@/components/PageHead";
+
 import { detectWallets, connect, inscribeText, type Wallet as BtcWallet } from "@/lib/btcWallet";
 
 interface TokenInfo {
@@ -70,7 +72,13 @@ export default function TokenAetx() {
 
   return (
     <div className="container mx-auto max-w-2xl space-y-6 p-6">
+      <PageHead
+        title="AETX — Aetherion Excalibur BRC-20 on Bitcoin"
+        description="AETX is the Aetherion Excalibur BRC-20 token inscribed on Bitcoin mainnet, the on-chain attestation of EXCALIBUR mining rounds."
+        path="/token/aetx"
+      />
       <header className="text-center">
+
         <h1 className="text-4xl font-bold tracking-tight">AETX</h1>
         <p className="mt-2 text-sm text-muted-foreground">Aetherion Excalibur — BRC-20 on Bitcoin mainnet</p>
       </header>
