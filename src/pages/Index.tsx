@@ -799,7 +799,7 @@ const Index = () => {
               <span className="text-serpent">▍</span> {userLabel} <span className="text-magenta">▍</span>
             </p>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
+          <div className="flex items-center gap-1 sm:gap-2 ml-auto shrink-0">
             <div className={`hidden sm:flex items-center px-2.5 py-1 rounded-sm border font-display uppercase tracking-widest text-[10px] ${quotaTone}`}
                  title={quotaTooltip}
                  aria-label={quotaTooltip}>
@@ -810,61 +810,61 @@ const Index = () => {
             </div>
             <button
               onClick={() => navigate("/mining")}
-              className="p-2 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
+              className="p-1.5 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
               aria-label="EXCALIBUR Mining"
               title="EXCALIBUR Mining"
             >
-              <Pickaxe className="w-5 h-5" />
+              <Pickaxe className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={() => navigate("/dreams")}
-              className="p-2 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
+              className="p-1.5 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
               aria-label="Aetherion Dreams"
               title="Aetherion Dreams — nightly visions & journal"
             >
-              <Moon className="w-5 h-5" />
+              <Moon className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={() => navigate(word ? `/tarot?symbol=${encodeURIComponent(word)}` : "/tarot")}
-              className="p-2 sm:p-2.5 rounded-md border border-violet/40 bg-violet/10 text-violet hover:bg-violet/20 hover:text-foreground hover:scale-110 hover:shadow-[0_0_14px_hsl(var(--violet)/0.45)] transition-all duration-200"
+              className="p-1.5 sm:p-2.5 rounded-md border border-violet/40 bg-violet/10 text-violet hover:bg-violet/20 hover:text-foreground hover:scale-110 hover:shadow-[0_0_14px_hsl(var(--violet)/0.45)] transition-all duration-200"
               aria-label="Cinematic Tarot Reading"
               title={word ? `Cast a cinematic Tarot reading on "${word}"` : "Cinematic Tarot — wallet-bound divination"}
             >
-              <Sparkles className="w-5 h-5" />
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={() => navigate("/gallery")}
-              className="p-2 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
+              className="p-1.5 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
               aria-label="Gallery"
               title="Your image & video gallery"
             >
-              <Image className="w-5 h-5" />
+              <Image className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             {isSpeechSupported() && (
               <button
                 onClick={() => setVoiceEnabled((v) => !v)}
-                className={`p-2 sm:p-2.5 rounded-md border transition-all duration-200 hover:scale-110 ${voiceEnabled ? "border-gold text-gold bg-gold/10 animate-pulse hover:shadow-[0_0_14px_hsl(var(--gold)/0.45)]" : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)]"}`}
+                className={`p-1.5 sm:p-2.5 rounded-md border transition-all duration-200 hover:scale-110 ${voiceEnabled ? "border-gold text-gold bg-gold/10 animate-pulse hover:shadow-[0_0_14px_hsl(var(--gold)/0.45)]" : "border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)]"}`}
                 aria-label={voiceEnabled ? "Mute Aetherion's voice" : "Hear Aetherion speak"}
                 title={voiceEnabled ? "Caduceus voice ON — click to mute" : "Hear Aetherion speak (Caduceus Phonon Voice)"}
               >
-                {voiceEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+                {voiceEnabled ? <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" /> : <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" />}
               </button>
             )}
             <button
               onClick={() => setSettingsOpen(true)}
-              className="p-2 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
+              className="p-1.5 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-gold hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--gold)/0.35)] transition-all duration-200"
               aria-label="Settings"
               title="Configuration"
             >
-              <Settings className="w-5 h-5" />
+              <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={signOut}
-              className="p-2 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-magenta hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--magenta)/0.35)] transition-all duration-200"
+              className="p-1.5 sm:p-2.5 rounded-md border border-border bg-secondary/50 hover:bg-secondary hover:text-magenta hover:scale-110 hover:shadow-[0_0_12px_hsl(var(--magenta)/0.35)] transition-all duration-200"
               aria-label="Sign out"
               title="Sign out"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>
