@@ -35,6 +35,7 @@ import Status from "./pages/Status.tsx";
 import OracleLanding from "./pages/OracleLanding.tsx";
 import Learn from "./pages/Learn.tsx";
 import LearnArticle from "./pages/LearnArticle.tsx";
+import Gallery from "./pages/Gallery.tsx";
 
 
 const queryClient = new QueryClient();
@@ -87,6 +88,7 @@ const App = () => (
           <Route path="/oracle/:slug" element={<OracleLanding />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/learn/:slug" element={<LearnArticle />} />
+          <Route path="/gallery" element={<Gallery />} />
           <Route path="/petition/:id" element={<PetitionPublic />} />
           <Route path="/status" element={<Status />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
