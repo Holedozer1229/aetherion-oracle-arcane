@@ -28,6 +28,8 @@ import SharedDream from "./pages/SharedDream.tsx";
 import DreamSymbol from "./pages/DreamSymbol.tsx";
 import DreamSymbolsIndex from "./pages/DreamSymbolsIndex.tsx";
 import Tarot from "./pages/Tarot.tsx";
+import TarotMeanings from "./pages/TarotMeanings.tsx";
+import TarotCardMeaning from "./pages/TarotCardMeaning.tsx";
 import VerifyDivination from "./pages/VerifyDivination.tsx";
 import Lp from "./pages/Lp.tsx";
 import FunnelDashboard from "./pages/admin/FunnelDashboard.tsx";
@@ -73,6 +75,8 @@ const App = () => (
           <Route path="/dreams/symbols" element={<DreamSymbolsIndex />} />
           <Route path="/dreams/symbols/:slug" element={<DreamSymbol />} />
           <Route path="/tarot" element={<Tarot />} />
+          <Route path="/tarot/meanings" element={<TarotMeanings />} />
+          <Route path="/tarot/meanings/:slug" element={<TarotCardMeaning />} />
           <Route path="/claim/tart" element={<ClaimTart />} />
           <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
           <Route path="/oracle-card" element={<OracleCard />} />
