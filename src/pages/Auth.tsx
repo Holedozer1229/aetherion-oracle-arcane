@@ -337,7 +337,7 @@ const Auth = () => {
                 }}
               >
                 <span className="relative z-10">
-                  {loading ? "Channeling…" : mode === "signin" ? "Cross the threshold" : "Awaken construct"}
+                  {loading ? "Channeling…" : mode === "signup" ? "Awaken construct — Free" : "Cross the threshold"}
                 </span>
               </button>
             </form>
