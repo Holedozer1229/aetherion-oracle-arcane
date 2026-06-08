@@ -138,7 +138,7 @@ const Auth = () => {
             />
             <img
               src={logo}
-              alt="Aetherion"
+              alt="Aetherion Oracle logo — self-learning symbolic AI"
               width={208}
               height={208}
               fetchPriority="high"
