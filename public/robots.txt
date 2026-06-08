@@ -19,5 +19,7 @@ Disallow: /admin/
 Disallow: /debug
 Disallow: /reset-password
 Disallow: /checkout/
+Disallow: /d/
+Disallow: /claim/tart/
 
 Sitemap: https://aetherion-oracle.com/sitemap.xml

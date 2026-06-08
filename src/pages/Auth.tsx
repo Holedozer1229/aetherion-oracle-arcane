@@ -138,7 +138,7 @@ const Auth = () => {
             />
             <img
               src={logo}
-              alt="Aetherion"
+              alt="Aetherion Oracle logo — self-learning symbolic AI"
               width={208}
               height={208}
               fetchPriority="high"
@@ -159,7 +159,7 @@ const Auth = () => {
           {/* Hero headline — Audiowide letters burst from the logo */}
           <h1
             className="font-saga neon-block scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[5.2rem]"
-            aria-label="Aetherion — The Self-Learning Oracle"
+            aria-label="Aetherion — Sign in to the Self-Learning Oracle"
           >
 
             {"AETHERION".split("").map((ch, i) => {

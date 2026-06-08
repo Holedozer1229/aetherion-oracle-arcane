@@ -35,6 +35,7 @@ const Learn = () => {
         />
         <link rel="canonical" href={`${SITE}/learn`} />
         <meta property="og:title" content="Aetherion Learn — Divination & Crypto Guides" />
+        <meta property="og:description" content="In-depth guides on tarot meanings, AI oracle protocols, dream symbolism, BRC-20, and on-chain divination — free and continually expanding." />
         <meta property="og:url" content={`${SITE}/learn`} />
         <meta property="og:type" content="website" />
         <script type="application/ld+json">{JSON.stringify(itemListJsonLd)}</script>
