@@ -83,26 +83,22 @@ const OnboardingOverlay = ({ userId }: { userId: string }) => {
   const [step, setStep] = useState(0);
   const [wizardComplete, setWizardComplete] = useState<boolean | null>(null);
 
-  // Decide whether to show overlay vs. send to first-run wizard.
+  // Decide whether to show overlay. We intentionally do NOT redirect new users
+  // to the wallet wizard — asking for a crypto wallet at signup tanks conversion.
+  // Wallet setup remains available on /wallet whenever the user is ready.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const seen = localStorage.getItem(storageKey);
-        // Probe profile — if wallet & btc both missing, send to wizard first.
         const { data } = await supabase
           .from("profiles")
-          .select("wallet_address,btc_address,display_name")
+          .select("wallet_address,btc_address")
           .eq("user_id", userId)
           .maybeSingle();
         if (cancelled) return;
-        const setupDone = !!(data?.wallet_address || data?.btc_address);
-        setWizardComplete(setupDone);
+        setWizardComplete(!!(data?.wallet_address || data?.btc_address));
         if (!seen) {
-          if (!setupDone) {
-            navigate("/welcome", { replace: true });
-            return;
-          }
           const t = setTimeout(() => setOpen(true), 350);
           return () => clearTimeout(t);
         }
