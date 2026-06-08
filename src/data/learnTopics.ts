@@ -29,6 +29,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
   { slug: "dream-journal-method", topic: "How to keep a dream journal that actually surfaces patterns", keyword: "dream journal method", category: "Dreams", blurb: "Tools, cadence, and the symbol-density score Aetherion uses to find your themes." },
   { slug: "lucid-dreaming-primer", topic: "Lucid dreaming: a beginner's primer with practical techniques", keyword: "lucid dreaming techniques", category: "Dreams", blurb: "WBTB, MILD, SSILD — and how to weave them with a sealed dream journal." },
   { slug: "numerology-life-path-guide", topic: "Numerology life path numbers: how to calculate and read yours", keyword: "numerology life path", category: "Dreams", blurb: "Pythagorean reduction, master numbers, and a practical reading method." },
+  { slug: "common-dream-themes", topic: "Common dream themes: snakes, teeth falling out, being chased and what they really mean", keyword: "dream interpretation", category: "Dreams", blurb: "Archetypal meanings of the most-searched dream symbols — snakes, teeth, falling, water — contrasted with Aetherion's personalized AI dream analysis." },
 
   // Crypto
   { slug: "on-chain-attestations-explained", topic: "On-chain attestations: what they are, how they work, and why divination uses them", keyword: "on-chain attestations", category: "Crypto", blurb: "EAS, Verax, and EXCALIBUR — the receipt layer for symbolic events." },
