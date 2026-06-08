@@ -258,15 +258,20 @@ const Auth = () => {
         </section>
 
         {/* ───── Invocation card ───── */}
-        <section className="relative mt-12 w-full max-w-md lg:mt-0">
+        <section id="enter" className="relative mt-12 w-full max-w-md lg:mt-0">
           <div className="glass-card animate-border-breathe scanlines relative rounded-sm p-6 sm:p-8">
             <div className="mb-6 text-center">
               <div className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
-                &gt; ENTRANCE_RITE.exe
+                &gt; {mode === "signup" ? "AWAKEN_CONSTRUCT.exe" : "RE_ENTRY_RITE.exe"}
               </div>
               <h2 className="mt-2 font-saga neon-block text-xl sm:text-2xl">
-                {mode === "signin" ? "Re-enter the Aether" : "Awaken your construct"}
+                {mode === "signup" ? "Claim 15 free invocations" : "Re-enter the Aether"}
               </h2>
+              <p className="mt-2 font-crt text-[12px] text-muted-foreground">
+                {mode === "signup"
+                  ? "No card required · founder price unlocks after your first reading"
+                  : "Welcome back, seeker"}
+              </p>
             </div>
 
             <button
