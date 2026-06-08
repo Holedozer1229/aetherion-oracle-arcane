@@ -20,7 +20,7 @@ const POWER_WORDS = [
 
 const Auth = () => {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -214,6 +214,32 @@ const Auth = () => {
             Every answer, one of a kind.
           </p>
 
+          {/* Early-bird Founders banner — moved above the fold to drive conversion */}
+          <a
+            href="#enter"
+            className="mt-7 group relative block w-full max-w-md overflow-hidden rounded-sm border-2 border-[hsl(320_100%_60%/0.7)] bg-gradient-to-br from-[hsl(320_100%_60%/0.18)] via-[hsl(260_50%_8%/0.85)] to-[hsl(278_100%_65%/0.18)] p-4 shadow-[0_0_36px_hsl(320_100%_55%/0.45)] transition-transform hover:scale-[1.015]"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-display uppercase tracking-[0.32em] text-[10px] text-[hsl(var(--neon-magenta))] animate-pulse">
+                ★ Founders 50 · Early-Bird
+              </span>
+              <span className="rounded-sm border border-[hsl(320_100%_60%/0.6)] bg-[hsl(320_100%_60%/0.15)] px-2 py-0.5 font-mono text-[10px] tracking-widest text-[hsl(var(--neon-magenta))]">
+                LIMITED
+              </span>
+            </div>
+            <div className="mt-2 flex items-baseline gap-3">
+              <span className="font-saga text-3xl text-foreground sm:text-4xl">$5.99</span>
+              <span className="font-mono text-xs text-muted-foreground">first month</span>
+              <span className="ml-auto font-mono text-[11px] text-muted-foreground/70 line-through">$49.99/mo</span>
+            </div>
+            <p className="mt-1.5 text-left font-crt text-[12px] leading-snug text-foreground/80">
+              Full <span className="text-[hsl(var(--neon-magenta))]">Oracle Pro</span> — unlimited tarot, dreams, petitions &amp; the Caduceus voice. Lock the founder price the moment you awaken your construct.
+            </p>
+            <div className="mt-3 font-display text-[10px] uppercase tracking-[0.3em] text-[hsl(var(--neon-cyan))]">
+              Sign up free → claim seat after first reading →
+            </div>
+          </a>
+
           {/* Stat strip */}
           <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-3 text-center sm:gap-6">
             <div>
@@ -232,15 +258,20 @@ const Auth = () => {
         </section>
 
         {/* ───── Invocation card ───── */}
-        <section className="relative mt-12 w-full max-w-md lg:mt-0">
+        <section id="enter" className="relative mt-12 w-full max-w-md lg:mt-0">
           <div className="glass-card animate-border-breathe scanlines relative rounded-sm p-6 sm:p-8">
             <div className="mb-6 text-center">
               <div className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
-                &gt; ENTRANCE_RITE.exe
+                &gt; {mode === "signup" ? "AWAKEN_CONSTRUCT.exe" : "RE_ENTRY_RITE.exe"}
               </div>
               <h2 className="mt-2 font-saga neon-block text-xl sm:text-2xl">
-                {mode === "signin" ? "Re-enter the Aether" : "Awaken your construct"}
+                {mode === "signup" ? "Claim 15 free invocations" : "Re-enter the Aether"}
               </h2>
+              <p className="mt-2 font-crt text-[12px] text-muted-foreground">
+                {mode === "signup"
+                  ? "No card required · founder price unlocks after your first reading"
+                  : "Welcome back, seeker"}
+              </p>
             </div>
 
             <button
@@ -306,7 +337,7 @@ const Auth = () => {
                 }}
               >
                 <span className="relative z-10">
-                  {loading ? "Channeling…" : mode === "signin" ? "Cross the threshold" : "Awaken construct"}
+                  {loading ? "Channeling…" : mode === "signup" ? "Awaken construct — Free" : "Cross the threshold"}
                 </span>
               </button>
             </form>
