@@ -201,7 +201,7 @@ const Index = () => {
         if (next) localStorage.setItem(lastUserKey, next);
         else localStorage.removeItem(lastUserKey);
       } catch { /* */ }
-      if (!s) navigate("/auth", { replace: true });
+      // Do NOT redirect to /auth — anonymous visitors get the public landing.
     });
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
@@ -212,7 +212,6 @@ const Index = () => {
       try {
         if (next) localStorage.setItem(lastUserKey, next);
       } catch { /* */ }
-      if (!s) navigate("/auth", { replace: true });
     });
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
