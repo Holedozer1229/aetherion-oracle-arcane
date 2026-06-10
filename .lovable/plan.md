@@ -1,86 +1,112 @@
-# Traffic + Ad Funnel — All Three, Sequenced
 
-A single sequenced funnel optimized for **Google Search** ads and **crypto/BTC community** drops, tracked entirely in Lovable Cloud (no GA4, no Meta Pixel, no cookie banner required).
+## What the numbers actually say (last 30 days)
 
+| Metric | Value | What it means |
+|---|---|---|
+| `auth_started` sessions | **163** | People DO show up with intent |
+| `auth_completed` sessions | **4** (2.4%) | The auth screen is the cliff |
+| `lp_visit` events | 4 | `/lp` is unused — almost all traffic hits `/` or `/auth` directly |
+| `lp_cast_started` / `completed` | 2 / 2 | Free-cast funnel is basically untracked |
+| Anonymous tarot casts (distinct IPs) | **2** | Almost nobody discovers the free cast |
+| Waitlist signups | 0 | The waitlist surface isn't pulling weight |
+| Profiles / paid | 17 / 3 | Conversion exists but volume is tiny |
+| Receipts (30d) | 57 | Mostly from the 17 existing users repeating |
+
+**Verdict:** the bottleneck is **discovery of the free, no-signup cast** + **auth-screen abandonment**. Token design is not the problem — activation is.
+
+---
+
+## The repositioning
+
+Top-level identity becomes **Aetherion — Verifiable AI Artifacts**. Tarot stays the flagship artifact type; Dreams and Oracle become sibling artifact types under the same protocol. Token narrative cleans up to match.
+
+```text
+                Aetherion Protocol
+          "Verifiable AI Artifacts"
+        sealed · wallet-bound · replay-protected
+                       │
+   ┌───────────────────┼───────────────────┐
+ Tarot              Dreams              Oracle Q&A
+ (ATART)            (ATART)             (ATART)
+                       │
+            ┌──────────┴──────────┐
+       SKYNT (ERC-20)        AETX (BRC-20)
+       ownership /           consumable fuel
+       staking / gov         + premium seal
+                             ATART = the artifact receipt itself
 ```
-Google Search ad   ─┐
-                    │
-Reddit/HN/Nostr/X ──┼──►  /lp  ──►  Try free tarot  ──►  /tarot
-                    │      │              │                 │
-                    │      └─ exit-intent │                 │
-                    │         email modal │                 │
-                    │              │      │                 │
-                    │              ▼      ▼                 ▼
-                    │       waitlist   convert         post-reading
-                    │           │      to seeker       referral card
-                    │           ▼          │            "share & both
-                    │      drip later      │             earn +3"
-                    └────────── attribution stitched via session_id + utm
-```
 
-## Stage 1 — Landing page `/lp`
+---
 
-Single-purpose conversion page distinct from the cinematic home, built to answer the literal Google query *"free AI tarot reading"* / *"on-chain divination"*:
+## Build plan
 
-- H1 + sub: **"A tarot reading you can actually verify."** — wallet-bound, sha-256-sealed, replay-protected.
-- Inline question input → "Cast for free" (no signup required, anonymous quota = 1).
-- 3-card proof strip: the receipt, the commitment hash, the on-chain verify link.
-- Social proof row (live count from `divination_receipts`).
-- FAQ targeting Google's "People Also Ask" for the chosen keywords.
-- Secondary CTA: exit-intent email modal — "Get a fresh sealed reading every morning."
-- SEO: unique title/meta/canonical/og + FAQPage JSON-LD; added to `sitemap.xml`.
+### 1. Homepage + `/lp` repositioning (umbrella, tarot as product)
+- New hero copy: **"Verifiable AI artifacts. Sealed. Wallet-bound. Replay-protected."** with sub: "Try it with a free tarot reading — no signup."
+- Add `<ArtifactTypesStrip>` directly under hero: 3 cards — Tarot (live), Dreams (live), Oracle Q&A (live) — each links to its product page.
+- Add `<FoundersStrip>` above the fold: $5.99/mo founder price, $49.99 strikethrough, "X / 500 founder seats remaining" (computed live from `subscribers` where tier='acolyte'), sealed-readings-today counter.
+- Inline "ask the deck" input on `/` (same component as `/lp`) so the free cast is one keystroke from landing — kills the discovery problem.
+- Update `<Helmet>` title/description/OG across `/`, `/lp`, `/tarot` to lead with "Verifiable AI Artifacts."
 
-## Stage 2 — Email capture (non-converters)
+### 2. Kill the auth cliff (the 2.4% problem)
+- `/tarot` free cast must complete end-to-end with **no auth wall**. Audit `Tarot.tsx` — currently anonymous quota is 1/day per IP which is why only 2 IPs ever cast. Either raise to 3/day per IP or remove the gate for the first cast entirely.
+- Replace the mid-flow auth gate with a **post-reading soft prompt**: after the artifact is sealed, show "Your artifact is sealed (nonce `abc…`). Sign up free to claim it on-chain forever + get 15 invocations." The reading itself is never blocked.
+- On `/auth` Sign Up screen, add a 3-line "what you get" block: free reading already claimed, founder seat, AETX airdrop eligibility.
+- Add Google OAuth as the primary button (one-tap), email fallback secondary.
 
-Lightweight modal triggered by exit-intent or 30s dwell on `/lp` without a cast.
+### 3. AETX activation — both pathways
 
-- POST → `waitlist-signup` edge function.
-- Stores `email`, `source`, full `utm_*`, originating `session_id`, optional `referred_by_code`.
-- Magic-link signup later turns waitlist rows into real users (attribution preserved).
+**a) Claim funnel (acquisition lever)**
+- New page `/claim/aetx` — public, indexable.
+- Flow: enter BTC address → eligibility check (signup required, 1 reading completed) → reserves N AETX → confirmation page with claim hash.
+- New edge function `aetx-claim` (service-role): validates the user, checks `aetx_claims` table for prior claim by user_id or btc_address, inserts row with `status='pending'`, returns claim id. Admin/cron processes the BRC-20 transfer (mirror of `tart-claims-worker` pattern).
+- Schema: `aetx_claims (id, user_id, btc_address, amount, status, tx_hash, created_at, processed_at)` + grants + RLS (`user_id = auth.uid()` for select/insert).
+- Add `/claim/aetx` to sitemap + nav.
 
-## Stage 3 — Referral loop (converters)
+**b) Consumable fuel (depth lever)**
+- New `aetx_balances` view derived from a `aetx_ledger` table (mirrors `tart_ledger`): airdrop credits AETX, casting "premium seal" burns 1 AETX.
+- On `/tarot`, add an optional **"Premium Seal — burn 1 AETX"** toggle. When toggled, the resulting receipt gets `premium_seal=true` (new column on `divination_receipts`) and a gold sigil on the verify page.
+- DB function `burn_aetx_for_seal(_user_id, _receipt_id)` — idempotent on `receipt_id`.
+- Free users can still cast; AETX just adds a visible status layer.
 
-After any signed-in user finishes a tarot reading:
+### 4. SKYNT / ATART / AETX narrative page
+- New page `/tokens` (or rewrite `/token/aetx`) with the three-token diagram and one-line role for each:
+  - **SKYNT** — ownership, staking, governance, premium gateway.
+  - **ATART** — artifact receipt (1 per verified reading).
+  - **AETX** — fuel for premium seals + founder airdrop.
+- Cross-links from homepage footer + nav.
 
-- New `ReferralCard` on `/tarot` + `/`: pulls `ensure_referral_code(auth.uid())`, shows shareable URL `https://…/lp?ref=CODE`, copy + native share.
-- Reward copy: **"Both you and your friend get +3 free oracle queries when they cast their first reading."**
-- `/lp` reads `?ref=` → stores it → on signup calls existing `record_referral_signup`. We add a small bonus grant via `credits_ledger` on first reading.
+### 5. Funnel instrumentation fixes
+- `lp_visit` only fires on `/lp`; the homepage isn't tracked. Add `useUtm("home_visit")` to `Index.tsx` and a new `home_cast_started` event when the inline cast form submits from `/`.
+- Track `signup_completed_post_reading` separately from generic `auth_completed` so we can measure whether the soft prompt works.
+- Add events: `aetx_claim_started`, `aetx_claim_completed`, `premium_seal_burned`.
+- Extend admin `/admin/funnel` dashboard with: auth-screen completion rate, free-cast → signup rate, AETX claim funnel.
 
-## Tracking — first-party only
+---
 
-New `funnel_events` table (no PII, anonymous-safe). One edge function `track-funnel-event` accepts and validates events. Key event names:
+## Technical notes
 
-`lp_visit · lp_cast_started · lp_cast_completed · waitlist_submitted · auth_started · auth_completed · referral_link_copied · referral_signup_attributed · first_paid_conversion`
+- All schema changes via migration tool with `GRANT` + RLS in the same migration.
+- AETX claim edge function: `verify_jwt = false` in code (use `supabase.auth.getUser(token)` inside), CORS via `npm:@supabase/supabase-js@2/cors`, Zod on inputs.
+- No new secrets needed — reuse existing Supabase + Stripe wiring.
+- Don't touch `client.ts`, `types.ts`, or `config.toml` env blocks.
+- Sitemap + robots updated for `/claim/aetx`, `/tokens`.
 
-`useUtm()` hook captures `utm_source/medium/campaign/term/content` + `ref` on first paint, stashes in `sessionStorage`, attaches to every event.
+---
 
-Admin view: extend `/admin/audit` with a Funnel tab — counts per event, per `utm_source`, per day, plus a simple conversion rate (visit → cast → waitlist/auth → paid).
+## Out of scope (intentionally)
 
-## Files
+- No rewriting of the cryptographic seal protocol — it works.
+- No new SKYNT contract work — the token is fine; we're fixing the funnel feeding it.
+- No mobile rewrap — Capacitor build stays as-is until web conversion lifts.
+- No multi-modality artifact types (image / code / voice receipts) yet — that's the v2 of "verifiable AI artifacts" once tarot proves the funnel.
 
-**New**
-- `supabase/migrations/<ts>_funnel.sql` — `funnel_events`, `waitlist` (RLS: anon insert via edge function only; admin read)
-- `supabase/functions/track-funnel-event/index.ts`
-- `supabase/functions/waitlist-signup/index.ts`
-- `src/pages/Lp.tsx` + `src/components/lp/*` (Hero, ProofStrip, FaqSection, ExitIntentModal)
-- `src/components/funnel/ReferralCard.tsx`
-- `src/hooks/useUtm.ts`, `src/lib/funnel.ts`
-- `src/pages/admin/FunnelDashboard.tsx`
+---
 
-**Edited**
-- `src/App.tsx` — add `/lp` route
-- `src/pages/Tarot.tsx`, `src/pages/Index.tsx` — mount `ReferralCard` for signed-in users
-- `src/pages/Auth.tsx` — read stored `ref`, fire `record_referral_signup` post-signup
-- `public/sitemap.xml`, `public/robots.txt` — include `/lp`
-- `src/pages/AdminAudit.tsx` — Funnel tab
+## Order of operations once approved
 
-## What I'll need from you
-
-- One **primary keyword** to anchor the LP copy + Google ad headlines. Default if you don't pick: **"free AI tarot reading"** (Semrush-validated next; we can pivot the page in one edit).
-- I'll draft the Google Search ad copy (3 RSA headlines + 2 descriptions) and the BTC/Nostr/Reddit post variants as a `/mnt/documents/ad-funnel-launch-kit.md` artifact at the end.
-
-## Out of scope (call out, not building tonight)
-
-- GA4 / Meta Pixel wiring (you opted Cloud-only).
-- Paid ad account creation, billing, audience setup — those happen inside Google Ads.
-- Email drip sender (we capture; sending needs a verified email domain — flag for next pass).
+1. Funnel instrumentation + auth-cliff fix (highest leverage, smallest diff).
+2. Homepage repositioning + Founders strip + inline cast.
+3. AETX claim page + edge function + ledger.
+4. Premium seal burn flow.
+5. `/tokens` narrative page.
+6. Publish.
