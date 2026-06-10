@@ -20,6 +20,7 @@ import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
 import CosmicWhisper from "@/components/CosmicWhisper";
 import { PageHead } from "@/components/PageHead";
+import PublicHome from "@/components/PublicHome";
 
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
 import VoiceResonancePreview from "@/components/VoiceResonancePreview";
@@ -200,7 +201,7 @@ const Index = () => {
         if (next) localStorage.setItem(lastUserKey, next);
         else localStorage.removeItem(lastUserKey);
       } catch { /* */ }
-      if (!s) navigate("/auth", { replace: true });
+      // Do NOT redirect to /auth — anonymous visitors get the public landing.
     });
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
@@ -211,7 +212,6 @@ const Index = () => {
       try {
         if (next) localStorage.setItem(lastUserKey, next);
       } catch { /* */ }
-      if (!s) navigate("/auth", { replace: true });
     });
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
@@ -760,6 +760,11 @@ const Index = () => {
     : quotaRemaining !== null && quotaRemaining <= 3
     ? "border-magenta/60 text-magenta bg-magenta/10 animate-pulse"
     : "border-border text-muted-foreground bg-secondary/40";
+
+  // Anonymous visitors: render the public landing instead of forcing /auth.
+  if (authReady && !session) {
+    return <PublicHome hasSession={false} />;
+  }
 
   return (
     <div className="min-h-screen text-foreground relative">
