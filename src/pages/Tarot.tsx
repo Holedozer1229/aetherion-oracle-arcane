@@ -486,13 +486,18 @@ const Tarot = () => {
 
                   {reading.echo && <EchoFromAnotherSeeker echo={reading.echo} />}
                   {reading.divination && <VerifyThisTarot divination={reading.divination} />}
-                  <ReferralCard />
-                  <PaywallCTA
-                    variant="card"
-                    source="tarot_post_cast"
-                    headline="Cast unlimited tarot with Oracle Pro"
-                    subline="Lift the daily limit, get Pro Vision card art, and seal every reading on BRC-20."
-                  />
+                  {!userId && reading.divination && (
+                    <PostReadingSignupCard nonce={reading.divination.nonce} />
+                  )}
+                  {userId && <ReferralCard />}
+                  {userId && (
+                    <PaywallCTA
+                      variant="card"
+                      source="tarot_post_cast"
+                      headline="Cast unlimited tarot with Oracle Pro"
+                      subline="Lift the daily limit, get Pro Vision card art, and seal every reading on BRC-20."
+                    />
+                  )}
                 </motion.div>
               )}
             </motion.section>
