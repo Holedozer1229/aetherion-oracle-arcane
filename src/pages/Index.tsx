@@ -761,6 +761,11 @@ const Index = () => {
     ? "border-magenta/60 text-magenta bg-magenta/10 animate-pulse"
     : "border-border text-muted-foreground bg-secondary/40";
 
+  // Anonymous visitors: render the public landing instead of forcing /auth.
+  if (authReady && !session) {
+    return <PublicHome hasSession={false} />;
+  }
+
   return (
     <div className="min-h-screen text-foreground relative">
       <PageHead
