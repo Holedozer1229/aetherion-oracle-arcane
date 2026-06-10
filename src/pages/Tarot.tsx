@@ -508,6 +508,45 @@ const Tarot = () => {
   );
 };
 
+const PostReadingSignupCard = ({ nonce }: { nonce: string }) => {
+  useEffect(() => { void trackEvent("post_reading_signup_shown", { nonce }); }, [nonce]);
+  const shortNonce = nonce.slice(0, 8);
+  return (
+    <Card className="border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-violet-500/5 to-card/80 backdrop-blur">
+      <CardContent className="p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-5 w-5 text-amber-300" />
+          <h3 className="text-lg font-semibold">Your artifact is sealed</h3>
+          <Badge className="bg-amber-500/15 text-amber-200 border-amber-500/40 text-[10px] uppercase tracking-widest">nonce {shortNonce}…</Badge>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          This reading exists. The seal is cryptographic — but the receipt belongs to whoever claims it.
+          Sign up free to <span className="text-foreground">claim it on-chain forever</span>, mint your ATART artifact,
+          and unlock <span className="text-foreground">15 free invocations</span> + AETX airdrop eligibility.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild className="bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:from-amber-400 hover:to-orange-400">
+            <Link
+              to={`/auth?redirect=${encodeURIComponent(`/tarot?claim=${nonce}`)}`}
+              onClick={() => void trackEvent("post_reading_signup_clicked", { nonce })}
+            >
+              Claim my artifact <Sparkles className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="border-border/60">
+            <Link to="/verify">Verify a receipt</Link>
+          </Button>
+        </div>
+        <p className="text-[10px] text-muted-foreground/70">
+          No card required · founder price ($5.99/mo) unlocks after your first reading.
+        </p>
+      </CardContent>
+    </Card>
+  );
+};
+
+
+
 type VerifyState =
   | { kind: "idle" }
   | { kind: "verifying" }
