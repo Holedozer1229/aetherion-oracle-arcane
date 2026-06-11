@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      aetx_claims: {
+        Row: {
+          amount: number
+          btc_address: string
+          created_at: string
+          id: string
+          inscription_id: string | null
+          note: string | null
+          processed_at: string | null
+          status: string
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          btc_address: string
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          note?: string | null
+          processed_at?: string | null
+          status?: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          btc_address?: string
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          note?: string | null
+          processed_at?: string | null
+          status?: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      aetx_ledger: {
+        Row: {
+          claim_id: string | null
+          created_at: string
+          delta: number
+          id: string
+          metadata: Json
+          reason: string
+          receipt_id: string | null
+          user_id: string
+        }
+        Insert: {
+          claim_id?: string | null
+          created_at?: string
+          delta: number
+          id?: string
+          metadata?: Json
+          reason: string
+          receipt_id?: string | null
+          user_id: string
+        }
+        Update: {
+          claim_id?: string | null
+          created_at?: string
+          delta?: number
+          id?: string
+          metadata?: Json
+          reason?: string
+          receipt_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           key: string
@@ -1634,6 +1709,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      aetx_balance: { Args: { _user_id: string }; Returns: number }
       apply_tier_payment: {
         Args: {
           _email: string
@@ -1672,6 +1748,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      burn_aetx_for_seal: { Args: { _receipt_id: string }; Returns: Json }
       consume_query_quota: {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
@@ -1732,6 +1809,15 @@ export type Database = {
       }
       get_user_bonuses: { Args: { _user_id: string }; Returns: Json }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
+      grant_aetx: {
+        Args: {
+          _amount: number
+          _reason: string
+          _ref?: string
+          _user_id: string
+        }
+        Returns: number
+      }
       grant_tarot_credits: {
         Args: { _amount: number; _user_id: string }
         Returns: number
@@ -1846,6 +1932,28 @@ export type Database = {
         Returns: boolean
       }
       redeem_promo_code: { Args: { _code: string }; Returns: Json }
+      request_aetx_claim: {
+        Args: { _amount: number; _btc_address: string }
+        Returns: {
+          amount: number
+          btc_address: string
+          created_at: string
+          id: string
+          inscription_id: string | null
+          note: string | null
+          processed_at: string | null
+          status: string
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "aetx_claims"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       request_tart_claim: {
         Args: { _amount: number; _btc_address: string }
         Returns: {
