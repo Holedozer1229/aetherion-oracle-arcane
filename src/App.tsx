@@ -41,6 +41,7 @@ import LearnArticle from "./pages/LearnArticle.tsx";
 import Gallery from "./pages/Gallery.tsx";
 import ClaimTart from "./pages/ClaimTart.tsx";
 import ClaimTartDetail from "./pages/ClaimTartDetail.tsx";
+import ClaimAetx from "./pages/ClaimAetx.tsx";
 import OracleCard from "./pages/OracleCard.tsx";
 
 
@@ -79,6 +80,7 @@ const App = () => (
           <Route path="/tarot/meanings/:slug" element={<TarotCardMeaning />} />
           <Route path="/claim/tart" element={<ClaimTart />} />
           <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
+          <Route path="/claim/aetx" element={<ClaimAetx />} />
           <Route path="/oracle-card" element={<OracleCard />} />
           <Route path="/verify" element={<VerifyDivination />} />
           <Route path="/d/:token" element={<SharedDream />} />
