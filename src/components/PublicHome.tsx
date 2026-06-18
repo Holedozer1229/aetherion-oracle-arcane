@@ -164,6 +164,13 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               <span className="font-mono text-emerald-200">{castsToday.toLocaleString()}</span> artifacts sealed today
             </p>
           )}
+
+          <Link
+            to="/lattice/force"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-gradient-to-r from-amber-500/15 to-rose-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-200 transition hover:border-amber-300 hover:text-amber-100"
+          >
+            <Sparkles className="h-3 w-3" /> New · Daily Force Oracle <ArrowRight className="h-3 w-3" />
+          </Link>
         </motion.div>
 
         {/* Artifact types — tarot/dreams/oracle as sibling artifact types */}
