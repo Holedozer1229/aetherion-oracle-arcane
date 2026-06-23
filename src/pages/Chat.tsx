@@ -154,7 +154,7 @@ export default function Chat() {
       <PageHead
         title="Aetherion · Live Chat"
         description="Stream conversations with the Aetherion oracle, routed through your selected LLM provider."
-        canonical="/chat" path="/chat"
+        path="/chat"
       />
       <div className="max-w-3xl mx-auto px-4 py-6 flex flex-col h-screen">
         <header className="flex items-center justify-between border-b pb-3">
