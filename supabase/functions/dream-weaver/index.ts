@@ -24,25 +24,13 @@ interface DreamPayload {
 const VITALITY_POOL = ["ASCEND", "DESCEND", "ECHO", "PULSE", "SILENCE", "RADIANCE", "REND", "WEAVE"];
 
 async function callAI(system: string, user: string): Promise<DreamPayload> {
-  const key = Deno.env.get("LOVABLE_API_KEY");
-  if (!key) throw new Error("LOVABLE_API_KEY missing");
-  const r = await fetch(GATEWAY, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      response_format: { type: "json_object" },
-    }),
+  const cfg = await resolveLlmConfig();
+  const result = await chat(cfg, {
+    system,
+    messages: [{ role: "user", content: user }],
+    jsonObject: true,
   });
-  if (r.status === 429) throw new Error("RATE_LIMIT");
-  if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
-  if (!r.ok) throw new Error(`AI ${r.status}: ${await r.text()}`);
-  const json = await r.json();
-  const content = json?.choices?.[0]?.message?.content ?? "{}";
+  const content = result.text || "{}";
   const parsed = JSON.parse(content);
   return {
     title: String(parsed.title ?? "Untitled Vision").slice(0, 120),
