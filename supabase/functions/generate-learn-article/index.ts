@@ -94,7 +94,7 @@ Return STRICT JSON (no code fences) with this shape:
     summary: parsed.summary.slice(0, 200),
     body_markdown: parsed.body_markdown,
     keyword: keyword.slice(0, 80),
-    model: MODEL,
+    model: cfg.model,
   };
 
   const { data: saved, error: saveErr } = await sb
