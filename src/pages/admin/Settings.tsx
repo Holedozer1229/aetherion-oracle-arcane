@@ -158,6 +158,59 @@ export default function AdminSettings() {
   const [values, setValues] = useState<Record<string, string>>({});
   const [rows, setRows] = useState<SettingRow[]>([]);
   const [saving, setSaving] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<null | {
+    ok: boolean; provider?: string; model?: string; base_url?: string;
+    latency_ms?: number; reply?: string; error?: string;
+  }>(null);
+
+  async function applyPreset(p: Preset) {
+    const updates: Array<[string, string]> = [
+      ["ADMIN_LLM_BASE_URL", p.base_url],
+      ["ADMIN_LLM_MODEL", p.model],
+    ];
+    setValues((v) => ({
+      ...v,
+      ADMIN_LLM_BASE_URL: p.base_url,
+      ADMIN_LLM_MODEL: p.model,
+    }));
+    try {
+      for (const [key, raw] of updates) {
+        if (raw === "") {
+          await supabase.from("app_settings").delete().eq("key", key);
+        } else {
+          await supabase.from("app_settings").upsert(
+            { key, value: { value: raw } }, { onConflict: "key" },
+          );
+        }
+      }
+      toast.success(`Applied preset: ${p.name}`, {
+        description: p.base_url ? "Now paste your API key below and save." : "Reverted to Lovable AI.",
+      });
+      await refresh();
+    } catch (e: any) {
+      toast.error("Preset failed", { description: e?.message ?? String(e) });
+    }
+  }
+
+  async function runTest() {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("test-llm", { body: {} });
+      if (error) throw error;
+      setTestResult(data);
+      if (data?.ok) {
+        toast.success(`LLM OK · ${data.provider} · ${data.latency_ms}ms`);
+      } else {
+        toast.error("LLM test failed", { description: data?.error });
+      }
+    } catch (e: any) {
+      toast.error("Test failed", { description: e?.message ?? String(e) });
+    } finally {
+      setTesting(false);
+    }
+  }
 
   const byKey = useMemo(() => Object.fromEntries(rows.map((r) => [r.key, r])), [rows]);
 
