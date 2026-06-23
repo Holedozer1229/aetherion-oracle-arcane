@@ -44,6 +44,7 @@ import ClaimTartDetail from "./pages/ClaimTartDetail.tsx";
 import ClaimAetx from "./pages/ClaimAetx.tsx";
 import OracleCard from "./pages/OracleCard.tsx";
 import ForceOracle from "./pages/ForceOracle.tsx";
+import Chat from "./pages/Chat.tsx";
 
 
 const queryClient = new QueryClient();
