@@ -8,6 +8,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
+import { resolveLlmConfig, chat } from "../_shared/llm.ts";
 
 const MAJOR_ARCANA = [
   "The Fool","The Magician","The High Priestess","The Empress","The Emperor",
