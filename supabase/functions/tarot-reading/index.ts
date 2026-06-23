@@ -105,8 +105,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const key = Deno.env.get("LOVABLE_API_KEY");
-    if (!key) {
+    const llmCfg = await resolveLlmConfig();
+    if (!llmCfg.apiKey && llmCfg.provider === "lovable") {
       return new Response(JSON.stringify({ error: "Caduceus engine offline." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
