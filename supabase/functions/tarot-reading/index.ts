@@ -233,38 +233,30 @@ Deno.serve(async (req) => {
       ...quantumLines,
     ].join("\n");
 
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-    });
-
-    if (aiRes.status === 429) {
-      return new Response(JSON.stringify({ error: "The deck is overwhelmed — try again in a moment." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    let interpretation = "";
+    try {
+      const chatResult = await chat(llmCfg, {
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: userPrompt }],
       });
-    }
-    if (aiRes.status === 402) {
-      return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (!aiRes.ok) {
-      const txt = await aiRes.text();
-      console.error("tarot AI gateway error:", aiRes.status, txt.slice(0, 500));
+      interpretation = chatResult.text;
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (msg === "RATE_LIMIT") {
+        return new Response(JSON.stringify({ error: "The deck is overwhelmed — try again in a moment." }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (msg === "CREDITS_EXHAUSTED") {
+        return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      console.error("tarot AI error:", msg);
       return new Response(JSON.stringify({ error: "AI service temporarily unavailable." }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    const json = await aiRes.json() as { choices?: Array<{ message?: { content?: string } }> };
-    const interpretation = json.choices?.[0]?.message?.content ?? "";
 
     const phaseHarmony: Record<string, number> = {
       HARMONY: 1.0, RESONANCE: 0.75, TENSION: 0.4, CATASTROPHE: 0.15,
