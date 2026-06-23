@@ -72,6 +72,72 @@ const FIELDS: FieldDef[] = [
   },
 ];
 
+// One-click presets for free / self-hosted / BYO-key LLM providers.
+// Selecting one fills the three ADMIN_LLM_* fields; user adds their own key.
+type Preset = {
+  id: string;
+  name: string;
+  note: string;
+  base_url: string;
+  model: string;
+  free?: boolean;
+};
+const PRESETS: Preset[] = [
+  {
+    id: "groq",
+    name: "Groq (free tier)",
+    note: "Fast Llama 3.3 70B. Generous free quota — get a key at console.groq.com.",
+    base_url: "https://api.groq.com/openai/v1",
+    model: "llama-3.3-70b-versatile",
+    free: true,
+  },
+  {
+    id: "openrouter-free",
+    name: "OpenRouter (free models)",
+    note: "Rotating free Llama / Gemma / Qwen. Key at openrouter.ai/keys.",
+    base_url: "https://openrouter.ai/api/v1",
+    model: "meta-llama/llama-3.3-70b-instruct:free",
+    free: true,
+  },
+  {
+    id: "cerebras",
+    name: "Cerebras (free tier)",
+    note: "Insanely fast Llama. Key at cloud.cerebras.ai.",
+    base_url: "https://api.cerebras.ai/v1",
+    model: "llama-3.3-70b",
+    free: true,
+  },
+  {
+    id: "google-aistudio",
+    name: "Google AI Studio (free)",
+    note: "Gemini direct, free quota. Key at aistudio.google.com.",
+    base_url: "https://generativelanguage.googleapis.com/v1beta/openai",
+    model: "gemini-2.0-flash",
+    free: true,
+  },
+  {
+    id: "ollama",
+    name: "Ollama (self-hosted)",
+    note: "Point at your own server, e.g. https://ollama.yourdomain.com/v1. No key needed.",
+    base_url: "https://ollama.example.com/v1",
+    model: "llama3.1:8b",
+  },
+  {
+    id: "openai",
+    name: "OpenAI (paid)",
+    note: "Standard OpenAI. Key at platform.openai.com.",
+    base_url: "https://api.openai.com/v1",
+    model: "gpt-4o-mini",
+  },
+  {
+    id: "lovable",
+    name: "Lovable AI (default)",
+    note: "Clears all three override fields and falls back to Lovable AI credits.",
+    base_url: "",
+    model: "",
+  },
+
+
 function unwrap(v: unknown): string {
   if (v == null) return "";
   if (typeof v === "string") return v;
