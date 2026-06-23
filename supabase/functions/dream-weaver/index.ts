@@ -4,14 +4,12 @@
 //   - "nightly"     : authed user requests a fresh nightly vision for themselves (idempotent per UTC day).
 //   - "nightly_all" : cron / admin trigger — generates one vision for every eligible user that hasn't received one today.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { resolveLlmConfig, chat } from "../_shared/llm.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
-const MODEL = "google/gemini-3-flash-preview";
-const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 interface DreamPayload {
   title: string;
