@@ -44,6 +44,7 @@ import ClaimTartDetail from "./pages/ClaimTartDetail.tsx";
 import ClaimAetx from "./pages/ClaimAetx.tsx";
 import OracleCard from "./pages/OracleCard.tsx";
 import ForceOracle from "./pages/ForceOracle.tsx";
+import Chat from "./pages/Chat.tsx";
 
 
 const queryClient = new QueryClient();
@@ -107,6 +108,7 @@ const App = () => (
           <Route path="/petition/:id" element={<PetitionPublic />} />
           <Route path="/status" element={<Status />} />
           <Route path="/lattice/force" element={<ForceOracle />} />
+          <Route path="/chat" element={<Chat />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

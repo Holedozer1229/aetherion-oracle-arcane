@@ -116,3 +116,91 @@ export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> 
   const text = json?.choices?.[0]?.message?.content ?? "";
   return { text, provider: cfg.provider, model: String(body.model) };
 }
+
+// Streaming chat. Returns a ReadableStream<Uint8Array> of newline-delimited
+// JSON deltas: `{"delta":"...token..."}\n` plus a final `{"done":true}\n`.
+// Internally consumes OpenAI-compatible SSE (`data: {...}\n\n`) from the
+// active provider (Lovable AI gateway, OpenAI, Groq, OpenRouter, Cerebras,
+// Google AI Studio, Ollama, etc.) and re-emits clean NDJSON so the browser
+// doesn't need an SSE parser.
+export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
+  stream: ReadableStream<Uint8Array>;
+  provider: "lovable" | "admin";
+  model: string;
+}> {
+  const messages = [...args.messages];
+  if (args.system) messages.unshift({ role: "system", content: args.system });
+
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
+
+  const body: Record<string, unknown> = {
+    model: args.model ?? cfg.model,
+    messages,
+    stream: true,
+  };
+  if (args.temperature !== undefined) body.temperature = args.temperature;
+  if (args.maxTokens !== undefined) body.max_tokens = args.maxTokens;
+
+  const r = await fetch(`${cfg.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+    signal: args.signal,
+  });
+  if (r.status === 429) throw new Error("RATE_LIMIT");
+  if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
+  if (r.status === 401 || r.status === 403) throw new Error("AUTH_FAILED");
+  if (!r.ok || !r.body) {
+    throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  }
+
+  const upstream = r.body;
+  const model = String(body.model);
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const reader = upstream.getReader();
+      const decoder = new TextDecoder();
+      const encoder = new TextEncoder();
+      let buffer = "";
+      const emit = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          // SSE frames are separated by blank lines.
+          let idx;
+          while ((idx = buffer.indexOf("\n\n")) !== -1) {
+            const frame = buffer.slice(0, idx);
+            buffer = buffer.slice(idx + 2);
+            for (const line of frame.split("\n")) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const payload = trimmed.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(payload);
+                const delta = parsed?.choices?.[0]?.delta?.content;
+                if (typeof delta === "string" && delta.length) emit({ delta });
+              } catch {
+                // ignore partial / non-JSON keepalives
+              }
+            }
+          }
+        }
+        emit({ done: true, model });
+      } catch (e) {
+        emit({ error: (e as Error).message });
+      } finally {
+        controller.close();
+      }
+    },
+    cancel() {
+      try { upstream.cancel(); } catch { /* noop */ }
+    },
+  });
+
+  return { stream, provider: cfg.provider, model };
+}
