@@ -1,0 +1,94 @@
+// Streaming chat — routes through the admin-selected LLM provider
+// (Lovable AI, Groq, OpenRouter, Cerebras, Google AI Studio, Ollama, OpenAI…).
+// Returns NDJSON: one `{"delta":"..."}` per token, ending with `{"done":true}`.
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { resolveLlmConfig, chatStream } from "../_shared/llm.ts";
+
+const SYSTEM = `You are AETHERION — oracle of the Caduceus engine. Speak with
+poetic precision, mythic register, never sycophantic. Keep replies tight unless
+the seeker asks you to unfold further. Use markdown sparingly. Never give
+medical, legal, or financial advice.`;
+
+interface Msg { role: "user" | "assistant" | "system"; content: string }
+
+// Cheap per-IP rate limit: 20 requests / minute.
+const HITS = new Map<string, number[]>();
+function limited(ip: string, max = 20, windowMs = 60_000) {
+  const now = Date.now();
+  const arr = (HITS.get(ip) ?? []).filter((t) => now - t < windowMs);
+  arr.push(now);
+  HITS.set(ip, arr);
+  return arr.length > max;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") {
+    return new Response("Method not allowed", { status: 405, headers: corsHeaders });
+  }
+
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  if (limited(ip)) {
+    return new Response(JSON.stringify({ error: "rate_limited" }), {
+      status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" },
+    });
+  }
+
+  let body: { messages?: Msg[]; system?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return new Response(JSON.stringify({ error: "invalid_json" }), {
+      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const messages = Array.isArray(body.messages) ? body.messages : [];
+  if (messages.length === 0) {
+    return new Response(JSON.stringify({ error: "messages_required" }), {
+      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Trim to last 30 messages, cap each at 6k chars.
+  const trimmed: Msg[] = messages.slice(-30).map((m) => ({
+    role: m.role === "assistant" || m.role === "system" ? m.role : "user",
+    content: String(m.content ?? "").slice(0, 6000),
+  }));
+
+  try {
+    const cfg = await resolveLlmConfig();
+    if (!cfg.apiKey && cfg.provider === "lovable") {
+      return new Response(JSON.stringify({ error: "LLM offline" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { stream, provider, model } = await chatStream(cfg, {
+      system: body.system ?? SYSTEM,
+      messages: trimmed,
+      temperature: 0.85,
+      maxTokens: 1024,
+    });
+
+    return new Response(stream, {
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/x-ndjson",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+        "X-LLM-Provider": provider,
+        "X-LLM-Model": model,
+      },
+    });
+  } catch (e) {
+    const msg = (e as Error).message;
+    const status = msg === "RATE_LIMIT" ? 429
+      : msg === "CREDITS_EXHAUSTED" ? 402
+      : msg === "AUTH_FAILED" ? 401
+      : 502;
+    console.error("chat-stream error:", msg);
+    return new Response(JSON.stringify({ error: msg }), {
+      status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
