@@ -88,7 +88,7 @@ async function generateForUser(
     harmony: payload.harmony,
     sponge_harmonic: payload.sponge_harmonic,
     vitality: payload.vitality,
-    model: MODEL,
+    model: (await resolveLlmConfig()).model,
   });
   if (error) throw new Error(`db: ${error.message}`);
   return payload;
