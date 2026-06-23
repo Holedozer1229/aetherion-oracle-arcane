@@ -355,9 +355,14 @@ export default function AdminSettings() {
                     : "Lovable AI (credits)"}
                 </span>
               </div>
-              <Button size="sm" variant="secondary" onClick={runTest} disabled={testing}>
-                {testing ? "Testing…" : "Test connection"}
-              </Button>
+              <div className="flex gap-2">
+                <Link to="/chat" className="inline-flex items-center text-xs px-2.5 py-1.5 rounded border hover:bg-muted">
+                  Try live chat →
+                </Link>
+                <Button size="sm" variant="secondary" onClick={runTest} disabled={testing}>
+                  {testing ? "Testing…" : "Test connection"}
+                </Button>
+              </div>
             </div>
             {testResult && (
               <pre className="text-xs bg-muted/50 rounded p-2 overflow-auto max-h-48">
