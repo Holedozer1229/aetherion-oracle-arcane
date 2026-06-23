@@ -317,6 +317,58 @@ export default function AdminSettings() {
           </p>
         </header>
 
+        <Card className="border-primary/40">
+          <CardHeader>
+            <CardTitle className="text-lg">LLM Provider · eliminate AI credit usage</CardTitle>
+            <CardDescription>
+              Route every oracle, tarot, dream and learn-article call through your own
+              free or self-hosted LLM. Pick a preset, paste your key in the field below,
+              and hit Test. All Lovable AI credit usage stops the moment a preset is active.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid sm:grid-cols-2 gap-2">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => applyPreset(p)}
+                  className="text-left border rounded-md p-3 hover:border-primary/60 transition bg-card"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-sm">{p.name}</span>
+                    {p.free && (
+                      <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">
+                        free
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{p.note}</p>
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between border-t pt-3">
+              <div className="text-xs text-muted-foreground">
+                Active:{" "}
+                <span className="font-mono">
+                  {values.ADMIN_LLM_BASE_URL
+                    ? `${values.ADMIN_LLM_MODEL || "(no model)"} @ ${values.ADMIN_LLM_BASE_URL}`
+                    : "Lovable AI (credits)"}
+                </span>
+              </div>
+              <Button size="sm" variant="secondary" onClick={runTest} disabled={testing}>
+                {testing ? "Testing…" : "Test connection"}
+              </Button>
+            </div>
+            {testResult && (
+              <pre className="text-xs bg-muted/50 rounded p-2 overflow-auto max-h-48">
+                {JSON.stringify(testResult, null, 2)}
+              </pre>
+            )}
+          </CardContent>
+        </Card>
+
+
+
         {FIELDS.map((f) => {
           const row = byKey[f.key];
           const dirty = (values[f.key] ?? "") !== unwrap(row?.value);
