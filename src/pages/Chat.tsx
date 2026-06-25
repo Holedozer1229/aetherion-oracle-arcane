@@ -23,6 +23,10 @@ export default function Chat() {
   const [streaming, setStreaming] = useState(false);
   const [provider, setProvider] = useState<string | null>(null);
   const [model, setModel] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [matchedThreadIds, setMatchedThreadIds] = useState<Set<string> | null>(null);
+  const [snippets, setSnippets] = useState<Record<string, string>>({});
+  const [searching, setSearching] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -39,6 +43,41 @@ export default function Chat() {
     });
     return () => { mounted = false; sub.subscription.unsubscribe(); };
   }, []);
+
+  // Debounced content search across messages
+  useEffect(() => {
+    const q = search.trim();
+    if (!userId || q.length < 2) {
+      setMatchedThreadIds(null);
+      setSnippets({});
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    const handle = setTimeout(async () => {
+      const escaped = q.replace(/[%_\\]/g, (c) => `\\${c}`);
+      const { data, error } = await supabase
+        .from("chat_messages" as never)
+        .select("thread_id,content,created_at")
+        .ilike("content", `%${escaped}%`)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) { console.error(error); setSearching(false); return; }
+      const ids = new Set<string>();
+      const snips: Record<string, string> = {};
+      for (const row of (data ?? []) as Array<{ thread_id: string; content: string }>) {
+        if (snips[row.thread_id]) continue;
+        ids.add(row.thread_id);
+        const idx = row.content.toLowerCase().indexOf(q.toLowerCase());
+        const start = Math.max(0, idx - 24);
+        snips[row.thread_id] = (start > 0 ? "…" : "") + row.content.slice(start, start + 100);
+      }
+      setMatchedThreadIds(ids);
+      setSnippets(snips);
+      setSearching(false);
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [search, userId]);
 
   // Load thread list
   const refreshThreads = useCallback(async () => {
@@ -284,35 +323,81 @@ export default function Chat() {
             <span className="text-xs font-mono tracking-widest text-muted-foreground">THREADS</span>
             <Button size="sm" variant="ghost" onClick={newChat}>+ new</Button>
           </div>
-          <div className="flex-1 overflow-y-auto py-1">
-            {threads.length === 0 && (
-              <p className="text-xs text-muted-foreground px-3 py-4">No conversations yet.</p>
-            )}
-            {threads.map((t) => (
-              <div
-                key={t.id}
-                className={`group flex items-center gap-1 px-2 ${t.id === threadId ? "bg-primary/10" : ""}`}
-              >
+          <div className="p-2 border-b">
+            <div className="relative">
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="search titles & messages…"
+                className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary/40"
+              />
+              {search && (
                 <button
                   type="button"
-                  onClick={() => navigate(`/chat/${t.id}`)}
-                  className="flex-1 text-left truncate text-xs py-2 px-1 hover:text-primary"
-                  title={t.title}
-                >
-                  {t.title || "Untitled"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => deleteThread(t.id)}
-                  className="opacity-0 group-hover:opacity-60 hover:opacity-100 text-xs px-1"
-                  aria-label="Delete thread"
+                  onClick={() => setSearch("")}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs px-1"
+                  aria-label="Clear search"
                 >
                   ✕
                 </button>
-              </div>
-            ))}
+              )}
+            </div>
+            {search.trim().length >= 2 && (
+              <p className="text-[10px] text-muted-foreground mt-1 px-1 font-mono">
+                {searching ? "searching…" : `${(() => {
+                  const q = search.trim().toLowerCase();
+                  return threads.filter((t) =>
+                    t.title.toLowerCase().includes(q) || matchedThreadIds?.has(t.id)
+                  ).length;
+                })()} match`}
+              </p>
+            )}
+          </div>
+          <div className="flex-1 overflow-y-auto py-1">
+            {(() => {
+              const q = search.trim().toLowerCase();
+              const filtered = q.length >= 2
+                ? threads.filter((t) => t.title.toLowerCase().includes(q) || matchedThreadIds?.has(t.id))
+                : threads;
+              if (threads.length === 0) {
+                return <p className="text-xs text-muted-foreground px-3 py-4">No conversations yet.</p>;
+              }
+              if (filtered.length === 0) {
+                return <p className="text-xs text-muted-foreground px-3 py-4">No matches.</p>;
+              }
+              return filtered.map((t) => (
+                <div
+                  key={t.id}
+                  className={`group flex items-start gap-1 px-2 ${t.id === threadId ? "bg-primary/10" : ""}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/chat/${t.id}`)}
+                    className="flex-1 text-left py-2 px-1 hover:text-primary min-w-0"
+                    title={t.title}
+                  >
+                    <div className="truncate text-xs">{t.title || "Untitled"}</div>
+                    {q.length >= 2 && snippets[t.id] && !t.title.toLowerCase().includes(q) && (
+                      <div className="truncate text-[10px] text-muted-foreground font-mono mt-0.5">
+                        {snippets[t.id]}
+                      </div>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteThread(t.id)}
+                    className="opacity-0 group-hover:opacity-60 hover:opacity-100 text-xs px-1 py-2"
+                    aria-label="Delete thread"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ));
+            })()}
           </div>
         </aside>
+
 
         {/* Conversation */}
         <section className="flex-1 flex flex-col px-4 py-4">
