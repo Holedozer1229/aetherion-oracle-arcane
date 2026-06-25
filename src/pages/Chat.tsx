@@ -44,6 +44,41 @@ export default function Chat() {
     return () => { mounted = false; sub.subscription.unsubscribe(); };
   }, []);
 
+  // Debounced content search across messages
+  useEffect(() => {
+    const q = search.trim();
+    if (!userId || q.length < 2) {
+      setMatchedThreadIds(null);
+      setSnippets({});
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    const handle = setTimeout(async () => {
+      const escaped = q.replace(/[%_\\]/g, (c) => `\\${c}`);
+      const { data, error } = await supabase
+        .from("chat_messages" as never)
+        .select("thread_id,content,created_at")
+        .ilike("content", `%${escaped}%`)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) { console.error(error); setSearching(false); return; }
+      const ids = new Set<string>();
+      const snips: Record<string, string> = {};
+      for (const row of (data ?? []) as Array<{ thread_id: string; content: string }>) {
+        if (snips[row.thread_id]) continue;
+        ids.add(row.thread_id);
+        const idx = row.content.toLowerCase().indexOf(q.toLowerCase());
+        const start = Math.max(0, idx - 24);
+        snips[row.thread_id] = (start > 0 ? "…" : "") + row.content.slice(start, start + 100);
+      }
+      setMatchedThreadIds(ids);
+      setSnippets(snips);
+      setSearching(false);
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [search, userId]);
+
   // Load thread list
   const refreshThreads = useCallback(async () => {
     const { data, error } = await supabase
