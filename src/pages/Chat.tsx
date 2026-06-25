@@ -23,6 +23,10 @@ export default function Chat() {
   const [streaming, setStreaming] = useState(false);
   const [provider, setProvider] = useState<string | null>(null);
   const [model, setModel] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [matchedThreadIds, setMatchedThreadIds] = useState<Set<string> | null>(null);
+  const [snippets, setSnippets] = useState<Record<string, string>>({});
+  const [searching, setSearching] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
