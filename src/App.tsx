@@ -109,6 +109,7 @@ const App = () => (
           <Route path="/status" element={<Status />} />
           <Route path="/lattice/force" element={<ForceOracle />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/chat/:threadId" element={<Chat />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
