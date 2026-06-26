@@ -247,9 +247,12 @@ Deno.serve(async (req) => {
           status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (msg === "CREDITS_EXHAUSTED") {
-        return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      if (msg === "CREDITS_EXHAUSTED" || msg === "LLM_NOT_CONFIGURED") {
+        return new Response(JSON.stringify({
+          error: "LLM_NOT_CONFIGURED",
+          message: "Aetherion is running self-contained — an admin must configure a local LLM endpoint in /admin/settings.",
+        }), {
+          status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       console.error("tarot AI error:", msg);

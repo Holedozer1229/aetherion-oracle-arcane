@@ -58,11 +58,6 @@ Deno.serve(async (req) => {
 
   try {
     const cfg = await resolveLlmConfig();
-    if (!cfg.apiKey && cfg.provider === "lovable") {
-      return new Response(JSON.stringify({ error: "LLM offline" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
     const { stream, provider, model } = await chatStream(cfg, {
       system: body.system ?? SYSTEM,
       messages: trimmed,
@@ -82,8 +77,15 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     const msg = (e as Error).message;
+    if (msg === "LLM_NOT_CONFIGURED") {
+      return new Response(JSON.stringify({
+        error: "LLM_NOT_CONFIGURED",
+        message: "No local LLM endpoint configured. An admin must set one in /admin/settings.",
+      }), {
+        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const status = msg === "RATE_LIMIT" ? 429
-      : msg === "CREDITS_EXHAUSTED" ? 402
       : msg === "AUTH_FAILED" ? 401
       : 502;
     console.error("chat-stream error:", msg);

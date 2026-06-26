@@ -71,7 +71,7 @@ Return STRICT JSON (no code fences) with this shape:
   } catch (e) {
     const msg = (e as Error).message;
     if (msg === "RATE_LIMIT") return json({ error: "rate_limited" }, 429);
-    if (msg === "CREDITS_EXHAUSTED") return json({ error: "credits_exhausted" }, 402);
+    if (msg === "LLM_NOT_CONFIGURED" || msg === "CREDITS_EXHAUSTED") return json({ error: "LLM_NOT_CONFIGURED", message: "No local LLM configured. Admin: configure one in /admin/settings." }, 503);
     console.error("ai failed", msg);
     return json({ error: "ai_failed" }, 500);
   }

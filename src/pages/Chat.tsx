@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
+import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Thread = { id: string; title: string; updated_at: string };
@@ -401,6 +402,7 @@ export default function Chat() {
 
         {/* Conversation */}
         <section className="flex-1 flex flex-col px-4 py-4">
+          <div className="mb-3"><SelfContainedLlmBanner compact /></div>
           <header className="flex items-center justify-between border-b pb-3">
             <div>
               <h1 className="text-xl font-display tracking-widest text-primary">AETHERION · LIVE</h1>

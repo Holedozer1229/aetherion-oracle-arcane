@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
     console.error("dream-weaver error:", e);
     const msg = (e as Error).message;
     if (msg === "RATE_LIMIT") return new Response(JSON.stringify({ error: "RATE_LIMIT" }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    if (msg === "CREDITS_EXHAUSTED") return new Response(JSON.stringify({ error: "CREDITS_EXHAUSTED" }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (msg === "LLM_NOT_CONFIGURED" || msg === "CREDITS_EXHAUSTED") return new Response(JSON.stringify({ error: "LLM_NOT_CONFIGURED", message: "No local LLM configured. Admin: set one in /admin/settings." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     return new Response(JSON.stringify({ error: "An internal error occurred." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
