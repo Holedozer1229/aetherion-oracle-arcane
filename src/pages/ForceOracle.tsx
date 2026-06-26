@@ -39,10 +39,56 @@ function Hexagram({ lines }: { lines: number[] }) {
 
 export default function ForceOracle() {
   const today = new Date().toISOString().slice(0, 10);
-  const [seed, setSeed] = useState<string>(today);
+  const [params, setParams] = useSearchParams();
+  const urlSeed = params.get("seed")?.trim();
+  const [seed, setSeed] = useState<string>(urlSeed || today);
   const [input, setInput] = useState<string>("");
+  const [copied, setCopied] = useState(false);
+
+  // Sync seed -> URL (only push ?seed= when it differs from "today")
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    if (seed && seed !== today) next.set("seed", seed);
+    else next.delete("seed");
+    if (next.toString() !== params.toString()) {
+      setParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seed]);
+
+  // Sync URL -> seed (back/forward navigation)
+  useEffect(() => {
+    const s = params.get("seed")?.trim();
+    if (s && s !== seed) setSeed(s);
+    if (!s && seed !== today) setSeed(today);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
 
   const vision = useMemo(() => computeForce(seed), [seed]);
+
+  const shareUrl = `${typeof window !== "undefined" ? window.location.origin : SITE}/lattice/force?seed=${encodeURIComponent(seed)}`;
+
+  async function handleShare() {
+    const shareData = {
+      title: `Force Oracle — ${vision.sigil.toUpperCase()}`,
+      text: `My Force Vision: ${vision.hexLabel} · ${vision.sigil.toUpperCase()} · ${vision.alignment}. Cast yours from the same seed:`,
+      url: shareUrl,
+    };
+    try {
+      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch { /* fall through to copy */ }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      toast({ title: "Link copied", description: "Anyone opening it sees the exact same vision." });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Could not copy", description: shareUrl });
+    }
+  }
 
   const alignmentColor = {
     JEDI: "from-sky-400/30 to-cyan-300/10 border-sky-400/40 text-sky-200",
