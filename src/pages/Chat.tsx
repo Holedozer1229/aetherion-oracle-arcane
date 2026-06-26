@@ -401,6 +401,7 @@ export default function Chat() {
 
         {/* Conversation */}
         <section className="flex-1 flex flex-col px-4 py-4">
+          <div className="mb-3"><SelfContainedLlmBanner compact /></div>
           <header className="flex items-center justify-between border-b pb-3">
             <div>
               <h1 className="text-xl font-display tracking-widest text-primary">AETHERION · LIVE</h1>
