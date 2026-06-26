@@ -1,13 +1,19 @@
 // Shared LLM client for all Aetherion oracle/dream/terminal calls.
-// Admin-scoped: if ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY are set,
-// every call routes through that endpoint. Otherwise falls back to Lovable AI Gateway.
-// All providers must speak OpenAI-compatible /v1/chat/completions.
+//
+// SELF-CONTAINED MODE: This app does NOT rely on the Lovable AI Gateway
+// (or any other vendor token) for LLM inference. Every call routes through
+// the admin-configured OpenAI-compatible endpoint set in /admin/settings
+// (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — typically a
+// self-hosted Ollama, llama.cpp, vLLM, or LM Studio server.
+//
+// If no admin endpoint is configured, every call throws `LLM_NOT_CONFIGURED`
+// and the UI surfaces a "Configure local LLM" prompt linking to admin
+// settings. There is no silent fallback to a paid gateway.
 
-const LOVABLE_BASE = "https://ai.gateway.lovable.dev/v1";
-const LOVABLE_DEFAULT_MODEL = "google/gemini-3-flash-preview";
+export const LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
 
 export interface LlmConfig {
-  provider: "lovable" | "admin";
+  provider: "admin";
   baseUrl: string;
   model: string;
   apiKey: string;
@@ -25,12 +31,10 @@ export interface ChatArgs {
 
 export interface ChatResult {
   text: string;
-  provider: "lovable" | "admin";
+  provider: "admin";
   model: string;
 }
 
-// In-process cache for app_settings overrides (15s TTL) to avoid an extra
-// DB roundtrip on every model call.
 type SettingsCache = { at: number; map: Record<string, unknown> };
 let _settingsCache: SettingsCache | null = null;
 
@@ -69,21 +73,19 @@ export async function resolveLlmConfig(): Promise<LlmConfig> {
   const adminUrl = unwrap(overrides.ADMIN_LLM_BASE_URL) ?? Deno.env.get("ADMIN_LLM_BASE_URL")?.trim();
   const adminModel = unwrap(overrides.ADMIN_LLM_MODEL) ?? Deno.env.get("ADMIN_LLM_MODEL")?.trim();
   const adminKey = unwrap(overrides.ADMIN_LLM_API_KEY) ?? Deno.env.get("ADMIN_LLM_API_KEY")?.trim();
-  if (adminUrl && adminModel) {
-    return {
-      provider: "admin",
-      baseUrl: adminUrl.replace(/\/$/, ""),
-      model: adminModel,
-      apiKey: adminKey ?? "",
-    };
+  if (!adminUrl || !adminModel) {
+    throw new Error(LLM_NOT_CONFIGURED);
   }
-  const lovableModel = unwrap(overrides.AI_MODEL) ?? Deno.env.get("AI_MODEL")?.trim() ?? LOVABLE_DEFAULT_MODEL;
   return {
-    provider: "lovable",
-    baseUrl: LOVABLE_BASE,
-    model: lovableModel,
-    apiKey: Deno.env.get("LOVABLE_API_KEY") ?? "",
+    provider: "admin",
+    baseUrl: adminUrl.replace(/\/$/, ""),
+    model: adminModel,
+    apiKey: adminKey ?? "",
   };
+}
+
+export async function isLlmConfigured(): Promise<boolean> {
+  try { await resolveLlmConfig(); return true; } catch { return false; }
 }
 
 
