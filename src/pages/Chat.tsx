@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
+import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Thread = { id: string; title: string; updated_at: string };
