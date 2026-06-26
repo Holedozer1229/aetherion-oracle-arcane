@@ -1,17 +1,18 @@
 // /lattice/force — Daily Force Oracle.
 // Deterministic per-day quantum-phonotactic vision: hexagram + attractor + sigil.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { Sparkles, RefreshCw, Hash, Flame, ArrowRight } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Sparkles, RefreshCw, Hash, Flame, ArrowRight, Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import { computeForce } from "@/lib/forceOracle";
+import { toast } from "@/hooks/use-toast";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -38,10 +39,56 @@ function Hexagram({ lines }: { lines: number[] }) {
 
 export default function ForceOracle() {
   const today = new Date().toISOString().slice(0, 10);
-  const [seed, setSeed] = useState<string>(today);
+  const [params, setParams] = useSearchParams();
+  const urlSeed = params.get("seed")?.trim();
+  const [seed, setSeed] = useState<string>(urlSeed || today);
   const [input, setInput] = useState<string>("");
+  const [copied, setCopied] = useState(false);
+
+  // Sync seed -> URL (only push ?seed= when it differs from "today")
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    if (seed && seed !== today) next.set("seed", seed);
+    else next.delete("seed");
+    if (next.toString() !== params.toString()) {
+      setParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seed]);
+
+  // Sync URL -> seed (back/forward navigation)
+  useEffect(() => {
+    const s = params.get("seed")?.trim();
+    if (s && s !== seed) setSeed(s);
+    if (!s && seed !== today) setSeed(today);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
 
   const vision = useMemo(() => computeForce(seed), [seed]);
+
+  const shareUrl = `${typeof window !== "undefined" ? window.location.origin : SITE}/lattice/force?seed=${encodeURIComponent(seed)}`;
+
+  async function handleShare() {
+    const shareData = {
+      title: `Force Oracle — ${vision.sigil.toUpperCase()}`,
+      text: `My Force Vision: ${vision.hexLabel} · ${vision.sigil.toUpperCase()} · ${vision.alignment}. Cast yours from the same seed:`,
+      url: shareUrl,
+    };
+    try {
+      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch { /* fall through to copy */ }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      toast({ title: "Link copied", description: "Anyone opening it sees the exact same vision." });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Could not copy", description: shareUrl });
+    }
+  }
 
   const alignmentColor = {
     JEDI: "from-sky-400/30 to-cyan-300/10 border-sky-400/40 text-sky-200",
@@ -52,9 +99,11 @@ export default function ForceOracle() {
   return (
     <div className="relative min-h-screen text-foreground">
       <Helmet>
-        <title>Force Oracle — Daily Quantum Sigil | Aetherion</title>
-        <meta name="description" content="A deterministic daily oracle: hexagram, phonotactic attractor, and sigil-name computed by the Aetherion Quantum Lattice." />
-        <link rel="canonical" href={`${SITE}/lattice/force`} />
+        <title>{`Force Oracle — ${vision.sigil.toUpperCase()} · ${vision.hexLabel} | Aetherion`}</title>
+        <meta name="description" content={`Force Vision for seed "${vision.seed}": hexagram ${vision.hexLabel}, sigil ${vision.sigil.toUpperCase()}, alignment ${vision.alignment}.`} />
+        <link rel="canonical" href={`${SITE}/lattice/force${seed !== today ? `?seed=${encodeURIComponent(seed)}` : ""}`} />
+        <meta property="og:title" content={`Force Oracle — ${vision.sigil.toUpperCase()}`} />
+        <meta property="og:description" content={`${vision.hexLabel} · ${vision.alignment}. Open to cast from the same seed.`} />
       </Helmet>
       <GalacticBackground />
 
@@ -96,6 +145,15 @@ export default function ForceOracle() {
               </Button>
               <Button variant="outline" size="icon" onClick={() => { setInput(""); setSeed(today); }} title="Reset to today">
                 <RefreshCw className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleShare}
+                title="Copy a shareable link to this exact vision"
+                className="border-amber-300/50 text-amber-200 hover:bg-amber-300/10"
+              >
+                {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
               </Button>
             </div>
           </CardContent>
