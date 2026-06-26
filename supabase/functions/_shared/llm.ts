@@ -122,12 +122,11 @@ export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> 
 // Streaming chat. Returns a ReadableStream<Uint8Array> of newline-delimited
 // JSON deltas: `{"delta":"...token..."}\n` plus a final `{"done":true}\n`.
 // Internally consumes OpenAI-compatible SSE (`data: {...}\n\n`) from the
-// active provider (Lovable AI gateway, OpenAI, Groq, OpenRouter, Cerebras,
-// Google AI Studio, Ollama, etc.) and re-emits clean NDJSON so the browser
-// doesn't need an SSE parser.
+// admin-configured self-hosted endpoint (Ollama, llama.cpp, vLLM, LM Studio,
+// etc.) and re-emits clean NDJSON so the browser doesn't need an SSE parser.
 export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   stream: ReadableStream<Uint8Array>;
-  provider: "lovable" | "admin";
+  provider: "admin";
   model: string;
 }> {
   const messages = [...args.messages];
