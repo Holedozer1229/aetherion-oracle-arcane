@@ -1,17 +1,18 @@
 // /lattice/force — Daily Force Oracle.
 // Deterministic per-day quantum-phonotactic vision: hexagram + attractor + sigil.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { Sparkles, RefreshCw, Hash, Flame, ArrowRight } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Sparkles, RefreshCw, Hash, Flame, ArrowRight, Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import { computeForce } from "@/lib/forceOracle";
+import { toast } from "@/hooks/use-toast";
 
 const SITE = "https://aetherion-oracle.com";
 
