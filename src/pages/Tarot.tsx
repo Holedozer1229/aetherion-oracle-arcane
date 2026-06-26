@@ -242,6 +242,8 @@ const Tarot = () => {
           </Link>
         </nav>
 
+        <SelfContainedLlmBanner />
+
         <header className="text-center space-y-4">
           <motion.div
             initial={{ opacity: 0, y: -8 }}
