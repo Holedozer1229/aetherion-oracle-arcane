@@ -146,6 +146,15 @@ export default function ForceOracle() {
               <Button variant="outline" size="icon" onClick={() => { setInput(""); setSeed(today); }} title="Reset to today">
                 <RefreshCw className="w-4 h-4" />
               </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleShare}
+                title="Copy a shareable link to this exact vision"
+                className="border-amber-300/50 text-amber-200 hover:bg-amber-300/10"
+              >
+                {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+              </Button>
             </div>
           </CardContent>
         </Card>
