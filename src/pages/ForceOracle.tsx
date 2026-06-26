@@ -99,9 +99,11 @@ export default function ForceOracle() {
   return (
     <div className="relative min-h-screen text-foreground">
       <Helmet>
-        <title>Force Oracle — Daily Quantum Sigil | Aetherion</title>
-        <meta name="description" content="A deterministic daily oracle: hexagram, phonotactic attractor, and sigil-name computed by the Aetherion Quantum Lattice." />
-        <link rel="canonical" href={`${SITE}/lattice/force`} />
+        <title>{`Force Oracle — ${vision.sigil.toUpperCase()} · ${vision.hexLabel} | Aetherion`}</title>
+        <meta name="description" content={`Force Vision for seed "${vision.seed}": hexagram ${vision.hexLabel}, sigil ${vision.sigil.toUpperCase()}, alignment ${vision.alignment}.`} />
+        <link rel="canonical" href={`${SITE}/lattice/force${seed !== today ? `?seed=${encodeURIComponent(seed)}` : ""}`} />
+        <meta property="og:title" content={`Force Oracle — ${vision.sigil.toUpperCase()}`} />
+        <meta property="og:description" content={`${vision.hexLabel} · ${vision.alignment}. Open to cast from the same seed.`} />
       </Helmet>
       <GalacticBackground />
 
