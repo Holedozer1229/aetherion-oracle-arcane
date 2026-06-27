@@ -88,10 +88,24 @@ export async function isLlmConfigured(): Promise<boolean> {
   try { await resolveLlmConfig(); return true; } catch { return false; }
 }
 
+import {
+  AETHERION_INTERNAL_URL, AETHERION_MODEL,
+  aetherionChatCompletion, aetherionStream, extractLastUserPrompt,
+} from "./aetherionV4.ts";
+
+function isInternalAetherion(cfg: LlmConfig): boolean {
+  return cfg.baseUrl === AETHERION_INTERNAL_URL || cfg.model === AETHERION_MODEL;
+}
 
 export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
   const messages = [...args.messages];
   if (args.system) messages.unshift({ role: "system", content: args.system });
+
+  if (isInternalAetherion(cfg)) {
+    const prompt = extractLastUserPrompt(messages);
+    const out = aetherionChatCompletion(prompt);
+    return { text: out.choices[0].message.content, provider: cfg.provider, model: AETHERION_MODEL };
+  }
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
@@ -131,6 +145,15 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
 }> {
   const messages = [...args.messages];
   if (args.system) messages.unshift({ role: "system", content: args.system });
+
+  if (isInternalAetherion(cfg)) {
+    const prompt = extractLastUserPrompt(messages);
+    return {
+      stream: aetherionStream(prompt),
+      provider: cfg.provider,
+      model: AETHERION_MODEL,
+    };
+  }
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;

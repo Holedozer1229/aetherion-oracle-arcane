@@ -736,7 +736,8 @@ const Index = () => {
       </div>
     );
   }
-  if (!session) return null; // redirect already in flight
+  // Anonymous visitors: render the public landing instead of forcing /auth.
+  if (!session) return <PublicHome hasSession={false} />;
 
   const userLabel = session.user.email ?? "seeker";
   const quotaLabel = subscribed

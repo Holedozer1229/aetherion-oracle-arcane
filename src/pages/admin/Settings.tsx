@@ -84,6 +84,14 @@ type Preset = {
 };
 const PRESETS: Preset[] = [
   {
+    id: "aetherion-v4",
+    name: "Aetherion v4 (built-in · zero cost)",
+    note: "Self-contained hybrid translator engine. No API key, no network calls, no credits. Speaks in glyphs and memorials.",
+    base_url: "internal://aetherion-v4",
+    model: "aetherion-v4",
+    free: true,
+  },
+  {
     id: "groq",
     name: "Groq (free tier)",
     note: "Fast Llama 3.3 70B. Generous free quota — get a key at console.groq.com.",
