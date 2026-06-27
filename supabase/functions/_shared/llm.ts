@@ -146,6 +146,15 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   const messages = [...args.messages];
   if (args.system) messages.unshift({ role: "system", content: args.system });
 
+  if (isInternalAetherion(cfg)) {
+    const prompt = extractLastUserPrompt(messages);
+    return {
+      stream: aetherionStream(prompt),
+      provider: cfg.provider,
+      model: AETHERION_MODEL,
+    };
+  }
+
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
 
