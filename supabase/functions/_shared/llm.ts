@@ -118,19 +118,52 @@ export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> 
   if (args.temperature !== undefined) body.temperature = args.temperature;
   if (args.maxTokens !== undefined) body.max_tokens = args.maxTokens;
 
-  const r = await fetch(`${cfg.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-    signal: args.signal,
-  });
-  if (r.status === 429) throw new Error("RATE_LIMIT");
-  if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
-  if (r.status === 401 || r.status === 403) throw new Error("AUTH_FAILED");
-  if (!r.ok) throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  const json = await r.json();
-  const text = json?.choices?.[0]?.message?.content ?? "";
-  return { text, provider: cfg.provider, model: String(body.model) };
+  // Retry transient upstream failures (502/503/504 + network errors) with
+  // exponential backoff + jitter. Non-transient errors (auth, rate-limit,
+  // credits, 4xx) fail fast so we don't burn time or quota.
+  const MAX_ATTEMPTS = 4;
+  const BASE_DELAY_MS = 400;
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    let r: Response;
+    try {
+      r = await fetch(`${cfg.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+        signal: args.signal,
+      });
+    } catch (e) {
+      // Network-level failure — treat as transient.
+      lastErr = e;
+      if (attempt === MAX_ATTEMPTS - 1) throw e;
+      const delay = BASE_DELAY_MS * 2 ** attempt + Math.random() * 200;
+      console.warn(`LLM network error (attempt ${attempt + 1}/${MAX_ATTEMPTS}), retrying in ${Math.round(delay)}ms:`, (e as Error).message);
+      await new Promise((res) => setTimeout(res, delay));
+      continue;
+    }
+    if (r.status === 429) throw new Error("RATE_LIMIT");
+    if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
+    if (r.status === 401 || r.status === 403) throw new Error("AUTH_FAILED");
+    if (r.status === 502 || r.status === 503 || r.status === 504) {
+      const bodyText = (await r.text()).slice(0, 300);
+      lastErr = new Error(`AI ${r.status}: ${bodyText}`);
+      if (attempt === MAX_ATTEMPTS - 1) throw lastErr;
+      // Honor Retry-After if provided, otherwise exponential backoff.
+      const retryAfter = Number(r.headers.get("retry-after"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 8000)
+        : BASE_DELAY_MS * 2 ** attempt + Math.random() * 200;
+      console.warn(`LLM ${r.status} (attempt ${attempt + 1}/${MAX_ATTEMPTS}), retrying in ${Math.round(delay)}ms`);
+      await new Promise((res) => setTimeout(res, delay));
+      continue;
+    }
+    if (!r.ok) throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    const json = await r.json();
+    const text = json?.choices?.[0]?.message?.content ?? "";
+    return { text, provider: cfg.provider, model: String(body.model) };
+  }
+  throw lastErr ?? new Error("AI upstream failed after retries");
 }
 
 // Streaming chat. Returns a ReadableStream<Uint8Array> of newline-delimited
