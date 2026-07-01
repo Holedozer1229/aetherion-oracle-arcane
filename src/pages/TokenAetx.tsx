@@ -79,7 +79,7 @@ export default function TokenAetx() {
       />
       <header className="text-center">
 
-        <h1 className="text-4xl font-bold tracking-tight">AETX</h1>
+        <h1 className="text-4xl font-bold tracking-tight">AETX — Aetherion Excalibur BRC-20 on Bitcoin</h1>
         <p className="mt-2 text-sm text-muted-foreground">Aetherion Excalibur — BRC-20 on Bitcoin mainnet</p>
       </header>
 

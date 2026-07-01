@@ -205,6 +205,7 @@ const MediaTile = ({ row, onOpen }: { row: MediaRow; onOpen: () => void }) => {
   return (
     <button
       onClick={onOpen}
+      aria-label={`Open ${row.kind} conjured on ${date}`}
       className="group relative aspect-square overflow-hidden rounded-sm border border-border hover:border-primary/60 transition-colors bg-void/40"
     >
       {row.kind === "image" ? (

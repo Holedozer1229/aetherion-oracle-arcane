@@ -72,7 +72,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         <title>Verifiable AI Artifacts — Sealed, Wallet-Bound | Aetherion</title>
         <meta
           name="description"
-          content="Aetherion turns every AI output into a verifiable artifact — sealed with a sha-256 commitment, bound to your wallet, replay-protected. Start with a free tarot reading."
+          content="Every Aetherion reading is a verifiable AI artifact — sha-256 sealed, wallet-bound, replay-protected. Start free, no signup."
         />
         <link rel="canonical" href={`${SITE}/`} />
         <meta property="og:title" content="Verifiable AI Artifacts — Aetherion" />
