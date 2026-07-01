@@ -255,6 +255,14 @@ Deno.serve(async (req) => {
           status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+      if (msg === "AUTH_FAILED") {
+        return new Response(JSON.stringify({
+          error: "LLM_AUTH_FAILED",
+          message: "The configured LLM API key was rejected by the provider. An admin must update ADMIN_LLM_API_KEY in /admin/settings.",
+        }), {
+          status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       console.error("tarot AI error:", msg);
       return new Response(JSON.stringify({ error: "AI service temporarily unavailable." }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
