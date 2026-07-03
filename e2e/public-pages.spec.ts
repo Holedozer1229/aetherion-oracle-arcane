@@ -28,8 +28,9 @@ for (const page of PUBLIC_PAGES) {
       expect(body).toMatch(page.mustContain);
     }
     // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect)
+    // and React DOM-prop warnings like `fetchPriority` (browser accepts lowercase).
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
