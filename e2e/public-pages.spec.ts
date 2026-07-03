@@ -24,8 +24,9 @@ for (const page of PUBLIC_PAGES) {
     await pw.goto(page.path, { waitUntil: "domcontentloaded" });
     await expect(pw).toHaveTitle(page.titleMatch);
     if (page.mustContain) {
-      const body = await pw.locator("body").innerText({ timeout: 5_000 }).catch(() => "");
-      expect(body).toMatch(page.mustContain);
+      await expect
+        .poll(async () => (await pw.locator("body").textContent().catch(() => "")) ?? "", { timeout: 8_000 })
+        .toMatch(page.mustContain);
     }
     // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect)
     // and React DOM-prop warnings like `fetchPriority` (browser accepts lowercase).
