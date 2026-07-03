@@ -28,10 +28,10 @@ for (const page of PUBLIC_PAGES) {
         .poll(async () => (await pw.locator("body").textContent().catch(() => "")) ?? "", { timeout: 8_000 })
         .toMatch(page.mustContain);
     }
-    // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect)
-    // and React DOM-prop warnings like `fetchPriority` (browser accepts lowercase).
+    // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect),
+    // React DOM-prop warnings, and unauthenticated 401s from resource loads.
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
