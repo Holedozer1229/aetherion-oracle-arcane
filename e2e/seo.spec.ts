@@ -43,20 +43,23 @@ for (const route of HEAD_ROUTES) {
       );
       return values.filter(Boolean);
     };
+    const readCanonicals = async () =>
+      page.locator('head link[rel="canonical"]').evaluateAll(
+        (nodes) => nodes.map((n) => (n as HTMLLinkElement).href),
+      );
     if (route.descMatch) {
       await expect
-        .poll(async () => (await readDesc()).join(" || "), { timeout: 5_000 })
+        .poll(async () => (await readDesc()).join(" || "), { timeout: 8_000 })
         .toMatch(route.descMatch);
     }
+    // Wait for Helmet to attach the per-route canonical (pages that
+    // render a loading state first mount PageHead only after data loads).
+    const selfCanonical = new RegExp(route.path.replace(/\//g, "\\/") + "\\/?$");
+    await expect
+      .poll(async () => (await readCanonicals()).some((h) => selfCanonical.test(h)), { timeout: 8_000 })
+      .toBe(true);
     const descs = await readDesc();
     expect(descs.length, "meta description present").toBeGreaterThan(0);
     for (const d of descs) expect(d.length).toBeLessThanOrEqual(160);
-    // Canonical must be present and self-reference the route.
-    const canonicals = await page.locator('head link[rel="canonical"]').evaluateAll(
-      (nodes) => nodes.map((n) => (n as HTMLLinkElement).href),
-    );
-    expect(canonicals.length, "canonical present").toBeGreaterThan(0);
-    expect(canonicals.some((h) => new RegExp(route.path.replace(/\//g, "\\/") + "\\/?$").test(h)))
-      .toBe(true);
   });
 }
