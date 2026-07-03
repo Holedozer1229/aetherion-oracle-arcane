@@ -37,10 +37,18 @@ for (const route of HEAD_ROUTES) {
   test(`head metadata is present on ${route.path}`, async ({ page }) => {
     await page.goto(route.path, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveTitle(route.titleMatch);
+    // Wait for react-helmet-async to swap in the per-route meta description.
+    if (route.descMatch) {
+      await expect
+        .poll(async () =>
+          await page.locator('head meta[name="description"]').first().getAttribute("content") ?? "",
+          { timeout: 5_000 },
+        )
+        .toMatch(route.descMatch);
+    }
     const desc = await page.locator('head meta[name="description"]').first().getAttribute("content");
     expect(desc, "meta description present").toBeTruthy();
     expect((desc ?? "").length).toBeLessThanOrEqual(160);
-    if (route.descMatch) expect(desc ?? "").toMatch(route.descMatch);
     // Canonical must be present and self-reference the route.
     const canonical = await page.locator('head link[rel="canonical"]').first().getAttribute("href");
     expect(canonical, "canonical present").toBeTruthy();
