@@ -123,16 +123,16 @@ export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> 
     return await chatOnce(cfg, args);
   } catch (e) {
     const msg = (e as Error).message;
-    // Auto-fall back to the Lovable AI Gateway when the admin endpoint fails
+    // Auto-fall back to the Groq when the admin endpoint fails
     // for a reason a user can't fix at request time (bad key, out of credits,
     // 5xx after retries). Rate-limit is per-user, don't swap providers.
     if (
       cfg.provider === "admin" &&
       (msg === "AUTH_FAILED" || msg === "CREDITS_EXHAUSTED" || msg.startsWith("AI 5") || msg === "LLM_NOT_CONFIGURED")
     ) {
-      const fb = lovableFallback();
+      const fb = groqFallback();
       if (fb) {
-        console.warn(`admin LLM failed (${msg}) — falling back to Lovable AI Gateway`);
+        console.warn(`admin LLM failed (${msg}) — falling back to Groq`);
         return await chatOnce(fb, args);
       }
     }
@@ -252,16 +252,16 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   };
 
   let { r, used } = await openUpstream(cfg);
-  // Auto-fall back to Lovable AI Gateway when the admin endpoint fails for
+  // Auto-fall back to Groq when the admin endpoint fails for
   // an unrecoverable reason. Keeps streaming transparent to callers.
   if (
     cfg.provider === "admin" &&
     (r.status === 401 || r.status === 403 || r.status === 402 || r.status >= 500)
   ) {
-    const fb = lovableFallback();
+    const fb = groqFallback();
     if (fb) {
       try { await r.body?.cancel(); } catch { /* noop */ }
-      console.warn(`admin LLM stream failed (${r.status}) — falling back to Lovable AI Gateway`);
+      console.warn(`admin LLM stream failed (${r.status}) — falling back to Groq`);
       ({ r, used } = await openUpstream(fb));
     }
   }
