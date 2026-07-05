@@ -152,7 +152,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               onChange={(e) => setQuestion(e.target.value.slice(0, 240))}
               placeholder="Whisper one question to the deck…"
               aria-label="Your question for the tarot"
-              className="h-12 flex-1 border-violet-500/30 bg-background/60 text-base placeholder:text-muted-foreground/60 focus-visible:border-violet-400"
+              className="h-12 flex-1 border-violet-500/30 bg-background/60 text-base placeholder:text-muted-foreground focus-visible:border-violet-400"
             />
             <Button type="submit" size="lg" className="h-12 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 text-base font-semibold text-white hover:from-violet-500 hover:to-fuchsia-500">
               <Sparkles className="mr-2 h-4 w-4" /> Cast free <ArrowRight className="ml-1 h-4 w-4" />
@@ -203,7 +203,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
                       <f.icon className="h-5 w-5 text-violet-300" />
                       <Badge variant="outline" className="border-border/60 text-[10px] uppercase tracking-wider">{f.tag}</Badge>
                     </div>
-                    <h3 className="font-saga text-lg">{f.title}</h3>
+                    <h2 className="font-saga text-lg">{f.title}</h2>
                     <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
                     <p className="pt-1 text-xs text-violet-300 opacity-0 transition-opacity group-hover:opacity-100">Open →</p>
                   </CardContent>
@@ -223,7 +223,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             <Card key={f.title} className="border-border/50 bg-card/30 backdrop-blur">
               <CardContent className="space-y-2 p-5">
                 <f.icon className="h-5 w-5 text-violet-300" />
-                <h3 className="font-saga text-lg">{f.title}</h3>
+                <h2 className="font-saga text-lg">{f.title}</h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
               </CardContent>
             </Card>
