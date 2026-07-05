@@ -81,15 +81,25 @@ export async function resolveLlmConfig(): Promise<LlmConfig> {
   const adminUrl = unwrap(overrides.ADMIN_LLM_BASE_URL) ?? Deno.env.get("ADMIN_LLM_BASE_URL")?.trim();
   const adminModel = unwrap(overrides.ADMIN_LLM_MODEL) ?? Deno.env.get("ADMIN_LLM_MODEL")?.trim();
   const adminKey = unwrap(overrides.ADMIN_LLM_API_KEY) ?? Deno.env.get("ADMIN_LLM_API_KEY")?.trim();
-  if (!adminUrl || !adminModel) {
-    throw new Error(LLM_NOT_CONFIGURED);
+  if (adminUrl && adminModel) {
+    return {
+      provider: "admin",
+      baseUrl: adminUrl.replace(/\/$/, ""),
+      model: adminModel,
+      apiKey: adminKey ?? "",
+    };
   }
-  return {
-    provider: "admin",
-    baseUrl: adminUrl.replace(/\/$/, ""),
-    model: adminModel,
-    apiKey: adminKey ?? "",
-  };
+  // Automatic fallback — no admin config needed.
+  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
+  if (lovableKey) {
+    return {
+      provider: "lovable",
+      baseUrl: LOVABLE_GATEWAY_URL,
+      model: LOVABLE_DEFAULT_MODEL,
+      apiKey: lovableKey,
+    };
+  }
+  throw new Error(LLM_NOT_CONFIGURED);
 }
 
 export async function isLlmConfigured(): Promise<boolean> {
@@ -104,6 +114,18 @@ import {
 function isInternalAetherion(cfg: LlmConfig): boolean {
   return cfg.baseUrl === AETHERION_INTERNAL_URL || cfg.model === AETHERION_MODEL;
 }
+
+function lovableFallback(): LlmConfig | null {
+  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
+  if (!lovableKey) return null;
+  return {
+    provider: "lovable",
+    baseUrl: LOVABLE_GATEWAY_URL,
+    model: LOVABLE_DEFAULT_MODEL,
+    apiKey: lovableKey,
+  };
+}
+
 
 export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
   const messages = [...args.messages];
