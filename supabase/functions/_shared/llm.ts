@@ -217,7 +217,7 @@ async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
 // etc.) and re-emits clean NDJSON so the browser doesn't need an SSE parser.
 export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   stream: ReadableStream<Uint8Array>;
-  provider: "admin" | "lovable";
+  provider: "admin" | "groq";
   model: string;
 }> {
   const messages = [...args.messages];
