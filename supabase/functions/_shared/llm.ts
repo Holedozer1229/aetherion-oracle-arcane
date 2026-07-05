@@ -1,29 +1,25 @@
 // Shared LLM client for all Aetherion oracle/dream/terminal calls.
 //
-// Resolution order (fully automatic, no user input required):
+// Resolution order (fully automatic, no per-request user input):
 //   1. Admin-configured OpenAI-compatible endpoint from /admin/settings
 //      (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — used when
-//      set and reachable. Typically a self-hosted Ollama/vLLM/LM Studio, or
-//      a hosted provider like Cerebras/Groq/OpenRouter.
-//   2. Lovable AI Gateway fallback (LOVABLE_API_KEY, auto-provisioned) —
-//      used when the admin endpoint is missing OR its key is rejected. This
-//      guarantees the oracle keeps working even if the admin key is rotated,
-//      revoked, or out of credits.
-//
-// The fallback is silent by design: end users never see a configuration
-// error just because an admin key expired.
+//      set. Lets an operator point at a self-hosted or alternate provider.
+//   2. Groq default (GROQ_API_KEY secret) — the always-on fallback so the
+//      oracle keeps working even if the admin endpoint is missing, rotated,
+//      or 5xx. Uses the project's own Groq token — no Lovable AI dependency.
 
 export const LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
 
-const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
-const LOVABLE_DEFAULT_MODEL = "google/gemini-3-flash-preview";
+const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
 
 export interface LlmConfig {
-  provider: "admin" | "lovable";
+  provider: "admin" | "groq";
   baseUrl: string;
   model: string;
   apiKey: string;
 }
+
 
 
 export interface ChatArgs {
