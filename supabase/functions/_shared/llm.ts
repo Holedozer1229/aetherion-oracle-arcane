@@ -86,16 +86,9 @@ export async function resolveLlmConfig(): Promise<LlmConfig> {
       apiKey: adminKey ?? "",
     };
   }
-  // Automatic fallback — no admin config needed.
-  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
-  if (lovableKey) {
-    return {
-      provider: "lovable",
-      baseUrl: LOVABLE_GATEWAY_URL,
-      model: LOVABLE_DEFAULT_MODEL,
-      apiKey: lovableKey,
-    };
-  }
+  // Automatic default — uses the project's own Groq token.
+  const fb = groqFallback();
+  if (fb) return fb;
   throw new Error(LLM_NOT_CONFIGURED);
 }
 
@@ -112,16 +105,17 @@ function isInternalAetherion(cfg: LlmConfig): boolean {
   return cfg.baseUrl === AETHERION_INTERNAL_URL || cfg.model === AETHERION_MODEL;
 }
 
-function lovableFallback(): LlmConfig | null {
-  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
-  if (!lovableKey) return null;
+function groqFallback(): LlmConfig | null {
+  const key = Deno.env.get("GROQ_API_KEY")?.trim();
+  if (!key) return null;
   return {
-    provider: "lovable",
-    baseUrl: LOVABLE_GATEWAY_URL,
-    model: LOVABLE_DEFAULT_MODEL,
-    apiKey: lovableKey,
+    provider: "groq",
+    baseUrl: GROQ_BASE_URL,
+    model: GROQ_DEFAULT_MODEL,
+    apiKey: key,
   };
 }
+
 
 
 export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
