@@ -226,7 +226,7 @@ async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
 // etc.) and re-emits clean NDJSON so the browser doesn't need an SSE parser.
 export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   stream: ReadableStream<Uint8Array>;
-  provider: "admin";
+  provider: "admin" | "lovable";
   model: string;
 }> {
   const messages = [...args.messages];
@@ -241,29 +241,47 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
     };
   }
 
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
-
-  const body: Record<string, unknown> = {
-    model: args.model ?? cfg.model,
-    messages,
-    stream: true,
+  const openUpstream = async (useCfg: LlmConfig): Promise<{ r: Response; used: LlmConfig }> => {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (useCfg.apiKey) headers["Authorization"] = `Bearer ${useCfg.apiKey}`;
+    const body: Record<string, unknown> = {
+      model: args.model ?? useCfg.model,
+      messages,
+      stream: true,
+    };
+    if (args.temperature !== undefined) body.temperature = args.temperature;
+    if (args.maxTokens !== undefined) body.max_tokens = args.maxTokens;
+    const r = await fetch(`${useCfg.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: args.signal,
+    });
+    return { r, used: useCfg };
   };
-  if (args.temperature !== undefined) body.temperature = args.temperature;
-  if (args.maxTokens !== undefined) body.max_tokens = args.maxTokens;
 
-  const r = await fetch(`${cfg.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-    signal: args.signal,
-  });
+  let { r, used } = await openUpstream(cfg);
+  // Auto-fall back to Lovable AI Gateway when the admin endpoint fails for
+  // an unrecoverable reason. Keeps streaming transparent to callers.
+  if (
+    cfg.provider === "admin" &&
+    (r.status === 401 || r.status === 403 || r.status === 402 || r.status >= 500)
+  ) {
+    const fb = lovableFallback();
+    if (fb) {
+      try { await r.body?.cancel(); } catch { /* noop */ }
+      console.warn(`admin LLM stream failed (${r.status}) — falling back to Lovable AI Gateway`);
+      ({ r, used } = await openUpstream(fb));
+    }
+  }
   if (r.status === 429) throw new Error("RATE_LIMIT");
   if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
   if (r.status === 401 || r.status === 403) throw new Error("AUTH_FAILED");
   if (!r.ok || !r.body) {
     throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`);
   }
+  cfg = used;
+
 
   const upstream = r.body;
   const model = String(body.model);
