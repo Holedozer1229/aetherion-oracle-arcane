@@ -1,23 +1,30 @@
 // Shared LLM client for all Aetherion oracle/dream/terminal calls.
 //
-// SELF-CONTAINED MODE: This app does NOT rely on the Lovable AI Gateway
-// (or any other vendor token) for LLM inference. Every call routes through
-// the admin-configured OpenAI-compatible endpoint set in /admin/settings
-// (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — typically a
-// self-hosted Ollama, llama.cpp, vLLM, or LM Studio server.
+// Resolution order (fully automatic, no user input required):
+//   1. Admin-configured OpenAI-compatible endpoint from /admin/settings
+//      (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — used when
+//      set and reachable. Typically a self-hosted Ollama/vLLM/LM Studio, or
+//      a hosted provider like Cerebras/Groq/OpenRouter.
+//   2. Lovable AI Gateway fallback (LOVABLE_API_KEY, auto-provisioned) —
+//      used when the admin endpoint is missing OR its key is rejected. This
+//      guarantees the oracle keeps working even if the admin key is rotated,
+//      revoked, or out of credits.
 //
-// If no admin endpoint is configured, every call throws `LLM_NOT_CONFIGURED`
-// and the UI surfaces a "Configure local LLM" prompt linking to admin
-// settings. There is no silent fallback to a paid gateway.
+// The fallback is silent by design: end users never see a configuration
+// error just because an admin key expired.
 
 export const LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
 
+const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
+const LOVABLE_DEFAULT_MODEL = "google/gemini-3-flash-preview";
+
 export interface LlmConfig {
-  provider: "admin";
+  provider: "admin" | "lovable";
   baseUrl: string;
   model: string;
   apiKey: string;
 }
+
 
 export interface ChatArgs {
   system?: string;
