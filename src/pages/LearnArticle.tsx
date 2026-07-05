@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, ArrowRight, Sparkles, Loader2 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,64 +23,28 @@ interface Article {
   keyword: string | null;
 }
 
-// Very small, safe markdown renderer (H2/H3, paragraphs, bullet lists, bold/italic).
+// Safe markdown renderer: react-markdown escapes HTML by default and only
+// permits http(s)/mailto URLs in links via its built-in URL sanitizer.
 function renderMarkdown(md: string) {
-  const lines = md.split("\n");
-  const out: JSX.Element[] = [];
-  let listBuf: string[] = [];
-  const flushList = () => {
-    if (listBuf.length === 0) return;
-    out.push(
-      <ul key={`ul-${out.length}`} className="list-disc pl-5 space-y-1 my-3 text-muted-foreground">
-        {listBuf.map((li, i) => (
-          <li key={i} dangerouslySetInnerHTML={{ __html: inline(li) }} />
-        ))}
-      </ul>,
-    );
-    listBuf = [];
-  };
-  const inline = (s: string) =>
-    s
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*(.+?)\*/g, "<em>$1</em>")
-      .replace(/\[(.+?)\]\((.+?)\)/g, '<a class="underline text-primary" href="$2">$1</a>');
-
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (/^#{1,6}\s+/.test(line)) {
-      flushList();
-      const level = line.match(/^#+/)![0].length;
-      const text = line.replace(/^#+\s+/, "");
-      if (level <= 2) {
-        out.push(
-          <h2 key={out.length} className="font-serif text-2xl mt-8 mb-3">
-            {text}
-          </h2>,
-        );
-      } else {
-        out.push(
-          <h3 key={out.length} className="font-serif text-xl mt-6 mb-2">
-            {text}
-          </h3>,
-        );
-      }
-    } else if (/^[-*]\s+/.test(line)) {
-      listBuf.push(line.replace(/^[-*]\s+/, ""));
-    } else if (line === "") {
-      flushList();
-    } else {
-      flushList();
-      out.push(
-        <p
-          key={out.length}
-          className="text-muted-foreground leading-relaxed my-3"
-          dangerouslySetInnerHTML={{ __html: inline(line) }}
-        />,
-      );
-    }
-  }
-  flushList();
-  return out;
+  return (
+    <div className="prose prose-invert max-w-none text-muted-foreground">
+      <ReactMarkdown
+        components={{
+          h1: ({ node: _n, ...p }) => <h2 className="font-serif text-2xl mt-8 mb-3" {...p} />,
+          h2: ({ node: _n, ...p }) => <h2 className="font-serif text-2xl mt-8 mb-3" {...p} />,
+          h3: ({ node: _n, ...p }) => <h3 className="font-serif text-xl mt-6 mb-2" {...p} />,
+          p: ({ node: _n, ...p }) => <p className="text-muted-foreground leading-relaxed my-3" {...p} />,
+          ul: ({ node: _n, ...p }) => <ul className="list-disc pl-5 space-y-1 my-3" {...p} />,
+          a: ({ node: _n, href, ...p }) => {
+            const safe = typeof href === "string" && /^(https?:|mailto:|\/)/i.test(href) ? href : undefined;
+            return <a className="underline text-primary" href={safe} rel="noopener noreferrer" target={safe?.startsWith("http") ? "_blank" : undefined} {...p} />;
+          },
+        }}
+      >
+        {md}
+      </ReactMarkdown>
+    </div>
+  );
 }
 
 const LearnArticle = () => {

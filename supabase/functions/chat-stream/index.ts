@@ -2,6 +2,7 @@
 // (Lovable AI, Groq, OpenRouter, Cerebras, Google AI Studio, Ollama, OpenAI…).
 // Returns NDJSON: one `{"delta":"..."}` per token, ending with `{"done":true}`.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { resolveLlmConfig, chatStream } from "../_shared/llm.ts";
 
 const SYSTEM = `You are AETHERION — oracle of the Caduceus engine. Speak with
@@ -27,8 +28,29 @@ Deno.serve(async (req) => {
     return new Response("Method not allowed", { status: 405, headers: corsHeaders });
   }
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (limited(ip)) {
+  // Require an authenticated user — prevents anonymous consumption of AI credits.
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  if (!token) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  const supa = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: `Bearer ${token}` } } },
+  );
+  const { data: userData, error: userErr } = await supa.auth.getUser(token);
+  if (userErr || !userData?.user) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  const userId = userData.user.id;
+
+  // Per-user rate limit: 20 requests / minute.
+  if (limited(userId)) {
     return new Response(JSON.stringify({ error: "rate_limited" }), {
       status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" },
     });
