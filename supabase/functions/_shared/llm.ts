@@ -34,9 +34,10 @@ export interface ChatArgs {
 
 export interface ChatResult {
   text: string;
-  provider: "admin" | "lovable";
+  provider: "admin" | "groq";
   model: string;
 }
+
 
 
 type SettingsCache = { at: number; map: Record<string, unknown> };
