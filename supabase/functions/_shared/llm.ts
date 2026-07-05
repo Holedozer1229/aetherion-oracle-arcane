@@ -128,6 +128,29 @@ function lovableFallback(): LlmConfig | null {
 
 
 export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
+  try {
+    return await chatOnce(cfg, args);
+  } catch (e) {
+    const msg = (e as Error).message;
+    // Auto-fall back to the Lovable AI Gateway when the admin endpoint fails
+    // for a reason a user can't fix at request time (bad key, out of credits,
+    // 5xx after retries). Rate-limit is per-user, don't swap providers.
+    if (
+      cfg.provider === "admin" &&
+      (msg === "AUTH_FAILED" || msg === "CREDITS_EXHAUSTED" || msg.startsWith("AI 5") || msg === "LLM_NOT_CONFIGURED")
+    ) {
+      const fb = lovableFallback();
+      if (fb) {
+        console.warn(`admin LLM failed (${msg}) — falling back to Lovable AI Gateway`);
+        return await chatOnce(fb, args);
+      }
+    }
+    throw e;
+  }
+}
+
+async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
+
   const messages = [...args.messages];
   if (args.system) messages.unshift({ role: "system", content: args.system });
 
