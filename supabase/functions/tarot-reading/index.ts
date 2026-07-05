@@ -106,12 +106,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const llmCfg = await resolveLlmConfig();
-    if (!llmCfg.apiKey && llmCfg.provider === "lovable") {
+    let llmCfg;
+    try {
+      llmCfg = await resolveLlmConfig();
+    } catch {
       return new Response(JSON.stringify({ error: "Caduceus engine offline." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
 
     const body = await req.json().catch(() => ({})) as {
       question?: unknown; wallet?: unknown;
