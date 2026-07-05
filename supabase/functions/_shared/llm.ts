@@ -1,23 +1,30 @@
 // Shared LLM client for all Aetherion oracle/dream/terminal calls.
 //
-// SELF-CONTAINED MODE: This app does NOT rely on the Lovable AI Gateway
-// (or any other vendor token) for LLM inference. Every call routes through
-// the admin-configured OpenAI-compatible endpoint set in /admin/settings
-// (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — typically a
-// self-hosted Ollama, llama.cpp, vLLM, or LM Studio server.
+// Resolution order (fully automatic, no user input required):
+//   1. Admin-configured OpenAI-compatible endpoint from /admin/settings
+//      (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — used when
+//      set and reachable. Typically a self-hosted Ollama/vLLM/LM Studio, or
+//      a hosted provider like Cerebras/Groq/OpenRouter.
+//   2. Lovable AI Gateway fallback (LOVABLE_API_KEY, auto-provisioned) —
+//      used when the admin endpoint is missing OR its key is rejected. This
+//      guarantees the oracle keeps working even if the admin key is rotated,
+//      revoked, or out of credits.
 //
-// If no admin endpoint is configured, every call throws `LLM_NOT_CONFIGURED`
-// and the UI surfaces a "Configure local LLM" prompt linking to admin
-// settings. There is no silent fallback to a paid gateway.
+// The fallback is silent by design: end users never see a configuration
+// error just because an admin key expired.
 
 export const LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
 
+const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
+const LOVABLE_DEFAULT_MODEL = "google/gemini-3-flash-preview";
+
 export interface LlmConfig {
-  provider: "admin";
+  provider: "admin" | "lovable";
   baseUrl: string;
   model: string;
   apiKey: string;
 }
+
 
 export interface ChatArgs {
   system?: string;
@@ -31,9 +38,10 @@ export interface ChatArgs {
 
 export interface ChatResult {
   text: string;
-  provider: "admin";
+  provider: "admin" | "lovable";
   model: string;
 }
+
 
 type SettingsCache = { at: number; map: Record<string, unknown> };
 let _settingsCache: SettingsCache | null = null;
@@ -73,15 +81,25 @@ export async function resolveLlmConfig(): Promise<LlmConfig> {
   const adminUrl = unwrap(overrides.ADMIN_LLM_BASE_URL) ?? Deno.env.get("ADMIN_LLM_BASE_URL")?.trim();
   const adminModel = unwrap(overrides.ADMIN_LLM_MODEL) ?? Deno.env.get("ADMIN_LLM_MODEL")?.trim();
   const adminKey = unwrap(overrides.ADMIN_LLM_API_KEY) ?? Deno.env.get("ADMIN_LLM_API_KEY")?.trim();
-  if (!adminUrl || !adminModel) {
-    throw new Error(LLM_NOT_CONFIGURED);
+  if (adminUrl && adminModel) {
+    return {
+      provider: "admin",
+      baseUrl: adminUrl.replace(/\/$/, ""),
+      model: adminModel,
+      apiKey: adminKey ?? "",
+    };
   }
-  return {
-    provider: "admin",
-    baseUrl: adminUrl.replace(/\/$/, ""),
-    model: adminModel,
-    apiKey: adminKey ?? "",
-  };
+  // Automatic fallback — no admin config needed.
+  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
+  if (lovableKey) {
+    return {
+      provider: "lovable",
+      baseUrl: LOVABLE_GATEWAY_URL,
+      model: LOVABLE_DEFAULT_MODEL,
+      apiKey: lovableKey,
+    };
+  }
+  throw new Error(LLM_NOT_CONFIGURED);
 }
 
 export async function isLlmConfigured(): Promise<boolean> {
@@ -97,7 +115,42 @@ function isInternalAetherion(cfg: LlmConfig): boolean {
   return cfg.baseUrl === AETHERION_INTERNAL_URL || cfg.model === AETHERION_MODEL;
 }
 
+function lovableFallback(): LlmConfig | null {
+  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
+  if (!lovableKey) return null;
+  return {
+    provider: "lovable",
+    baseUrl: LOVABLE_GATEWAY_URL,
+    model: LOVABLE_DEFAULT_MODEL,
+    apiKey: lovableKey,
+  };
+}
+
+
 export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
+  try {
+    return await chatOnce(cfg, args);
+  } catch (e) {
+    const msg = (e as Error).message;
+    // Auto-fall back to the Lovable AI Gateway when the admin endpoint fails
+    // for a reason a user can't fix at request time (bad key, out of credits,
+    // 5xx after retries). Rate-limit is per-user, don't swap providers.
+    if (
+      cfg.provider === "admin" &&
+      (msg === "AUTH_FAILED" || msg === "CREDITS_EXHAUSTED" || msg.startsWith("AI 5") || msg === "LLM_NOT_CONFIGURED")
+    ) {
+      const fb = lovableFallback();
+      if (fb) {
+        console.warn(`admin LLM failed (${msg}) — falling back to Lovable AI Gateway`);
+        return await chatOnce(fb, args);
+      }
+    }
+    throw e;
+  }
+}
+
+async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
+
   const messages = [...args.messages];
   if (args.system) messages.unshift({ role: "system", content: args.system });
 
@@ -173,7 +226,7 @@ export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> 
 // etc.) and re-emits clean NDJSON so the browser doesn't need an SSE parser.
 export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   stream: ReadableStream<Uint8Array>;
-  provider: "admin";
+  provider: "admin" | "lovable";
   model: string;
 }> {
   const messages = [...args.messages];
@@ -188,29 +241,47 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
     };
   }
 
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
-
-  const body: Record<string, unknown> = {
-    model: args.model ?? cfg.model,
-    messages,
-    stream: true,
+  const openUpstream = async (useCfg: LlmConfig): Promise<{ r: Response; used: LlmConfig }> => {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (useCfg.apiKey) headers["Authorization"] = `Bearer ${useCfg.apiKey}`;
+    const body: Record<string, unknown> = {
+      model: args.model ?? useCfg.model,
+      messages,
+      stream: true,
+    };
+    if (args.temperature !== undefined) body.temperature = args.temperature;
+    if (args.maxTokens !== undefined) body.max_tokens = args.maxTokens;
+    const r = await fetch(`${useCfg.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: args.signal,
+    });
+    return { r, used: useCfg };
   };
-  if (args.temperature !== undefined) body.temperature = args.temperature;
-  if (args.maxTokens !== undefined) body.max_tokens = args.maxTokens;
 
-  const r = await fetch(`${cfg.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-    signal: args.signal,
-  });
+  let { r, used } = await openUpstream(cfg);
+  // Auto-fall back to Lovable AI Gateway when the admin endpoint fails for
+  // an unrecoverable reason. Keeps streaming transparent to callers.
+  if (
+    cfg.provider === "admin" &&
+    (r.status === 401 || r.status === 403 || r.status === 402 || r.status >= 500)
+  ) {
+    const fb = lovableFallback();
+    if (fb) {
+      try { await r.body?.cancel(); } catch { /* noop */ }
+      console.warn(`admin LLM stream failed (${r.status}) — falling back to Lovable AI Gateway`);
+      ({ r, used } = await openUpstream(fb));
+    }
+  }
   if (r.status === 429) throw new Error("RATE_LIMIT");
   if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
   if (r.status === 401 || r.status === 403) throw new Error("AUTH_FAILED");
   if (!r.ok || !r.body) {
     throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`);
   }
+  cfg = used;
+
 
   const upstream = r.body;
   const model = String(body.model);
