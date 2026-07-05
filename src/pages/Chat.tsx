@@ -210,13 +210,20 @@ export default function Chat() {
 
     try {
       const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-stream`;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const jwt = sessionData.session?.access_token;
+      if (!jwt) {
+        toast.error("Please sign in to chat");
+        setStreaming(false);
+        return;
+      }
       const res = await fetch(url, {
         method: "POST",
         signal: ac.signal,
         headers: {
           "Content-Type": "application/json",
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${jwt}`,
         },
         body: JSON.stringify({
           messages: nextMessages.slice(0, -1).map((m) => ({ role: m.role, content: m.content })),
