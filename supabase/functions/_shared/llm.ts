@@ -1,29 +1,25 @@
 // Shared LLM client for all Aetherion oracle/dream/terminal calls.
 //
-// Resolution order (fully automatic, no user input required):
+// Resolution order (fully automatic, no per-request user input):
 //   1. Admin-configured OpenAI-compatible endpoint from /admin/settings
 //      (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — used when
-//      set and reachable. Typically a self-hosted Ollama/vLLM/LM Studio, or
-//      a hosted provider like Cerebras/Groq/OpenRouter.
-//   2. Lovable AI Gateway fallback (LOVABLE_API_KEY, auto-provisioned) —
-//      used when the admin endpoint is missing OR its key is rejected. This
-//      guarantees the oracle keeps working even if the admin key is rotated,
-//      revoked, or out of credits.
-//
-// The fallback is silent by design: end users never see a configuration
-// error just because an admin key expired.
+//      set. Lets an operator point at a self-hosted or alternate provider.
+//   2. Groq default (GROQ_API_KEY secret) — the always-on fallback so the
+//      oracle keeps working even if the admin endpoint is missing, rotated,
+//      or 5xx. Uses the project's own Groq token — no Lovable AI dependency.
 
 export const LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
 
-const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
-const LOVABLE_DEFAULT_MODEL = "google/gemini-3-flash-preview";
+const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
 
 export interface LlmConfig {
-  provider: "admin" | "lovable";
+  provider: "admin" | "groq";
   baseUrl: string;
   model: string;
   apiKey: string;
 }
+
 
 
 export interface ChatArgs {
@@ -38,9 +34,10 @@ export interface ChatArgs {
 
 export interface ChatResult {
   text: string;
-  provider: "admin" | "lovable";
+  provider: "admin" | "groq";
   model: string;
 }
+
 
 
 type SettingsCache = { at: number; map: Record<string, unknown> };
@@ -89,16 +86,9 @@ export async function resolveLlmConfig(): Promise<LlmConfig> {
       apiKey: adminKey ?? "",
     };
   }
-  // Automatic fallback — no admin config needed.
-  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
-  if (lovableKey) {
-    return {
-      provider: "lovable",
-      baseUrl: LOVABLE_GATEWAY_URL,
-      model: LOVABLE_DEFAULT_MODEL,
-      apiKey: lovableKey,
-    };
-  }
+  // Automatic default — uses the project's own Groq token.
+  const fb = groqFallback();
+  if (fb) return fb;
   throw new Error(LLM_NOT_CONFIGURED);
 }
 
@@ -115,16 +105,17 @@ function isInternalAetherion(cfg: LlmConfig): boolean {
   return cfg.baseUrl === AETHERION_INTERNAL_URL || cfg.model === AETHERION_MODEL;
 }
 
-function lovableFallback(): LlmConfig | null {
-  const lovableKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
-  if (!lovableKey) return null;
+function groqFallback(): LlmConfig | null {
+  const key = Deno.env.get("GROQ_API_KEY")?.trim();
+  if (!key) return null;
   return {
-    provider: "lovable",
-    baseUrl: LOVABLE_GATEWAY_URL,
-    model: LOVABLE_DEFAULT_MODEL,
-    apiKey: lovableKey,
+    provider: "groq",
+    baseUrl: GROQ_BASE_URL,
+    model: GROQ_DEFAULT_MODEL,
+    apiKey: key,
   };
 }
+
 
 
 export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
@@ -132,16 +123,16 @@ export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> 
     return await chatOnce(cfg, args);
   } catch (e) {
     const msg = (e as Error).message;
-    // Auto-fall back to the Lovable AI Gateway when the admin endpoint fails
+    // Auto-fall back to the Groq when the admin endpoint fails
     // for a reason a user can't fix at request time (bad key, out of credits,
     // 5xx after retries). Rate-limit is per-user, don't swap providers.
     if (
       cfg.provider === "admin" &&
       (msg === "AUTH_FAILED" || msg === "CREDITS_EXHAUSTED" || msg.startsWith("AI 5") || msg === "LLM_NOT_CONFIGURED")
     ) {
-      const fb = lovableFallback();
+      const fb = groqFallback();
       if (fb) {
-        console.warn(`admin LLM failed (${msg}) — falling back to Lovable AI Gateway`);
+        console.warn(`admin LLM failed (${msg}) — falling back to Groq`);
         return await chatOnce(fb, args);
       }
     }
@@ -226,7 +217,7 @@ async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
 // etc.) and re-emits clean NDJSON so the browser doesn't need an SSE parser.
 export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   stream: ReadableStream<Uint8Array>;
-  provider: "admin" | "lovable";
+  provider: "admin" | "groq";
   model: string;
 }> {
   const messages = [...args.messages];
@@ -261,16 +252,16 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   };
 
   let { r, used } = await openUpstream(cfg);
-  // Auto-fall back to Lovable AI Gateway when the admin endpoint fails for
+  // Auto-fall back to Groq when the admin endpoint fails for
   // an unrecoverable reason. Keeps streaming transparent to callers.
   if (
     cfg.provider === "admin" &&
     (r.status === 401 || r.status === 403 || r.status === 402 || r.status >= 500)
   ) {
-    const fb = lovableFallback();
+    const fb = groqFallback();
     if (fb) {
       try { await r.body?.cancel(); } catch { /* noop */ }
-      console.warn(`admin LLM stream failed (${r.status}) — falling back to Lovable AI Gateway`);
+      console.warn(`admin LLM stream failed (${r.status}) — falling back to Groq`);
       ({ r, used } = await openUpstream(fb));
     }
   }
