@@ -64,6 +64,7 @@ const TarotCardMeaning = () => {
     `${card.name} tarot card meaning: upright is ${card.keywords.slice(0, 2).join(" and ")}; reversed reveals the shadow side. Free reading online.`;
 
   const url = `${SITE}/tarot/meanings/${card.slug}`;
+  const longform = getTarotLongform(card.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
