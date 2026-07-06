@@ -6,6 +6,7 @@ import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
+import PoeticsFooter from "@/components/PoeticsFooter";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Thread = { id: string; title: string; updated_at: string };
@@ -444,6 +445,9 @@ export default function Chat() {
                 }
               >
                 {m.content || <span className="text-muted-foreground animate-pulse">…channeling</span>}
+                {m.role === "assistant" && m.content && !(streaming && i === messages.length - 1) && (
+                  <PoeticsFooter text={m.content} />
+                )}
               </div>
             ))}
           </div>
