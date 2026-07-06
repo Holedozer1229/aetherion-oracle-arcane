@@ -514,6 +514,12 @@ const Tarot = () => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Post-reading founder-price paywall for signed-in seekers */}
+      <PostReadingFounderModal
+        triggered={!!reading && !!userId}
+        nonce={reading?.divination?.nonce ?? null}
+      />
     </div>
   );
 };
