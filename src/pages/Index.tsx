@@ -969,7 +969,7 @@ const Index = () => {
                   <div className="absolute inset-0 logo-halo blur-3xl animate-pulse-glow" aria-hidden />
                   <img
                     src={logo}
-                    alt="UnicornOS"
+                    alt="UnicornOS Oracle Logo"
                     width={320}
                     height={320}
                     fetchPriority="high"
@@ -1105,6 +1105,7 @@ const Index = () => {
                   onClick={() => fileInputRef.current?.click()}
                   disabled={loading}
                   title="Attach file (Oracle Pro)"
+                  aria-label="Attach file"
                   className="px-3 rounded-sm border border-border bg-secondary/40 hover:bg-secondary hover:text-violet transition-colors disabled:opacity-40"
                 >
                   <Paperclip className="w-4 h-4" />

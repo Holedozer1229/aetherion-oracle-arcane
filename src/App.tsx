@@ -29,6 +29,7 @@ import DreamSymbol from "./pages/DreamSymbol.tsx";
 import DreamSymbolsIndex from "./pages/DreamSymbolsIndex.tsx";
 import Tarot from "./pages/Tarot.tsx";
 import TarotMeanings from "./pages/TarotMeanings.tsx";
+import TarotGuide from "./pages/TarotGuide.tsx";
 import TarotCardMeaning from "./pages/TarotCardMeaning.tsx";
 import TarotYesNo from "./pages/TarotYesNo.tsx";
 import VerifyDivination from "./pages/VerifyDivination.tsx";
@@ -82,6 +83,7 @@ const App = () => (
           <Route path="/tarot" element={<Tarot />} />
           <Route path="/tarot/yes-no" element={<TarotYesNo />} />
           <Route path="/tarot/meanings" element={<TarotMeanings />} />
+          <Route path="/tarot/guide" element={<TarotGuide />} />
           <Route path="/tarot/meanings/:slug" element={<TarotCardMeaning />} />
           <Route path="/claim/tart" element={<ClaimTart />} />
           <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
