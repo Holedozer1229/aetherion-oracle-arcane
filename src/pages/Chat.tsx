@@ -49,6 +49,17 @@ export default function Chat() {
   const [transcribing, setTranscribing] = useState(false);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // Mic sensitivity multiplier for the waveform display (does NOT amplify
+  // the recorded audio — STT still receives raw PCM). Persisted per browser.
+  const [micGain, setMicGain] = useState<number>(() => {
+    if (typeof window === "undefined") return 3;
+    const raw = window.localStorage.getItem("aetherion.micGain");
+    const n = raw ? Number(raw) : NaN;
+    return Number.isFinite(n) && n >= 0.5 && n <= 12 ? n : 3;
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.micGain", String(micGain)); } catch { /* noop */ }
+  }, [micGain]);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speechRef = useRef<SpeechHandle | null>(null);
 
@@ -727,39 +738,79 @@ export default function Chat() {
               const mm = String(Math.floor(secs / 60)).padStart(2, "0");
               const ss = String(secs % 60).padStart(2, "0");
               return (
-                <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5">
-                  <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" aria-hidden />
-                  <span className="text-[10px] font-mono text-destructive uppercase tracking-widest shrink-0">rec</span>
-                  <div
-                    className="flex-1 h-8 flex items-center gap-[2px] overflow-hidden"
-                    role="meter"
-                    aria-label="Microphone input waveform"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(Math.min(1, voice.level * 3) * 100)}
-                  >
-                    {bars.map((v, i) => {
-                      const h = Math.max(6, Math.min(100, v * 320));
-                      const active = v > 0.001;
-                      return (
-                        <span
-                          key={i}
-                          className={`flex-1 rounded-sm transition-[height] duration-75 ${active ? "bg-destructive" : "bg-destructive/20"}`}
-                          style={{ height: `${h}%` }}
-                        />
-                      );
-                    })}
+                <div className="rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" aria-hidden />
+                    <span className="text-[10px] font-mono text-destructive uppercase tracking-widest shrink-0">rec</span>
+                    <div
+                      className="flex-1 h-8 flex items-center gap-[2px] overflow-hidden"
+                      role="meter"
+                      aria-label="Microphone input waveform"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(Math.min(1, voice.level * micGain) * 100)}
+                    >
+                      {bars.map((v, i) => {
+                        const scaled = Math.min(1, v * micGain);
+                        const clipping = v * micGain > 0.98;
+                        const h = Math.max(6, scaled * 100);
+                        const active = v > 0.001;
+                        const cls = clipping
+                          ? "bg-yellow-400"
+                          : active
+                            ? "bg-destructive"
+                            : "bg-destructive/20";
+                        return (
+                          <span
+                            key={i}
+                            className={`flex-1 rounded-sm transition-[height] duration-75 ${cls}`}
+                            style={{ height: `${h}%` }}
+                          />
+                        );
+                      })}
+                    </div>
+                    <span className="text-[10px] font-mono text-destructive tabular-nums shrink-0">{mm}:{ss}</span>
+                    <button
+                      type="button"
+                      onClick={() => void cancelRecording()}
+                      className="text-[10px] font-mono text-muted-foreground hover:text-destructive px-1"
+                      aria-label="Cancel recording"
+                      title="Cancel recording — discard audio"
+                    >
+                      cancel
+                    </button>
                   </div>
-                  <span className="text-[10px] font-mono text-destructive tabular-nums shrink-0">{mm}:{ss}</span>
-                  <button
-                    type="button"
-                    onClick={() => void cancelRecording()}
-                    className="text-[10px] font-mono text-muted-foreground hover:text-destructive px-1"
-                    aria-label="Cancel recording"
-                    title="Cancel recording — discard audio"
-                  >
-                    cancel
-                  </button>
+                  <div className="flex items-center gap-2 pl-4">
+                    <label
+                      htmlFor="mic-gain"
+                      className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest shrink-0"
+                    >
+                      sens
+                    </label>
+                    <input
+                      id="mic-gain"
+                      type="range"
+                      min={0.5}
+                      max={12}
+                      step={0.1}
+                      value={micGain}
+                      onChange={(e) => setMicGain(Number(e.target.value))}
+                      className="flex-1 h-1 accent-destructive cursor-pointer"
+                      aria-label="Microphone waveform sensitivity"
+                      title="Waveform sensitivity — display only, does not amplify recording"
+                    />
+                    <span className="text-[9px] font-mono text-muted-foreground tabular-nums shrink-0 w-8 text-right">
+                      {micGain.toFixed(1)}×
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMicGain(3)}
+                      className="text-[9px] font-mono text-muted-foreground hover:text-foreground px-1"
+                      title="Reset sensitivity"
+                    >
+                      reset
+                    </button>
+                  </div>
                 </div>
               );
             })()}
