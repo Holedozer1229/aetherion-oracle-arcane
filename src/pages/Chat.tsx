@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Mic, Square, Volume2, Loader2, Sparkles } from "lucide-react";
+import { Mic, Square, Volume2, Loader2, Sparkles, Download, FileText, FileDown } from "lucide-react";
+import { exportTranscriptPdf, exportTranscriptText } from "@/lib/exportTranscript";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
