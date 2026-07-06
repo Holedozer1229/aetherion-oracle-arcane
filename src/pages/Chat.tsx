@@ -49,6 +49,17 @@ export default function Chat() {
   const [transcribing, setTranscribing] = useState(false);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // Mic sensitivity multiplier for the waveform display (does NOT amplify
+  // the recorded audio — STT still receives raw PCM). Persisted per browser.
+  const [micGain, setMicGain] = useState<number>(() => {
+    if (typeof window === "undefined") return 3;
+    const raw = window.localStorage.getItem("aetherion.micGain");
+    const n = raw ? Number(raw) : NaN;
+    return Number.isFinite(n) && n >= 0.5 && n <= 12 ? n : 3;
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.micGain", String(micGain)); } catch { /* noop */ }
+  }, [micGain]);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speechRef = useRef<SpeechHandle | null>(null);
 
