@@ -307,9 +307,15 @@ export default function Chat() {
       }
       // Build LLM payload: swap the last user turn's content for the
       // expanded slash prompt while keeping the rest of the history intact.
+      // Optionally prepend a live intent-field snapshot so Aetherion can
+      // weave the reading into its response.
+      const fieldLine = attachField && intentField.running
+        ? `[${intentField.snapshot()}]\n\n`
+        : "";
+      const finalUserContent = fieldLine + llmUserContent;
       const llmMessages = nextMessages.slice(0, -1).map((m, i, arr) =>
         i === arr.length - 1 && m.role === "user"
-          ? { role: m.role, content: llmUserContent }
+          ? { role: m.role, content: finalUserContent }
           : { role: m.role, content: m.content },
       );
       const res = await fetch(url, {
