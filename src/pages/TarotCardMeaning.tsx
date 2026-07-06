@@ -276,6 +276,29 @@ const TarotCardMeaning = () => {
           </div>
         </div>
 
+        <section className="pt-6 border-t border-border">
+          <h2 className="font-display text-sm uppercase tracking-widest text-muted-foreground mb-3">
+            Related oracle readings for {card.name}
+          </h2>
+          <p className="text-xs text-muted-foreground mb-4">
+            Turn this archetype into a live, sealed reading — each link is a
+            free tool tuned to the {card.keywords[0]} current of {card.name}.
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {getCtxLinks(card.slug).map((l) => (
+              <li key={l.href}>
+                <Link
+                  to={l.href}
+                  className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm hover:bg-muted transition-colors"
+                >
+                  <span>{l.label}</span>
+                  <ArrowRight className="w-3 h-3 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {related.length > 0 && (
           <section className="pt-6 border-t border-border">
             <h2 className="font-display text-sm uppercase tracking-widest text-muted-foreground mb-4">
