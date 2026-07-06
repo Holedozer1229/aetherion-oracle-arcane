@@ -234,6 +234,73 @@ export default function Emf() {
               ))}
             </div>
 
+            {/* Calibration / delta */}
+            <div className="rounded-md border border-border bg-card/50 p-3 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    baseline
+                  </div>
+                  <div className="text-sm font-mono tabular-nums">
+                    {baseline !== null ? `${baseline.toFixed(1)} µT` : "— not set"}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    Δ from baseline
+                  </div>
+                  <div
+                    className={`text-2xl font-display tabular-nums ${
+                      delta === null
+                        ? "text-muted-foreground/50"
+                        : Math.abs(delta) < 2
+                        ? "text-emerald-400"
+                        : Math.abs(delta) < 15
+                        ? "text-sky-400"
+                        : Math.abs(delta) < 50
+                        ? "text-yellow-400"
+                        : "text-orange-400"
+                    }`}
+                  >
+                    {delta === null ? "—" : `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}`}
+                    <span className="text-[10px] font-mono ml-1 text-muted-foreground">µT</span>
+                  </div>
+                </div>
+              </div>
+
+              {calibrating && (
+                <div className="space-y-1">
+                  <div className="h-1.5 w-full rounded-full bg-border overflow-hidden">
+                    <div
+                      className="h-full bg-primary transition-all duration-100"
+                      style={{ width: `${calibProgress}%` }}
+                    />
+                  </div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    hold device still · sampling {(CALIBRATION_MS / 1000).toFixed(0)}s
+                  </p>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={calibrate}
+                  disabled={!running || calibrating}
+                >
+                  {calibrating ? (
+                    <><Loader2 className="h-3 w-3 animate-spin mr-2" />calibrating…</>
+                  ) : baseline !== null ? "recalibrate" : "calibrate baseline"}
+                </Button>
+                {baseline !== null && !calibrating && (
+                  <Button size="sm" variant="ghost" onClick={clearBaseline}>
+                    clear
+                  </Button>
+                )}
+              </div>
+            </div>
+
             {/* History strip */}
             <div className="rounded-md border border-border bg-card/50 p-3 space-y-2">
               <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
