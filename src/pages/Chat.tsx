@@ -60,6 +60,32 @@ export default function Chat() {
   useEffect(() => {
     try { window.localStorage.setItem("aetherion.micGain", String(micGain)); } catch { /* noop */ }
   }, [micGain]);
+
+  // Audio input devices — enumerate after any getUserMedia grant so labels appear.
+  const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
+  const [micDeviceId, setMicDeviceId] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    return window.localStorage.getItem("aetherion.micDeviceId") ?? "";
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.micDeviceId", micDeviceId); } catch { /* noop */ }
+  }, [micDeviceId]);
+  const refreshMics = useCallback(async () => {
+    try {
+      const md = navigator.mediaDevices;
+      if (!md?.enumerateDevices) return;
+      const all = await md.enumerateDevices();
+      setMics(all.filter((d) => d.kind === "audioinput"));
+    } catch { /* noop */ }
+  }, []);
+  useEffect(() => {
+    void refreshMics();
+    const md = navigator.mediaDevices;
+    if (!md?.addEventListener) return;
+    const h = () => void refreshMics();
+    md.addEventListener("devicechange", h);
+    return () => md.removeEventListener("devicechange", h);
+  }, [refreshMics]);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speechRef = useRef<SpeechHandle | null>(null);
 
@@ -370,7 +396,9 @@ export default function Chat() {
       return;
     }
     try {
-      await voice.start();
+      await voice.start(micDeviceId || undefined);
+      // Labels are only populated after a permission grant — refresh now.
+      void refreshMics();
     } catch {
       toast.error("Microphone permission denied");
     }
@@ -847,6 +875,23 @@ export default function Chat() {
                 {input.length}/{MAX_CHARS}
               </span>
               <div className="flex gap-2 items-center">
+                {mics.length > 0 && voice.status !== "recording" && (
+                  <select
+                    value={micDeviceId}
+                    onChange={(e) => setMicDeviceId(e.target.value)}
+                    disabled={streaming || loadingThread || transcribing || !!previewBlob}
+                    className="max-w-[140px] h-8 text-[10px] font-mono bg-background border border-border rounded-md px-1.5 hover:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50 truncate"
+                    title="Microphone input device"
+                    aria-label="Microphone input device"
+                  >
+                    <option value="">Default mic</option>
+                    {mics.map((d) => (
+                      <option key={d.deviceId} value={d.deviceId}>
+                        {d.label || `Mic ${d.deviceId.slice(0, 6)}`}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <Button
                   type="button"
                   variant={voice.status === "recording" ? "destructive" : "outline"}
