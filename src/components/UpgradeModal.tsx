@@ -60,6 +60,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [useTrial, setUseTrial] = useState(true);
+  const [trialNotice, setTrialNotice] = useState<string | null>(null);
   const [stripeMode] = useState<StripeMode>(() => {
     if (!isPaymentsConfigured()) return "unconfigured";
     try { return getStripeEnvironment() === "sandbox" ? "test" : "live"; } catch { return "unknown"; }
@@ -92,12 +93,22 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
       if (referralCode.trim()) {
         try { localStorage.setItem("aetherion_ref", referralCode.trim().toUpperCase()); } catch { /* ignore */ }
       }
+      setTrialNotice(null);
       openCheckout({
         priceId: PRICE_IDS[selected][interval],
         userId: user.id,
         customerEmail: user.email ?? undefined,
         trial: useTrial,
         returnUrl: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
+        onTrialResult: ({ applied, reason }) => {
+          if (applied) return;
+          const msg = reason === "existing_subscription"
+            ? "Free trial isn't available — our records show you've subscribed before. You can still upgrade at the standard price below."
+            : "Free trial wasn't applied. You can still upgrade at the standard price below.";
+          setUseTrial(false);
+          setTrialNotice(msg);
+          toast.info("Free trial not available", { description: msg });
+        },
       });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start checkout.");
