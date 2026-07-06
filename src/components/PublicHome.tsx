@@ -72,14 +72,95 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         <title>Verifiable AI Artifacts — Sealed, Wallet-Bound | Aetherion</title>
         <meta
           name="description"
-          content="Every Aetherion reading is a verifiable AI artifact — sha-256 sealed, wallet-bound, replay-protected. Start free, no signup."
+          content="Every Aetherion reading is a verifiable AI artifact — sha-256 sealed, wallet-bound, replay-protected. Cast a free tarot artifact, no signup."
         />
         <link rel="canonical" href={`${SITE}/`} />
-        <meta property="og:title" content="Verifiable AI Artifacts — Aetherion" />
-        <meta property="og:description" content="Every reading sealed, wallet-bound, and replay-protected. Try the protocol with a free tarot cast — no signup." />
-        <meta property="og:url" content={`${SITE}/`} />
         <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Aetherion" />
+        <meta property="og:url" content={`${SITE}/`} />
+        <meta property="og:title" content="Verifiable AI Artifacts — Sealed by the Aether | Aetherion" />
+        <meta property="og:description" content="Sha-256 sealed. Wallet-bound. Replay-protected. Cast a free tarot artifact — no signup, no email." />
+        <meta property="og:image" content={`${SITE}/og-landing.jpg`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Aetherion — Verifiable AI Artifacts, sealed by the Aether" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Verifiable AI Artifacts — Sealed by the Aether | Aetherion" />
+        <meta name="twitter:description" content="Sha-256 sealed. Wallet-bound. Replay-protected. Cast a free tarot artifact — no signup." />
+        <meta name="twitter:image" content={`${SITE}/og-landing.jpg`} />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: "Aetherion — Verifiable AI Artifacts",
+          description: "Sha-256 sealed, wallet-bound, replay-protected AI readings: tarot, dream interpretation, and oracle Q&A.",
+          brand: { "@type": "Brand", name: "Aetherion" },
+          image: `${SITE}/og-landing.jpg`,
+          offers: [
+            {
+              "@type": "Offer",
+              name: "Free tarot cast",
+              price: "0",
+              priceCurrency: "USD",
+              availability: "https://schema.org/InStock",
+              url: `${SITE}/tarot`,
+            },
+            {
+              "@type": "Offer",
+              name: "Founder seat — first 500",
+              price: "5.99",
+              priceCurrency: "USD",
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: "5.99",
+                priceCurrency: "USD",
+                billingIncrement: 1,
+                unitText: "MONTH",
+              },
+              availability: seatsRemaining !== null && seatsRemaining > 0 ? "https://schema.org/LimitedAvailability" : "https://schema.org/SoldOut",
+              url: `${SITE}/auth`,
+            },
+          ],
+        })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What is a verifiable AI artifact?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "An Aetherion reading is committed with a sha-256 seal the moment it is drawn, bound to your wallet address, and issued as a single-use receipt. Anyone can independently verify the receipt against the seal — the model can't rewrite it later.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Do I need to sign up to try it?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "No. You can cast a free tarot artifact from the homepage without an email or account. A wallet is only required if you want to bind an artifact and claim founder benefits.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "What does replay-protected mean?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Each Aetherion receipt can be verified exactly once. A second verification attempt returns ALREADY_VERIFIED, so a reading cannot be silently re-cast or forged under your name.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How much is a Founder seat?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "The first 500 subscribers lock in $5.99/month (regular $49.99) for unlimited sealed readings, AETX airdrop eligibility, and lifetime founder pricing.",
+              },
+            },
+          ],
+        })}</script>
       </Helmet>
+
 
       <GalacticBackground />
 
