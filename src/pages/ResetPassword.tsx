@@ -93,6 +93,7 @@ const ResetPassword = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
 
