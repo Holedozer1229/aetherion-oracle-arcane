@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getTarotCard, TAROT_CARDS, MAJOR_CARDS } from "@/data/tarotCards";
+import { getTarotLongform } from "@/data/tarotLongform";
 import NotFound from "./NotFound";
 
 const SITE = "https://aetherion-oracle.com";
@@ -63,6 +64,7 @@ const TarotCardMeaning = () => {
     `${card.name} tarot card meaning: upright is ${card.keywords.slice(0, 2).join(" and ")}; reversed reveals the shadow side. Free reading online.`;
 
   const url = `${SITE}/tarot/meanings/${card.slug}`;
+  const longform = getTarotLongform(card.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -154,6 +156,39 @@ const TarotCardMeaning = () => {
             </CardContent>
           </Card>
         </section>
+
+        {longform && (
+          <article className="prose prose-invert prose-sm md:prose-base max-w-none mt-10 space-y-8">
+            <p className="text-base leading-relaxed text-foreground/90">{longform.intro}</p>
+
+            <section>
+              <h2 className="font-display text-lg md:text-xl uppercase tracking-widest text-gold mb-3">
+                {longform.upright.heading}
+              </h2>
+              {longform.upright.paragraphs.map((p, i) => (
+                <p key={i} className="text-sm md:text-base leading-relaxed text-foreground/90 mb-3">{p}</p>
+              ))}
+            </section>
+
+            <section>
+              <h2 className="font-display text-lg md:text-xl uppercase tracking-widest text-gold mb-3">
+                {longform.reversed.heading}
+              </h2>
+              {longform.reversed.paragraphs.map((p, i) => (
+                <p key={i} className="text-sm md:text-base leading-relaxed text-foreground/90 mb-3">{p}</p>
+              ))}
+            </section>
+
+            <section>
+              <h2 className="font-display text-lg md:text-xl uppercase tracking-widest text-primary mb-3">
+                {longform.context.heading}
+              </h2>
+              {longform.context.paragraphs.map((p, i) => (
+                <p key={i} className="text-sm md:text-base leading-relaxed text-foreground/90 mb-3">{p}</p>
+              ))}
+            </section>
+          </article>
+        )}
 
         <div className="my-10 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <Button asChild size="lg">
