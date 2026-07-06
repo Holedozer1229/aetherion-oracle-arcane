@@ -125,7 +125,38 @@ export default function Emf() {
     setPeak(0);
   };
 
+  const calibrate = useCallback(() => {
+    if (!running || calibrating) return;
+    calibSamplesRef.current = [];
+    setCalibrating(true);
+    setCalibProgress(0);
+    const started = performance.now();
+    const tick = () => {
+      const elapsed = performance.now() - started;
+      const pct = Math.min(100, (elapsed / CALIBRATION_MS) * 100);
+      setCalibProgress(pct);
+      if (elapsed >= CALIBRATION_MS) {
+        const samples = calibSamplesRef.current ?? [];
+        calibSamplesRef.current = null;
+        setCalibrating(false);
+        if (samples.length < 4) {
+          toast.error("Calibration failed", { description: "Not enough samples — try again." });
+          return;
+        }
+        const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+        setBaseline(avg);
+        toast.success("Baseline captured", { description: `${avg.toFixed(1)} µT reference` });
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [running, calibrating]);
+
+  const clearBaseline = () => setBaseline(null);
+
   const magnitude = reading ? Math.sqrt(reading.x ** 2 + reading.y ** 2 + reading.z ** 2) : 0;
+  const delta = baseline !== null ? magnitude - baseline : null;
   const cls = classify(magnitude);
   // Meter scale: 0-400 µT covers ambient through strong artificial sources.
   const meterPct = Math.min(100, (magnitude / 400) * 100);
