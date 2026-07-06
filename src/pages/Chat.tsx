@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Mic, Square, Volume2, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
@@ -8,8 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import PoeticsFooter from "@/components/PoeticsFooter";
 import PaywallCTA from "@/components/PaywallCTA";
+import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
+import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string; toolNote?: string };
 type Thread = { id: string; title: string; updated_at: string };
 
 const MAX_CHARS = 4000;
