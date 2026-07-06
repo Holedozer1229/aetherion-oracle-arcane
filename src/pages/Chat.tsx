@@ -646,6 +646,22 @@ export default function Chat() {
             })}
           </div>
 
+          {speakingIdx !== null && (
+            <div className="sticky bottom-0 z-20 flex justify-center pointer-events-none pb-1">
+              <button
+                type="button"
+                onClick={stopSpeaking}
+                className="pointer-events-auto flex items-center gap-2 rounded-full border border-primary/40 bg-card/95 backdrop-blur px-3 py-1.5 text-xs font-mono text-primary shadow-lg hover:bg-primary/10 transition-colors"
+                aria-label="Stop voice playback"
+                title="Stop voice playback"
+              >
+                <Square className="h-3 w-3" />
+                <span>stop speaking</span>
+                <Volume2 className="h-3 w-3 animate-pulse" />
+              </button>
+            </div>
+          )}
+
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t pt-3 space-y-2 relative">
             {/* Slash-command popover */}
             {showSlash && slashMatches.length > 0 && (
