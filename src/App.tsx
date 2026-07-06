@@ -46,6 +46,7 @@ import ClaimAetx from "./pages/ClaimAetx.tsx";
 import OracleCard from "./pages/OracleCard.tsx";
 import ForceOracle from "./pages/ForceOracle.tsx";
 import Chat from "./pages/Chat.tsx";
+import Divinations from "./pages/Divinations.tsx";
 
 
 const queryClient = new QueryClient();
@@ -112,6 +113,7 @@ const App = () => (
           <Route path="/lattice/force" element={<ForceOracle />} />
           <Route path="/chat" element={<Chat />} />
           <Route path="/chat/:threadId" element={<Chat />} />
+          <Route path="/divinations" element={<Divinations />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
