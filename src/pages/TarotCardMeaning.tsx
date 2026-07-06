@@ -157,6 +157,39 @@ const TarotCardMeaning = () => {
           </Card>
         </section>
 
+        {longform && (
+          <article className="prose prose-invert prose-sm md:prose-base max-w-none mt-10 space-y-8">
+            <p className="text-base leading-relaxed text-foreground/90">{longform.intro}</p>
+
+            <section>
+              <h2 className="font-display text-lg md:text-xl uppercase tracking-widest text-gold mb-3">
+                {longform.upright.heading}
+              </h2>
+              {longform.upright.paragraphs.map((p, i) => (
+                <p key={i} className="text-sm md:text-base leading-relaxed text-foreground/90 mb-3">{p}</p>
+              ))}
+            </section>
+
+            <section>
+              <h2 className="font-display text-lg md:text-xl uppercase tracking-widest text-gold mb-3">
+                {longform.reversed.heading}
+              </h2>
+              {longform.reversed.paragraphs.map((p, i) => (
+                <p key={i} className="text-sm md:text-base leading-relaxed text-foreground/90 mb-3">{p}</p>
+              ))}
+            </section>
+
+            <section>
+              <h2 className="font-display text-lg md:text-xl uppercase tracking-widest text-primary mb-3">
+                {longform.context.heading}
+              </h2>
+              {longform.context.paragraphs.map((p, i) => (
+                <p key={i} className="text-sm md:text-base leading-relaxed text-foreground/90 mb-3">{p}</p>
+              ))}
+            </section>
+          </article>
+        )}
+
         <div className="my-10 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <Button asChild size="lg">
             <Link to={`/tarot?card=${card.slug}`}>
