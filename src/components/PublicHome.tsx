@@ -117,7 +117,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             <div className="flex items-baseline gap-2 text-right">
               <span className="text-muted-foreground line-through">$49.99</span>
               <span className="font-mono text-lg font-semibold text-amber-200">$5.99</span>
-              <span className="text-xs text-amber-100/80">/ mo · {seatsRemaining}/{FOUNDER_SEATS_TOTAL} left</span>
+              <span className="text-xs text-amber-100">/ mo · {seatsRemaining}/{FOUNDER_SEATS_TOTAL} left</span>
             </div>
           </motion.div>
         )}
@@ -129,7 +129,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           transition={{ duration: 0.7 }}
           className="flex w-full flex-col items-center text-center"
         >
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/5 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-violet-300">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/5 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-violet-200">
             <ShieldCheck className="h-3 w-3" /> Sealed · Wallet-Bound · Replay-Protected
           </div>
 
@@ -142,7 +142,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <p className="mt-5 max-w-2xl text-balance text-base text-muted-foreground sm:text-lg">
             Aetherion turns every AI output into a cryptographic artifact — bound to your wallet, sealed with a sha-256 commitment, replay-protected forever.
             <br className="hidden sm:inline" />
-            <span className="text-foreground/80">Try it with a free tarot reading. No signup. No email.</span>
+            <span className="text-foreground">Try it with a free tarot reading. No signup. No email.</span>
           </p>
 
           {/* Inline cast form */}
@@ -160,7 +160,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </form>
 
           {castsToday !== null && castsToday > 0 && (
-            <p className="mt-4 text-xs uppercase tracking-wider text-emerald-300/80">
+            <p className="mt-4 text-xs uppercase tracking-wider text-emerald-200">
               <span className="font-mono text-emerald-200">{castsToday.toLocaleString()}</span> artifacts sealed today
             </p>
           )}
@@ -200,12 +200,12 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
                 <Card className="h-full border-border/50 bg-card/30 backdrop-blur transition-colors group-hover:border-violet-500/50">
                   <CardContent className="space-y-2 p-5">
                     <div className="flex items-center justify-between">
-                      <f.icon className="h-5 w-5 text-violet-300" />
+                      <f.icon className="h-5 w-5 text-violet-200" />
                       <Badge variant="outline" className="border-border/60 text-[10px] uppercase tracking-wider">{f.tag}</Badge>
                     </div>
                     <h2 className="font-saga text-lg">{f.title}</h2>
                     <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-                    <p className="pt-1 text-xs text-violet-300 opacity-0 transition-opacity group-hover:opacity-100">Open →</p>
+                    <p className="pt-1 text-xs text-violet-200 opacity-0 transition-opacity group-hover:opacity-100">Open →</p>
                   </CardContent>
                 </Card>
               </Link>
@@ -222,7 +222,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           ].map((f) => (
             <Card key={f.title} className="border-border/50 bg-card/30 backdrop-blur">
               <CardContent className="space-y-2 p-5">
-                <f.icon className="h-5 w-5 text-violet-300" />
+                <f.icon className="h-5 w-5 text-violet-200" />
                 <h2 className="font-saga text-lg">{f.title}</h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
               </CardContent>
@@ -261,7 +261,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
           <div className="grid gap-3 sm:grid-cols-3 text-sm">
             <div className="rounded-lg border border-border/50 bg-card/30 p-4 backdrop-blur">
-              <div className="font-mono text-xs text-violet-300">SKYNT · ERC-20</div>
+              <div className="font-mono text-xs text-violet-200">SKYNT · ERC-20</div>
               <div className="font-saga text-base mt-1">Ownership</div>
               <p className="mt-1 text-xs text-muted-foreground">Staking · governance · premium gateway.</p>
             </div>
