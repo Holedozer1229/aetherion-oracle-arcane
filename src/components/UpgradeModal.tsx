@@ -59,6 +59,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
   const [txHash, setTxHash] = useState("");
 
   const [interval, setInterval] = useState<"month" | "year">("month");
+  const [useTrial, setUseTrial] = useState(true);
   const [stripeMode] = useState<StripeMode>(() => {
     if (!isPaymentsConfigured()) return "unconfigured";
     try { return getStripeEnvironment() === "sandbox" ? "test" : "live"; } catch { return "unknown"; }
@@ -95,6 +96,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         priceId: PRICE_IDS[selected][interval],
         userId: user.id,
         customerEmail: user.email ?? undefined,
+        trial: useTrial,
         returnUrl: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
       });
     } catch (e) {
