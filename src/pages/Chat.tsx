@@ -395,6 +395,12 @@ export default function Chat() {
     }
   }, [speakingIdx]);
 
+  const stopSpeaking = useCallback(() => {
+    speechRef.current?.stop();
+    speechRef.current = null;
+    setSpeakingIdx(null);
+  }, []);
+
   useEffect(() => () => { speechRef.current?.stop(); }, []);
 
 
