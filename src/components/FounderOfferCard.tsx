@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe";
+import { trackEvent } from "@/lib/funnel";
 
 interface Status {
   remaining: number;
@@ -57,6 +58,7 @@ export const FounderOfferCard = ({ currentTier }: Props) => {
       toast.error("Payments aren't configured yet.");
       return;
     }
+    void trackEvent("founder_checkout_started", { price_cents: status?.price_cents ?? 599 });
     setBusy(true);
     try {
       const { data: sess } = await supabase.auth.getSession();

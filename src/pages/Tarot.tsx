@@ -187,6 +187,11 @@ const Tarot = () => {
     await new Promise((r) => setTimeout(r, 1800));
     setPhase("reading");
     setReading(payload);
+    void trackEvent("tarot_cast_completed", {
+      nonce: payload.divination?.nonce ?? null,
+      from_lp: fromLp,
+      signed_in: !!userId,
+    });
     if (fromLp) {
       void trackEvent("lp_cast_completed", { nonce: payload.divination?.nonce ?? null });
     }
