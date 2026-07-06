@@ -58,6 +58,7 @@ export default function SharedDreamPage() {
         title={dream?.title ? `${dream.title} — Aetherion Dream` : "Aetherion Dream — Shared Vision"}
         description={dream?.body?.slice(0, 155) ?? "A shared vision from the Aetherion dream lattice."}
         path={`/d/${token ?? ""}`}
+        noIndex
       />
       <GalacticBackground harmony={dream?.harmony ?? 0.5} intensity={0.7} />
 
