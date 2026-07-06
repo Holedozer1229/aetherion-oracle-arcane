@@ -276,7 +276,12 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
                 </p>
               </div>
               <Button asChild size="lg" className="bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:from-amber-400 hover:to-orange-400">
-                <Link to="/auth">Claim founder seat <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link
+                  to="/auth?from=founder_card"
+                  onClick={() => void trackEvent("founder_card_click", { seats_remaining: seatsRemaining ?? undefined })}
+                >
+                  Claim founder seat <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
             </CardContent>
           </Card>
