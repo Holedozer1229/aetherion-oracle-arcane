@@ -41,6 +41,81 @@ const META_OVERRIDES: Record<string, string> = {
   "the-world": "The World tarot card meaning: upright is completion, wholeness, and return; reversed is loose ends or a cycle not yet closed.",
 };
 
+// Contextual internal links from each card to the strongest-matching oracle
+// reading, dream symbol, or landing page. Deepens crawl paths and helps users
+// jump from an archetype to a live reading tool. Defaults cover cards not
+// listed explicitly.
+type CtxLink = { label: string; href: string };
+const DEFAULT_CTX: CtxLink[] = [
+  { label: "AI Oracle Reading — sealed, verifiable", href: "/oracle/ai-oracle-reading" },
+  { label: "Blockchain Tarot — cast a spread on-chain", href: "/oracle/blockchain-tarot" },
+  { label: "Comprehensive tarot guide (78 cards)", href: "/tarot/guide" },
+];
+const CTX_LINKS: Record<string, CtxLink[]> = {
+  "the-fool": [
+    { label: "AI Oracle Reading — begin a new cycle", href: "/oracle/ai-oracle-reading" },
+    { label: "Yes / No tarot for a first step", href: "/tarot/yes-no" },
+    { label: "The Magician meaning — tools for the leap", href: "/tarot/meanings/the-magician" },
+  ],
+  "the-magician": [
+    { label: "Crypto Divination — wallet-bound manifestation", href: "/oracle/crypto-divination" },
+    { label: "AI Oracle Reading — name what you want", href: "/oracle/ai-oracle-reading" },
+    { label: "The Fool meaning — the moment before the craft", href: "/tarot/meanings/the-fool" },
+  ],
+  "the-high-priestess": [
+    { label: "Dream symbol dictionary", href: "/dreams/symbols" },
+    { label: "The Moon meaning — hidden tides", href: "/tarot/meanings/the-moon" },
+    { label: "AI Oracle Reading — silent inner signal", href: "/oracle/ai-oracle-reading" },
+  ],
+  "the-moon": [
+    { label: "Dream symbols index — decode what surfaced", href: "/dreams/symbols" },
+    { label: "Water dreams — moon-tide symbolism", href: "/dreams/symbols/water" },
+    { label: "The High Priestess meaning — intuition anchor", href: "/tarot/meanings/the-high-priestess" },
+  ],
+  "the-sun": [
+    { label: "AI Oracle Reading — clarify the joy signal", href: "/oracle/ai-oracle-reading" },
+    { label: "The Star meaning — hope after upheaval", href: "/tarot/meanings/the-star" },
+    { label: "Yes / No tarot — quick confirmation", href: "/tarot/yes-no" },
+  ],
+  "the-hermit": [
+    { label: "BRC-20 Oracle — self-custody & solo signal", href: "/oracle/brc20-oracle" },
+    { label: "Dream symbols — walk the inner path", href: "/dreams/symbols" },
+    { label: "The High Priestess meaning — inner knowing", href: "/tarot/meanings/the-high-priestess" },
+  ],
+  "strength": [
+    { label: "AI Oracle Reading — soft-power counsel", href: "/oracle/ai-oracle-reading" },
+    { label: "The Chariot meaning — momentum through focus", href: "/tarot/meanings/the-chariot" },
+    { label: "The Sun meaning — vitality on the far side", href: "/tarot/meanings/the-sun" },
+  ],
+  "the-tower": [
+    { label: "BRC-20 Oracle — Bitcoin-anchored truth", href: "/oracle/brc20-oracle" },
+    { label: "AETX Tokenomics — the seal after collapse", href: "/tokenomics" },
+    { label: "Death meaning — necessary endings", href: "/tarot/meanings/death" },
+  ],
+  "death": [
+    { label: "AETX Tokenomics — endings that mint receipts", href: "/tokenomics" },
+    { label: "The Tower meaning — the shock before change", href: "/tarot/meanings/the-tower" },
+    { label: "The World meaning — closing the cycle", href: "/tarot/meanings/the-world" },
+  ],
+  "the-world": [
+    { label: "BRC-20 Oracle — cycles closed across chains", href: "/oracle/brc20-oracle" },
+    { label: "AETX Tokenomics — completion & receipts", href: "/tokenomics" },
+    { label: "The Fool meaning — the next beginning", href: "/tarot/meanings/the-fool" },
+  ],
+  "wheel-of-fortune": [
+    { label: "Crypto Divination — cycles on-chain", href: "/oracle/crypto-divination" },
+    { label: "AI Oracle Reading — read the turning", href: "/oracle/ai-oracle-reading" },
+    { label: "The World meaning — the cycle completes", href: "/tarot/meanings/the-world" },
+  ],
+  "judgement": [
+    { label: "Verify a past reading", href: "/verify" },
+    { label: "AI Oracle Reading — hear the calling", href: "/oracle/ai-oracle-reading" },
+    { label: "The World meaning — the rebirth arrives", href: "/tarot/meanings/the-world" },
+  ],
+};
+const getCtxLinks = (slug: string): CtxLink[] => CTX_LINKS[slug] ?? DEFAULT_CTX;
+
+
 const TarotCardMeaning = () => {
   const { slug = "" } = useParams();
   const card = getTarotCard(slug);
