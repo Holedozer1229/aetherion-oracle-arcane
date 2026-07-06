@@ -48,6 +48,7 @@ import OracleCard from "./pages/OracleCard.tsx";
 import ForceOracle from "./pages/ForceOracle.tsx";
 import Chat from "./pages/Chat.tsx";
 import Divinations from "./pages/Divinations.tsx";
+import Tokenomics from "./pages/Tokenomics.tsx";
 
 
 const queryClient = new QueryClient();
