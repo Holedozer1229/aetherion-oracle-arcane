@@ -58,6 +58,7 @@ export const FounderOfferCard = ({ currentTier }: Props) => {
       toast.error("Payments aren't configured yet.");
       return;
     }
+    void trackEvent("founder_checkout_started", { price_cents: status?.price_cents ?? 599 });
     setBusy(true);
     try {
       const { data: sess } = await supabase.auth.getSession();
