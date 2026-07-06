@@ -57,6 +57,21 @@ export default function Emf() {
     setSupported(typeof window !== "undefined" && "Magnetometer" in window);
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LS_BASELINE_KEY);
+      const savedTs = localStorage.getItem(LS_BASELINE_TS_KEY);
+      if (saved !== null) {
+        const val = parseFloat(saved);
+        if (!Number.isNaN(val)) setBaseline(val);
+      }
+      if (savedTs !== null) {
+        const val = parseInt(savedTs, 10);
+        if (!Number.isNaN(val)) setBaselineTs(val);
+      }
+    } catch { /* storage blocked or private mode */ }
+  }, []);
+
   const stop = useCallback(() => {
     const s = sensorRef.current;
     if (s) { try { s.stop(); } catch { /* noop */ } }
