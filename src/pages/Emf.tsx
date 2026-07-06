@@ -4,7 +4,18 @@ import { Loader2, Zap, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
-import { loadBaseline, saveBaseline, clearBaseline as clearBaselineStore, getDeviceId } from "@/lib/emfBaseline";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  listBaselines,
+  addBaseline,
+  removeBaseline,
+  getActiveBaselineId,
+  setActiveBaselineId,
+  clearBaselines,
+  getDeviceId,
+  MAX_BASELINES,
+  type BaselineRecord,
+} from "@/lib/emfBaseline";
 
 // Live magnetometer reading via the Generic Sensor API.
 // Chrome / Edge on Android over HTTPS support `Magnetometer`. iOS Safari
@@ -45,8 +56,8 @@ export default function Emf() {
   const [history, setHistory] = useState<number[]>([]);
   const [peak, setPeak] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [baseline, setBaseline] = useState<number | null>(null);
-  const [baselineTs, setBaselineTs] = useState<number | null>(null);
+  const [baselines, setBaselines] = useState<BaselineRecord[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [calibProgress, setCalibProgress] = useState(0);
   const [deviceId, setDeviceId] = useState<string>("");
@@ -59,12 +70,13 @@ export default function Emf() {
 
   useEffect(() => {
     setDeviceId(getDeviceId());
-    const rec = loadBaseline();
-    if (rec) {
-      setBaseline(rec.value);
-      setBaselineTs(rec.ts || null);
-    }
+    const list = listBaselines();
+    setBaselines(list);
+    const active = getActiveBaselineId();
+    setActiveId(active ?? list[0]?.id ?? null);
   }, []);
+
+  const activeBaseline = baselines.find((b) => b.id === activeId) ?? null;
 
   const stop = useCallback(() => {
     const s = sensorRef.current;
@@ -156,10 +168,9 @@ export default function Emf() {
           return;
         }
         const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
-        const ts = Date.now();
-        setBaseline(avg);
-        setBaselineTs(ts);
-        saveBaseline(avg, ts);
+        const rec = addBaseline(avg);
+        setBaselines(listBaselines());
+        setActiveId(rec.id);
         toast.success("Baseline captured", { description: `${avg.toFixed(1)} µT reference` });
         return;
       }
@@ -168,14 +179,27 @@ export default function Emf() {
     requestAnimationFrame(tick);
   }, [running, calibrating]);
 
-  const clearBaseline = () => {
-    setBaseline(null);
-    setBaselineTs(null);
-    clearBaselineStore();
+  const handleSelectBaseline = (id: string) => {
+    setActiveId(id);
+    setActiveBaselineId(id);
+  };
+
+  const handleRemoveActive = () => {
+    if (!activeId) return;
+    removeBaseline(activeId);
+    const list = listBaselines();
+    setBaselines(list);
+    setActiveId(getActiveBaselineId() ?? list[0]?.id ?? null);
+  };
+
+  const handleClearAll = () => {
+    clearBaselines();
+    setBaselines([]);
+    setActiveId(null);
   };
 
   const magnitude = reading ? Math.sqrt(reading.x ** 2 + reading.y ** 2 + reading.z ** 2) : 0;
-  const delta = baseline !== null ? magnitude - baseline : null;
+  const delta = activeBaseline ? magnitude - activeBaseline.value : null;
   const cls = classify(magnitude);
   // Meter scale: 0-400 µT covers ambient through strong artificial sources.
   const meterPct = Math.min(100, (magnitude / 400) * 100);
