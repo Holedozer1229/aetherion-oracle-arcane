@@ -37,6 +37,21 @@ export default function Chat() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Voice input + TTS
+  const voice = useVoiceRecorder();
+  const [transcribing, setTranscribing] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const speechRef = useRef<SpeechHandle | null>(null);
+
+  // Slash-command popover
+  const [showSlash, setShowSlash] = useState(false);
+  const slashMatches = useMemo(() => {
+    const q = input.trim().toLowerCase();
+    if (!q.startsWith("/") || q.includes(" ")) return [];
+    return SLASH_COMMANDS.filter((c) => c.key.startsWith(q));
+  }, [input]);
+
+
   // Auth gate
   useEffect(() => {
     let mounted = true;
