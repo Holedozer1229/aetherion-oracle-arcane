@@ -18,6 +18,8 @@ import PoeticsFooter from "@/components/PoeticsFooter";
 import PaywallCTA from "@/components/PaywallCTA";
 import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
+import { useIntentField } from "@/lib/intentField";
+import { IntentFieldPanel } from "@/components/IntentFieldPanel";
 
 type Msg = { role: "user" | "assistant"; content: string; toolNote?: string };
 type Thread = { id: string; title: string; updated_at: string };
