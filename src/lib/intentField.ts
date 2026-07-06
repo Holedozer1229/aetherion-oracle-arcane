@@ -12,6 +12,7 @@
 // UI can show it honestly.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { loadBaseline } from "@/lib/emfBaseline";
 
 export const SCHUMANN_HZ = 7.83;
 const SAMPLE_HZ = 20;
@@ -209,7 +210,26 @@ export function useIntentField(): IntentField {
   const snapshot = useCallback(() => {
     const tag = simulated ? "simulated" : "live";
     const confidence = coherence >= 0.75 ? "high" : coherence >= 0.40 ? "moderate" : "low";
-    return `field(${tag}): magnitude=${magnitude.toFixed(2)} µT · schumann_phase=${(schumannPhase / Math.PI).toFixed(2)}π rad · berry_phase=${berryPhase.toFixed(2)} rad · coherence=${coherence.toFixed(2)} [${confidence} confidence]`;
+    const parts = [
+      `magnitude=${magnitude.toFixed(2)} µT`,
+      `schumann_phase=${(schumannPhase / Math.PI).toFixed(2)}π rad`,
+      `berry_phase=${berryPhase.toFixed(2)} rad`,
+      `coherence=${coherence.toFixed(2)} [${confidence} confidence]`,
+    ];
+    // Only meaningful for live sensor data — a simulated field has no true
+    // calibration reference. Include when the user has captured one for this
+    // device so Aetherion can factor in the deviation from ambient.
+    if (!simulated) {
+      const rec = loadBaseline();
+      if (rec) {
+        const delta = magnitude - rec.value;
+        parts.push(
+          `baseline=${rec.value.toFixed(2)} µT`,
+          `delta=${delta >= 0 ? "+" : ""}${delta.toFixed(2)} µT`,
+        );
+      }
+    }
+    return `field(${tag}): ${parts.join(" · ")}`;
   }, [simulated, magnitude, schumannPhase, berryPhase, coherence]);
 
   return {
