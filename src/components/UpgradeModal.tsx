@@ -340,16 +340,34 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
                 autoComplete="off"
               />
             </label>
+            <label className="flex items-start gap-3 px-3 py-2.5 rounded-sm border border-primary/40 bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors">
+              <input
+                type="checkbox"
+                checked={useTrial}
+                onChange={(e) => setUseTrial(e.target.checked)}
+                className="mt-0.5 accent-[hsl(var(--primary))]"
+              />
+              <span className="flex-1">
+                <span className="block text-xs font-display uppercase tracking-widest text-primary">Start with 7-day free trial</span>
+                <span className="block text-[10px] font-mono text-muted-foreground mt-0.5 normal-case">
+                  No charge for 7 days. Cancel anytime before then and you won't be billed. New subscribers only.
+                </span>
+              </span>
+            </label>
             <button
               disabled={busy}
               onClick={payWithStripe}
               className="w-full px-4 py-2 rounded-sm font-display uppercase tracking-widest text-xs border border-primary/60 bg-primary/15 text-primary hover:bg-primary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
             >
               {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CreditCard className="w-3 h-3" />}
-              Continue to Stripe — {FIAT_PRICES[selected][interval]}
+              {useTrial
+                ? `Start 7-day free trial — then ${FIAT_PRICES[selected][interval]}`
+                : `Continue to Stripe — ${FIAT_PRICES[selected][interval]}`}
             </button>
             <p className="text-[10px] font-mono text-muted-foreground text-center">
-              Secure checkout via Stripe · cancel anytime · auto-renews
+              {useTrial
+                ? "Card required. First charge on day 8 unless canceled. Auto-renews."
+                : "Secure checkout via Stripe · cancel anytime · auto-renews"}
             </p>
             {stripeMode === "test" && (
               <div className="text-[10px] font-mono text-amber-400/80 bg-amber-500/5 border border-amber-500/30 rounded-sm px-3 py-2 space-y-0.5">
