@@ -20,6 +20,7 @@ import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
 import { useIntentField } from "@/lib/intentField";
 import { IntentFieldPanel } from "@/components/IntentFieldPanel";
+import { getAttachPref, setAttachPref } from "@/lib/emfBaseline";
 
 type Msg = { role: "user" | "assistant"; content: string; toolNote?: string };
 type Thread = { id: string; title: string; updated_at: string };
