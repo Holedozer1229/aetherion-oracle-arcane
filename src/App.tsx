@@ -47,6 +47,7 @@ import ClaimAetx from "./pages/ClaimAetx.tsx";
 import OracleCard from "./pages/OracleCard.tsx";
 import ForceOracle from "./pages/ForceOracle.tsx";
 import Chat from "./pages/Chat.tsx";
+import Emf from "./pages/Emf.tsx";
 import Divinations from "./pages/Divinations.tsx";
 import Tokenomics from "./pages/Tokenomics.tsx";
 
