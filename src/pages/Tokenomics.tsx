@@ -281,6 +281,7 @@ const Tokenomics = () => {
           </Button>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 };
