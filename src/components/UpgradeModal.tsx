@@ -258,7 +258,13 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         </div>
 
         {checkoutOpen && (
-          <div className="relative p-5 bg-background/80 min-h-[500px]">
+          <div className="relative p-5 bg-background/80 min-h-[500px] space-y-3">
+            {trialNotice && (
+              <div className="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/40 rounded-sm px-3 py-2">
+                <div className="font-display uppercase tracking-widest text-[10px] text-amber-400 mb-0.5">Free trial not available</div>
+                {trialNotice}
+              </div>
+            )}
             {checkoutElement}
           </div>
         )}
