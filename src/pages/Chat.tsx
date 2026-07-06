@@ -47,6 +47,8 @@ export default function Chat() {
   // Voice input + TTS
   const voice = useVoiceRecorder();
   const [transcribing, setTranscribing] = useState(false);
+  const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speechRef = useRef<SpeechHandle | null>(null);
 
@@ -350,16 +352,10 @@ export default function Chat() {
     if (voice.status === "recording") {
       const blob = await voice.stop();
       if (!blob) { toast.message("Recording too short — try again."); return; }
-      setTranscribing(true);
-      try {
-        const text = await transcribeWav(blob);
-        if (!text) { toast.message("Didn't catch that — try again."); return; }
-        setInput((prev) => (prev ? `${prev} ${text}` : text));
-      } catch (e) {
-        toast.error("Transcription failed", { description: (e as Error).message });
-      } finally {
-        setTranscribing(false);
-      }
+      // Hold the WAV for preview instead of auto-transcribing.
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewBlob(blob);
+      setPreviewUrl(URL.createObjectURL(blob));
       return;
     }
     try {
@@ -367,7 +363,34 @@ export default function Chat() {
     } catch {
       toast.error("Microphone permission denied");
     }
+  }, [voice, previewUrl]);
+
+  const cancelRecording = useCallback(async () => {
+    await voice.cancel();
   }, [voice]);
+
+  const discardPreview = useCallback(() => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewBlob(null);
+    setPreviewUrl(null);
+  }, [previewUrl]);
+
+  const confirmPreview = useCallback(async () => {
+    if (!previewBlob) return;
+    setTranscribing(true);
+    try {
+      const text = await transcribeWav(previewBlob);
+      if (!text) { toast.message("Didn't catch that — try again."); return; }
+      setInput((prev) => (prev ? `${prev} ${text}` : text));
+      discardPreview();
+    } catch (e) {
+      toast.error("Transcription failed", { description: (e as Error).message });
+    } finally {
+      setTranscribing(false);
+    }
+  }, [previewBlob, discardPreview]);
+
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   // Speak an assistant reply through streaming TTS. Toggling on the same
   // message stops playback; starting a new one cancels the previous stream.
@@ -696,6 +719,59 @@ export default function Chat() {
               className="resize-none"
               disabled={streaming || loadingThread}
             />
+            {voice.status === "recording" && (
+              <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5">
+                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" aria-hidden />
+                <span className="text-[10px] font-mono text-destructive uppercase tracking-widest shrink-0">rec</span>
+                <div
+                  className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden"
+                  role="meter"
+                  aria-label="Microphone input level"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(Math.min(1, voice.level * 3) * 100)}
+                >
+                  <div
+                    className="h-full bg-destructive transition-[width] duration-75"
+                    style={{ width: `${Math.min(100, Math.round(voice.level * 300))}%` }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void cancelRecording()}
+                  className="text-[10px] font-mono text-muted-foreground hover:text-destructive px-1"
+                  aria-label="Cancel recording"
+                  title="Cancel recording — discard audio"
+                >
+                  cancel
+                </button>
+              </div>
+            )}
+            {previewBlob && previewUrl && (
+              <div className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-2 py-1.5">
+                <span className="text-[10px] font-mono text-primary uppercase tracking-widest shrink-0">preview</span>
+                <audio src={previewUrl} controls className="h-8 flex-1 min-w-0" />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={discardPreview}
+                  disabled={transcribing}
+                  className="text-xs"
+                >
+                  discard
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => void confirmPreview()}
+                  disabled={transcribing}
+                  className="text-xs"
+                >
+                  {transcribing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "use"}
+                </Button>
+              </div>
+            )}
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] text-muted-foreground font-mono hidden sm:inline">
                 {input.length}/{MAX_CHARS} · saved to your account
@@ -709,8 +785,8 @@ export default function Chat() {
                   variant={voice.status === "recording" ? "destructive" : "outline"}
                   size="sm"
                   onClick={() => void toggleVoice()}
-                  disabled={streaming || loadingThread || transcribing}
-                  title={voice.status === "recording" ? "Stop recording" : "Voice input"}
+                  disabled={streaming || loadingThread || transcribing || !!previewBlob}
+                  title={voice.status === "recording" ? "Stop recording (preview before sending)" : "Voice input"}
                   aria-label={voice.status === "recording" ? "Stop recording" : "Voice input"}
                 >
                   {transcribing ? (
@@ -721,9 +797,6 @@ export default function Chat() {
                     <Mic className="h-4 w-4" />
                   )}
                 </Button>
-                {voice.status === "recording" && (
-                  <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" aria-hidden />
-                )}
                 {streaming ? (
                   <Button type="button" variant="secondary" size="sm" onClick={stop}>stop</Button>
                 ) : (
