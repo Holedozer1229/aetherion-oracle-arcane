@@ -164,5 +164,6 @@ export default function AdminAudit() {
         </Card>
       </div>
     </div>
+    </>
   );
 }
