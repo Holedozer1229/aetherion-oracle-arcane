@@ -275,6 +275,11 @@ export default function Emf() {
                   <div className="text-sm font-mono tabular-nums">
                     {baseline !== null ? `${baseline.toFixed(1)} µT` : "— not set"}
                   </div>
+                  {baselineTs !== null && (
+                    <div className="text-[10px] font-mono text-muted-foreground">
+                      captured {new Date(baselineTs).toLocaleString()}
+                    </div>
+                  )}
                 </div>
                 <div className="text-right">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
