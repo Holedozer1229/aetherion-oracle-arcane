@@ -98,6 +98,7 @@ export default function Emf() {
           return next;
         });
         setPeak((p) => (mag > p ? mag : p));
+        if (calibSamplesRef.current) calibSamplesRef.current.push(mag);
       };
       const onError = (ev: Event) => {
         const err = (ev as unknown as { error?: Error }).error;
