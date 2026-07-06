@@ -68,6 +68,7 @@
   <url><loc>https://aetherion-oracle.com/claim/aetx</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://aetherion-oracle.com/tarot/yes-no</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://aetherion-oracle.com/tarot/meanings</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://aetherion-oracle.com/tarot/guide</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://aetherion-oracle.com/tarot/meanings/the-fool</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://aetherion-oracle.com/tarot/meanings/the-magician</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://aetherion-oracle.com/tarot/meanings/the-high-priestess</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
