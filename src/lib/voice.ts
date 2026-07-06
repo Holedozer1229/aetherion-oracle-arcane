@@ -76,10 +76,13 @@ export function useVoiceRecorder() {
 
   const HISTORY_MAX = 80; // ~8s of bars at 100ms cadence
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (deviceId?: string) => {
     if (stateRef.current) return;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const constraints: MediaStreamConstraints = {
+        audio: deviceId ? { deviceId: { exact: deviceId } } : true,
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       const ctx = new AudioContext();
       if (ctx.state === "suspended") await ctx.resume().catch(() => {});
       const source = ctx.createMediaStreamSource(stream);
