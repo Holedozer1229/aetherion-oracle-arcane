@@ -20,6 +20,7 @@ import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
 import { useIntentField } from "@/lib/intentField";
 import { IntentFieldPanel } from "@/components/IntentFieldPanel";
+import { getAttachPref, setAttachPref } from "@/lib/emfBaseline";
 
 type Msg = { role: "user" | "assistant"; content: string; toolNote?: string };
 type Thread = { id: string; title: string; updated_at: string };
@@ -49,13 +50,15 @@ export default function Chat() {
   // Voice input + TTS
   const voice = useVoiceRecorder();
   const intentField = useIntentField();
-  const [attachField, setAttachField] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem("aetherion.attachField") === "1";
-  });
+  const [attachField, setAttachField] = useState<boolean>(false);
+  // Load per-device attach preference on mount (getDeviceId needs window).
   useEffect(() => {
-    try { window.localStorage.setItem("aetherion.attachField", attachField ? "1" : "0"); } catch { /* noop */ }
-  }, [attachField]);
+    setAttachField(getAttachPref());
+  }, []);
+  const handleAttachChange = useCallback((v: boolean) => {
+    setAttachField(v);
+    setAttachPref(v);
+  }, []);
   const [transcribing, setTranscribing] = useState(false);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -774,7 +777,7 @@ export default function Chat() {
               className="resize-none"
               disabled={streaming || loadingThread}
             />
-            <IntentFieldPanel field={intentField} attach={attachField} onAttachChange={setAttachField} />
+            <IntentFieldPanel field={intentField} attach={attachField} onAttachChange={handleAttachChange} />
             {voice.status === "recording" && (() => {
               const BARS = 48;
               const src = voice.levels;
