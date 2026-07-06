@@ -102,25 +102,53 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-5 pb-20 pt-6 sm:pt-12">
 
-        {/* Founder strip */}
-        {seatsRemaining !== null && seatsRemaining > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8 flex w-full max-w-3xl items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent px-4 py-3 text-sm"
-          >
-            <div className="flex items-center gap-2">
-              <Crown className="h-4 w-4 text-amber-300" />
-              <span className="font-saga text-amber-100">Founder seats</span>
-              <Badge className="bg-amber-500/20 text-amber-200 border-amber-500/40 text-[10px] uppercase tracking-widest">limited</Badge>
-            </div>
-            <div className="flex items-baseline gap-2 text-right">
-              <span className="text-muted-foreground line-through">$49.99</span>
-              <span className="font-mono text-lg font-semibold text-amber-200">$5.99</span>
-              <span className="text-xs text-amber-100">/ mo · {seatsRemaining}/{FOUNDER_SEATS_TOTAL} left</span>
-            </div>
-          </motion.div>
-        )}
+        {/* Founder strip — clickable, with scarcity bar */}
+        {seatsRemaining !== null && seatsRemaining > 0 && (() => {
+          const claimed = FOUNDER_SEATS_TOTAL - seatsRemaining;
+          const pct = Math.min(100, Math.round((claimed / FOUNDER_SEATS_TOTAL) * 100));
+          const urgent = seatsRemaining <= 100;
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 w-full max-w-3xl"
+            >
+              <Link
+                to="/auth?from=founder_strip"
+                onClick={() => void trackEvent("founder_strip_click", { seats_remaining: seatsRemaining })}
+                className={`group flex flex-col gap-2 rounded-xl border px-4 py-3 text-sm transition hover:border-amber-300 hover:bg-amber-500/10 ${urgent ? "border-amber-400/60 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-rose-500/10" : "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent"}`}
+                aria-label={`Claim founder seat — ${seatsRemaining} of ${FOUNDER_SEATS_TOTAL} left`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Crown className="h-4 w-4 text-amber-300" />
+                    <span className="font-saga text-amber-100">Founder seats</span>
+                    <Badge className="border-amber-500/40 bg-amber-500/20 text-[10px] uppercase tracking-widest text-amber-200">
+                      {urgent ? "closing soon" : "88% off"}
+                    </Badge>
+                  </div>
+                  <div className="flex items-baseline gap-2 text-right">
+                    <span className="text-muted-foreground line-through">$49.99</span>
+                    <span className="font-mono text-lg font-semibold text-amber-200">$5.99</span>
+                    <span className="hidden text-xs text-amber-100 sm:inline">/mo</span>
+                    <ArrowRight className="h-4 w-4 text-amber-200 transition group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="h-1 flex-1 overflow-hidden rounded-full bg-amber-500/15">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-400"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="whitespace-nowrap text-[10px] uppercase tracking-widest text-amber-100/80">
+                    {claimed}/{FOUNDER_SEATS_TOTAL} claimed · {seatsRemaining} left
+                  </span>
+                </div>
+              </Link>
+            </motion.div>
+          );
+        })()}
 
         {/* HERO */}
         <motion.div
