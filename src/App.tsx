@@ -91,6 +91,7 @@ const App = () => (
           <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
           <Route path="/claim/aetx" element={<ClaimAetx />} />
           <Route path="/oracle-card" element={<OracleCard />} />
+          <Route path="/emf" element={<Emf />} />
           <Route path="/verify" element={<VerifyDivination />} />
           <Route path="/d/:token" element={<SharedDream />} />
           <Route path="/debug" element={<Debug />} />
