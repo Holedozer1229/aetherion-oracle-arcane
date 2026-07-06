@@ -517,30 +517,70 @@ export default function Chat() {
           <div ref={scrollRef} className="flex-1 overflow-y-auto py-4 space-y-4">
             {loadingThread && <p className="text-xs text-muted-foreground">loading thread…</p>}
             {!loadingThread && messages.length === 0 && (
-              <div className="text-center text-muted-foreground text-sm pt-20 space-y-2">
+              <div className="text-center text-muted-foreground text-sm pt-16 space-y-4">
                 <p className="font-display tracking-widest text-primary">ask the lattice</p>
                 <p className="text-xs">
                   Routed through your active LLM provider. Switch any time in{" "}
                   <Link to="/admin/settings" className="underline">/admin/settings</Link>.
                 </p>
+                <div className="mx-auto max-w-md grid gap-2 text-left pt-2">
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">Oracle tools</p>
+                  {SLASH_COMMANDS.map((c) => (
+                    <button
+                      key={c.key}
+                      type="button"
+                      onClick={() => { setInput(c.example); textareaRef.current?.focus(); }}
+                      className="group flex items-start gap-2 rounded-md border border-border bg-card/50 px-3 py-2 hover:border-primary/50 transition-colors"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 mt-0.5 text-primary shrink-0" />
+                      <span className="flex-1 min-w-0">
+                        <span className="font-mono text-xs text-primary">{c.key}</span>
+                        <span className="mx-1.5 text-muted-foreground/50">·</span>
+                        <span className="text-xs text-foreground/80">{c.hint}</span>
+                        <span className="block text-[10px] font-mono text-muted-foreground/60 truncate mt-0.5">{c.example}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             {messages.map((m, i) => {
               const assistantCount = messages.slice(0, i + 1).filter((x) => x.role === "assistant" && x.content).length;
               const showUpsell = m.role === "assistant" && m.content && assistantCount > 0 && assistantCount % 4 === 0
                 && !(streaming && i === messages.length - 1);
+              const isSpeaking = speakingIdx === i;
               return (
                 <div key={i}>
+                  {m.toolNote && m.role === "assistant" && (
+                    <div className="mr-auto max-w-[90%] mb-1 text-[11px] font-mono text-primary/80 flex items-center gap-1.5">
+                      <span>{m.toolNote}</span>
+                    </div>
+                  )}
                   <div
                     className={
                       m.role === "user"
                         ? "ml-auto max-w-[85%] bg-primary/10 border border-primary/30 rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
-                        : "mr-auto max-w-[90%] bg-card/60 border border-border rounded-lg px-3 py-2 text-sm whitespace-pre-wrap font-serif leading-relaxed"
+                        : "mr-auto max-w-[90%] bg-card/60 border border-border rounded-lg px-3 py-2 text-sm whitespace-pre-wrap font-serif leading-relaxed relative group"
                     }
                   >
                     {m.content || <span className="text-muted-foreground animate-pulse">…channeling</span>}
                     {m.role === "assistant" && m.content && !(streaming && i === messages.length - 1) && (
-                      <PoeticsFooter text={m.content} />
+                      <>
+                        <PoeticsFooter text={m.content} />
+                        <button
+                          type="button"
+                          onClick={() => void speakMessage(i, m.content)}
+                          className={`absolute top-1.5 right-1.5 rounded p-1 transition-colors ${
+                            isSpeaking
+                              ? "text-primary bg-primary/15"
+                              : "text-muted-foreground/60 hover:text-primary opacity-0 group-hover:opacity-100"
+                          }`}
+                          aria-label={isSpeaking ? "Stop voice" : "Read aloud"}
+                          title={isSpeaking ? "Stop voice" : "Read aloud"}
+                        >
+                          {isSpeaking ? <Square className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                        </button>
+                      </>
                     )}
                   </div>
                   {showUpsell && (
@@ -559,24 +599,68 @@ export default function Chat() {
             })}
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t pt-3 space-y-2">
+          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t pt-3 space-y-2 relative">
+            {/* Slash-command popover */}
+            {showSlash && slashMatches.length > 0 && (
+              <div className="absolute bottom-full left-0 right-0 mb-2 border border-border bg-card/95 backdrop-blur rounded-md shadow-lg overflow-hidden z-10">
+                {slashMatches.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    onMouseDown={(e) => { e.preventDefault(); setInput(c.key + " "); setShowSlash(false); textareaRef.current?.focus(); }}
+                    className="w-full text-left px-3 py-2 hover:bg-primary/10 flex items-center gap-2 border-b border-border last:border-b-0"
+                  >
+                    <span className="font-mono text-xs text-primary w-16 shrink-0">{c.key}</span>
+                    <span className="text-xs text-muted-foreground truncate">{c.hint}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <Textarea
               ref={textareaRef}
               value={input}
-              onChange={(e) => setInput(e.target.value.slice(0, MAX_CHARS))}
+              onChange={(e) => {
+                const v = e.target.value.slice(0, MAX_CHARS);
+                setInput(v);
+                setShowSlash(v.startsWith("/") && !v.includes(" "));
+              }}
               onKeyDown={(e) => {
+                if (e.key === "Escape" && showSlash) { setShowSlash(false); return; }
                 if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); }
               }}
-              placeholder="whisper to the oracle… (enter to send, shift+enter for newline)"
+              placeholder='whisper to the oracle… try "/tarot", "/dream", "/symbol"'
               rows={2}
               className="resize-none"
               disabled={streaming || loadingThread}
             />
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] text-muted-foreground font-mono">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-muted-foreground font-mono hidden sm:inline">
                 {input.length}/{MAX_CHARS} · saved to your account
               </span>
-              <div className="flex gap-2">
+              <span className="text-[10px] text-muted-foreground font-mono sm:hidden">
+                {input.length}/{MAX_CHARS}
+              </span>
+              <div className="flex gap-2 items-center">
+                <Button
+                  type="button"
+                  variant={voice.status === "recording" ? "destructive" : "outline"}
+                  size="sm"
+                  onClick={() => void toggleVoice()}
+                  disabled={streaming || loadingThread || transcribing}
+                  title={voice.status === "recording" ? "Stop recording" : "Voice input"}
+                  aria-label={voice.status === "recording" ? "Stop recording" : "Voice input"}
+                >
+                  {transcribing ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : voice.status === "recording" ? (
+                    <Square className="h-4 w-4" />
+                  ) : (
+                    <Mic className="h-4 w-4" />
+                  )}
+                </Button>
+                {voice.status === "recording" && (
+                  <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" aria-hidden />
+                )}
                 {streaming ? (
                   <Button type="button" variant="secondary" size="sm" onClick={stop}>stop</Button>
                 ) : (
