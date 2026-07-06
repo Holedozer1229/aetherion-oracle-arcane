@@ -525,6 +525,8 @@ const Tarot = () => {
         triggered={!!reading && !!userId}
         nonce={reading?.divination?.nonce ?? null}
       />
+
+      <SiteFooter />
     </div>
   );
 };
