@@ -54,9 +54,12 @@ const TarotMeanings = () => {
             the ascending current of intent, the descending current of memory,
             braided around the staff of the present moment.
           </p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild>
               <Link to="/tarot"><Sparkles className="w-4 h-4 mr-2" /> Draw your spread</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/tarot/guide">Read the complete tarot guide</Link>
             </Button>
           </div>
         </header>
