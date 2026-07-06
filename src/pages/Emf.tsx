@@ -34,6 +34,8 @@ function classify(mag: number): { label: string; tone: string } {
 }
 
 const CALIBRATION_MS = 3000;
+const LS_BASELINE_KEY = "aetherion.emf.baseline";
+const LS_BASELINE_TS_KEY = "aetherion.emf.baselineTs";
 
 export default function Emf() {
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -45,6 +47,7 @@ export default function Emf() {
   const [peak, setPeak] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [baseline, setBaseline] = useState<number | null>(null);
+  const [baselineTs, setBaselineTs] = useState<number | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [calibProgress, setCalibProgress] = useState(0);
   const sensorRef = useRef<SensorLike | null>(null);
@@ -52,6 +55,21 @@ export default function Emf() {
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "Magnetometer" in window);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LS_BASELINE_KEY);
+      const savedTs = localStorage.getItem(LS_BASELINE_TS_KEY);
+      if (saved !== null) {
+        const val = parseFloat(saved);
+        if (!Number.isNaN(val)) setBaseline(val);
+      }
+      if (savedTs !== null) {
+        const val = parseInt(savedTs, 10);
+        if (!Number.isNaN(val)) setBaselineTs(val);
+      }
+    } catch { /* storage blocked or private mode */ }
   }, []);
 
   const stop = useCallback(() => {
@@ -144,7 +162,13 @@ export default function Emf() {
           return;
         }
         const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+        const ts = Date.now();
         setBaseline(avg);
+        setBaselineTs(ts);
+        try {
+          localStorage.setItem(LS_BASELINE_KEY, String(avg));
+          localStorage.setItem(LS_BASELINE_TS_KEY, String(ts));
+        } catch { /* storage blocked or private mode */ }
         toast.success("Baseline captured", { description: `${avg.toFixed(1)} µT reference` });
         return;
       }
@@ -153,7 +177,14 @@ export default function Emf() {
     requestAnimationFrame(tick);
   }, [running, calibrating]);
 
-  const clearBaseline = () => setBaseline(null);
+  const clearBaseline = () => {
+    setBaseline(null);
+    setBaselineTs(null);
+    try {
+      localStorage.removeItem(LS_BASELINE_KEY);
+      localStorage.removeItem(LS_BASELINE_TS_KEY);
+    } catch { /* storage blocked or private mode */ }
+  };
 
   const magnitude = reading ? Math.sqrt(reading.x ** 2 + reading.y ** 2 + reading.z ** 2) : 0;
   const delta = baseline !== null ? magnitude - baseline : null;
@@ -244,6 +275,11 @@ export default function Emf() {
                   <div className="text-sm font-mono tabular-nums">
                     {baseline !== null ? `${baseline.toFixed(1)} µT` : "— not set"}
                   </div>
+                  {baselineTs !== null && (
+                    <div className="text-[10px] font-mono text-muted-foreground">
+                      captured {new Date(baselineTs).toLocaleString()}
+                    </div>
+                  )}
                 </div>
                 <div className="text-right">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
