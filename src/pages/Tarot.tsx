@@ -21,6 +21,7 @@ import PaywallCTA from "@/components/PaywallCTA";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import { CardOfTheDay } from "@/components/CardOfTheDay";
 import { PostReadingFounderModal } from "@/components/PostReadingFounderModal";
+import SiteFooter from "@/components/SiteFooter";
 
 
 const SITE = "https://aetherion-oracle.com";
@@ -525,6 +526,8 @@ const Tarot = () => {
         triggered={!!reading && !!userId}
         nonce={reading?.divination?.nonce ?? null}
       />
+
+      <SiteFooter />
     </div>
   );
 };
