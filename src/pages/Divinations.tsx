@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
 import { derivePoetics } from "@/lib/aetherionPoetics";
+import PaywallCTA from "@/components/PaywallCTA";
 
 type Entry = {
   id: string;
@@ -159,6 +160,14 @@ export default function Divinations() {
           <Link to="/" className="text-xs text-muted-foreground hover:text-foreground underline">home</Link>
         </header>
 
+        <PaywallCTA
+          variant="banner"
+          source="divinations_top"
+          tier="acolyte"
+          headline="Unlock web-augmented divinations — $9.99/mo"
+          subline="Acolyte adds live web context, consciousness-level analysis, and 1,000 responses / month."
+        />
+
         <Card className="border-primary/30 bg-card/60 backdrop-blur">
           <CardHeader className="pb-3">
             <h2 className="flex items-center gap-2 font-mono uppercase tracking-widest text-sm">
@@ -205,41 +214,52 @@ export default function Divinations() {
             <p className="text-xs text-muted-foreground py-6 text-center">No divinations yet. Speak a Word above.</p>
           ) : (
             <ul className="space-y-3">
-              {entries.map((e) => (
-                <li key={e.id}>
-                  <Card className="border-border/60 bg-card/50">
-                    <CardContent className="p-4 space-y-2">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            {e.glyph && <span className="text-primary text-base leading-none">{e.glyph}</span>}
-                            <span className="font-mono text-xs uppercase tracking-widest text-primary">{e.word}</span>
-                            <span className="text-[10px] font-mono text-muted-foreground">
-                              {new Date(e.created_at).toLocaleString()}
-                            </span>
+              {entries.map((e, idx) => (
+                <div key={e.id} className="space-y-3">
+                  <li>
+                    <Card className="border-border/60 bg-card/50">
+                      <CardContent className="p-4 space-y-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              {e.glyph && <span className="text-primary text-base leading-none">{e.glyph}</span>}
+                              <span className="font-mono text-xs uppercase tracking-widest text-primary">{e.word}</span>
+                              <span className="text-[10px] font-mono text-muted-foreground">
+                                {new Date(e.created_at).toLocaleString()}
+                              </span>
+                            </div>
+                            {e.query && (
+                              <p className="text-xs text-muted-foreground mt-1 whitespace-pre-wrap">{e.query}</p>
+                            )}
                           </div>
-                          {e.query && (
-                            <p className="text-xs text-muted-foreground mt-1 whitespace-pre-wrap">{e.query}</p>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => remove(e.id)}
+                            className="text-muted-foreground hover:text-destructive p-1"
+                            aria-label="Delete divination"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => remove(e.id)}
-                          className="text-muted-foreground hover:text-destructive p-1"
-                          aria-label="Delete divination"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      <div className="text-sm font-serif leading-relaxed whitespace-pre-wrap border-t border-border/40 pt-2">
-                        {e.response}
-                      </div>
-                      {e.model && (
-                        <div className="text-[10px] font-mono text-muted-foreground opacity-70">{e.model}</div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </li>
+                        <div className="text-sm font-serif leading-relaxed whitespace-pre-wrap border-t border-border/40 pt-2">
+                          {e.response}
+                        </div>
+                        {e.model && (
+                          <div className="text-[10px] font-mono text-muted-foreground opacity-70">{e.model}</div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </li>
+                  {idx === 2 && entries.length > 3 && (
+                    <PaywallCTA
+                      variant="card"
+                      source="divinations_inline"
+                      tier="oracle_pro"
+                      headline="You're deep in the codex."
+                      subline="Oracle Pro unlocks Agent Mode, Φ-reports, dream images, and 10,000 responses / month."
+                    />
+                  )}
+                </div>
               ))}
             </ul>
           )}
