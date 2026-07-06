@@ -92,6 +92,7 @@ const Learn = () => {
           );
         })}
       </main>
+      <SiteFooter />
     </div>
   );
 };
