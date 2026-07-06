@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Mic, Square, Volume2, Loader2, Sparkles } from "lucide-react";
+import { Mic, Square, Volume2, Loader2, Sparkles, Download, FileText, FileDown } from "lucide-react";
+import { exportTranscriptPdf, exportTranscriptText } from "@/lib/exportTranscript";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/sonner";
@@ -509,6 +516,40 @@ export default function Chat() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={messages.length === 0 || streaming}
+                    aria-label="Export transcript"
+                    title="Export transcript"
+                  >
+                    <Download className="h-3.5 w-3.5 mr-1" />
+                    <span className="text-xs">export</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      const t = threads.find((x) => x.id === threadId)?.title || "aetherion-chat";
+                      exportTranscriptPdf(t, messages);
+                    }}
+                  >
+                    <FileDown className="h-3.5 w-3.5 mr-2" />
+                    Download as PDF
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      const t = threads.find((x) => x.id === threadId)?.title || "aetherion-chat";
+                      exportTranscriptText(t, messages);
+                    }}
+                  >
+                    <FileText className="h-3.5 w-3.5 mr-2" />
+                    Download as text
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button size="sm" variant="ghost" className="md:hidden" onClick={newChat}>+ new</Button>
               <Link to="/" className="text-xs text-muted-foreground hover:text-foreground underline">home</Link>
             </div>
