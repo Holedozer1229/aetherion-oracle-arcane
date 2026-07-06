@@ -333,6 +333,25 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <p className="opacity-60">Aetherion Protocol · Verifiable AI artifacts · Sealed since 2026</p>
         </footer>
       </main>
+
+      {/* Mobile sticky founder CTA — only when seats remain and user is anonymous */}
+      {seatsRemaining !== null && seatsRemaining > 0 && !hasSession && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-amber-500/30 bg-background/90 px-4 py-2 backdrop-blur sm:hidden">
+          <Link
+            to="/auth?from=founder_sticky"
+            onClick={() => void trackEvent("founder_strip_click", { seats_remaining: seatsRemaining, via: "sticky_mobile" })}
+            className="flex items-center justify-between gap-3 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-semibold text-black"
+          >
+            <span className="flex items-center gap-2">
+              <Crown className="h-4 w-4" /> Founder $5.99/mo
+            </span>
+            <span className="flex items-center gap-1 text-xs">
+              {seatsRemaining} left <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+        </div>
+      )}
+
     </div>
   );
 }
