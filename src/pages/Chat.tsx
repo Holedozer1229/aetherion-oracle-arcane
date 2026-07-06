@@ -60,6 +60,32 @@ export default function Chat() {
   useEffect(() => {
     try { window.localStorage.setItem("aetherion.micGain", String(micGain)); } catch { /* noop */ }
   }, [micGain]);
+
+  // Audio input devices — enumerate after any getUserMedia grant so labels appear.
+  const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
+  const [micDeviceId, setMicDeviceId] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    return window.localStorage.getItem("aetherion.micDeviceId") ?? "";
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.micDeviceId", micDeviceId); } catch { /* noop */ }
+  }, [micDeviceId]);
+  const refreshMics = useCallback(async () => {
+    try {
+      const md = navigator.mediaDevices;
+      if (!md?.enumerateDevices) return;
+      const all = await md.enumerateDevices();
+      setMics(all.filter((d) => d.kind === "audioinput"));
+    } catch { /* noop */ }
+  }, []);
+  useEffect(() => {
+    void refreshMics();
+    const md = navigator.mediaDevices;
+    if (!md?.addEventListener) return;
+    const h = () => void refreshMics();
+    md.addEventListener("devicechange", h);
+    return () => md.removeEventListener("devicechange", h);
+  }, [refreshMics]);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speechRef = useRef<SpeechHandle | null>(null);
 
