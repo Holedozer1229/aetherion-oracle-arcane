@@ -7,9 +7,10 @@ interface Props {
   customerEmail?: string;
   userId?: string;
   returnUrl?: string;
+  trial?: boolean;
 }
 
-export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnUrl }: Props) {
+export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnUrl, trial }: Props) {
   const fetchClientSecret = async (): Promise<string> => {
     const finalReturnUrl =
       returnUrl ?? `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`;
@@ -20,6 +21,7 @@ export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnU
         userId,
         returnUrl: finalReturnUrl,
         environment: getStripeEnvironment(),
+        trial,
       },
     });
     if (error || !data?.clientSecret) {

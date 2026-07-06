@@ -6,6 +6,7 @@ interface CheckoutOptions {
   customerEmail?: string;
   userId?: string;
   returnUrl?: string;
+  trial?: boolean;
 }
 
 export function useStripeCheckout() {
