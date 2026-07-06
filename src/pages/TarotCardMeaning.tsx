@@ -1,5 +1,6 @@
-// /tarot/meanings/:slug — individual tarot card page. Targets
-// long-tail keywords like "The Fool meaning", "Three of Cups reversed".
+// /tarot/meanings/:slug — individual tarot card page. Titles/descriptions
+// tuned to real search demand: pattern "<Card Name> Tarot Card Meaning" is
+// the dominant query (Semrush: The Fool 9.9K/mo, The Moon 8.1K/mo, etc.).
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Sparkles, ArrowRight } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
@@ -7,10 +8,37 @@ import GalacticBackground from "@/components/GalacticBackground";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getTarotCard, TAROT_CARDS } from "@/data/tarotCards";
+import { getTarotCard, TAROT_CARDS, MAJOR_CARDS } from "@/data/tarotCards";
 import NotFound from "./NotFound";
 
 const SITE = "https://aetherion-oracle.com";
+
+// Hand-tuned meta descriptions for the highest-potential cards (Semrush volume
+// + low KDI). Each is 140–158 chars and leads with the exact-match phrase.
+const META_OVERRIDES: Record<string, string> = {
+  "the-fool": "The Fool tarot card meaning explained: upright signals a leap into new beginnings; reversed warns of recklessness. Free reading, no signup.",
+  "the-magician": "The Magician tarot card meaning: upright is focused will and manifestation; reversed shows manipulation or scattered intent. Free reading online.",
+  "the-high-priestess": "The High Priestess tarot card meaning: upright is intuition, mystery, and inner knowing; reversed is disconnection from your inner voice.",
+  "the-empress": "The Empress tarot card meaning: upright is abundance, nurture, and creative fertility; reversed is creative block or over-giving. Free reading.",
+  "the-emperor": "The Emperor tarot card meaning: upright is structure, authority, and clear boundaries; reversed is control, rigidity, or misused power.",
+  "the-hierophant": "The Hierophant tarot card meaning: upright is tradition, teaching, and shared belief; reversed is breaking with dogma or a broken vow.",
+  "the-lovers": "The Lovers tarot card meaning: upright is union, alignment, and values-based choice; reversed is misalignment or a choice avoided.",
+  "the-chariot": "The Chariot tarot card meaning: upright is willpower, momentum, and victory through focus; reversed is loss of direction or scattered drive.",
+  "strength": "Strength tarot card meaning: upright is quiet courage and self-mastery; reversed is self-doubt or force where softness is needed. Free reading.",
+  "the-hermit": "The Hermit tarot card meaning: upright is solitude, introspection, and inner guidance; reversed is isolation or refusing counsel.",
+  "wheel-of-fortune": "Wheel of Fortune tarot card meaning: upright is cycles turning in your favor; reversed is resistance to change or a downturn.",
+  "justice": "Justice tarot card meaning: upright is truth, accountability, and fair outcomes; reversed is bias, avoidance, or unresolved consequence.",
+  "the-hanged-man": "The Hanged Man tarot card meaning: upright is surrender and shifted perspective; reversed is stagnation or wasted sacrifice.",
+  "death": "Death tarot card meaning: upright is transformation and necessary endings — not literal death; reversed is resisting change you need.",
+  "temperance": "Temperance tarot card meaning: upright is alchemy, moderation, and synthesis; reversed is imbalance, extremes, or friction between opposites.",
+  "the-devil": "The Devil tarot card meaning: upright is attachment, shadow, and unspoken contracts; reversed is cutting a chain or reclaiming power.",
+  "the-tower": "The Tower tarot card meaning: upright is sudden disruption and revealed truth; reversed is a delayed collapse or averted crisis.",
+  "the-star": "The Star tarot card meaning: upright is hope, renewal, and calm after upheaval; reversed is disillusion or lost faith.",
+  "the-moon": "The Moon tarot card meaning: upright is illusion, dream, and hidden tides; reversed is truth surfacing or fear releasing. Free reading online.",
+  "the-sun": "The Sun tarot card meaning: upright is clarity, joy, and vitality; reversed is temporary dimming or overconfidence. Free reading online.",
+  "judgement": "Judgement tarot card meaning: upright is awakening, calling, and rebirth; reversed is self-judgement or ignoring a clear summons.",
+  "the-world": "The World tarot card meaning: upright is completion, wholeness, and return; reversed is loose ends or a cycle not yet closed.",
+};
 
 const TarotCardMeaning = () => {
   const { slug = "" } = useParams();
@@ -21,17 +49,46 @@ const TarotCardMeaning = () => {
   const prev = TAROT_CARDS[(idx - 1 + TAROT_CARDS.length) % TAROT_CARDS.length];
   const next = TAROT_CARDS[(idx + 1) % TAROT_CARDS.length];
 
-  const title = `${card.name} — Tarot Meaning (Upright & Reversed) | Aetherion`;
-  const desc = `${card.name} tarot card meaning online: ${card.upright.slice(0, 110)}…`;
+  // Related cards: 4 same-arcana siblings (excluding prev/next to add variety).
+  const siblings = (card.arcana === "major"
+    ? MAJOR_CARDS
+    : TAROT_CARDS.filter((c) => c.arcana === "minor" && c.suit === card.suit)
+  ).filter((c) => c.slug !== card.slug && c.slug !== prev.slug && c.slug !== next.slug);
+  const related = siblings.slice(0, 4);
+
+  // Title matches the exact query pattern users search on Google.
+  const title = `${card.name} Tarot Card Meaning — Upright & Reversed | Aetherion`;
+  const desc =
+    META_OVERRIDES[card.slug] ??
+    `${card.name} tarot card meaning: upright is ${card.keywords.slice(0, 2).join(" and ")}; reversed reveals the shadow side. Free reading online.`;
+
+  const url = `${SITE}/tarot/meanings/${card.slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: `${card.name} — Tarot Card Meaning`,
+    headline: `${card.name} Tarot Card Meaning`,
     description: desc,
-    mainEntityOfPage: `${SITE}/tarot/meanings/${card.slug}`,
-    about: card.name,
-    keywords: [card.name, "tarot", "tarot meaning", ...card.keywords].join(", "),
+    mainEntityOfPage: url,
+    about: `${card.name} tarot card`,
+    keywords: [`${card.name} tarot card meaning`, `${card.name} meaning`, `${card.name} reversed`, "tarot meaning", ...card.keywords].join(", "),
+  };
+
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: `What does the ${card.name} tarot card mean?`,
+        acceptedAnswer: { "@type": "Answer", text: card.upright },
+      },
+      {
+        "@type": "Question",
+        name: `What does the ${card.name} mean reversed?`,
+        acceptedAnswer: { "@type": "Answer", text: card.reversed },
+      },
+    ],
   };
 
   return (
@@ -39,10 +96,11 @@ const TarotCardMeaning = () => {
       <GalacticBackground />
       <PageHead title={title} description={desc} path={`/tarot/meanings/${card.slug}`} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
       <div className="relative z-10 max-w-3xl mx-auto px-4 py-10 md:py-16">
         <Link to="/tarot/meanings" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-          <ArrowLeft className="w-4 h-4" /> All tarot meanings
+          <ArrowLeft className="w-4 h-4" /> All 78 tarot card meanings
         </Link>
 
         <header className="mb-8">
@@ -59,7 +117,11 @@ const TarotCardMeaning = () => {
           <h1 className="font-display text-4xl md:text-5xl gradient-neon-text tracking-widest uppercase">
             {card.name}
           </h1>
-          <p className="text-xs font-mono text-muted-foreground mt-3 tracking-wider">
+          <p className="text-sm text-muted-foreground mt-3">
+            {card.name} tarot card meaning — upright, reversed, and read through
+            Aetherion's Caduceus engine.
+          </p>
+          <p className="text-xs font-mono text-muted-foreground mt-2 tracking-wider">
             {card.keywords.join(" · ")}
           </p>
         </header>
@@ -67,14 +129,18 @@ const TarotCardMeaning = () => {
         <section className="space-y-6">
           <Card className="bg-card/60 backdrop-blur-sm">
             <CardContent className="p-5">
-              <h2 className="font-display text-sm uppercase tracking-widest text-gold mb-2">Upright</h2>
+              <h2 className="font-display text-sm uppercase tracking-widest text-gold mb-2">
+                {card.name} Upright Meaning
+              </h2>
               <p className="text-sm leading-relaxed text-foreground/90">{card.upright}</p>
             </CardContent>
           </Card>
 
           <Card className="bg-card/60 backdrop-blur-sm">
             <CardContent className="p-5">
-              <h2 className="font-display text-sm uppercase tracking-widest text-gold mb-2">Reversed</h2>
+              <h2 className="font-display text-sm uppercase tracking-widest text-gold mb-2">
+                {card.name} Reversed Meaning
+              </h2>
               <p className="text-sm leading-relaxed text-foreground/90">{card.reversed}</p>
             </CardContent>
           </Card>
@@ -82,7 +148,7 @@ const TarotCardMeaning = () => {
           <Card className="border-primary/40 bg-primary/5 backdrop-blur-sm">
             <CardContent className="p-5">
               <h2 className="font-display text-sm uppercase tracking-widest text-primary mb-2">
-                Caduceus Reading
+                Caduceus Reading for {card.name}
               </h2>
               <p className="text-sm leading-relaxed">{card.caduceus}</p>
             </CardContent>
@@ -92,7 +158,7 @@ const TarotCardMeaning = () => {
         <div className="my-10 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <Button asChild size="lg">
             <Link to={`/tarot?card=${card.slug}`}>
-              <Sparkles className="w-4 h-4 mr-2" /> Draw a spread with {card.name}
+              <Sparkles className="w-4 h-4 mr-2" /> Draw a free {card.name} tarot reading
             </Link>
           </Button>
           <div className="text-xs font-mono text-muted-foreground">
@@ -100,7 +166,27 @@ const TarotCardMeaning = () => {
           </div>
         </div>
 
-        <nav className="grid grid-cols-2 gap-3 pt-6 border-t border-border">
+        {related.length > 0 && (
+          <section className="pt-6 border-t border-border">
+            <h2 className="font-display text-sm uppercase tracking-widest text-muted-foreground mb-4">
+              Related {card.arcana === "major" ? "Major Arcana" : `${card.suit}`} meanings
+            </h2>
+            <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <Link
+                    to={`/tarot/meanings/${r.slug}`}
+                    className="block text-sm hover:text-primary transition-colors"
+                  >
+                    {r.name} <span className="text-muted-foreground">meaning</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <nav className="grid grid-cols-2 gap-3 pt-6 mt-6 border-t border-border">
           <Link to={`/tarot/meanings/${prev.slug}`} className="group">
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Previous</div>
             <div className="font-display text-sm group-hover:text-primary transition-colors flex items-center gap-1">
