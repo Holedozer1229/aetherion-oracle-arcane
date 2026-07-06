@@ -719,34 +719,50 @@ export default function Chat() {
               className="resize-none"
               disabled={streaming || loadingThread}
             />
-            {voice.status === "recording" && (
-              <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5">
-                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" aria-hidden />
-                <span className="text-[10px] font-mono text-destructive uppercase tracking-widest shrink-0">rec</span>
-                <div
-                  className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden"
-                  role="meter"
-                  aria-label="Microphone input level"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(Math.min(1, voice.level * 3) * 100)}
-                >
+            {voice.status === "recording" && (() => {
+              const BARS = 48;
+              const src = voice.levels;
+              const bars = src.length >= BARS ? src.slice(-BARS) : [...Array(BARS - src.length).fill(0), ...src];
+              const secs = Math.floor(voice.elapsedMs / 1000);
+              const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+              const ss = String(secs % 60).padStart(2, "0");
+              return (
+                <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5">
+                  <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" aria-hidden />
+                  <span className="text-[10px] font-mono text-destructive uppercase tracking-widest shrink-0">rec</span>
                   <div
-                    className="h-full bg-destructive transition-[width] duration-75"
-                    style={{ width: `${Math.min(100, Math.round(voice.level * 300))}%` }}
-                  />
+                    className="flex-1 h-8 flex items-center gap-[2px] overflow-hidden"
+                    role="meter"
+                    aria-label="Microphone input waveform"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(Math.min(1, voice.level * 3) * 100)}
+                  >
+                    {bars.map((v, i) => {
+                      const h = Math.max(6, Math.min(100, v * 320));
+                      const active = v > 0.001;
+                      return (
+                        <span
+                          key={i}
+                          className={`flex-1 rounded-sm transition-[height] duration-75 ${active ? "bg-destructive" : "bg-destructive/20"}`}
+                          style={{ height: `${h}%` }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <span className="text-[10px] font-mono text-destructive tabular-nums shrink-0">{mm}:{ss}</span>
+                  <button
+                    type="button"
+                    onClick={() => void cancelRecording()}
+                    className="text-[10px] font-mono text-muted-foreground hover:text-destructive px-1"
+                    aria-label="Cancel recording"
+                    title="Cancel recording — discard audio"
+                  >
+                    cancel
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void cancelRecording()}
-                  className="text-[10px] font-mono text-muted-foreground hover:text-destructive px-1"
-                  aria-label="Cancel recording"
-                  title="Cancel recording — discard audio"
-                >
-                  cancel
-                </button>
-              </div>
-            )}
+              );
+            })()}
             {previewBlob && previewUrl && (
               <div className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-2 py-1.5">
                 <span className="text-[10px] font-mono text-primary uppercase tracking-widest shrink-0">preview</span>
