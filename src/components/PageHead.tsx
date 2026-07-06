@@ -8,14 +8,17 @@ type Props = {
   path: string;
   ogTitle?: string;
   ogDescription?: string;
+  /** Emit <meta name="robots" content="noindex,nofollow"> — for private/internal routes. */
+  noIndex?: boolean;
 };
 
-export function PageHead({ title, description, path, ogTitle, ogDescription }: Props) {
+export function PageHead({ title, description, path, ogTitle, ogDescription, noIndex }: Props) {
   const url = `${SITE}${path}`;
   return (
     <Helmet>
       <title>{title}</title>
       <meta name="description" content={description} />
+      {noIndex && <meta name="robots" content="noindex,nofollow" />}
       <link rel="canonical" href={url} />
       <meta property="og:title" content={ogTitle ?? title} />
       <meta property="og:description" content={ogDescription ?? description} />
@@ -25,3 +28,4 @@ export function PageHead({ title, description, path, ogTitle, ogDescription }: P
     </Helmet>
   );
 }
+

@@ -5,6 +5,7 @@ import { fetchTierState, type ServerTierState } from "@/lib/tiers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { PageHead } from "@/components/PageHead";
 
 interface SessionInfo {
   user_id: string;
@@ -55,6 +56,8 @@ const Debug = () => {
   );
 
   return (
+    <>
+      <PageHead title="Debug | Aetherion" description="Internal debug view." path="/debug" noIndex />
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
         <header className="flex items-center justify-between">
@@ -150,6 +153,7 @@ const Debug = () => {
         </Card>
       </div>
     </div>
+    </>
   );
 };
 
