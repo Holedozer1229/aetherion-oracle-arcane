@@ -49,13 +49,15 @@ export default function Chat() {
   // Voice input + TTS
   const voice = useVoiceRecorder();
   const intentField = useIntentField();
-  const [attachField, setAttachField] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem("aetherion.attachField") === "1";
-  });
+  const [attachField, setAttachField] = useState<boolean>(false);
+  // Load per-device attach preference on mount (getDeviceId needs window).
   useEffect(() => {
-    try { window.localStorage.setItem("aetherion.attachField", attachField ? "1" : "0"); } catch { /* noop */ }
-  }, [attachField]);
+    setAttachField(getAttachPref());
+  }, []);
+  const handleAttachChange = useCallback((v: boolean) => {
+    setAttachField(v);
+    setAttachPref(v);
+  }, []);
   const [transcribing, setTranscribing] = useState(false);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
