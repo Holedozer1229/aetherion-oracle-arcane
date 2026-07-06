@@ -33,6 +33,8 @@ function classify(mag: number): { label: string; tone: string } {
   return { label: "extreme", tone: "text-destructive" };
 }
 
+const CALIBRATION_MS = 3000;
+
 export default function Emf() {
   const [supported, setSupported] = useState<boolean | null>(null);
   const [permission, setPermission] = useState<"unknown" | "granted" | "denied">("unknown");
@@ -42,7 +44,11 @@ export default function Emf() {
   const [history, setHistory] = useState<number[]>([]);
   const [peak, setPeak] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [baseline, setBaseline] = useState<number | null>(null);
+  const [calibrating, setCalibrating] = useState(false);
+  const [calibProgress, setCalibProgress] = useState(0);
   const sensorRef = useRef<SensorLike | null>(null);
+  const calibSamplesRef = useRef<number[] | null>(null);
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "Magnetometer" in window);
