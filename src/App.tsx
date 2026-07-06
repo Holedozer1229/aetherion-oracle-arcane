@@ -47,6 +47,7 @@ import ClaimAetx from "./pages/ClaimAetx.tsx";
 import OracleCard from "./pages/OracleCard.tsx";
 import ForceOracle from "./pages/ForceOracle.tsx";
 import Chat from "./pages/Chat.tsx";
+import Emf from "./pages/Emf.tsx";
 import Divinations from "./pages/Divinations.tsx";
 import Tokenomics from "./pages/Tokenomics.tsx";
 
@@ -90,6 +91,7 @@ const App = () => (
           <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
           <Route path="/claim/aetx" element={<ClaimAetx />} />
           <Route path="/oracle-card" element={<OracleCard />} />
+          <Route path="/emf" element={<Emf />} />
           <Route path="/verify" element={<VerifyDivination />} />
           <Route path="/d/:token" element={<SharedDream />} />
           <Route path="/debug" element={<Debug />} />
