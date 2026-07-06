@@ -47,6 +47,8 @@ export default function Chat() {
   // Voice input + TTS
   const voice = useVoiceRecorder();
   const [transcribing, setTranscribing] = useState(false);
+  const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speechRef = useRef<SpeechHandle | null>(null);
 
