@@ -268,6 +268,11 @@ export default function Emf() {
                       captured {new Date(baselineTs).toLocaleString()}
                     </div>
                   )}
+                  {deviceId && (
+                    <div className="text-[10px] font-mono text-muted-foreground/60">
+                      device {deviceId.slice(0, 8)}
+                    </div>
+                  )}
                 </div>
                 <div className="text-right">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
