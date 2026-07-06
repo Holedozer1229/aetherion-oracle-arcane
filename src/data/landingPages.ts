@@ -120,6 +120,9 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { label: "AI Oracle Reading", href: "/oracle/ai-oracle-reading" },
       { label: "BRC-20 Oracle", href: "/oracle/brc20-oracle" },
+      { label: "The Magician — manifestation & sealed intent", href: "/tarot/meanings/the-magician" },
+      { label: "Wheel of Fortune — cycles on-chain", href: "/tarot/meanings/wheel-of-fortune" },
+      { label: "Comprehensive tarot guide (78 cards)", href: "/tarot/guide" },
       { label: "EXCALIBUR Mining", href: "/mining" },
     ],
   },
