@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Coins, ShieldCheck, Layers, Flame, ChevronRight } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
+import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
