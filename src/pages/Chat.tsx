@@ -396,7 +396,9 @@ export default function Chat() {
       return;
     }
     try {
-      await voice.start();
+      await voice.start(micDeviceId || undefined);
+      // Labels are only populated after a permission grant — refresh now.
+      void refreshMics();
     } catch {
       toast.error("Microphone permission denied");
     }
