@@ -18,6 +18,8 @@ import PoeticsFooter from "@/components/PoeticsFooter";
 import PaywallCTA from "@/components/PaywallCTA";
 import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
+import { useIntentField } from "@/lib/intentField";
+import { IntentFieldPanel } from "@/components/IntentFieldPanel";
 
 type Msg = { role: "user" | "assistant"; content: string; toolNote?: string };
 type Thread = { id: string; title: string; updated_at: string };
@@ -46,6 +48,14 @@ export default function Chat() {
 
   // Voice input + TTS
   const voice = useVoiceRecorder();
+  const intentField = useIntentField();
+  const [attachField, setAttachField] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("aetherion.attachField") === "1";
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.attachField", attachField ? "1" : "0"); } catch { /* noop */ }
+  }, [attachField]);
   const [transcribing, setTranscribing] = useState(false);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -297,9 +307,15 @@ export default function Chat() {
       }
       // Build LLM payload: swap the last user turn's content for the
       // expanded slash prompt while keeping the rest of the history intact.
+      // Optionally prepend a live intent-field snapshot so Aetherion can
+      // weave the reading into its response.
+      const fieldLine = attachField && intentField.running
+        ? `[${intentField.snapshot()}]\n\n`
+        : "";
+      const finalUserContent = fieldLine + llmUserContent;
       const llmMessages = nextMessages.slice(0, -1).map((m, i, arr) =>
         i === arr.length - 1 && m.role === "user"
-          ? { role: m.role, content: llmUserContent }
+          ? { role: m.role, content: finalUserContent }
           : { role: m.role, content: m.content },
       );
       const res = await fetch(url, {
@@ -379,7 +395,7 @@ export default function Chat() {
       }
       void refreshThreads();
     }
-  }, [input, messages, streaming, userId, threadId, threads, refreshThreads]);
+  }, [input, messages, streaming, userId, threadId, threads, refreshThreads, attachField, intentField]);
 
   function stop() { abortRef.current?.abort(); }
 
@@ -758,6 +774,7 @@ export default function Chat() {
               className="resize-none"
               disabled={streaming || loadingThread}
             />
+            <IntentFieldPanel field={intentField} attach={attachField} onAttachChange={setAttachField} />
             {voice.status === "recording" && (() => {
               const BARS = 48;
               const src = voice.levels;
