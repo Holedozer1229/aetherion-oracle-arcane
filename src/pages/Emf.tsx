@@ -128,6 +128,7 @@ export default function Emf() {
       <PageHead
         title="EMF Reading · Aetherion Oracle"
         description="Live electromagnetic field readings from your device's magnetometer. Measure the ambient field wherever you are — Chrome on Android."
+        path="/emf"
       />
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         <header className="flex items-center justify-between border-b pb-3">
