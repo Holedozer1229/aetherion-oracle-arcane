@@ -153,6 +153,7 @@ const Debug = () => {
         </Card>
       </div>
     </div>
+    </>
   );
 };
 
