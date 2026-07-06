@@ -169,6 +169,9 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { label: "Blockchain Tarot", href: "/oracle/blockchain-tarot" },
       { label: "BRC-20 Oracle", href: "/oracle/brc20-oracle" },
+      { label: "The Hermit — solo signal & self-custody", href: "/tarot/meanings/the-hermit" },
+      { label: "The Tower — market shocks & revealed truth", href: "/tarot/meanings/the-tower" },
+      { label: "AETX Tokenomics", href: "/tokenomics" },
       { label: "AETX Token", href: "/token/aetx" },
     ],
   },
