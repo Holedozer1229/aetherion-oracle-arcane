@@ -62,6 +62,7 @@ export function PostReadingFounderModal({ triggered, nonce }: Props) {
     const t = window.setTimeout(() => {
       setOpen(true);
       try { sessionStorage.setItem(SHOWN_KEY, "1"); } catch { /* noop */ }
+      void trackEvent("founder_modal_shown", { nonce, surface: "post_reading" });
       void trackEvent("post_reading_signup_shown", { nonce, surface: "founder_modal" });
     }, 3500);
     return () => window.clearTimeout(t);
