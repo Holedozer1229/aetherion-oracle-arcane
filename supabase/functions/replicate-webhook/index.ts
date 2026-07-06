@@ -1,6 +1,7 @@
 // Aetherion — Replicate webhook receiver.
 // Called by Replicate when a prediction completes. Downloads output, uploads to
-// `dream-media` storage bucket, and marks the `media_generations` row completed/failed.
+// the private `gallery` storage bucket, mints a long-lived signed URL, and
+// marks the `media_generations` row completed/failed.
 // Authenticated via a token derived from SUPABASE_SERVICE_ROLE_KEY (passed as ?token=).
 // Public (no JWT) — Replicate cannot send Authorization headers.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
