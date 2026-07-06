@@ -19,6 +19,8 @@ import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";
 import PaywallCTA from "@/components/PaywallCTA";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
+import { CardOfTheDay } from "@/components/CardOfTheDay";
+
 
 const SITE = "https://aetherion-oracle.com";
 
