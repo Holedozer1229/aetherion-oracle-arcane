@@ -4,6 +4,7 @@ import { Loader2, Zap, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
+import { loadBaseline, saveBaseline, clearBaseline as clearBaselineStore, getDeviceId } from "@/lib/emfBaseline";
 
 // Live magnetometer reading via the Generic Sensor API.
 // Chrome / Edge on Android over HTTPS support `Magnetometer`. iOS Safari
@@ -34,8 +35,6 @@ function classify(mag: number): { label: string; tone: string } {
 }
 
 const CALIBRATION_MS = 3000;
-const LS_BASELINE_KEY = "aetherion.emf.baseline";
-const LS_BASELINE_TS_KEY = "aetherion.emf.baselineTs";
 
 export default function Emf() {
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -50,6 +49,7 @@ export default function Emf() {
   const [baselineTs, setBaselineTs] = useState<number | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [calibProgress, setCalibProgress] = useState(0);
+  const [deviceId, setDeviceId] = useState<string>("");
   const sensorRef = useRef<SensorLike | null>(null);
   const calibSamplesRef = useRef<number[] | null>(null);
 
@@ -58,18 +58,12 @@ export default function Emf() {
   }, []);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LS_BASELINE_KEY);
-      const savedTs = localStorage.getItem(LS_BASELINE_TS_KEY);
-      if (saved !== null) {
-        const val = parseFloat(saved);
-        if (!Number.isNaN(val)) setBaseline(val);
-      }
-      if (savedTs !== null) {
-        const val = parseInt(savedTs, 10);
-        if (!Number.isNaN(val)) setBaselineTs(val);
-      }
-    } catch { /* storage blocked or private mode */ }
+    setDeviceId(getDeviceId());
+    const rec = loadBaseline();
+    if (rec) {
+      setBaseline(rec.value);
+      setBaselineTs(rec.ts || null);
+    }
   }, []);
 
   const stop = useCallback(() => {
