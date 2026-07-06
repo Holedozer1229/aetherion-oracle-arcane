@@ -28,6 +28,15 @@ export function IntentFieldPanel({ field, attach, onAttachChange }: IntentFieldP
   const schumannDeg = (field.schumannPhase * 180) / Math.PI;
   const projection = ((field.berryPhase + field.schumannPhase * field.coherence) * 180) / Math.PI;
 
+  const confidence =
+    field.coherence >= 0.75 ? "high"
+    : field.coherence >= 0.40 ? "moderate"
+    : "low";
+  const confidenceClass =
+    confidence === "high" ? "text-emerald-400 border-emerald-400/40 bg-emerald-400/10"
+    : confidence === "moderate" ? "text-sky-400 border-sky-400/40 bg-sky-400/10"
+    : "text-muted-foreground border-border bg-muted/40";
+
   const magClass =
     field.magnitude < 25 ? "text-emerald-400"
     : field.magnitude < 70 ? "text-sky-400"
@@ -57,6 +66,11 @@ export function IntentFieldPanel({ field, attach, onAttachChange }: IntentFieldP
         <span className="text-muted-foreground">
           coh {(field.coherence * 100).toFixed(0)}%
         </span>
+        {field.running && (
+          <span className={`ml-1 px-1.5 py-px rounded border text-[9px] uppercase tracking-widest ${confidenceClass}`}>
+            {confidence}
+          </span>
+        )}
         {field.simulated && field.running && (
           <span className="ml-1 text-[9px] text-yellow-500/80">sim</span>
         )}
@@ -99,7 +113,14 @@ export function IntentFieldPanel({ field, attach, onAttachChange }: IntentFieldP
           <div>
             <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
               <span>schumann coherence</span>
-              <span>{(field.coherence * 100).toFixed(0)}%</span>
+              <span className="flex items-center gap-1.5">
+                <span className={`px-1.5 py-px rounded border ${confidenceClass}`}>
+                  {confidence} confidence
+                </span>
+                <span className="tabular-nums text-foreground/80">
+                  {(field.coherence * 100).toFixed(0)}%
+                </span>
+              </span>
             </div>
             <div className="h-1.5 rounded-full bg-muted overflow-hidden">
               <div
