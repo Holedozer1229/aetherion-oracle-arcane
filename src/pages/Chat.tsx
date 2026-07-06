@@ -207,22 +207,34 @@ export default function Chat() {
     const text = input.trim();
     if (!text || streaming || !userId || !threadId) return;
 
-    // Optimistic UI
-    const nextMessages: Msg[] = [...messages, { role: "user", content: text }, { role: "assistant", content: "" }];
+    // Slash-command expansion. `displayUser` is what the user sees in the
+    // transcript; `llmContent` is what the LLM actually receives.
+    const expanded = expandSlashCommand(text);
+    const displayUser = expanded?.displayUser ?? text;
+    const llmUserContent = expanded?.llmContent ?? text;
+    const toolNote = expanded?.toolNote;
+
+    // Optimistic UI (with any oracle toolNote attached to the assistant turn)
+    const nextMessages: Msg[] = [
+      ...messages,
+      { role: "user", content: displayUser },
+      { role: "assistant", content: "", toolNote },
+    ];
     setMessages(nextMessages);
     setInput("");
+    setShowSlash(false);
     setStreaming(true);
 
-    // Persist user message
+    // Persist user message (display copy so the transcript reads naturally)
     const { error: userInsertErr } = await supabase.from("chat_messages" as never).insert({
-      thread_id: threadId, user_id: userId, role: "user", content: text,
+      thread_id: threadId, user_id: userId, role: "user", content: displayUser,
     } as never);
     if (userInsertErr) {
       toast.error("Could not save message", { description: userInsertErr.message });
       setStreaming(false);
       return;
     }
-    void renameIfFirstMessage(text);
+    void renameIfFirstMessage(displayUser);
 
     const ac = new AbortController();
     abortRef.current = ac;
@@ -237,6 +249,13 @@ export default function Chat() {
         setStreaming(false);
         return;
       }
+      // Build LLM payload: swap the last user turn's content for the
+      // expanded slash prompt while keeping the rest of the history intact.
+      const llmMessages = nextMessages.slice(0, -1).map((m, i, arr) =>
+        i === arr.length - 1 && m.role === "user"
+          ? { role: m.role, content: llmUserContent }
+          : { role: m.role, content: m.content },
+      );
       const res = await fetch(url, {
         method: "POST",
         signal: ac.signal,
@@ -245,9 +264,7 @@ export default function Chat() {
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${jwt}`,
         },
-        body: JSON.stringify({
-          messages: nextMessages.slice(0, -1).map((m) => ({ role: m.role, content: m.content })),
-        }),
+        body: JSON.stringify({ messages: llmMessages }),
       });
 
       setProvider(res.headers.get("X-LLM-Provider"));
