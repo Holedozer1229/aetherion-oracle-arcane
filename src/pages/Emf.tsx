@@ -33,6 +33,8 @@ function classify(mag: number): { label: string; tone: string } {
   return { label: "extreme", tone: "text-destructive" };
 }
 
+const CALIBRATION_MS = 3000;
+
 export default function Emf() {
   const [supported, setSupported] = useState<boolean | null>(null);
   const [permission, setPermission] = useState<"unknown" | "granted" | "denied">("unknown");
@@ -42,7 +44,11 @@ export default function Emf() {
   const [history, setHistory] = useState<number[]>([]);
   const [peak, setPeak] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [baseline, setBaseline] = useState<number | null>(null);
+  const [calibrating, setCalibrating] = useState(false);
+  const [calibProgress, setCalibProgress] = useState(0);
   const sensorRef = useRef<SensorLike | null>(null);
+  const calibSamplesRef = useRef<number[] | null>(null);
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "Magnetometer" in window);
@@ -92,6 +98,7 @@ export default function Emf() {
           return next;
         });
         setPeak((p) => (mag > p ? mag : p));
+        if (calibSamplesRef.current) calibSamplesRef.current.push(mag);
       };
       const onError = (ev: Event) => {
         const err = (ev as unknown as { error?: Error }).error;
@@ -118,7 +125,38 @@ export default function Emf() {
     setPeak(0);
   };
 
+  const calibrate = useCallback(() => {
+    if (!running || calibrating) return;
+    calibSamplesRef.current = [];
+    setCalibrating(true);
+    setCalibProgress(0);
+    const started = performance.now();
+    const tick = () => {
+      const elapsed = performance.now() - started;
+      const pct = Math.min(100, (elapsed / CALIBRATION_MS) * 100);
+      setCalibProgress(pct);
+      if (elapsed >= CALIBRATION_MS) {
+        const samples = calibSamplesRef.current ?? [];
+        calibSamplesRef.current = null;
+        setCalibrating(false);
+        if (samples.length < 4) {
+          toast.error("Calibration failed", { description: "Not enough samples — try again." });
+          return;
+        }
+        const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+        setBaseline(avg);
+        toast.success("Baseline captured", { description: `${avg.toFixed(1)} µT reference` });
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [running, calibrating]);
+
+  const clearBaseline = () => setBaseline(null);
+
   const magnitude = reading ? Math.sqrt(reading.x ** 2 + reading.y ** 2 + reading.z ** 2) : 0;
+  const delta = baseline !== null ? magnitude - baseline : null;
   const cls = classify(magnitude);
   // Meter scale: 0-400 µT covers ambient through strong artificial sources.
   const meterPct = Math.min(100, (magnitude / 400) * 100);
@@ -194,6 +232,73 @@ export default function Emf() {
                   </div>
                 </div>
               ))}
+            </div>
+
+            {/* Calibration / delta */}
+            <div className="rounded-md border border-border bg-card/50 p-3 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    baseline
+                  </div>
+                  <div className="text-sm font-mono tabular-nums">
+                    {baseline !== null ? `${baseline.toFixed(1)} µT` : "— not set"}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    Δ from baseline
+                  </div>
+                  <div
+                    className={`text-2xl font-display tabular-nums ${
+                      delta === null
+                        ? "text-muted-foreground/50"
+                        : Math.abs(delta) < 2
+                        ? "text-emerald-400"
+                        : Math.abs(delta) < 15
+                        ? "text-sky-400"
+                        : Math.abs(delta) < 50
+                        ? "text-yellow-400"
+                        : "text-orange-400"
+                    }`}
+                  >
+                    {delta === null ? "—" : `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}`}
+                    <span className="text-[10px] font-mono ml-1 text-muted-foreground">µT</span>
+                  </div>
+                </div>
+              </div>
+
+              {calibrating && (
+                <div className="space-y-1">
+                  <div className="h-1.5 w-full rounded-full bg-border overflow-hidden">
+                    <div
+                      className="h-full bg-primary transition-all duration-100"
+                      style={{ width: `${calibProgress}%` }}
+                    />
+                  </div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    hold device still · sampling {(CALIBRATION_MS / 1000).toFixed(0)}s
+                  </p>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={calibrate}
+                  disabled={!running || calibrating}
+                >
+                  {calibrating ? (
+                    <><Loader2 className="h-3 w-3 animate-spin mr-2" />calibrating…</>
+                  ) : baseline !== null ? "recalibrate" : "calibrate baseline"}
+                </Button>
+                {baseline !== null && !calibrating && (
+                  <Button size="sm" variant="ghost" onClick={clearBaseline}>
+                    clear
+                  </Button>
+                )}
+              </div>
             </div>
 
             {/* History strip */}
