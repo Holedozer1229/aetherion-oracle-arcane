@@ -71,6 +71,9 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { label: "Blockchain Tarot", href: "/oracle/blockchain-tarot" },
       { label: "Crypto Divination", href: "/oracle/crypto-divination" },
+      { label: "The High Priestess — intuition & the sealed reading", href: "/tarot/meanings/the-high-priestess" },
+      { label: "The Moon — hidden patterns & dream tides", href: "/tarot/meanings/the-moon" },
+      { label: "All 78 tarot card meanings", href: "/tarot/meanings" },
       { label: "Learn the Oracle", href: "/learn" },
     ],
   },
