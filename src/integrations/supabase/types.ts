@@ -845,6 +845,42 @@ export type Database = {
         }
         Relationships: []
       }
+      oracle_history: {
+        Row: {
+          created_at: string
+          glyph: string | null
+          id: string
+          model: string | null
+          provider: string | null
+          query: string | null
+          response: string
+          user_id: string
+          word: string
+        }
+        Insert: {
+          created_at?: string
+          glyph?: string | null
+          id?: string
+          model?: string | null
+          provider?: string | null
+          query?: string | null
+          response: string
+          user_id: string
+          word: string
+        }
+        Update: {
+          created_at?: string
+          glyph?: string | null
+          id?: string
+          model?: string | null
+          provider?: string | null
+          query?: string | null
+          response?: string
+          user_id?: string
+          word?: string
+        }
+        Relationships: []
+      }
       petitions: {
         Row: {
           btc_target: string
