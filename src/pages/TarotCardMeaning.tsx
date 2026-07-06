@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getTarotCard, TAROT_CARDS, MAJOR_CARDS } from "@/data/tarotCards";
+import { getTarotLongform } from "@/data/tarotLongform";
 import NotFound from "./NotFound";
 
 const SITE = "https://aetherion-oracle.com";
