@@ -7,6 +7,7 @@ interface CheckoutOptions {
   userId?: string;
   returnUrl?: string;
   trial?: boolean;
+  onTrialResult?: (result: { requested: boolean; applied: boolean; reason: string | null }) => void;
 }
 
 export function useStripeCheckout() {

@@ -83,13 +83,17 @@ Deno.serve(async (req) => {
     // customer already has ANY subscription (active, canceled, or trialed),
     // skip the trial to prevent abuse.
     let trialDays: number | undefined;
-    if (trial && isRecurring && customerId) {
+    let trialRefusedReason: "existing_subscription" | "not_recurring" | null = null;
+    if (trial && !isRecurring) {
+      trialRefusedReason = "not_recurring";
+    } else if (trial && isRecurring && customerId) {
       const existing = await stripe.subscriptions.list({
         customer: customerId,
         status: "all",
         limit: 1,
       });
       if (existing.data.length === 0) trialDays = 7;
+      else trialRefusedReason = "existing_subscription";
     }
 
     const subscriptionMeta = effectiveUserId ? { userId: effectiveUserId } : undefined;
@@ -116,7 +120,11 @@ Deno.serve(async (req) => {
       ...(subscriptionData && Object.keys(subscriptionData).length > 0 && { subscription_data: subscriptionData }),
     });
 
-    return new Response(JSON.stringify({ clientSecret: session.client_secret }), {
+    return new Response(JSON.stringify({
+      clientSecret: session.client_secret,
+      trialApplied: !!trialDays,
+      trialRefusedReason,
+    }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });

@@ -60,6 +60,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [useTrial, setUseTrial] = useState(true);
+  const [trialNotice, setTrialNotice] = useState<string | null>(null);
   const [stripeMode] = useState<StripeMode>(() => {
     if (!isPaymentsConfigured()) return "unconfigured";
     try { return getStripeEnvironment() === "sandbox" ? "test" : "live"; } catch { return "unknown"; }
@@ -92,12 +93,22 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
       if (referralCode.trim()) {
         try { localStorage.setItem("aetherion_ref", referralCode.trim().toUpperCase()); } catch { /* ignore */ }
       }
+      setTrialNotice(null);
       openCheckout({
         priceId: PRICE_IDS[selected][interval],
         userId: user.id,
         customerEmail: user.email ?? undefined,
         trial: useTrial,
         returnUrl: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
+        onTrialResult: ({ applied, reason }) => {
+          if (applied) return;
+          const msg = reason === "existing_subscription"
+            ? "Free trial isn't available — our records show you've subscribed before. You can still upgrade at the standard price below."
+            : "Free trial wasn't applied. You can still upgrade at the standard price below.";
+          setUseTrial(false);
+          setTrialNotice(msg);
+          toast.info("Free trial not available", { description: msg });
+        },
       });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start checkout.");
@@ -247,7 +258,13 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         </div>
 
         {checkoutOpen && (
-          <div className="relative p-5 bg-background/80 min-h-[500px]">
+          <div className="relative p-5 bg-background/80 min-h-[500px] space-y-3">
+            {trialNotice && (
+              <div className="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/40 rounded-sm px-3 py-2">
+                <div className="font-display uppercase tracking-widest text-[10px] text-amber-400 mb-0.5">Free trial not available</div>
+                {trialNotice}
+              </div>
+            )}
             {checkoutElement}
           </div>
         )}
