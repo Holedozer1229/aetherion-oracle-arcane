@@ -72,7 +72,19 @@ const Gallery = () => {
       toast.error("Could not load your gallery.");
       return;
     }
-    setRows((data ?? []) as MediaRow[]);
+    const raw = (data ?? []) as MediaRow[];
+    // Re-mint signed URLs from storage_path so expired output_urls still render.
+    // Bucket is private; RLS on storage.objects lets the owner read their prefix.
+    const signed = await Promise.all(
+      raw.map(async (r) => {
+        if (r.status !== "completed" || !r.storage_path) return r;
+        const { data: s } = await supabase.storage
+          .from("gallery")
+          .createSignedUrl(r.storage_path, 60 * 60);
+        return s?.signedUrl ? { ...r, output_url: s.signedUrl } : r;
+      }),
+    );
+    setRows(signed);
   };
 
   const filtered = useMemo(
