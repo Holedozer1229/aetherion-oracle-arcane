@@ -352,16 +352,10 @@ export default function Chat() {
     if (voice.status === "recording") {
       const blob = await voice.stop();
       if (!blob) { toast.message("Recording too short — try again."); return; }
-      setTranscribing(true);
-      try {
-        const text = await transcribeWav(blob);
-        if (!text) { toast.message("Didn't catch that — try again."); return; }
-        setInput((prev) => (prev ? `${prev} ${text}` : text));
-      } catch (e) {
-        toast.error("Transcription failed", { description: (e as Error).message });
-      } finally {
-        setTranscribing(false);
-      }
+      // Hold the WAV for preview instead of auto-transcribing.
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewBlob(blob);
+      setPreviewUrl(URL.createObjectURL(blob));
       return;
     }
     try {
@@ -369,7 +363,34 @@ export default function Chat() {
     } catch {
       toast.error("Microphone permission denied");
     }
+  }, [voice, previewUrl]);
+
+  const cancelRecording = useCallback(async () => {
+    await voice.cancel();
   }, [voice]);
+
+  const discardPreview = useCallback(() => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewBlob(null);
+    setPreviewUrl(null);
+  }, [previewUrl]);
+
+  const confirmPreview = useCallback(async () => {
+    if (!previewBlob) return;
+    setTranscribing(true);
+    try {
+      const text = await transcribeWav(previewBlob);
+      if (!text) { toast.message("Didn't catch that — try again."); return; }
+      setInput((prev) => (prev ? `${prev} ${text}` : text));
+      discardPreview();
+    } catch (e) {
+      toast.error("Transcription failed", { description: (e as Error).message });
+    } finally {
+      setTranscribing(false);
+    }
+  }, [previewBlob, discardPreview]);
+
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   // Speak an assistant reply through streaming TTS. Toggling on the same
   // message stops playback; starting a new one cancels the previous stream.
