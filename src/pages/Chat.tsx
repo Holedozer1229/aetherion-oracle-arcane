@@ -337,6 +337,60 @@ export default function Chat() {
 
   function stop() { abortRef.current?.abort(); }
 
+  // Voice → transcript → send. Records via useVoiceRecorder, then hits
+  // /voice-transcribe and drops the final text into the input for review.
+  const toggleVoice = useCallback(async () => {
+    if (voice.status === "recording") {
+      const blob = await voice.stop();
+      if (!blob) { toast.message("Recording too short — try again."); return; }
+      setTranscribing(true);
+      try {
+        const text = await transcribeWav(blob);
+        if (!text) { toast.message("Didn't catch that — try again."); return; }
+        setInput((prev) => (prev ? `${prev} ${text}` : text));
+      } catch (e) {
+        toast.error("Transcription failed", { description: (e as Error).message });
+      } finally {
+        setTranscribing(false);
+      }
+      return;
+    }
+    try {
+      await voice.start();
+    } catch {
+      toast.error("Microphone permission denied");
+    }
+  }, [voice]);
+
+  // Speak an assistant reply through streaming TTS. Toggling on the same
+  // message stops playback; starting a new one cancels the previous stream.
+  const speakMessage = useCallback(async (idx: number, text: string) => {
+    if (speakingIdx === idx) {
+      speechRef.current?.stop();
+      speechRef.current = null;
+      setSpeakingIdx(null);
+      return;
+    }
+    speechRef.current?.stop();
+    setSpeakingIdx(idx);
+    try {
+      const handle = await streamSpeech(text.slice(0, 3500));
+      speechRef.current = handle;
+      handle.done.finally(() => {
+        if (speechRef.current === handle) {
+          speechRef.current = null;
+          setSpeakingIdx((cur) => (cur === idx ? null : cur));
+        }
+      });
+    } catch (e) {
+      setSpeakingIdx(null);
+      toast.error("Voice playback failed", { description: (e as Error).message });
+    }
+  }, [speakingIdx]);
+
+  useEffect(() => () => { speechRef.current?.stop(); }, []);
+
+
   // — Render —
   if (userId === undefined) {
     return <main className="min-h-screen grid place-items-center bg-background text-muted-foreground text-sm">loading…</main>;
