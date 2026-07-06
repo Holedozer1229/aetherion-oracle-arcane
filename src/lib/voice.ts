@@ -59,6 +59,8 @@ export type RecorderStatus = "idle" | "recording" | "processing" | "error";
 export function useVoiceRecorder() {
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [level, setLevel] = useState(0);
+  const [levels, setLevels] = useState<number[]>([]);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const stateRef = useRef<{
     ctx: AudioContext;
     stream: MediaStream;
@@ -66,8 +68,13 @@ export function useVoiceRecorder() {
     source: MediaStreamAudioSourceNode;
     chunks: Float32Array[];
     srcRate: number;
-    rafId: number | null;
+    startedAt: number;
+    tickId: number | null;
+    history: number[];
+    currentPeak: number;
   } | null>(null);
+
+  const HISTORY_MAX = 80; // ~8s of bars at 100ms cadence
 
   const start = useCallback(async () => {
     if (stateRef.current) return;
@@ -78,18 +85,42 @@ export function useVoiceRecorder() {
       const source = ctx.createMediaStreamSource(stream);
       const node = ctx.createScriptProcessor(4096, 1, 1);
       const chunks: Float32Array[] = [];
+      const history: number[] = [];
+      const s = {
+        ctx, stream, node, source, chunks,
+        srcRate: ctx.sampleRate,
+        startedAt: performance.now(),
+        tickId: null as number | null,
+        history,
+        currentPeak: 0,
+      };
       node.onaudioprocess = (e) => {
         const ch = e.inputBuffer.getChannelData(0);
         chunks.push(new Float32Array(ch));
-        // rough level for VU meter
         let peak = 0;
         for (let i = 0; i < ch.length; i += 32) peak = Math.max(peak, Math.abs(ch[i]));
-        setLevel(peak);
+        s.currentPeak = Math.max(s.currentPeak, peak);
       };
       source.connect(node);
       node.connect(ctx.destination);
-      stateRef.current = { ctx, stream, node, source, chunks, srcRate: ctx.sampleRate, rafId: null };
+      stateRef.current = s;
       setStatus("recording");
+      setLevel(0);
+      setLevels([]);
+      setElapsedMs(0);
+      // Sample the peak on a fixed cadence so the waveform reads as a proper
+      // timeline instead of jittering with audio-buffer size.
+      s.tickId = window.setInterval(() => {
+        const cur = stateRef.current;
+        if (!cur) return;
+        const p = cur.currentPeak;
+        cur.currentPeak = 0;
+        cur.history.push(p);
+        if (cur.history.length > HISTORY_MAX) cur.history.splice(0, cur.history.length - HISTORY_MAX);
+        setLevel(p);
+        setLevels(cur.history.slice());
+        setElapsedMs(performance.now() - cur.startedAt);
+      }, 100);
     } catch (e) {
       console.error("mic denied", e);
       setStatus("error");
@@ -97,41 +128,47 @@ export function useVoiceRecorder() {
     }
   }, []);
 
-  const stop = useCallback(async (): Promise<Blob | null> => {
+  const teardown = useCallback(async () => {
     const s = stateRef.current;
     if (!s) return null;
+    if (s.tickId !== null) window.clearInterval(s.tickId);
+    s.stream.getTracks().forEach((t) => t.stop());
+    s.node.disconnect();
+    s.source.disconnect();
+    const blob = encodeWav(s.chunks, s.srcRate);
+    await s.ctx.close().catch(() => {});
+    stateRef.current = null;
+    return blob;
+  }, []);
+
+  const stop = useCallback(async (): Promise<Blob | null> => {
+    if (!stateRef.current) return null;
     setStatus("processing");
     try {
-      s.stream.getTracks().forEach((t) => t.stop());
-      s.node.disconnect();
-      s.source.disconnect();
-      const blob = encodeWav(s.chunks, s.srcRate);
-      await s.ctx.close();
-      stateRef.current = null;
+      const blob = await teardown();
       setLevel(0);
+      setLevels([]);
+      setElapsedMs(0);
       setStatus("idle");
-      if (blob.size < 2048) return null;
+      if (!blob || blob.size < 2048) return null;
       return blob;
     } catch (e) {
       console.error("stop failed", e);
       setStatus("error");
       return null;
     }
-  }, []);
+  }, [teardown]);
 
   const cancel = useCallback(async () => {
-    const s = stateRef.current;
-    if (!s) return;
-    s.stream.getTracks().forEach((t) => t.stop());
-    s.node.disconnect();
-    s.source.disconnect();
-    await s.ctx.close();
-    stateRef.current = null;
+    if (!stateRef.current) return;
+    await teardown();
     setLevel(0);
+    setLevels([]);
+    setElapsedMs(0);
     setStatus("idle");
-  }, []);
+  }, [teardown]);
 
-  return { status, level, start, stop, cancel };
+  return { status, level, levels, elapsedMs, start, stop, cancel };
 }
 
 // ─── Transcribe (SSE) ────────────────────────────────────────────────────
