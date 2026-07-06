@@ -774,6 +774,7 @@ export default function Chat() {
               className="resize-none"
               disabled={streaming || loadingThread}
             />
+            <IntentFieldPanel field={intentField} attach={attachField} onAttachChange={setAttachField} />
             {voice.status === "recording" && (() => {
               const BARS = 48;
               const src = voice.levels;
