@@ -5,6 +5,7 @@ import { fetchTierState, type ServerTierState } from "@/lib/tiers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { PageHead } from "@/components/PageHead";
 
 interface SessionInfo {
   user_id: string;
