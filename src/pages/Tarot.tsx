@@ -20,6 +20,7 @@ import { useUtm } from "@/hooks/useUtm";
 import PaywallCTA from "@/components/PaywallCTA";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import { CardOfTheDay } from "@/components/CardOfTheDay";
+import { PostReadingFounderModal } from "@/components/PostReadingFounderModal";
 
 
 const SITE = "https://aetherion-oracle.com";
