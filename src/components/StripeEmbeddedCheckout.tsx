@@ -8,9 +8,10 @@ interface Props {
   userId?: string;
   returnUrl?: string;
   trial?: boolean;
+  onTrialResult?: (result: { requested: boolean; applied: boolean; reason: string | null }) => void;
 }
 
-export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnUrl, trial }: Props) {
+export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnUrl, trial, onTrialResult }: Props) {
   const fetchClientSecret = async (): Promise<string> => {
     const finalReturnUrl =
       returnUrl ?? `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`;
@@ -26,6 +27,13 @@ export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnU
     });
     if (error || !data?.clientSecret) {
       throw new Error(error?.message || data?.error || "Failed to create checkout session");
+    }
+    if (trial && onTrialResult) {
+      onTrialResult({
+        requested: true,
+        applied: !!data.trialApplied,
+        reason: data.trialRefusedReason ?? null,
+      });
     }
     return data.clientSecret;
   };
