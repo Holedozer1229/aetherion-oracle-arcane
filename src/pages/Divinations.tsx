@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
 import { derivePoetics } from "@/lib/aetherionPoetics";
+import PaywallCTA from "@/components/PaywallCTA";
 
 type Entry = {
   id: string;
@@ -158,6 +159,14 @@ export default function Divinations() {
           </div>
           <Link to="/" className="text-xs text-muted-foreground hover:text-foreground underline">home</Link>
         </header>
+
+        <PaywallCTA
+          variant="banner"
+          source="divinations_top"
+          tier="acolyte"
+          headline="Unlock web-augmented divinations — $9.99/mo"
+          subline="Acolyte adds live web context, consciousness-level analysis, and 1,000 responses / month."
+        />
 
         <Card className="border-primary/30 bg-card/60 backdrop-blur">
           <CardHeader className="pb-3">

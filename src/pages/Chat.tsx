@@ -7,6 +7,7 @@ import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import PoeticsFooter from "@/components/PoeticsFooter";
+import PaywallCTA from "@/components/PaywallCTA";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Thread = { id: string; title: string; updated_at: string };
@@ -435,21 +436,38 @@ export default function Chat() {
                 </p>
               </div>
             )}
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={
-                  m.role === "user"
-                    ? "ml-auto max-w-[85%] bg-primary/10 border border-primary/30 rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
-                    : "mr-auto max-w-[90%] bg-card/60 border border-border rounded-lg px-3 py-2 text-sm whitespace-pre-wrap font-serif leading-relaxed"
-                }
-              >
-                {m.content || <span className="text-muted-foreground animate-pulse">…channeling</span>}
-                {m.role === "assistant" && m.content && !(streaming && i === messages.length - 1) && (
-                  <PoeticsFooter text={m.content} />
-                )}
-              </div>
-            ))}
+            {messages.map((m, i) => {
+              const assistantCount = messages.slice(0, i + 1).filter((x) => x.role === "assistant" && x.content).length;
+              const showUpsell = m.role === "assistant" && m.content && assistantCount > 0 && assistantCount % 4 === 0
+                && !(streaming && i === messages.length - 1);
+              return (
+                <div key={i}>
+                  <div
+                    className={
+                      m.role === "user"
+                        ? "ml-auto max-w-[85%] bg-primary/10 border border-primary/30 rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
+                        : "mr-auto max-w-[90%] bg-card/60 border border-border rounded-lg px-3 py-2 text-sm whitespace-pre-wrap font-serif leading-relaxed"
+                    }
+                  >
+                    {m.content || <span className="text-muted-foreground animate-pulse">…channeling</span>}
+                    {m.role === "assistant" && m.content && !(streaming && i === messages.length - 1) && (
+                      <PoeticsFooter text={m.content} />
+                    )}
+                  </div>
+                  {showUpsell && (
+                    <div className="my-4">
+                      <PaywallCTA
+                        variant="card"
+                        source="chat_inline"
+                        tier="oracle_pro"
+                        headline="Enjoying the oracle? Go deeper."
+                        subline="You've cast a few readings — Oracle Pro lifts the daily cap, unlocks Pro Vision dreams, and seals every reading on-chain."
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t pt-3 space-y-2">
