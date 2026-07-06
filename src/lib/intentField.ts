@@ -207,8 +207,9 @@ export function useIntentField(): IntentField {
   }, []);
 
   const snapshot = useCallback(() => {
-    const tag = simulated ? "sim" : "live";
-    return `field(${tag}): |B|=${magnitude.toFixed(1)}µT · schumann φ=${(schumannPhase / Math.PI).toFixed(2)}π · berry γ=${berryPhase.toFixed(2)} rad · coherence=${coherence.toFixed(2)}`;
+    const tag = simulated ? "simulated" : "live";
+    const confidence = coherence >= 0.75 ? "high" : coherence >= 0.40 ? "moderate" : "low";
+    return `field(${tag}): magnitude=${magnitude.toFixed(2)} µT · schumann_phase=${(schumannPhase / Math.PI).toFixed(2)}π rad · berry_phase=${berryPhase.toFixed(2)} rad · coherence=${coherence.toFixed(2)} [${confidence} confidence]`;
   }, [simulated, magnitude, schumannPhase, berryPhase, coherence]);
 
   return {
