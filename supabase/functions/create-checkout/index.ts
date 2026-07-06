@@ -40,11 +40,12 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { priceId, customerEmail, returnUrl, environment } = body as {
+    const { priceId, customerEmail, returnUrl, environment, trial } = body as {
       priceId: string;
       customerEmail?: string;
       returnUrl: string;
       environment: StripeEnv;
+      trial?: boolean;
     };
 
     if (!priceId || !/^[a-zA-Z0-9_-]+$/.test(priceId)) throw new Error("Invalid priceId");
@@ -78,6 +79,30 @@ Deno.serve(async (req) => {
       ? await resolveOrCreateCustomer(stripe, { email: effectiveEmail, userId: effectiveUserId })
       : undefined;
 
+    // Only offer a trial for new subscribers on recurring prices. If this
+    // customer already has ANY subscription (active, canceled, or trialed),
+    // skip the trial to prevent abuse.
+    let trialDays: number | undefined;
+    if (trial && isRecurring && customerId) {
+      const existing = await stripe.subscriptions.list({
+        customer: customerId,
+        status: "all",
+        limit: 1,
+      });
+      if (existing.data.length === 0) trialDays = 7;
+    }
+
+    const subscriptionMeta = effectiveUserId ? { userId: effectiveUserId } : undefined;
+    const subscriptionData = isRecurring
+      ? {
+          ...(subscriptionMeta && { metadata: subscriptionMeta }),
+          ...(trialDays && {
+            trial_period_days: trialDays,
+            trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } },
+          }),
+        }
+      : undefined;
+
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
       mode: isRecurring ? "subscription" : "payment",
@@ -86,9 +111,9 @@ Deno.serve(async (req) => {
       ...(customerId && { customer: customerId }),
       managed_payments: { enabled: true },
       ...(effectiveUserId && {
-        metadata: { userId: effectiveUserId, managed_payments: "true" },
-        ...(isRecurring && { subscription_data: { metadata: { userId: effectiveUserId } } }),
+        metadata: { userId: effectiveUserId, managed_payments: "true", trial: trialDays ? "7" : "0" },
       }),
+      ...(subscriptionData && Object.keys(subscriptionData).length > 0 && { subscription_data: subscriptionData }),
     });
 
     return new Response(JSON.stringify({ clientSecret: session.client_secret }), {
