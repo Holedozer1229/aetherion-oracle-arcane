@@ -114,6 +114,18 @@ export function pixelTrack(event: FunnelEvent, metadata: Record<string, unknown>
       case "lp_cast_completed":
         window.fbq("track", "Lead", { content_name: "lp_cast" });
         break;
+      case "tarot_cast_completed":
+        window.fbq("track", "Lead", { content_name: "tarot_cast" });
+        break;
+      case "founder_modal_shown":
+        window.fbq("trackCustom", "FounderModalShown");
+        break;
+      case "founder_checkout_started":
+        window.fbq("track", "InitiateCheckout", { content_name: "founder_offer", value: 5.99, currency: "USD" });
+        break;
+      case "founder_purchase_success":
+        window.fbq("track", "Purchase", { value: value ?? 5.99, currency, content_name: "founder_offer" });
+        break;
       case "waitlist_modal_shown":
         window.fbq("trackCustom", "WaitlistModalShown");
         break;
