@@ -875,6 +875,23 @@ export default function Chat() {
                 {input.length}/{MAX_CHARS}
               </span>
               <div className="flex gap-2 items-center">
+                {mics.length > 0 && voice.status !== "recording" && (
+                  <select
+                    value={micDeviceId}
+                    onChange={(e) => setMicDeviceId(e.target.value)}
+                    disabled={streaming || loadingThread || transcribing || !!previewBlob}
+                    className="max-w-[140px] h-8 text-[10px] font-mono bg-background border border-border rounded-md px-1.5 hover:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50 truncate"
+                    title="Microphone input device"
+                    aria-label="Microphone input device"
+                  >
+                    <option value="">Default mic</option>
+                    {mics.map((d) => (
+                      <option key={d.deviceId} value={d.deviceId}>
+                        {d.label || `Mic ${d.deviceId.slice(0, 6)}`}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <Button
                   type="button"
                   variant={voice.status === "recording" ? "destructive" : "outline"}
