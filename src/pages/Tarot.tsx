@@ -283,6 +283,10 @@ const Tarot = () => {
 
         <PhaseOfTheHour />
 
+        <CardOfTheDay />
+
+
+
 
 
         <AnimatePresence mode="wait">
