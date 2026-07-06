@@ -11,9 +11,11 @@
 const DEVICE_ID_KEY = "aetherion.deviceId";
 const BASELINES_PREFIX = "aetherion.emf.baselines";        // history array
 const ACTIVE_PREFIX = "aetherion.emf.activeBaseline";      // active id
+const ATTACH_PREFIX = "aetherion.emf.attachField";         // attach switch (per device)
 // Legacy (pre-history) keys — migrated once on read.
 const LEGACY_BASELINE = "aetherion.emf.baseline";
 const LEGACY_BASELINE_TS = "aetherion.emf.baselineTs";
+const LEGACY_ATTACH = "aetherion.attachField";
 
 export const MAX_BASELINES = 8;
 
@@ -41,7 +43,36 @@ function keys(deviceId: string) {
   return {
     list: `${BASELINES_PREFIX}.${deviceId}`,
     active: `${ACTIVE_PREFIX}.${deviceId}`,
+    attach: `${ATTACH_PREFIX}.${deviceId}`,
   };
+}
+
+/** Per-device attach-snapshot-to-Aetherion preference. Falls back to a legacy
+ *  global key once so users who toggled the switch before this scoping keep
+ *  their choice on their current device. */
+export function getAttachPref(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const k = keys(getDeviceId());
+    const scoped = localStorage.getItem(k.attach);
+    if (scoped !== null) return scoped === "1";
+    const legacy = localStorage.getItem(LEGACY_ATTACH);
+    if (legacy !== null) {
+      localStorage.setItem(k.attach, legacy);
+      localStorage.removeItem(LEGACY_ATTACH);
+      return legacy === "1";
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function setAttachPref(value: boolean): void {
+  try {
+    const k = keys(getDeviceId());
+    localStorage.setItem(k.attach, value ? "1" : "0");
+  } catch { /* storage blocked */ }
 }
 
 function newId(): string {
