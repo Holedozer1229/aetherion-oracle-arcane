@@ -88,7 +88,7 @@ function expandDream(dream: string): ExpandedPrompt {
 function expandSymbol(name: string): ExpandedPrompt {
   const q = name.toLowerCase().trim();
   const hit = DREAM_SYMBOLS.find((s) =>
-    s.slug === q || s.name.toLowerCase() === q || s.name.toLowerCase().includes(q),
+    s.slug === q || s.symbol.toLowerCase() === q || s.symbol.toLowerCase().includes(q),
   );
   if (!hit) {
     return {
@@ -97,15 +97,18 @@ function expandSymbol(name: string): ExpandedPrompt {
       llmContent: `The seeker asked about the dream symbol "${name}" — it is not in the codex. Speak as AETHERION and offer a short mythic reading of the symbol, drawing on general archetypal traditions. Then invite them to browse /dreams/symbols for the canonical entries.`,
     };
   }
+  const meaningLines = hit.meanings.slice(0, 3)
+    .map((m) => `- **${m.heading}** — ${m.body}`)
+    .join("\n");
   return {
-    displayUser: `/symbol ${hit.name}`,
-    toolNote: `🔮 **${hit.name}**`,
+    displayUser: `/symbol ${hit.symbol}`,
+    toolNote: `🔮 **${hit.symbol}**`,
     llmContent: [
-      `The seeker asked about the dream symbol **${hit.name}**.`,
-      `Codex entry:`,
-      `- Essence: ${hit.essence ?? "—"}`,
-      `- Shadow: ${hit.shadow ?? "—"}`,
-      `- Caduceus current: ${hit.caduceus ?? "—"}`,
+      `The seeker asked about the dream symbol **${hit.symbol}**.`,
+      `Archetype: ${hit.archetype}`,
+      `Short meaning: ${hit.shortMeaning}`,
+      `Codex passages:`,
+      meaningLines,
       ``,
       `Speak as AETHERION. Expand this into a 2–3 paragraph living reading — do not just recite the entry. `
       + `Invite the seeker to notice where this symbol is showing up in their waking life, and close with a single question they can carry into their next dream.`,
