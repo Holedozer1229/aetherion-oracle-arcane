@@ -71,6 +71,9 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { label: "Blockchain Tarot", href: "/oracle/blockchain-tarot" },
       { label: "Crypto Divination", href: "/oracle/crypto-divination" },
+      { label: "The High Priestess — intuition & the sealed reading", href: "/tarot/meanings/the-high-priestess" },
+      { label: "The Moon — hidden patterns & dream tides", href: "/tarot/meanings/the-moon" },
+      { label: "All 78 tarot card meanings", href: "/tarot/meanings" },
       { label: "Learn the Oracle", href: "/learn" },
     ],
   },
@@ -117,6 +120,9 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { label: "AI Oracle Reading", href: "/oracle/ai-oracle-reading" },
       { label: "BRC-20 Oracle", href: "/oracle/brc20-oracle" },
+      { label: "The Magician — manifestation & sealed intent", href: "/tarot/meanings/the-magician" },
+      { label: "Wheel of Fortune — cycles on-chain", href: "/tarot/meanings/wheel-of-fortune" },
+      { label: "Comprehensive tarot guide (78 cards)", href: "/tarot/guide" },
       { label: "EXCALIBUR Mining", href: "/mining" },
     ],
   },
@@ -163,6 +169,9 @@ export const LANDING_PAGES: LandingPage[] = [
     related: [
       { label: "Blockchain Tarot", href: "/oracle/blockchain-tarot" },
       { label: "BRC-20 Oracle", href: "/oracle/brc20-oracle" },
+      { label: "The Hermit — solo signal & self-custody", href: "/tarot/meanings/the-hermit" },
+      { label: "The Tower — market shocks & revealed truth", href: "/tarot/meanings/the-tower" },
+      { label: "AETX Tokenomics", href: "/tokenomics" },
       { label: "AETX Token", href: "/token/aetx" },
     ],
   },
@@ -208,6 +217,9 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { label: "Crypto Divination", href: "/oracle/crypto-divination" },
+      { label: "The World — completion across chains", href: "/tarot/meanings/the-world" },
+      { label: "Death — transformation & necessary endings", href: "/tarot/meanings/death" },
+      { label: "AETX Tokenomics", href: "/tokenomics" },
       { label: "Verified Contracts", href: "/contracts" },
       { label: "EXCALIBUR Mining", href: "/mining" },
     ],

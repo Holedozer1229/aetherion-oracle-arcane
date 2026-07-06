@@ -48,6 +48,7 @@ import OracleCard from "./pages/OracleCard.tsx";
 import ForceOracle from "./pages/ForceOracle.tsx";
 import Chat from "./pages/Chat.tsx";
 import Divinations from "./pages/Divinations.tsx";
+import Tokenomics from "./pages/Tokenomics.tsx";
 
 
 const queryClient = new QueryClient();
@@ -98,6 +99,7 @@ const App = () => (
           <Route path="/admin/settings" element={<AdminSettings />} />
           <Route path="/lp" element={<Lp />} />
           <Route path="/token/aetx" element={<TokenAetx />} />
+          <Route path="/tokenomics" element={<Tokenomics />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
