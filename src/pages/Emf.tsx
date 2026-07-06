@@ -4,7 +4,18 @@ import { Loader2, Zap, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { PageHead } from "@/components/PageHead";
-import { loadBaseline, saveBaseline, clearBaseline as clearBaselineStore, getDeviceId } from "@/lib/emfBaseline";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  listBaselines,
+  addBaseline,
+  removeBaseline,
+  getActiveBaselineId,
+  setActiveBaselineId,
+  clearBaselines,
+  getDeviceId,
+  MAX_BASELINES,
+  type BaselineRecord,
+} from "@/lib/emfBaseline";
 
 // Live magnetometer reading via the Generic Sensor API.
 // Chrome / Edge on Android over HTTPS support `Magnetometer`. iOS Safari
@@ -45,8 +56,8 @@ export default function Emf() {
   const [history, setHistory] = useState<number[]>([]);
   const [peak, setPeak] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [baseline, setBaseline] = useState<number | null>(null);
-  const [baselineTs, setBaselineTs] = useState<number | null>(null);
+  const [baselines, setBaselines] = useState<BaselineRecord[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [calibProgress, setCalibProgress] = useState(0);
   const [deviceId, setDeviceId] = useState<string>("");
@@ -59,12 +70,13 @@ export default function Emf() {
 
   useEffect(() => {
     setDeviceId(getDeviceId());
-    const rec = loadBaseline();
-    if (rec) {
-      setBaseline(rec.value);
-      setBaselineTs(rec.ts || null);
-    }
+    const list = listBaselines();
+    setBaselines(list);
+    const active = getActiveBaselineId();
+    setActiveId(active ?? list[0]?.id ?? null);
   }, []);
+
+  const activeBaseline = baselines.find((b) => b.id === activeId) ?? null;
 
   const stop = useCallback(() => {
     const s = sensorRef.current;
@@ -156,10 +168,9 @@ export default function Emf() {
           return;
         }
         const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
-        const ts = Date.now();
-        setBaseline(avg);
-        setBaselineTs(ts);
-        saveBaseline(avg, ts);
+        const rec = addBaseline(avg);
+        setBaselines(listBaselines());
+        setActiveId(rec.id);
         toast.success("Baseline captured", { description: `${avg.toFixed(1)} µT reference` });
         return;
       }
@@ -168,14 +179,27 @@ export default function Emf() {
     requestAnimationFrame(tick);
   }, [running, calibrating]);
 
-  const clearBaseline = () => {
-    setBaseline(null);
-    setBaselineTs(null);
-    clearBaselineStore();
+  const handleSelectBaseline = (id: string) => {
+    setActiveId(id);
+    setActiveBaselineId(id);
+  };
+
+  const handleRemoveActive = () => {
+    if (!activeId) return;
+    removeBaseline(activeId);
+    const list = listBaselines();
+    setBaselines(list);
+    setActiveId(getActiveBaselineId() ?? list[0]?.id ?? null);
+  };
+
+  const handleClearAll = () => {
+    clearBaselines();
+    setBaselines([]);
+    setActiveId(null);
   };
 
   const magnitude = reading ? Math.sqrt(reading.x ** 2 + reading.y ** 2 + reading.z ** 2) : 0;
-  const delta = baseline !== null ? magnitude - baseline : null;
+  const delta = activeBaseline ? magnitude - activeBaseline.value : null;
   const cls = classify(magnitude);
   // Meter scale: 0-400 µT covers ambient through strong artificial sources.
   const meterPct = Math.min(100, (magnitude / 400) * 100);
@@ -255,17 +279,17 @@ export default function Emf() {
 
             {/* Calibration / delta */}
             <div className="rounded-md border border-border bg-card/50 p-3 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                    baseline
+                    active baseline
                   </div>
                   <div className="text-sm font-mono tabular-nums">
-                    {baseline !== null ? `${baseline.toFixed(1)} µT` : "— not set"}
+                    {activeBaseline ? `${activeBaseline.value.toFixed(1)} µT` : "— not set"}
                   </div>
-                  {baselineTs !== null && (
+                  {activeBaseline && (
                     <div className="text-[10px] font-mono text-muted-foreground">
-                      captured {new Date(baselineTs).toLocaleString()}
+                      captured {new Date(activeBaseline.ts).toLocaleString()}
                     </div>
                   )}
                   {deviceId && (
@@ -297,6 +321,31 @@ export default function Emf() {
                 </div>
               </div>
 
+              {/* Baseline history selector */}
+              {baselines.length > 0 && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    <span>saved baselines</span>
+                    <span>{baselines.length} / {MAX_BASELINES}</span>
+                  </div>
+                  <Select value={activeId ?? undefined} onValueChange={handleSelectBaseline}>
+                    <SelectTrigger className="h-8 text-xs font-mono">
+                      <SelectValue placeholder="Select baseline" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {baselines.map((b) => (
+                        <SelectItem key={b.id} value={b.id} className="text-xs font-mono">
+                          <span className="tabular-nums">{b.value.toFixed(1)} µT</span>
+                          <span className="text-muted-foreground ml-2">
+                            {new Date(b.ts).toLocaleString()}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               {calibrating && (
                 <div className="space-y-1">
                   <div className="h-1.5 w-full rounded-full bg-border overflow-hidden">
@@ -320,11 +369,16 @@ export default function Emf() {
                 >
                   {calibrating ? (
                     <><Loader2 className="h-3 w-3 animate-spin mr-2" />calibrating…</>
-                  ) : baseline !== null ? "recalibrate" : "calibrate baseline"}
+                  ) : baselines.length > 0 ? "capture new" : "calibrate baseline"}
                 </Button>
-                {baseline !== null && !calibrating && (
-                  <Button size="sm" variant="ghost" onClick={clearBaseline}>
-                    clear
+                {activeBaseline && !calibrating && (
+                  <Button size="sm" variant="ghost" onClick={handleRemoveActive}>
+                    remove selected
+                  </Button>
+                )}
+                {baselines.length > 1 && !calibrating && (
+                  <Button size="sm" variant="ghost" onClick={handleClearAll}>
+                    clear all
                   </Button>
                 )}
               </div>
