@@ -159,10 +159,7 @@ export default function Emf() {
         const ts = Date.now();
         setBaseline(avg);
         setBaselineTs(ts);
-        try {
-          localStorage.setItem(LS_BASELINE_KEY, String(avg));
-          localStorage.setItem(LS_BASELINE_TS_KEY, String(ts));
-        } catch { /* storage blocked or private mode */ }
+        saveBaseline(avg, ts);
         toast.success("Baseline captured", { description: `${avg.toFixed(1)} µT reference` });
         return;
       }
@@ -174,10 +171,7 @@ export default function Emf() {
   const clearBaseline = () => {
     setBaseline(null);
     setBaselineTs(null);
-    try {
-      localStorage.removeItem(LS_BASELINE_KEY);
-      localStorage.removeItem(LS_BASELINE_TS_KEY);
-    } catch { /* storage blocked or private mode */ }
+    clearBaselineStore();
   };
 
   const magnitude = reading ? Math.sqrt(reading.x ** 2 + reading.y ** 2 + reading.z ** 2) : 0;
