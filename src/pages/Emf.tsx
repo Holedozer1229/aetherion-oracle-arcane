@@ -279,17 +279,17 @@ export default function Emf() {
 
             {/* Calibration / delta */}
             <div className="rounded-md border border-border bg-card/50 p-3 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                    baseline
+                    active baseline
                   </div>
                   <div className="text-sm font-mono tabular-nums">
-                    {baseline !== null ? `${baseline.toFixed(1)} µT` : "— not set"}
+                    {activeBaseline ? `${activeBaseline.value.toFixed(1)} µT` : "— not set"}
                   </div>
-                  {baselineTs !== null && (
+                  {activeBaseline && (
                     <div className="text-[10px] font-mono text-muted-foreground">
-                      captured {new Date(baselineTs).toLocaleString()}
+                      captured {new Date(activeBaseline.ts).toLocaleString()}
                     </div>
                   )}
                   {deviceId && (
@@ -321,6 +321,31 @@ export default function Emf() {
                 </div>
               </div>
 
+              {/* Baseline history selector */}
+              {baselines.length > 0 && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    <span>saved baselines</span>
+                    <span>{baselines.length} / {MAX_BASELINES}</span>
+                  </div>
+                  <Select value={activeId ?? undefined} onValueChange={handleSelectBaseline}>
+                    <SelectTrigger className="h-8 text-xs font-mono">
+                      <SelectValue placeholder="Select baseline" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {baselines.map((b) => (
+                        <SelectItem key={b.id} value={b.id} className="text-xs font-mono">
+                          <span className="tabular-nums">{b.value.toFixed(1)} µT</span>
+                          <span className="text-muted-foreground ml-2">
+                            {new Date(b.ts).toLocaleString()}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               {calibrating && (
                 <div className="space-y-1">
                   <div className="h-1.5 w-full rounded-full bg-border overflow-hidden">
@@ -344,11 +369,16 @@ export default function Emf() {
                 >
                   {calibrating ? (
                     <><Loader2 className="h-3 w-3 animate-spin mr-2" />calibrating…</>
-                  ) : baseline !== null ? "recalibrate" : "calibrate baseline"}
+                  ) : baselines.length > 0 ? "capture new" : "calibrate baseline"}
                 </Button>
-                {baseline !== null && !calibrating && (
-                  <Button size="sm" variant="ghost" onClick={clearBaseline}>
-                    clear
+                {activeBaseline && !calibrating && (
+                  <Button size="sm" variant="ghost" onClick={handleRemoveActive}>
+                    remove selected
+                  </Button>
+                )}
+                {baselines.length > 1 && !calibrating && (
+                  <Button size="sm" variant="ghost" onClick={handleClearAll}>
+                    clear all
                   </Button>
                 )}
               </div>
