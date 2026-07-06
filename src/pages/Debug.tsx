@@ -56,6 +56,8 @@ const Debug = () => {
   );
 
   return (
+    <>
+      <PageHead title="Debug | Aetherion" description="Internal debug view." path="/debug" noIndex />
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-6">
         <header className="flex items-center justify-between">
