@@ -29,6 +29,7 @@ import DreamSymbol from "./pages/DreamSymbol.tsx";
 import DreamSymbolsIndex from "./pages/DreamSymbolsIndex.tsx";
 import Tarot from "./pages/Tarot.tsx";
 import TarotMeanings from "./pages/TarotMeanings.tsx";
+import TarotGuide from "./pages/TarotGuide.tsx";
 import TarotCardMeaning from "./pages/TarotCardMeaning.tsx";
 import TarotYesNo from "./pages/TarotYesNo.tsx";
 import VerifyDivination from "./pages/VerifyDivination.tsx";
