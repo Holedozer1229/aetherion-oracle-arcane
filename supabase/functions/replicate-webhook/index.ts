@@ -1,6 +1,7 @@
 // Aetherion — Replicate webhook receiver.
 // Called by Replicate when a prediction completes. Downloads output, uploads to
-// `dream-media` storage bucket, and marks the `media_generations` row completed/failed.
+// the private `gallery` storage bucket, mints a long-lived signed URL, and
+// marks the `media_generations` row completed/failed.
 // Authenticated via a token derived from SUPABASE_SERVICE_ROLE_KEY (passed as ?token=).
 // Public (no JWT) — Replicate cannot send Authorization headers.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -86,15 +87,24 @@ Deno.serve(async (req) => {
       ext = "mp4"; contentType = "video/mp4";
     }
     const path = `${job.user_id}/${job.dream_id ?? "misc"}-${job.kind}-${Date.now()}.${ext}`;
-    const { error: upErr } = await admin.storage.from("dream-media").upload(path, bytes, {
+    const BUCKET = "gallery";
+    const { error: upErr } = await admin.storage.from(BUCKET).upload(path, bytes, {
       contentType, upsert: true,
     });
     if (upErr) {
       await admin.from("media_generations").update({ status: "failed", error: `storage: ${upErr.message}` }).eq("id", jobId);
       return new Response("upload failed", { status: 200 });
     }
-    const { data: pub } = admin.storage.from("dream-media").getPublicUrl(path);
-    const publicUrl = pub.publicUrl;
+    // Bucket is private — mint a long-lived signed URL (1 year). The client
+    // can re-sign from storage_path once this expires.
+    const { data: signed, error: signErr } = await admin.storage
+      .from(BUCKET)
+      .createSignedUrl(path, 60 * 60 * 24 * 365);
+    if (signErr || !signed?.signedUrl) {
+      await admin.from("media_generations").update({ status: "failed", error: `sign: ${signErr?.message ?? "no url"}` }).eq("id", jobId);
+      return new Response("sign failed", { status: 200 });
+    }
+    const publicUrl = signed.signedUrl;
 
     // Update dream row + job
     if (job.dream_id) {
