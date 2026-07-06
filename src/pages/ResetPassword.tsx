@@ -41,7 +41,6 @@ const ResetPassword = () => {
   };
 
   return (
-  return (
     <>
       <PageHead title="Reset password | Aetherion" description="Reset your Aetherion account password." path="/reset-password" noIndex />
     <div className="min-h-screen flex items-center justify-center px-4 text-foreground">
