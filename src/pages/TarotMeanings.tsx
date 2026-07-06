@@ -34,7 +34,7 @@ const TarotMeanings = () => {
       <GalacticBackground />
       <PageHead
         title="Tarot Card Meanings — All 78 Cards Online | Aetherion Oracle"
-        description="Free tarot cards online encyclopedia. Every Major and Minor Arcana meaning — upright, reversed, and read through Aetherion's Caduceus engine. Browse all 78 tarot meanings."
+        description="Free tarot encyclopedia: every Major and Minor Arcana meaning — upright, reversed, and read through Aetherion's Caduceus engine. All 78 cards."
         path="/tarot/meanings"
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
