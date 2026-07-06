@@ -246,11 +246,6 @@ const ChartLegendContent = React.forwardRef<HTMLDivElement, LegendContentProps>(
   if (!payload?.length) {
     return null;
   }
-  const { config } = useChart();
-
-  if (!payload?.length) {
-    return null;
-  }
 
   return (
     <div
