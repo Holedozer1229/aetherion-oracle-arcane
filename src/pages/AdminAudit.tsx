@@ -94,6 +94,8 @@ export default function AdminAudit() {
   );
 
   return (
+    <>
+      <PageHead title="Audit log | Aetherion" description="Admin tier change audit log." path="/admin/audit" noIndex />
     <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-6">
