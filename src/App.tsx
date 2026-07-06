@@ -83,6 +83,7 @@ const App = () => (
           <Route path="/tarot" element={<Tarot />} />
           <Route path="/tarot/yes-no" element={<TarotYesNo />} />
           <Route path="/tarot/meanings" element={<TarotMeanings />} />
+          <Route path="/tarot/guide" element={<TarotGuide />} />
           <Route path="/tarot/meanings/:slug" element={<TarotCardMeaning />} />
           <Route path="/claim/tart" element={<ClaimTart />} />
           <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
