@@ -139,6 +139,21 @@ export function IntentFieldPanel({ field, attach, onAttachChange }: IntentFieldP
             <ProjectionDial angle={projection} coherence={field.coherence} active={field.running} />
           </div>
 
+          {/* Live snapshot preview — exactly what Aetherion receives when attach is on */}
+          {field.running && (
+            <div className="rounded-md border border-border/60 bg-background/60 p-2 space-y-1">
+              <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest text-muted-foreground">
+                <span>llm snapshot {attach ? "· attached" : "· preview only"}</span>
+                <span className={`px-1.5 py-px rounded border ${confidenceClass}`}>
+                  {confidence} confidence
+                </span>
+              </div>
+              <pre className="text-[10px] font-mono leading-relaxed whitespace-pre-wrap break-all text-foreground/80">
+                [{field.snapshot()}]
+              </pre>
+            </div>
+          )}
+
           {/* Controls */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
