@@ -48,6 +48,14 @@ export default function Chat() {
 
   // Voice input + TTS
   const voice = useVoiceRecorder();
+  const intentField = useIntentField();
+  const [attachField, setAttachField] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("aetherion.attachField") === "1";
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.attachField", attachField ? "1" : "0"); } catch { /* noop */ }
+  }, [attachField]);
   const [transcribing, setTranscribing] = useState(false);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
