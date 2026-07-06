@@ -83,6 +83,7 @@ export function PostReadingFounderModal({ triggered, nonce }: Props) {
     setOpen(next);
     if (!next) {
       try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch { /* noop */ }
+      void trackEvent("founder_modal_dismissed", { nonce });
     }
   };
 
