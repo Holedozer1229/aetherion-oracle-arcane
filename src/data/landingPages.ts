@@ -217,6 +217,9 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     related: [
       { label: "Crypto Divination", href: "/oracle/crypto-divination" },
+      { label: "The World — completion across chains", href: "/tarot/meanings/the-world" },
+      { label: "Death — transformation & necessary endings", href: "/tarot/meanings/death" },
+      { label: "AETX Tokenomics", href: "/tokenomics" },
       { label: "Verified Contracts", href: "/contracts" },
       { label: "EXCALIBUR Mining", href: "/mining" },
     ],
