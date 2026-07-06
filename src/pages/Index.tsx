@@ -969,7 +969,7 @@ const Index = () => {
                   <div className="absolute inset-0 logo-halo blur-3xl animate-pulse-glow" aria-hidden />
                   <img
                     src={logo}
-                    alt="UnicornOS"
+                    alt="UnicornOS Oracle Logo"
                     width={320}
                     height={320}
                     fetchPriority="high"
