@@ -415,7 +415,7 @@ export default function Chat() {
       }
       void refreshThreads();
     }
-  }, [input, messages, streaming, userId, threadId, threads, refreshThreads, attachField, intentField]);
+  }, [input, messages, streaming, userId, threadId, threads, refreshThreads, attachField, intentField, includeGlyph]);
 
   function stop() { abortRef.current?.abort(); }
 
