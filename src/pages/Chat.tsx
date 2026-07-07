@@ -367,7 +367,17 @@ export default function Chat() {
               acc += obj.delta;
               setMessages((m) => {
                 const copy = m.slice();
-                copy[copy.length - 1] = { role: "assistant", content: acc };
+                const prev = copy[copy.length - 1];
+                copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
+                return copy;
+              });
+            } else if (typeof obj.glyph === "string" && obj.glyph) {
+              const g = obj.glyph as string;
+              const th = typeof obj.theme === "string" ? obj.theme : undefined;
+              setMessages((m) => {
+                const copy = m.slice();
+                const prev = copy[copy.length - 1];
+                copy[copy.length - 1] = { ...prev, role: "assistant", content: prev?.content ?? acc, glyph: g, theme: th };
                 return copy;
               });
             } else if (obj.error) {
