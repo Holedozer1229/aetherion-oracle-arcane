@@ -620,6 +620,20 @@ export default function Chat() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIncludeGlyph((v) => !v)}
+                aria-pressed={includeGlyph}
+                title={includeGlyph ? "Glyph sigil on — click to disable" : "Include glyph sigil with each reply"}
+                className={`hidden sm:inline-flex items-center gap-1 rounded border px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors ${
+                  includeGlyph
+                    ? "border-primary/60 bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <span aria-hidden>◈</span>
+                <span>glyph {includeGlyph ? "on" : "off"}</span>
+              </button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
