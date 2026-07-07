@@ -30,12 +30,17 @@ export interface ChatArgs {
   temperature?: number;
   maxTokens?: number;
   signal?: AbortSignal;
+  // When true and the resolved provider is the native Aetherion Oracle,
+  // request the compact glyph sigil alongside the english response.
+  includeGlyph?: boolean;
 }
 
 export interface ChatResult {
   text: string;
   provider: "admin" | "groq";
   model: string;
+  glyph?: string;
+  theme?: string;
 }
 
 
