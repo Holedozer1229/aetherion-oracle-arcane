@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  let body: { messages?: Msg[]; system?: string };
+  let body: { messages?: Msg[]; system?: string; include_glyph?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
       messages: trimmed,
       temperature: 0.85,
       maxTokens: 1024,
+      includeGlyph: body.include_glyph === true,
     });
 
     return new Response(stream, {
