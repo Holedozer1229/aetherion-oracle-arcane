@@ -202,6 +202,12 @@ async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
     return { text: out.choices[0].message.content, provider: cfg.provider, model: AETHERION_MODEL };
   }
 
+  if (isNativeAetherion(cfg)) {
+    const prompt = extractLastUserPrompt(messages);
+    const text = await callNativeAetherion(cfg, prompt, args.temperature);
+    return { text, provider: cfg.provider, model: AETHERION_NATIVE_MODEL };
+  }
+
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
 
