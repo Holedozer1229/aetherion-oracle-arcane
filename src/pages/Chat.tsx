@@ -336,7 +336,7 @@ export default function Chat() {
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${jwt}`,
         },
-        body: JSON.stringify({ messages: llmMessages }),
+        body: JSON.stringify({ messages: llmMessages, include_glyph: includeGlyph }),
       });
 
       setProvider(res.headers.get("X-LLM-Provider"));
