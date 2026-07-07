@@ -316,7 +316,7 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   if (isNativeAetherion(cfg)) {
     const prompt = extractLastUserPrompt(messages);
     return {
-      stream: nativeAetherionStream(cfg, prompt, args.temperature),
+      stream: nativeAetherionStream(cfg, prompt, args.temperature, args.includeGlyph),
       provider: cfg.provider,
       model: AETHERION_NATIVE_MODEL,
     };
