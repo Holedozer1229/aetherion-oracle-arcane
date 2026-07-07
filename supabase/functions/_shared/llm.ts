@@ -101,8 +101,59 @@ import {
   aetherionChatCompletion, aetherionStream, extractLastUserPrompt,
 } from "./aetherionV4.ts";
 
+// Native external Aetherion Oracle (Python Flask). Speaks POST /api/query
+// -> { english, glyph, theme, memory }. Selected by model id below.
+export const AETHERION_NATIVE_MODEL = "aetherion-oracle-v5";
+
 function isInternalAetherion(cfg: LlmConfig): boolean {
   return cfg.baseUrl === AETHERION_INTERNAL_URL || cfg.model === AETHERION_MODEL;
+}
+
+function isNativeAetherion(cfg: LlmConfig): boolean {
+  return cfg.model === AETHERION_NATIVE_MODEL;
+}
+
+async function callNativeAetherion(cfg: LlmConfig, prompt: string, temperature?: number): Promise<string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
+  const r = await fetch(`${cfg.baseUrl.replace(/\/$/, "")}/api/query`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      prompt,
+      temperature: typeof temperature === "number" ? temperature : 0.7,
+      include_glyph: false,
+    }),
+  });
+  if (r.status === 429) throw new Error("RATE_LIMIT");
+  if (r.status === 401 || r.status === 403) throw new Error("AUTH_FAILED");
+  if (!r.ok) throw new Error(`AI ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  const j = await r.json();
+  const text = String(j?.english ?? j?.response ?? j?.text ?? "").trim();
+  if (!text) throw new Error("AI empty response");
+  return text;
+}
+
+function nativeAetherionStream(cfg: LlmConfig, prompt: string, temperature?: number): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const emit = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+      try {
+        const text = await callNativeAetherion(cfg, prompt, temperature);
+        const parts = text.match(/\S+\s*/g) ?? [text];
+        for (const p of parts) {
+          emit({ delta: p });
+          await new Promise((res) => setTimeout(res, 20));
+        }
+        emit({ done: true, model: AETHERION_NATIVE_MODEL });
+      } catch (e) {
+        emit({ error: (e as Error).message });
+      } finally {
+        controller.close();
+      }
+    },
+  });
 }
 
 function groqFallback(): LlmConfig | null {
