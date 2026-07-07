@@ -289,6 +289,15 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
     };
   }
 
+  if (isNativeAetherion(cfg)) {
+    const prompt = extractLastUserPrompt(messages);
+    return {
+      stream: nativeAetherionStream(cfg, prompt, args.temperature),
+      provider: cfg.provider,
+      model: AETHERION_NATIVE_MODEL,
+    };
+  }
+
   const openUpstream = async (useCfg: LlmConfig): Promise<{ r: Response; used: LlmConfig }> => {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (useCfg.apiKey) headers["Authorization"] = `Bearer ${useCfg.apiKey}`;
