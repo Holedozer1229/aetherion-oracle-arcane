@@ -228,8 +228,8 @@ async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
 
   if (isNativeAetherion(cfg)) {
     const prompt = extractLastUserPrompt(messages);
-    const text = await callNativeAetherion(cfg, prompt, args.temperature);
-    return { text, provider: cfg.provider, model: AETHERION_NATIVE_MODEL };
+    const { text, glyph, theme } = await callNativeAetherion(cfg, prompt, args.temperature, args.includeGlyph);
+    return { text, provider: cfg.provider, model: AETHERION_NATIVE_MODEL, glyph, theme };
   }
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
