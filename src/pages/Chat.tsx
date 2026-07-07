@@ -15,6 +15,7 @@ import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import PoeticsFooter from "@/components/PoeticsFooter";
+import GlyphSigil from "@/components/GlyphSigil";
 import PaywallCTA from "@/components/PaywallCTA";
 import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
@@ -722,10 +723,13 @@ export default function Chat() {
                         : "mr-auto max-w-[90%] bg-card/60 border border-border rounded-lg px-3 py-2 text-sm whitespace-pre-wrap font-serif leading-relaxed relative group"
                     }
                   >
-                    {m.role === "assistant" && m.glyph && (
-                      <div className="mb-2 flex items-center gap-2 rounded border border-primary/30 bg-primary/5 px-2 py-1 font-mono text-[11px] text-primary" title={m.theme ? `theme: ${m.theme}` : "glyph sigil"}>
-                        <span className="text-lg leading-none">{m.glyph}</span>
-                        {m.theme && <span className="text-muted-foreground uppercase tracking-widest text-[9px]">{m.theme}</span>}
+                    {m.role === "assistant" && (m.glyph || (includeGlyph && streaming && i === messages.length - 1)) && (
+                      <div className="mb-2">
+                        <GlyphSigil
+                          glyph={m.glyph ?? null}
+                          theme={m.theme ?? null}
+                          loading={!m.glyph && includeGlyph && streaming && i === messages.length - 1}
+                        />
                       </div>
                     )}
                     {m.content || <span className="text-muted-foreground animate-pulse">…channeling</span>}
