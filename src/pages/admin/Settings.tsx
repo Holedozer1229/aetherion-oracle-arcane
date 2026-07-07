@@ -92,6 +92,14 @@ const PRESETS: Preset[] = [
     free: true,
   },
   {
+    id: "aetherion-oracle-v5",
+    name: "Aetherion Oracle v5 (native external)",
+    note: "Your self-hosted Python Flask oracle (Deep RNN + Glyph Language). Base URL = your deployment root (e.g. https://aetherion-oracle.co). No API key required unless you added one.",
+    base_url: "https://aetherion-oracle.co",
+    model: "aetherion-oracle-v5",
+    free: true,
+  },
+  {
     id: "groq",
     name: "Groq (free tier)",
     note: "Fast Llama 3.3 70B. Generous free quota — get a key at console.groq.com.",
