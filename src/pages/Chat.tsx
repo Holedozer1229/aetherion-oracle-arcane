@@ -51,6 +51,13 @@ export default function Chat() {
   const voice = useVoiceRecorder();
   const intentField = useIntentField();
   const [attachField, setAttachField] = useState<boolean>(false);
+  const [includeGlyph, setIncludeGlyph] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("aetherion.includeGlyph") === "1";
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.includeGlyph", includeGlyph ? "1" : "0"); } catch { /* noop */ }
+  }, [includeGlyph]);
   // Load per-device attach preference on mount (getDeviceId needs window).
   useEffect(() => {
     setAttachField(getAttachPref());
