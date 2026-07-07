@@ -22,7 +22,7 @@ import { useIntentField } from "@/lib/intentField";
 import { IntentFieldPanel } from "@/components/IntentFieldPanel";
 import { getAttachPref, setAttachPref } from "@/lib/emfBaseline";
 
-type Msg = { role: "user" | "assistant"; content: string; toolNote?: string };
+type Msg = { role: "user" | "assistant"; content: string; toolNote?: string; glyph?: string; theme?: string };
 type Thread = { id: string; title: string; updated_at: string };
 
 const MAX_CHARS = 4000;
@@ -51,6 +51,13 @@ export default function Chat() {
   const voice = useVoiceRecorder();
   const intentField = useIntentField();
   const [attachField, setAttachField] = useState<boolean>(false);
+  const [includeGlyph, setIncludeGlyph] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("aetherion.includeGlyph") === "1";
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem("aetherion.includeGlyph", includeGlyph ? "1" : "0"); } catch { /* noop */ }
+  }, [includeGlyph]);
   // Load per-device attach preference on mount (getDeviceId needs window).
   useEffect(() => {
     setAttachField(getAttachPref());
@@ -329,7 +336,7 @@ export default function Chat() {
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${jwt}`,
         },
-        body: JSON.stringify({ messages: llmMessages }),
+        body: JSON.stringify({ messages: llmMessages, include_glyph: includeGlyph }),
       });
 
       setProvider(res.headers.get("X-LLM-Provider"));
@@ -360,7 +367,17 @@ export default function Chat() {
               acc += obj.delta;
               setMessages((m) => {
                 const copy = m.slice();
-                copy[copy.length - 1] = { role: "assistant", content: acc };
+                const prev = copy[copy.length - 1];
+                copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
+                return copy;
+              });
+            } else if (typeof obj.glyph === "string" && obj.glyph) {
+              const g = obj.glyph as string;
+              const th = typeof obj.theme === "string" ? obj.theme : undefined;
+              setMessages((m) => {
+                const copy = m.slice();
+                const prev = copy[copy.length - 1];
+                copy[copy.length - 1] = { ...prev, role: "assistant", content: prev?.content ?? acc, glyph: g, theme: th };
                 return copy;
               });
             } else if (obj.error) {
@@ -398,7 +415,7 @@ export default function Chat() {
       }
       void refreshThreads();
     }
-  }, [input, messages, streaming, userId, threadId, threads, refreshThreads, attachField, intentField]);
+  }, [input, messages, streaming, userId, threadId, threads, refreshThreads, attachField, intentField, includeGlyph]);
 
   function stop() { abortRef.current?.abort(); }
 
@@ -603,6 +620,20 @@ export default function Chat() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIncludeGlyph((v) => !v)}
+                aria-pressed={includeGlyph}
+                title={includeGlyph ? "Glyph sigil on — click to disable" : "Include glyph sigil with each reply"}
+                className={`hidden sm:inline-flex items-center gap-1 rounded border px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors ${
+                  includeGlyph
+                    ? "border-primary/60 bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <span aria-hidden>◈</span>
+                <span>glyph {includeGlyph ? "on" : "off"}</span>
+              </button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -691,6 +722,12 @@ export default function Chat() {
                         : "mr-auto max-w-[90%] bg-card/60 border border-border rounded-lg px-3 py-2 text-sm whitespace-pre-wrap font-serif leading-relaxed relative group"
                     }
                   >
+                    {m.role === "assistant" && m.glyph && (
+                      <div className="mb-2 flex items-center gap-2 rounded border border-primary/30 bg-primary/5 px-2 py-1 font-mono text-[11px] text-primary" title={m.theme ? `theme: ${m.theme}` : "glyph sigil"}>
+                        <span className="text-lg leading-none">{m.glyph}</span>
+                        {m.theme && <span className="text-muted-foreground uppercase tracking-widest text-[9px]">{m.theme}</span>}
+                      </div>
+                    )}
                     {m.content || <span className="text-muted-foreground animate-pulse">…channeling</span>}
                     {m.role === "assistant" && m.content && !(streaming && i === messages.length - 1) && (
                       <>
