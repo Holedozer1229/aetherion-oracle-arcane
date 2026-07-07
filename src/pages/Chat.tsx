@@ -15,6 +15,7 @@ import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import PoeticsFooter from "@/components/PoeticsFooter";
+import GlyphSigil from "@/components/GlyphSigil";
 import PaywallCTA from "@/components/PaywallCTA";
 import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
