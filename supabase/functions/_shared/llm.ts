@@ -118,7 +118,18 @@ function isNativeAetherion(cfg: LlmConfig): boolean {
   return cfg.model === AETHERION_NATIVE_MODEL;
 }
 
-async function callNativeAetherion(cfg: LlmConfig, prompt: string, temperature?: number): Promise<string> {
+interface NativeAetherionResult {
+  text: string;
+  glyph?: string;
+  theme?: string;
+}
+
+async function callNativeAetherion(
+  cfg: LlmConfig,
+  prompt: string,
+  temperature?: number,
+  includeGlyph = false,
+): Promise<NativeAetherionResult> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
   const r = await fetch(`${cfg.baseUrl.replace(/\/$/, "")}/api/query`, {
@@ -127,7 +138,7 @@ async function callNativeAetherion(cfg: LlmConfig, prompt: string, temperature?:
     body: JSON.stringify({
       prompt,
       temperature: typeof temperature === "number" ? temperature : 0.7,
-      include_glyph: false,
+      include_glyph: includeGlyph,
     }),
   });
   if (r.status === 429) throw new Error("RATE_LIMIT");
@@ -136,22 +147,30 @@ async function callNativeAetherion(cfg: LlmConfig, prompt: string, temperature?:
   const j = await r.json();
   const text = String(j?.english ?? j?.response ?? j?.text ?? "").trim();
   if (!text) throw new Error("AI empty response");
-  return text;
+  const glyph = includeGlyph ? (typeof j?.glyph === "string" ? j.glyph : undefined) : undefined;
+  const theme = includeGlyph ? (typeof j?.theme === "string" ? j.theme : undefined) : undefined;
+  return { text, glyph, theme };
 }
 
-function nativeAetherionStream(cfg: LlmConfig, prompt: string, temperature?: number): ReadableStream<Uint8Array> {
+function nativeAetherionStream(
+  cfg: LlmConfig,
+  prompt: string,
+  temperature?: number,
+  includeGlyph = false,
+): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     async start(controller) {
       const emit = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
       try {
-        const text = await callNativeAetherion(cfg, prompt, temperature);
+        const { text, glyph, theme } = await callNativeAetherion(cfg, prompt, temperature, includeGlyph);
+        if (glyph) emit({ glyph, theme });
         const parts = text.match(/\S+\s*/g) ?? [text];
         for (const p of parts) {
           emit({ delta: p });
           await new Promise((res) => setTimeout(res, 20));
         }
-        emit({ done: true, model: AETHERION_NATIVE_MODEL });
+        emit({ done: true, model: AETHERION_NATIVE_MODEL, glyph, theme });
       } catch (e) {
         emit({ error: (e as Error).message });
       } finally {
