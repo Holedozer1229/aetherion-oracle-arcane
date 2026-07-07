@@ -22,7 +22,7 @@ import { useIntentField } from "@/lib/intentField";
 import { IntentFieldPanel } from "@/components/IntentFieldPanel";
 import { getAttachPref, setAttachPref } from "@/lib/emfBaseline";
 
-type Msg = { role: "user" | "assistant"; content: string; toolNote?: string };
+type Msg = { role: "user" | "assistant"; content: string; toolNote?: string; glyph?: string; theme?: string };
 type Thread = { id: string; title: string; updated_at: string };
 
 const MAX_CHARS = 4000;
