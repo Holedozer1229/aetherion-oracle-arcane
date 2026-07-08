@@ -83,10 +83,6 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const payWithStripe = async () => {
     if (!selected) return;
-    if (!isPaymentsConfigured()) {
-      toast.error("Payments aren't configured yet. Complete go-live to accept cards.");
-      return;
-    }
     setBusy(true);
     try {
       const { data: sess } = await supabase.auth.getSession();
@@ -96,22 +92,29 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         try { localStorage.setItem("aetherion_ref", referralCode.trim().toUpperCase()); } catch { /* ignore */ }
       }
       setTrialNotice(null);
-      openCheckout({
-        priceId: PRICE_IDS[selected][interval],
-        userId: user.id,
-        customerEmail: user.email ?? undefined,
-        trial: useTrial,
-        returnUrl: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
-        onTrialResult: ({ applied, reason }) => {
-          if (applied) return;
-          const msg = reason === "existing_subscription"
-            ? "Free trial isn't available — our records show you've subscribed before. You can still upgrade at the standard price below."
-            : "Free trial wasn't applied. You can still upgrade at the standard price below.";
-          setUseTrial(false);
-          setTrialNotice(msg);
-          toast.info("Free trial not available", { description: msg });
+      // BYOK Stripe path — hosted Checkout via the stripe-checkout edge function.
+      // Returns { url, trial_applied } where trial_applied=false means the user
+      // was ineligible (already had a subscription on this Stripe customer).
+      const { data, error } = await supabase.functions.invoke("stripe-checkout", {
+        body: {
+          tier: selected,
+          interval,
+          trial: useTrial,
+          referral_code: referralCode.trim() || undefined,
+          success_url: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}&tier=${selected}`,
+          cancel_url: `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
         },
       });
+      if (error || !data?.url) {
+        throw new Error(error?.message || data?.error || "Could not start checkout.");
+      }
+      if (useTrial && data.trial_applied === false) {
+        setUseTrial(false);
+        const msg = "Free trial isn't available — our records show you've subscribed before. You'll be charged immediately at the standard price.";
+        setTrialNotice(msg);
+        toast.info("Free trial not available", { description: msg });
+      }
+      window.location.assign(data.url as string);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start checkout.");
     } finally {
