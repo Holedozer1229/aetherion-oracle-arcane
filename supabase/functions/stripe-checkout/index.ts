@@ -20,14 +20,16 @@ type Tier = "acolyte" | "oracle_pro";
 type Interval = "month" | "year";
 
 // USD cents. Yearly = ~10x monthly (2 months free).
+// Founder plan: $9/mo · $79/yr (2.6 months free on annual). Both intervals
+// give the same "Founder" access; annual = commitment discount.
 const PRICES: Record<Tier, Record<Interval, { amount: number; name: string }>> = {
   acolyte: {
-    month: { amount: 999,  name: "Aetherion · Acolyte (monthly)" },
-    year:  { amount: 9990, name: "Aetherion · Acolyte (yearly)"  },
+    month: { amount: 900,  name: "Aetherion · Founder (monthly)" },
+    year:  { amount: 7900, name: "Aetherion · Founder (yearly)"  },
   },
   oracle_pro: {
-    month: { amount: 4999,  name: "Aetherion · Oracle Pro (monthly)" },
-    year:  { amount: 49990, name: "Aetherion · Oracle Pro (yearly)"  },
+    month: { amount: 900,  name: "Aetherion · Founder (monthly)" },
+    year:  { amount: 7900, name: "Aetherion · Founder (yearly)"  },
   },
 };
 
@@ -60,11 +62,12 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({})) as {
       tier?: string; interval?: string; success_url?: string; cancel_url?: string;
-      referral_code?: string;
+      referral_code?: string; trial?: boolean;
     };
     const tier = body.tier as Tier;
     const interval = (body.interval ?? "month") as Interval;
     const referralCode = (body.referral_code ?? "").trim().toUpperCase().slice(0, 32) || null;
+    const wantsTrial = body.trial !== false; // default: enable 7-day trial
     if (!PRICES[tier]) return json({ error: `Invalid tier "${tier}"` }, 400);
     if (!PRICES[tier][interval]) return json({ error: `Invalid interval "${interval}"` }, 400);
     const price = PRICES[tier][interval];
@@ -96,6 +99,14 @@ Deno.serve(async (req) => {
     const successUrl = body.success_url ?? `${origin}/?upgrade=success&tier=${tier}`;
     const cancelUrl  = body.cancel_url  ?? `${origin}/?upgrade=cancelled`;
 
+    // Trial eligibility: never subscribed before (no subscribers row & no
+    // prior Stripe subscription for this customer). Prevents trial abuse.
+    let trialEligible = wantsTrial && !sub;
+    if (trialEligible && customerId) {
+      const prior = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 1 });
+      if (prior.data.length > 0) trialEligible = false;
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,
@@ -112,13 +123,14 @@ Deno.serve(async (req) => {
       metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
       subscription_data: {
         metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
+        ...(trialEligible ? { trial_period_days: 7 } : {}),
       },
       success_url: successUrl,
       cancel_url: cancelUrl,
       allow_promotion_codes: true,
     });
 
-    return json({ url: session.url, id: session.id, mode: stripeMode }, 200);
+    return json({ url: session.url, id: session.id, mode: stripeMode, trial_applied: trialEligible }, 200);
   } catch (e) {
     console.error("stripe-checkout error:", e);
     return json({ error: "An internal error occurred. Please try again." }, 500);

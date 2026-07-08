@@ -7,10 +7,11 @@ import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { FounderOfferCard } from "@/components/FounderOfferCard";
 
-// USD prices shown next to the Stripe button.
+// USD prices shown next to the Stripe button. Founder plan lives under the
+// `acolyte` tier ID for backward-compat with subscribers.subscription_tier.
 const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
-  acolyte:    { month: "$9.99/mo",  year: "$99.90/yr" },
-  oracle_pro: { month: "$49.99/mo", year: "$499.90/yr" },
+  acolyte:    { month: "$9/mo",   year: "$79/yr" },
+  oracle_pro: { month: "$9/mo",   year: "$79/yr" },
 };
 
 // Maps tier+interval to the human-readable Stripe lookup_key created via batch_create_product.
@@ -52,7 +53,8 @@ const CHAIN_OPTIONS = [
 const VERIFY_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-payment`;
 
 export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Props) => {
-  const tiers = [TIERS.seeker, TIERS.acolyte, TIERS.oracle_pro];
+  // Single Founder plan — oracle_pro tier is retired from the user-facing modal.
+  const tiers = [TIERS.seeker, TIERS.acolyte];
   const [selected, setSelected] = useState<Exclude<TierId, "seeker"> | null>(null);
   const [chainId, setChainId] = useState<number>(11155111);
   const [busy, setBusy] = useState(false);
@@ -81,10 +83,6 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const payWithStripe = async () => {
     if (!selected) return;
-    if (!isPaymentsConfigured()) {
-      toast.error("Payments aren't configured yet. Complete go-live to accept cards.");
-      return;
-    }
     setBusy(true);
     try {
       const { data: sess } = await supabase.auth.getSession();
@@ -94,22 +92,29 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         try { localStorage.setItem("aetherion_ref", referralCode.trim().toUpperCase()); } catch { /* ignore */ }
       }
       setTrialNotice(null);
-      openCheckout({
-        priceId: PRICE_IDS[selected][interval],
-        userId: user.id,
-        customerEmail: user.email ?? undefined,
-        trial: useTrial,
-        returnUrl: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
-        onTrialResult: ({ applied, reason }) => {
-          if (applied) return;
-          const msg = reason === "existing_subscription"
-            ? "Free trial isn't available — our records show you've subscribed before. You can still upgrade at the standard price below."
-            : "Free trial wasn't applied. You can still upgrade at the standard price below.";
-          setUseTrial(false);
-          setTrialNotice(msg);
-          toast.info("Free trial not available", { description: msg });
+      // BYOK Stripe path — hosted Checkout via the stripe-checkout edge function.
+      // Returns { url, trial_applied } where trial_applied=false means the user
+      // was ineligible (already had a subscription on this Stripe customer).
+      const { data, error } = await supabase.functions.invoke("stripe-checkout", {
+        body: {
+          tier: selected,
+          interval,
+          trial: useTrial,
+          referral_code: referralCode.trim() || undefined,
+          success_url: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}&tier=${selected}`,
+          cancel_url: `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
         },
       });
+      if (error || !data?.url) {
+        throw new Error(error?.message || data?.error || "Could not start checkout.");
+      }
+      if (useTrial && data.trial_applied === false) {
+        setUseTrial(false);
+        const msg = "Free trial isn't available — our records show you've subscribed before. You'll be charged immediately at the standard price.";
+        setTrialNotice(msg);
+        toast.info("Free trial not available", { description: msg });
+      }
+      window.location.assign(data.url as string);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start checkout.");
     } finally {
