@@ -20,14 +20,16 @@ type Tier = "acolyte" | "oracle_pro";
 type Interval = "month" | "year";
 
 // USD cents. Yearly = ~10x monthly (2 months free).
+// Founder plan: $9/mo · $79/yr (2.6 months free on annual). Both intervals
+// give the same "Founder" access; annual = commitment discount.
 const PRICES: Record<Tier, Record<Interval, { amount: number; name: string }>> = {
   acolyte: {
-    month: { amount: 999,  name: "Aetherion · Acolyte (monthly)" },
-    year:  { amount: 9990, name: "Aetherion · Acolyte (yearly)"  },
+    month: { amount: 900,  name: "Aetherion · Founder (monthly)" },
+    year:  { amount: 7900, name: "Aetherion · Founder (yearly)"  },
   },
   oracle_pro: {
-    month: { amount: 4999,  name: "Aetherion · Oracle Pro (monthly)" },
-    year:  { amount: 49990, name: "Aetherion · Oracle Pro (yearly)"  },
+    month: { amount: 900,  name: "Aetherion · Founder (monthly)" },
+    year:  { amount: 7900, name: "Aetherion · Founder (yearly)"  },
   },
 };
 
