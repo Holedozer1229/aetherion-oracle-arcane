@@ -62,11 +62,12 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({})) as {
       tier?: string; interval?: string; success_url?: string; cancel_url?: string;
-      referral_code?: string;
+      referral_code?: string; trial?: boolean;
     };
     const tier = body.tier as Tier;
     const interval = (body.interval ?? "month") as Interval;
     const referralCode = (body.referral_code ?? "").trim().toUpperCase().slice(0, 32) || null;
+    const wantsTrial = body.trial !== false; // default: enable 7-day trial
     if (!PRICES[tier]) return json({ error: `Invalid tier "${tier}"` }, 400);
     if (!PRICES[tier][interval]) return json({ error: `Invalid interval "${interval}"` }, 400);
     const price = PRICES[tier][interval];
