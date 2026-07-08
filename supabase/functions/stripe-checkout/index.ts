@@ -99,6 +99,14 @@ Deno.serve(async (req) => {
     const successUrl = body.success_url ?? `${origin}/?upgrade=success&tier=${tier}`;
     const cancelUrl  = body.cancel_url  ?? `${origin}/?upgrade=cancelled`;
 
+    // Trial eligibility: never subscribed before (no subscribers row & no
+    // prior Stripe subscription for this customer). Prevents trial abuse.
+    let trialEligible = wantsTrial && !sub;
+    if (trialEligible && customerId) {
+      const prior = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 1 });
+      if (prior.data.length > 0) trialEligible = false;
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,
@@ -115,13 +123,14 @@ Deno.serve(async (req) => {
       metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
       subscription_data: {
         metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
+        ...(trialEligible ? { trial_period_days: 7 } : {}),
       },
       success_url: successUrl,
       cancel_url: cancelUrl,
       allow_promotion_codes: true,
     });
 
-    return json({ url: session.url, id: session.id, mode: stripeMode }, 200);
+    return json({ url: session.url, id: session.id, mode: stripeMode, trial_applied: trialEligible }, 200);
   } catch (e) {
     console.error("stripe-checkout error:", e);
     return json({ error: "An internal error occurred. Please try again." }, 500);
