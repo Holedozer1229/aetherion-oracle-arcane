@@ -53,7 +53,8 @@ const CHAIN_OPTIONS = [
 const VERIFY_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-payment`;
 
 export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Props) => {
-  const tiers = [TIERS.seeker, TIERS.acolyte, TIERS.oracle_pro];
+  // Single Founder plan — oracle_pro tier is retired from the user-facing modal.
+  const tiers = [TIERS.seeker, TIERS.acolyte];
   const [selected, setSelected] = useState<Exclude<TierId, "seeker"> | null>(null);
   const [chainId, setChainId] = useState<number>(11155111);
   const [busy, setBusy] = useState(false);
