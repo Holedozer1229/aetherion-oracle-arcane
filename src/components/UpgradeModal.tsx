@@ -7,10 +7,11 @@ import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { FounderOfferCard } from "@/components/FounderOfferCard";
 
-// USD prices shown next to the Stripe button.
+// USD prices shown next to the Stripe button. Founder plan lives under the
+// `acolyte` tier ID for backward-compat with subscribers.subscription_tier.
 const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
-  acolyte:    { month: "$9.99/mo",  year: "$99.90/yr" },
-  oracle_pro: { month: "$49.99/mo", year: "$499.90/yr" },
+  acolyte:    { month: "$9/mo",   year: "$79/yr" },
+  oracle_pro: { month: "$9/mo",   year: "$79/yr" },
 };
 
 // Maps tier+interval to the human-readable Stripe lookup_key created via batch_create_product.
