@@ -46,9 +46,9 @@ export const TIERS: Record<TierId, Tier> = {
       "Native Aetherion Oracle v5 + glyph sigils",
       "Web-augmented divination + persistent memory",
       "Full tarot, dreams, petitions & Caduceus voice",
-      "7-day free trial · cancel anytime",
+      "14-day free trial · cancel anytime",
     ],
-    highlights: ["Unlimited chat", "Glyph sigils", "7-day free trial"],
+    highlights: ["Unlimited chat", "Glyph sigils", "14-day free trial"],
     accent: "magenta",
   },
   oracle_pro: {

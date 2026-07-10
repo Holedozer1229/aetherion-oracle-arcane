@@ -181,11 +181,11 @@ const PaywallCTA = ({
         <Crown className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div className="min-w-0">
           <p className="text-sm font-medium leading-tight">
-            {headline ?? `Try ${label} free for 7 days`}
+            {headline ?? `Try ${label} free for 14 days`}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
             {subline ?? (feature
-              ? `${feature} and more, included with ${label}. No charge for 7 days.`
+              ? `${feature} and more, included with ${label}. No charge for 14 days.`
               : `Then ${price}. Cancel anytime. Lift quotas, Pro Vision images, on-chain receipts.`)}
           </p>
         </div>
