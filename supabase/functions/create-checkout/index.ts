@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
         status: "all",
         limit: 1,
       });
-      if (existing.data.length === 0) trialDays = 7;
+      if (existing.data.length === 0) trialDays = 14;
       else trialRefusedReason = "existing_subscription";
     }
 
@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
       ...(customerId && { customer: customerId }),
       managed_payments: { enabled: true },
       ...(effectiveUserId && {
-        metadata: { userId: effectiveUserId, managed_payments: "true", trial: trialDays ? "7" : "0" },
+        metadata: { userId: effectiveUserId, managed_payments: "true", trial: trialDays ? "14" : "0" },
       }),
       ...(subscriptionData && Object.keys(subscriptionData).length > 0 && { subscription_data: subscriptionData }),
     });

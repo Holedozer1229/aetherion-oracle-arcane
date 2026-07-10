@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     const tier = body.tier as Tier;
     const interval = (body.interval ?? "month") as Interval;
     const referralCode = (body.referral_code ?? "").trim().toUpperCase().slice(0, 32) || null;
-    const wantsTrial = body.trial !== false; // default: enable 7-day trial
+    const wantsTrial = body.trial !== false; // default: enable 14-day trial
     if (!PRICES[tier]) return json({ error: `Invalid tier "${tier}"` }, 400);
     if (!PRICES[tier][interval]) return json({ error: `Invalid interval "${interval}"` }, 400);
     const price = PRICES[tier][interval];
@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
       metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
       subscription_data: {
         metadata: { supabase_user_id: user.id, tier, interval, ...(referralCode ? { referral_code: referralCode } : {}) },
-        ...(trialEligible ? { trial_period_days: 7 } : {}),
+        ...(trialEligible ? { trial_period_days: 14 } : {}),
       },
       success_url: successUrl,
       cancel_url: cancelUrl,

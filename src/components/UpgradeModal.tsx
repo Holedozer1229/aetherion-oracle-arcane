@@ -370,9 +370,9 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
                 className="mt-0.5 accent-[hsl(var(--primary))]"
               />
               <span className="flex-1">
-                <span className="block text-xs font-display uppercase tracking-widest text-primary">Start with 7-day free trial</span>
+                <span className="block text-xs font-display uppercase tracking-widest text-primary">Start with 14-day free trial</span>
                 <span className="block text-[10px] font-mono text-muted-foreground mt-0.5 normal-case">
-                  No charge for 7 days. Cancel anytime before then and you won't be billed. New subscribers only.
+                  No charge for 14 days. Cancel anytime before then and you won't be billed. New subscribers only.
                 </span>
               </span>
             </label>
@@ -383,12 +383,12 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
             >
               {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CreditCard className="w-3 h-3" />}
               {useTrial
-                ? `Start 7-day free trial — then ${FIAT_PRICES[selected][interval]}`
+                ? `Start 14-day free trial — then ${FIAT_PRICES[selected][interval]}`
                 : `Continue to Stripe — ${FIAT_PRICES[selected][interval]}`}
             </button>
             <p className="text-[10px] font-mono text-muted-foreground text-center">
               {useTrial
-                ? "Card required. First charge on day 8 unless canceled. Auto-renews."
+                ? "Card required. First charge on day 15 unless canceled. Auto-renews."
                 : "Secure checkout via Stripe · cancel anytime · auto-renews"}
             </p>
             {stripeMode === "test" && (
