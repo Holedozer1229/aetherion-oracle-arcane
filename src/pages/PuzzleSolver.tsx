@@ -39,6 +39,8 @@ export default function PuzzleSolver() {
   const [log, setLog] = useState<string[]>([]);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [sortKey, setSortKey] = useState<SortKey>("foundAt");
+  const [sortAsc, setSortAsc] = useState(false);
 
   const workerRef = useRef<Worker | null>(null);
 
