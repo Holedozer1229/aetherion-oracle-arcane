@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHead } from "@/components/PageHead";
-import { GalacticBackground } from "@/components/GalacticBackground";
+import GalacticBackground from "@/components/GalacticBackground";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
