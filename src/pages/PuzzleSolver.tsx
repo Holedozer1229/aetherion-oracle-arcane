@@ -6,6 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Sparkles, Square, Play, Cpu, Download, Copy, ArrowUpDown } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import type { WorkerOut } from "@/lib/puzzleSolver.worker";
