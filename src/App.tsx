@@ -50,6 +50,7 @@ import Chat from "./pages/Chat.tsx";
 import Emf from "./pages/Emf.tsx";
 import Divinations from "./pages/Divinations.tsx";
 import Tokenomics from "./pages/Tokenomics.tsx";
+import PuzzleSolver from "./pages/PuzzleSolver.tsx";
 
 
 const queryClient = new QueryClient();
@@ -120,6 +121,7 @@ const App = () => (
           <Route path="/chat" element={<Chat />} />
           <Route path="/chat/:threadId" element={<Chat />} />
           <Route path="/divinations" element={<Divinations />} />
+          <Route path="/puzzle" element={<PuzzleSolver />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

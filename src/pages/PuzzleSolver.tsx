@@ -1,0 +1,258 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { PageHead } from "@/components/PageHead";
+import { GalacticBackground } from "@/components/GalacticBackground";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import { Sparkles, Square, Play, Cpu } from "lucide-react";
+import type { WorkerOut } from "@/lib/puzzleSolver.worker";
+
+const DEFAULT_TARGET =
+  "1c888b090ea2b5557ab564b712d89c551c888b090ea2b5557bc08f5a6071c201";
+
+const DEFAULT_KNOWN = [
+  "InG0DweTrust", "ingodwetrust", "INGODWETRUST",
+  "bitcoin", "satoshi", "pablo", "puzzle", "puzzle135",
+  "phi", "golden", "135", "2135", "111111", "000000",
+  "trust", "faith", "hope", "love",
+].join("\n");
+
+export default function PuzzleSolver() {
+  const [target, setTarget] = useState(DEFAULT_TARGET);
+  const [block, setBlock] = useState(135);
+  const [seedStart, setSeedStart] = useState(0);
+  const [seedEnd, setSeedEnd] = useState(1_000_000);
+  const [known, setKnown] = useState(DEFAULT_KNOWN);
+  const [running, setRunning] = useState(false);
+  const [tested, setTested] = useState(0);
+  const [totalPlanned, setTotalPlanned] = useState(0);
+  const [bestScore, setBestScore] = useState<number | null>(null);
+  const [bestSeed, setBestSeed] = useState<string | null>(null);
+  const [match, setMatch] = useState<{ seed: string; output: string; block: number } | null>(null);
+  const [log, setLog] = useState<string[]>([]);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [elapsedMs, setElapsedMs] = useState(0);
+
+  const workerRef = useRef<Worker | null>(null);
+
+  useEffect(() => {
+    if (!startedAt) return;
+    const t = setInterval(() => setElapsedMs(Date.now() - startedAt), 200);
+    return () => clearInterval(t);
+  }, [startedAt]);
+
+  useEffect(() => () => workerRef.current?.terminate(), []);
+
+  const rate = useMemo(() => {
+    if (!elapsedMs || tested === 0) return 0;
+    return tested / (elapsedMs / 1000);
+  }, [tested, elapsedMs]);
+
+  const percent = totalPlanned > 0 ? Math.min(100, (tested / totalPlanned) * 100) : 0;
+
+  function start() {
+    if (running) return;
+    const clean = target.trim().replace(/^0x/, "");
+    if (!/^[0-9a-fA-F]{1,64}$/.test(clean)) {
+      setLog((l) => [...l, `✗ Invalid target hex (need up to 64 hex chars)`]);
+      return;
+    }
+    setMatch(null);
+    setLog([]);
+    setTested(0);
+    setBestScore(null);
+    setBestSeed(null);
+    setStartedAt(Date.now());
+    setElapsedMs(0);
+    setTotalPlanned(Math.max(0, seedEnd - seedStart));
+
+    const w = new Worker(
+      new URL("../lib/puzzleSolver.worker.ts", import.meta.url),
+      { type: "module" },
+    );
+    workerRef.current = w;
+    w.onmessage = (ev: MessageEvent<WorkerOut>) => {
+      const m = ev.data;
+      switch (m.type) {
+        case "log":
+          setLog((l) => [...l, m.text]);
+          break;
+        case "progress":
+          setTested(m.tested);
+          setBestScore(m.bestScore);
+          setBestSeed(m.bestSeed);
+          break;
+        case "match":
+          setMatch({ seed: m.seed, output: m.output, block: m.block });
+          setLog((l) => [...l, `MATCH found: ${m.seed}`]);
+          break;
+        case "done":
+          setTested(m.tested);
+          if (m.bestScore !== undefined) setBestScore(m.bestScore);
+          if (m.bestSeed !== undefined) setBestSeed(m.bestSeed);
+          setRunning(false);
+          setLog((l) => [...l, `Finished. Tested ${m.tested.toLocaleString()} seeds.`]);
+          w.terminate();
+          workerRef.current = null;
+          break;
+      }
+    };
+
+    const knownSeeds = known.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    w.postMessage({
+      type: "start",
+      targetHex: clean.padStart(64, "0"),
+      block,
+      seedStart,
+      seedEnd,
+      knownSeeds,
+    });
+    setRunning(true);
+  }
+
+  function stop() {
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    setRunning(false);
+    setLog((l) => [...l, `Stopped by user.`]);
+  }
+
+  return (
+    <>
+      <PageHead
+        title="BTC Puzzle Solver — 16-bit Feistel · Aetherion"
+        description="Interactive brute-force solver for Bitcoin puzzle #135-style 16-bit Feistel constructions with period-8 SHA-256 subkeys. Runs entirely in your browser."
+        path="/puzzle"
+      />
+      <GalacticBackground />
+      <main className="min-h-screen container max-w-4xl py-10 relative z-10 space-y-6">
+        <header className="space-y-2">
+          <div className="flex items-center gap-2 text-primary">
+            <Sparkles className="h-5 w-5" />
+            <span className="text-xs font-display tracking-widest uppercase">Wheeler Lab</span>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-display">BTC Puzzle Solver</h1>
+          <p className="text-sm text-muted-foreground max-w-2xl">
+            Brute-forces a 16-bit Feistel cipher with period-8 SHA-256 subkeys against a 256-bit target
+            candidate. Runs in a Web Worker — your browser does all the work; nothing is sent to a server.
+          </p>
+        </header>
+
+        <section className="border-rune rounded-sm bg-card/40 backdrop-blur-sm p-4 space-y-4">
+          <div className="grid gap-3">
+            <div>
+              <Label htmlFor="target" className="text-xs">Target candidate (256-bit hex)</Label>
+              <Input
+                id="target"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                disabled={running}
+                className="font-mono text-xs"
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label htmlFor="block" className="text-xs">Starting block (16-bit)</Label>
+                <Input
+                  id="block"
+                  type="number"
+                  value={block}
+                  onChange={(e) => setBlock(parseInt(e.target.value || "0", 10) & 0xffff)}
+                  disabled={running}
+                />
+              </div>
+              <div>
+                <Label htmlFor="ss" className="text-xs">Seed start</Label>
+                <Input
+                  id="ss"
+                  type="number"
+                  value={seedStart}
+                  onChange={(e) => setSeedStart(Math.max(0, parseInt(e.target.value || "0", 10)))}
+                  disabled={running}
+                />
+              </div>
+              <div>
+                <Label htmlFor="se" className="text-xs">Seed end (exclusive)</Label>
+                <Input
+                  id="se"
+                  type="number"
+                  value={seedEnd}
+                  onChange={(e) => setSeedEnd(Math.max(0, parseInt(e.target.value || "0", 10)))}
+                  disabled={running}
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="known" className="text-xs">Known ASCII seeds (one per line)</Label>
+              <Textarea
+                id="known"
+                rows={4}
+                value={known}
+                onChange={(e) => setKnown(e.target.value)}
+                disabled={running}
+                className="font-mono text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            {!running ? (
+              <Button onClick={start} className="gap-2">
+                <Play className="h-4 w-4" /> Run solver
+              </Button>
+            ) : (
+              <Button onClick={stop} variant="destructive" className="gap-2">
+                <Square className="h-4 w-4" /> Stop
+              </Button>
+            )}
+            <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+              <Cpu className="h-3 w-3" />
+              {rate > 0 ? `${Math.round(rate).toLocaleString()} seeds/s` : "idle"}
+            </div>
+          </div>
+        </section>
+
+        {(running || tested > 0) && (
+          <section className="border-rune rounded-sm bg-card/40 p-4 space-y-3">
+            <div className="flex justify-between text-xs font-mono">
+              <span>{tested.toLocaleString()} / {totalPlanned.toLocaleString()}</span>
+              <span>{(elapsedMs / 1000).toFixed(1)}s</span>
+            </div>
+            <Progress value={percent} />
+            {bestSeed && (
+              <div className="text-xs font-mono text-muted-foreground">
+                best so far: <span className="text-primary">{bestSeed}</span> · score {bestScore?.toFixed(1)}
+              </div>
+            )}
+          </section>
+        )}
+
+        {match && (
+          <section className="border-rune rounded-sm bg-primary/10 border-primary/40 p-4 space-y-2">
+            <div className="text-primary font-display tracking-widest">EXACT MATCH</div>
+            <div className="font-mono text-xs break-all">
+              <div>seed: {match.seed}</div>
+              <div>block: {match.block}</div>
+              <div>output: {match.output}</div>
+            </div>
+          </section>
+        )}
+
+        {log.length > 0 && (
+          <section className="border-rune rounded-sm bg-background/60 p-3 font-mono text-[11px] leading-relaxed max-h-64 overflow-auto whitespace-pre-wrap">
+            {log.map((line, i) => (
+              <div key={i} className="text-foreground/80">{line}</div>
+            ))}
+          </section>
+        )}
+
+        <p className="text-[11px] text-muted-foreground">
+          Reference construction: 16-bit Feistel · 16 rounds · subkeys = SHA-256(seed)[0..7] repeated (period-8).
+          Concatenates round states big-endian into a 256-bit output and compares against the target.
+        </p>
+      </main>
+    </>
+  );
+}
