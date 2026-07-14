@@ -97,6 +97,7 @@ export default function PuzzleSolver() {
     return `${h}h ${m % 60}m`;
   }
 
+  function start() {
     if (running) return;
     const clean = target.trim().replace(/^0x/, "");
     if (!/^[0-9a-fA-F]{1,64}$/.test(clean)) {
