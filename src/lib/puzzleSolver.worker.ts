@@ -1,7 +1,7 @@
 // Web worker: 16-bit Feistel brute-force with period-8 SHA-256 subkeys.
 // Ported from the user's Python reference script.
 /// <reference lib="webworker" />
-import { sha256 } from "@noble/hashes/sha2";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 type StartMsg = {
   type: "start";
