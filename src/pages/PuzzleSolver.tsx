@@ -348,6 +348,9 @@ export default function PuzzleSolver() {
                 <Button size="sm" variant="outline" className="gap-1 h-7" onClick={() => downloadMatches(matches, "csv")}>
                   <Download className="h-3 w-3" /> CSV
                 </Button>
+                <Button size="sm" variant="ghost" className="h-7" onClick={() => { if (confirm("Clear saved matches?")) setMatches([]); }}>
+                  Clear
+                </Button>
               </div>
             </div>
             <div className="max-h-80 overflow-auto rounded-sm border border-primary/20">
