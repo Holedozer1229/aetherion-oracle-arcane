@@ -58,8 +58,45 @@ export default function PuzzleSolver() {
   }, [tested, elapsedMs]);
 
   const percent = totalPlanned > 0 ? Math.min(100, (tested / totalPlanned) * 100) : 0;
+  const etaMs = rate > 0 && totalPlanned > tested ? ((totalPlanned - tested) / rate) * 1000 : 0;
 
-  function start() {
+  const sortedMatches = useMemo(() => {
+    const rows = [...matches];
+    rows.sort((a, b) => {
+      const av = a[sortKey];
+      const bv = b[sortKey];
+      const cmp = typeof av === "number" && typeof bv === "number"
+        ? av - bv
+        : String(av).localeCompare(String(bv));
+      return sortAsc ? cmp : -cmp;
+    });
+    return rows;
+  }, [matches, sortKey, sortAsc]);
+
+  function toggleSort(k: SortKey) {
+    if (sortKey === k) setSortAsc((v) => !v);
+    else { setSortKey(k); setSortAsc(false); }
+  }
+
+  async function copyText(text: string, label = "Copied") {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: label, description: text.length > 60 ? text.slice(0, 60) + "…" : text });
+    } catch {
+      toast({ title: "Copy failed", variant: "destructive" });
+    }
+  }
+
+  function formatEta(ms: number) {
+    if (!ms || !isFinite(ms)) return "—";
+    const s = Math.round(ms / 1000);
+    if (s < 60) return `${s}s`;
+    const m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return `${m}m ${r}s`;
+    const h = Math.floor(m / 60);
+    return `${h}h ${m % 60}m`;
+  }
+
     if (running) return;
     const clean = target.trim().replace(/^0x/, "");
     if (!/^[0-9a-fA-F]{1,64}$/.test(clean)) {
