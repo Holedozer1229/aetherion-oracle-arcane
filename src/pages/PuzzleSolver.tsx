@@ -140,6 +140,9 @@ export default function PuzzleSolver() {
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+
 
   function stop() {
     workerRef.current?.terminate();
