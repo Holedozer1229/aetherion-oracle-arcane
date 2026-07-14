@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Sparkles, Square, Play, Cpu } from "lucide-react";
+import { Sparkles, Square, Play, Cpu, Download } from "lucide-react";
 import type { WorkerOut } from "@/lib/puzzleSolver.worker";
+
+type MatchRow = { seed: string; output: string; block: number; foundAt: string };
 
 const DEFAULT_TARGET =
   "1c888b090ea2b5557ab564b712d89c551c888b090ea2b5557bc08f5a6071c201";
@@ -30,7 +32,7 @@ export default function PuzzleSolver() {
   const [totalPlanned, setTotalPlanned] = useState(0);
   const [bestScore, setBestScore] = useState<number | null>(null);
   const [bestSeed, setBestSeed] = useState<string | null>(null);
-  const [match, setMatch] = useState<{ seed: string; output: string; block: number } | null>(null);
+  const [matches, setMatches] = useState<MatchRow[]>([]);
   const [log, setLog] = useState<string[]>([]);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -59,7 +61,7 @@ export default function PuzzleSolver() {
       setLog((l) => [...l, `✗ Invalid target hex (need up to 64 hex chars)`]);
       return;
     }
-    setMatch(null);
+    setMatches([]);
     setLog([]);
     setTested(0);
     setBestScore(null);
@@ -85,7 +87,10 @@ export default function PuzzleSolver() {
           setBestSeed(m.bestSeed);
           break;
         case "match":
-          setMatch({ seed: m.seed, output: m.output, block: m.block });
+          setMatches((prev) => [
+            ...prev,
+            { seed: m.seed, output: m.output, block: m.block, foundAt: new Date().toISOString() },
+          ]);
           setLog((l) => [...l, `MATCH found: ${m.seed}`]);
           break;
         case "done":
