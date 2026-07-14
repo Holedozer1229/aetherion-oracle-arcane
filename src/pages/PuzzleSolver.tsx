@@ -32,6 +32,7 @@ type Persisted = {
   seedEnd: number;
   known: string;
   matches: MatchRow[];
+  resumeFrom: number; // next unseen seed within [seedStart, seedEnd)
   savedAt: string;
 };
 function loadPersisted(): Partial<Persisted> {
