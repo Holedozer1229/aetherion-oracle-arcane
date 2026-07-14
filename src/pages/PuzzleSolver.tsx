@@ -320,11 +320,21 @@ export default function PuzzleSolver() {
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {!running ? (
-              <Button onClick={start} className="gap-2">
-                <Play className="h-4 w-4" /> Run solver
-              </Button>
+              <>
+                <Button onClick={() => start()} className="gap-2">
+                  <Play className="h-4 w-4" /> Run solver
+                </Button>
+                {resumeFrom > seedStart && resumeFrom < seedEnd && (
+                  <Button onClick={() => start({ resume: true })} variant="secondary" className="gap-2">
+                    <Play className="h-4 w-4" /> Resume last run
+                    <span className="text-[10px] font-mono opacity-70">
+                      @{resumeFrom.toLocaleString()} · {(((resumeFrom - seedStart) / Math.max(1, seedEnd - seedStart)) * 100).toFixed(1)}%
+                    </span>
+                  </Button>
+                )}
+              </>
             ) : (
               <Button onClick={stop} variant="destructive" className="gap-2">
                 <Square className="h-4 w-4" /> Stop
