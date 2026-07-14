@@ -70,8 +70,22 @@ export default function PuzzleSolver() {
   const [sortKey, setSortKey] = useState<SortKey>("foundAt");
   const [sortAsc, setSortAsc] = useState(false);
   const [resumeFrom, setResumeFrom] = useState<number>(persisted.resumeFrom ?? (persisted.seedStart ?? 0));
+  const [showResumeDialog, setShowResumeDialog] = useState(false);
+  const didAutoPromptRef = useRef(false);
 
   const workerRef = useRef<Worker | null>(null);
+
+  // Auto-prompt to resume when landing with an in-progress cursor.
+  useEffect(() => {
+    if (didAutoPromptRef.current) return;
+    const saved = loadPersisted();
+    const hasInProgressCursor = saved.savedAt && saved.resumeFrom !== undefined &&
+      saved.resumeFrom > (saved.seedStart ?? 0) && saved.resumeFrom < (saved.seedEnd ?? 0);
+    if (hasInProgressCursor) {
+      didAutoPromptRef.current = true;
+      setShowResumeDialog(true);
+    }
+  }, []);
 
   // Persist run params + matches + resume cursor whenever they change.
   useEffect(() => {
