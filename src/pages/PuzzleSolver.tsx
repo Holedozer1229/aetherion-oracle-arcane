@@ -6,8 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Sparkles, Square, Play, Cpu, Download } from "lucide-react";
+import { Sparkles, Square, Play, Cpu, Download, Copy, ArrowUpDown } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 import type { WorkerOut } from "@/lib/puzzleSolver.worker";
+
+type SortKey = "foundAt" | "seed" | "block" | "output";
 
 type MatchRow = { seed: string; output: string; block: number; foundAt: string };
 
