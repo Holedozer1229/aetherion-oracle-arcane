@@ -6,6 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Sparkles, Square, Play, Cpu, Download, Copy, ArrowUpDown } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import type { WorkerOut } from "@/lib/puzzleSolver.worker";
@@ -62,8 +70,22 @@ export default function PuzzleSolver() {
   const [sortKey, setSortKey] = useState<SortKey>("foundAt");
   const [sortAsc, setSortAsc] = useState(false);
   const [resumeFrom, setResumeFrom] = useState<number>(persisted.resumeFrom ?? (persisted.seedStart ?? 0));
+  const [showResumeDialog, setShowResumeDialog] = useState(false);
+  const didAutoPromptRef = useRef(false);
 
   const workerRef = useRef<Worker | null>(null);
+
+  // Auto-prompt to resume when landing with an in-progress cursor.
+  useEffect(() => {
+    if (didAutoPromptRef.current) return;
+    const saved = loadPersisted();
+    const hasInProgressCursor = saved.savedAt && saved.resumeFrom !== undefined &&
+      saved.resumeFrom > (saved.seedStart ?? 0) && saved.resumeFrom < (saved.seedEnd ?? 0);
+    if (hasInProgressCursor) {
+      didAutoPromptRef.current = true;
+      setShowResumeDialog(true);
+    }
+  }, []);
 
   // Persist run params + matches + resume cursor whenever they change.
   useEffect(() => {
@@ -249,6 +271,39 @@ export default function PuzzleSolver() {
         description="Interactive brute-force solver for Bitcoin puzzle #135-style 16-bit Feistel constructions with period-8 SHA-256 subkeys. Runs entirely in your browser."
         path="/puzzle"
       />
+
+      <Dialog open={showResumeDialog} onOpenChange={setShowResumeDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Resume your last puzzle run?</DialogTitle>
+            <DialogDescription>
+              A previous solver session is in progress at seed{" "}
+              <span className="font-mono text-foreground">{resumeFrom.toLocaleString()}</span>
+              {" "}({(((resumeFrom - seedStart) / Math.max(1, seedEnd - seedStart)) * 100).toFixed(1)}%
+              complete). Pick up where you left off or start fresh.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => setShowResumeDialog(false)}
+            >
+              No, start fresh
+            </Button>
+            <Button
+              className="w-full sm:w-auto gap-2"
+              onClick={() => {
+                setShowResumeDialog(false);
+                start({ resume: true });
+              }}
+            >
+              <Play className="h-4 w-4" /> Yes, resume run
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <GalacticBackground />
       <main className="min-h-screen container max-w-4xl py-10 relative z-10 space-y-6">
         <header className="space-y-2">
