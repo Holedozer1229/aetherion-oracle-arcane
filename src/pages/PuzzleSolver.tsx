@@ -117,6 +117,30 @@ export default function PuzzleSolver() {
     setRunning(true);
   }
 
+  function downloadMatches(rows: MatchRow[], fmt: "json" | "csv") {
+    if (!rows.length) return;
+    let blob: Blob;
+    let filename: string;
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    if (fmt === "json") {
+      blob = new Blob([JSON.stringify({ target, block, matches: rows }, null, 2)], {
+        type: "application/json",
+      });
+      filename = `puzzle-matches-${stamp}.json`;
+    } else {
+      const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+      const header = "seed,block,output,found_at";
+      const body = rows.map((r) => [r.seed, r.block, r.output, r.foundAt].map(esc).join(",")).join("\n");
+      blob = new Blob([header + "\n" + body], { type: "text/csv" });
+      filename = `puzzle-matches-${stamp}.csv`;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+
   function stop() {
     workerRef.current?.terminate();
     workerRef.current = null;
@@ -234,13 +258,30 @@ export default function PuzzleSolver() {
           </section>
         )}
 
-        {match && (
-          <section className="border-rune rounded-sm bg-primary/10 border-primary/40 p-4 space-y-2">
-            <div className="text-primary font-display tracking-widest">EXACT MATCH</div>
-            <div className="font-mono text-xs break-all">
-              <div>seed: {match.seed}</div>
-              <div>block: {match.block}</div>
-              <div>output: {match.output}</div>
+        {matches.length > 0 && (
+          <section className="border-rune rounded-sm bg-primary/10 border-primary/40 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="text-primary font-display tracking-widest">
+                {matches.length} EXACT MATCH{matches.length > 1 ? "ES" : ""}
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="gap-1 h-7" onClick={() => downloadMatches(matches, "json")}>
+                  <Download className="h-3 w-3" /> JSON
+                </Button>
+                <Button size="sm" variant="outline" className="gap-1 h-7" onClick={() => downloadMatches(matches, "csv")}>
+                  <Download className="h-3 w-3" /> CSV
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-2 max-h-64 overflow-auto">
+              {matches.map((m, i) => (
+                <div key={i} className="font-mono text-xs break-all border-t border-primary/20 pt-2 first:border-t-0 first:pt-0">
+                  <div>seed: <span className="text-primary">{m.seed}</span></div>
+                  <div>block: {m.block}</div>
+                  <div>output: {m.output}</div>
+                  <div className="text-muted-foreground">at: {m.foundAt}</div>
+                </div>
+              ))}
             </div>
           </section>
         )}
