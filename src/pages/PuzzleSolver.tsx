@@ -24,6 +24,24 @@ const DEFAULT_KNOWN = [
   "trust", "faith", "hope", "love",
 ].join("\n");
 
+const LS_KEY = "aetherion.puzzleSolver.v1";
+type Persisted = {
+  target: string;
+  block: number;
+  seedStart: number;
+  seedEnd: number;
+  known: string;
+  matches: MatchRow[];
+  savedAt: string;
+};
+function loadPersisted(): Partial<Persisted> {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? (JSON.parse(raw) as Persisted) : {};
+  } catch { return {}; }
+}
+
+
 export default function PuzzleSolver() {
   const [target, setTarget] = useState(DEFAULT_TARGET);
   const [block, setBlock] = useState(135);
