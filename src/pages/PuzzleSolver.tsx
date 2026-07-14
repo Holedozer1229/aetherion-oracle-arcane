@@ -6,8 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Sparkles, Square, Play, Cpu, Download } from "lucide-react";
+import { Sparkles, Square, Play, Cpu, Download, Copy, ArrowUpDown } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 import type { WorkerOut } from "@/lib/puzzleSolver.worker";
+
+type SortKey = "foundAt" | "seed" | "block" | "output";
 
 type MatchRow = { seed: string; output: string; block: number; foundAt: string };
 
@@ -36,6 +39,8 @@ export default function PuzzleSolver() {
   const [log, setLog] = useState<string[]>([]);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [sortKey, setSortKey] = useState<SortKey>("foundAt");
+  const [sortAsc, setSortAsc] = useState(false);
 
   const workerRef = useRef<Worker | null>(null);
 
@@ -53,6 +58,44 @@ export default function PuzzleSolver() {
   }, [tested, elapsedMs]);
 
   const percent = totalPlanned > 0 ? Math.min(100, (tested / totalPlanned) * 100) : 0;
+  const etaMs = rate > 0 && totalPlanned > tested ? ((totalPlanned - tested) / rate) * 1000 : 0;
+
+  const sortedMatches = useMemo(() => {
+    const rows = [...matches];
+    rows.sort((a, b) => {
+      const av = a[sortKey];
+      const bv = b[sortKey];
+      const cmp = typeof av === "number" && typeof bv === "number"
+        ? av - bv
+        : String(av).localeCompare(String(bv));
+      return sortAsc ? cmp : -cmp;
+    });
+    return rows;
+  }, [matches, sortKey, sortAsc]);
+
+  function toggleSort(k: SortKey) {
+    if (sortKey === k) setSortAsc((v) => !v);
+    else { setSortKey(k); setSortAsc(false); }
+  }
+
+  async function copyText(text: string, label = "Copied") {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: label, description: text.length > 60 ? text.slice(0, 60) + "…" : text });
+    } catch {
+      toast({ title: "Copy failed", variant: "destructive" });
+    }
+  }
+
+  function formatEta(ms: number) {
+    if (!ms || !isFinite(ms)) return "—";
+    const s = Math.round(ms / 1000);
+    if (s < 60) return `${s}s`;
+    const m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return `${m}m ${r}s`;
+    const h = Math.floor(m / 60);
+    return `${h}h ${m % 60}m`;
+  }
 
   function start() {
     if (running) return;
@@ -249,8 +292,8 @@ export default function PuzzleSolver() {
         {(running || tested > 0) && (
           <section className="border-rune rounded-sm bg-card/40 p-4 space-y-3">
             <div className="flex justify-between text-xs font-mono">
-              <span>{tested.toLocaleString()} / {totalPlanned.toLocaleString()}</span>
-              <span>{(elapsedMs / 1000).toFixed(1)}s</span>
+              <span>{tested.toLocaleString()} / {totalPlanned.toLocaleString()} ({percent.toFixed(1)}%)</span>
+              <span>{(elapsedMs / 1000).toFixed(1)}s · ETA {formatEta(etaMs)}</span>
             </div>
             <Progress value={percent} />
             {bestSeed && (
@@ -276,18 +319,51 @@ export default function PuzzleSolver() {
                 </Button>
               </div>
             </div>
-            <div className="space-y-2 max-h-64 overflow-auto">
-              {matches.map((m, i) => (
-                <div key={i} className="font-mono text-xs break-all border-t border-primary/20 pt-2 first:border-t-0 first:pt-0">
-                  <div>seed: <span className="text-primary">{m.seed}</span></div>
-                  <div>block: {m.block}</div>
-                  <div>output: {m.output}</div>
-                  <div className="text-muted-foreground">at: {m.foundAt}</div>
-                </div>
-              ))}
+            <div className="max-h-80 overflow-auto rounded-sm border border-primary/20">
+              <table className="w-full text-xs font-mono">
+                <thead className="sticky top-0 bg-background/90 backdrop-blur text-muted-foreground">
+                  <tr>
+                    {(["seed", "block", "output", "foundAt"] as SortKey[]).map((k) => (
+                      <th key={k} className="text-left px-2 py-1.5 font-normal">
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(k)}
+                          className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                        >
+                          {k === "foundAt" ? "found at" : k}
+                          <ArrowUpDown className="h-3 w-3 opacity-60" />
+                          {sortKey === k && <span className="text-primary">{sortAsc ? "↑" : "↓"}</span>}
+                        </button>
+                      </th>
+                    ))}
+                    <th className="px-2 py-1.5 text-right font-normal">copy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedMatches.map((m, i) => (
+                    <tr key={`${m.seed}-${i}`} className="border-t border-primary/10 hover:bg-primary/5">
+                      <td className="px-2 py-1.5 break-all text-primary max-w-[220px]">{m.seed}</td>
+                      <td className="px-2 py-1.5">{m.block}</td>
+                      <td className="px-2 py-1.5 break-all max-w-[240px]">{m.output.slice(0, 20)}…</td>
+                      <td className="px-2 py-1.5 text-muted-foreground whitespace-nowrap">{new Date(m.foundAt).toLocaleTimeString()}</td>
+                      <td className="px-2 py-1.5 text-right">
+                        <div className="inline-flex gap-1">
+                          <Button size="sm" variant="ghost" className="h-6 px-2 gap-1" onClick={() => copyText(m.seed, "Seed copied")} title="Copy seed">
+                            <Copy className="h-3 w-3" /> seed
+                          </Button>
+                          <Button size="sm" variant="ghost" className="h-6 px-2 gap-1" onClick={() => copyText(m.output, "Output copied")} title="Copy output">
+                            <Copy className="h-3 w-3" /> out
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}
+
 
         {log.length > 0 && (
           <section className="border-rune rounded-sm bg-background/60 p-3 font-mono text-[11px] leading-relaxed max-h-64 overflow-auto whitespace-pre-wrap">
