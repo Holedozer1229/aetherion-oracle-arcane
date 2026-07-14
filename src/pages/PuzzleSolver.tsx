@@ -61,19 +61,20 @@ export default function PuzzleSolver() {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [sortKey, setSortKey] = useState<SortKey>("foundAt");
   const [sortAsc, setSortAsc] = useState(false);
+  const [resumeFrom, setResumeFrom] = useState<number>(persisted.resumeFrom ?? (persisted.seedStart ?? 0));
 
   const workerRef = useRef<Worker | null>(null);
 
-  // Persist run params + matches whenever they change.
+  // Persist run params + matches + resume cursor whenever they change.
   useEffect(() => {
     try {
       const data: Persisted = {
-        target, block, seedStart, seedEnd, known, matches,
+        target, block, seedStart, seedEnd, known, matches, resumeFrom,
         savedAt: new Date().toISOString(),
       };
       localStorage.setItem(LS_KEY, JSON.stringify(data));
     } catch { /* quota or private mode — ignore */ }
-  }, [target, block, seedStart, seedEnd, known, matches]);
+  }, [target, block, seedStart, seedEnd, known, matches, resumeFrom]);
 
 
   useEffect(() => {
