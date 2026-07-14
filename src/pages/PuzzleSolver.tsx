@@ -130,21 +130,31 @@ export default function PuzzleSolver() {
     return `${h}h ${m % 60}m`;
   }
 
-  function start() {
+  function start(opts: { resume?: boolean } = {}) {
     if (running) return;
     const clean = target.trim().replace(/^0x/, "");
     if (!/^[0-9a-fA-F]{1,64}$/.test(clean)) {
       setLog((l) => [...l, `✗ Invalid target hex (need up to 64 hex chars)`]);
       return;
     }
-    setMatches([]);
-    setLog([]);
+    const resume = !!opts.resume;
+    const effectiveStart = resume
+      ? Math.max(seedStart, Math.min(resumeFrom, seedEnd))
+      : seedStart;
+
+    if (!resume) {
+      setMatches([]);
+      setResumeFrom(seedStart);
+    }
+    setLog((l) => resume
+      ? [...l, `▶ Resuming from seed ${effectiveStart.toLocaleString()} (${(seedEnd - effectiveStart).toLocaleString()} remaining)`]
+      : []);
     setTested(0);
     setBestScore(null);
     setBestSeed(null);
     setStartedAt(Date.now());
     setElapsedMs(0);
-    setTotalPlanned(Math.max(0, seedEnd - seedStart));
+    setTotalPlanned(Math.max(0, seedEnd - effectiveStart));
 
     const w = new Worker(
       new URL("../lib/puzzleSolver.worker.ts", import.meta.url),
@@ -161,6 +171,7 @@ export default function PuzzleSolver() {
           setTested(m.tested);
           setBestScore(m.bestScore);
           setBestSeed(m.bestSeed);
+          setResumeFrom(effectiveStart + m.tested);
           break;
         case "match":
           setMatches((prev) => [
@@ -173,6 +184,7 @@ export default function PuzzleSolver() {
           setTested(m.tested);
           if (m.bestScore !== undefined) setBestScore(m.bestScore);
           if (m.bestSeed !== undefined) setBestSeed(m.bestSeed);
+          setResumeFrom(effectiveStart + m.tested);
           setRunning(false);
           setLog((l) => [...l, `Finished. Tested ${m.tested.toLocaleString()} seeds.`]);
           w.terminate();
@@ -181,12 +193,15 @@ export default function PuzzleSolver() {
       }
     };
 
-    const knownSeeds = known.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    // On resume, skip known ASCII seeds (already covered by the first pass).
+    const knownSeeds = resume
+      ? []
+      : known.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     w.postMessage({
       type: "start",
       targetHex: clean.padStart(64, "0"),
       block,
-      seedStart,
+      seedStart: effectiveStart,
       seedEnd,
       knownSeeds,
     });
