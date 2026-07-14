@@ -24,18 +24,37 @@ const DEFAULT_KNOWN = [
   "trust", "faith", "hope", "love",
 ].join("\n");
 
+const LS_KEY = "aetherion.puzzleSolver.v1";
+type Persisted = {
+  target: string;
+  block: number;
+  seedStart: number;
+  seedEnd: number;
+  known: string;
+  matches: MatchRow[];
+  savedAt: string;
+};
+function loadPersisted(): Partial<Persisted> {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? (JSON.parse(raw) as Persisted) : {};
+  } catch { return {}; }
+}
+
+
 export default function PuzzleSolver() {
-  const [target, setTarget] = useState(DEFAULT_TARGET);
-  const [block, setBlock] = useState(135);
-  const [seedStart, setSeedStart] = useState(0);
-  const [seedEnd, setSeedEnd] = useState(1_000_000);
-  const [known, setKnown] = useState(DEFAULT_KNOWN);
+  const persisted = useMemo(() => loadPersisted(), []);
+  const [target, setTarget] = useState(persisted.target ?? DEFAULT_TARGET);
+  const [block, setBlock] = useState(persisted.block ?? 135);
+  const [seedStart, setSeedStart] = useState(persisted.seedStart ?? 0);
+  const [seedEnd, setSeedEnd] = useState(persisted.seedEnd ?? 1_000_000);
+  const [known, setKnown] = useState(persisted.known ?? DEFAULT_KNOWN);
   const [running, setRunning] = useState(false);
   const [tested, setTested] = useState(0);
   const [totalPlanned, setTotalPlanned] = useState(0);
   const [bestScore, setBestScore] = useState<number | null>(null);
   const [bestSeed, setBestSeed] = useState<string | null>(null);
-  const [matches, setMatches] = useState<MatchRow[]>([]);
+  const [matches, setMatches] = useState<MatchRow[]>(persisted.matches ?? []);
   const [log, setLog] = useState<string[]>([]);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -43,6 +62,18 @@ export default function PuzzleSolver() {
   const [sortAsc, setSortAsc] = useState(false);
 
   const workerRef = useRef<Worker | null>(null);
+
+  // Persist run params + matches whenever they change.
+  useEffect(() => {
+    try {
+      const data: Persisted = {
+        target, block, seedStart, seedEnd, known, matches,
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch { /* quota or private mode — ignore */ }
+  }, [target, block, seedStart, seedEnd, known, matches]);
+
 
   useEffect(() => {
     if (!startedAt) return;
@@ -316,6 +347,9 @@ export default function PuzzleSolver() {
                 </Button>
                 <Button size="sm" variant="outline" className="gap-1 h-7" onClick={() => downloadMatches(matches, "csv")}>
                   <Download className="h-3 w-3" /> CSV
+                </Button>
+                <Button size="sm" variant="ghost" className="h-7" onClick={() => { if (confirm("Clear saved matches?")) setMatches([]); }}>
+                  Clear
                 </Button>
               </div>
             </div>
