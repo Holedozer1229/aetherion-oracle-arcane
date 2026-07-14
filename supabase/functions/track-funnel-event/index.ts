@@ -21,6 +21,8 @@ const ALLOWED_EVENTS = new Set([
   "founder_modal_dismissed",
   "founder_checkout_started",
   "founder_purchase_success",
+  "founder_strip_click",
+  "founder_card_click",
   "waitlist_modal_shown",
   "waitlist_submitted",
   "auth_started",
