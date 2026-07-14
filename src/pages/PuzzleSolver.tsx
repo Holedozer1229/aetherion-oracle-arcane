@@ -271,6 +271,39 @@ export default function PuzzleSolver() {
         description="Interactive brute-force solver for Bitcoin puzzle #135-style 16-bit Feistel constructions with period-8 SHA-256 subkeys. Runs entirely in your browser."
         path="/puzzle"
       />
+
+      <Dialog open={showResumeDialog} onOpenChange={setShowResumeDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Resume your last puzzle run?</DialogTitle>
+            <DialogDescription>
+              A previous solver session is in progress at seed{" "}
+              <span className="font-mono text-foreground">{resumeFrom.toLocaleString()}</span>
+              {" "}({(((resumeFrom - seedStart) / Math.max(1, seedEnd - seedStart)) * 100).toFixed(1)}%
+              complete). Pick up where you left off or start fresh.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => setShowResumeDialog(false)}
+            >
+              No, start fresh
+            </Button>
+            <Button
+              className="w-full sm:w-auto gap-2"
+              onClick={() => {
+                setShowResumeDialog(false);
+                start({ resume: true });
+              }}
+            >
+              <Play className="h-4 w-4" /> Yes, resume run
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <GalacticBackground />
       <main className="min-h-screen container max-w-4xl py-10 relative z-10 space-y-6">
         <header className="space-y-2">
