@@ -292,8 +292,8 @@ export default function PuzzleSolver() {
         {(running || tested > 0) && (
           <section className="border-rune rounded-sm bg-card/40 p-4 space-y-3">
             <div className="flex justify-between text-xs font-mono">
-              <span>{tested.toLocaleString()} / {totalPlanned.toLocaleString()}</span>
-              <span>{(elapsedMs / 1000).toFixed(1)}s</span>
+              <span>{tested.toLocaleString()} / {totalPlanned.toLocaleString()} ({percent.toFixed(1)}%)</span>
+              <span>{(elapsedMs / 1000).toFixed(1)}s · ETA {formatEta(etaMs)}</span>
             </div>
             <Progress value={percent} />
             {bestSeed && (
@@ -319,18 +319,51 @@ export default function PuzzleSolver() {
                 </Button>
               </div>
             </div>
-            <div className="space-y-2 max-h-64 overflow-auto">
-              {matches.map((m, i) => (
-                <div key={i} className="font-mono text-xs break-all border-t border-primary/20 pt-2 first:border-t-0 first:pt-0">
-                  <div>seed: <span className="text-primary">{m.seed}</span></div>
-                  <div>block: {m.block}</div>
-                  <div>output: {m.output}</div>
-                  <div className="text-muted-foreground">at: {m.foundAt}</div>
-                </div>
-              ))}
+            <div className="max-h-80 overflow-auto rounded-sm border border-primary/20">
+              <table className="w-full text-xs font-mono">
+                <thead className="sticky top-0 bg-background/90 backdrop-blur text-muted-foreground">
+                  <tr>
+                    {(["seed", "block", "output", "foundAt"] as SortKey[]).map((k) => (
+                      <th key={k} className="text-left px-2 py-1.5 font-normal">
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(k)}
+                          className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                        >
+                          {k === "foundAt" ? "found at" : k}
+                          <ArrowUpDown className="h-3 w-3 opacity-60" />
+                          {sortKey === k && <span className="text-primary">{sortAsc ? "↑" : "↓"}</span>}
+                        </button>
+                      </th>
+                    ))}
+                    <th className="px-2 py-1.5 text-right font-normal">copy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedMatches.map((m, i) => (
+                    <tr key={`${m.seed}-${i}`} className="border-t border-primary/10 hover:bg-primary/5">
+                      <td className="px-2 py-1.5 break-all text-primary max-w-[220px]">{m.seed}</td>
+                      <td className="px-2 py-1.5">{m.block}</td>
+                      <td className="px-2 py-1.5 break-all max-w-[240px]">{m.output.slice(0, 20)}…</td>
+                      <td className="px-2 py-1.5 text-muted-foreground whitespace-nowrap">{new Date(m.foundAt).toLocaleTimeString()}</td>
+                      <td className="px-2 py-1.5 text-right">
+                        <div className="inline-flex gap-1">
+                          <Button size="sm" variant="ghost" className="h-6 px-2 gap-1" onClick={() => copyText(m.seed, "Seed copied")} title="Copy seed">
+                            <Copy className="h-3 w-3" /> seed
+                          </Button>
+                          <Button size="sm" variant="ghost" className="h-6 px-2 gap-1" onClick={() => copyText(m.output, "Output copied")} title="Copy output">
+                            <Copy className="h-3 w-3" /> out
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}
+
 
         {log.length > 0 && (
           <section className="border-rune rounded-sm bg-background/60 p-3 font-mono text-[11px] leading-relaxed max-h-64 overflow-auto whitespace-pre-wrap">
