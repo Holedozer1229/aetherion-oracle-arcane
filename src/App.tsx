@@ -51,6 +51,7 @@ import Emf from "./pages/Emf.tsx";
 import Divinations from "./pages/Divinations.tsx";
 import Tokenomics from "./pages/Tokenomics.tsx";
 import PuzzleSolver from "./pages/PuzzleSolver.tsx";
+import Cosmic8Ball from "./pages/Cosmic8Ball.tsx";
 
 
 const queryClient = new QueryClient();
@@ -122,6 +123,7 @@ const App = () => (
           <Route path="/chat/:threadId" element={<Chat />} />
           <Route path="/divinations" element={<Divinations />} />
           <Route path="/puzzle" element={<PuzzleSolver />} />
+          <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
