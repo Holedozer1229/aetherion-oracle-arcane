@@ -136,14 +136,14 @@ async function main() {
         harmony: result.aetherion.harmony,
         engine_state: result,
       };
-      await ragHandle.write(encoder.encode(JSON.stringify(row) + "\n"));
+      await ragHandle.write(encoder.encode(stringify(row) + "\n"));
     }
     if (trainHandle) {
       const row = {
         idx: i,
         prompt:
           `You are the Caduceus oracle. Given the seeker's word and the engine snapshot, ` +
-          `produce a coherent resolution.\n\nWord: ${word}\nEngine: ${JSON.stringify({
+          `produce a coherent resolution.\n\nWord: ${word}\nEngine: ${stringify({
             phase: result.aetherion.state,
             harmony: Number(result.aetherion.harmony.toFixed(3)),
             hexagram: result.aetherion.hexagram.number,
@@ -152,7 +152,7 @@ async function main() {
           })}`,
         completion: resolution,
       };
-      await trainHandle.write(encoder.encode(JSON.stringify(row) + "\n"));
+      await trainHandle.write(encoder.encode(stringify(row) + "\n"));
     }
 
     emitted++;
