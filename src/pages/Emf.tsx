@@ -259,7 +259,7 @@ export default function Emf() {
                   {running ? magnitude.toFixed(1) : "--"}
                 </div>
                 <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">µT</div>
-                <div className={`text-xs font-mono uppercase tracking-widest ${running ? cls.tone : "text-muted-foreground/50"}`}>
+                <div className={`text-xs font-mono uppercase tracking-widest ${running ? cls.tone : "text-muted-foreground"}`}>
                   {running ? cls.label : "idle"}
                 </div>
               </div>
