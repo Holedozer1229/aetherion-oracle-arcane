@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ExternalLink, Wallet } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
+import AetxDeployStatus from "@/components/AetxDeployStatus";
 
 import { detectWallets, connect, inscribeText, type Wallet as BtcWallet } from "@/lib/btcWallet";
 
