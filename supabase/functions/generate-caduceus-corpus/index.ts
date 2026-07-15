@@ -10,8 +10,8 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3.23.8";
-import { createCaduceus } from "../aetherion/caduceus.ts";
-import { HEXAGRAMS_FULL } from "../aetherion/phonon.ts";
+import { createCaduceus } from "../_shared/caduceus.ts";
+import { HEXAGRAMS_FULL } from "../_shared/phonon.ts";
 import {
   SEED_WORDS,
   PHASE_MODIFIERS,

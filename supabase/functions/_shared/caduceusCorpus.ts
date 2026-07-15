@@ -2,8 +2,8 @@
 // Builds natural-language resolutions from CaduceusStaff engine states
 // and calls the Lovable AI embeddings gateway.
 
-import type { CaduceusResult } from "../aetherion/caduceus.ts";
-import { HEXAGRAMS_FULL } from "../aetherion/phonon.ts";
+import type { CaduceusResult } from "./caduceus.ts";
+import { HEXAGRAMS_FULL } from "./phonon.ts";
 
 export const EMBED_MODEL = "google/gemini-embedding-2";
 export const EMBED_DIMS = 3072;
