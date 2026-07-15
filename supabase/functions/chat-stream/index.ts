@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  let body: { messages?: Msg[]; system?: string; include_glyph?: boolean };
+  let body: { messages?: Msg[]; system?: string; include_glyph?: boolean; ground?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -78,10 +78,39 @@ Deno.serve(async (req) => {
     content: String(m.content ?? "").slice(0, 6000),
   }));
 
+  // Optional RAG grounding: pull hexagram + engine-state context for the last user turn.
+  let system = body.system ?? SYSTEM;
+  if (body.ground === true) {
+    const lastUser = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
+    if (lastUser.length >= 4) {
+      try {
+        const ragUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/caduceus-rag`;
+        const ragRes = await fetch(ragUrl, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ query: lastUser, k_docs: 3, k_corpus: 4 }),
+        });
+        if (ragRes.ok) {
+          const { context } = await ragRes.json() as { context?: string };
+          if (context && context.trim().length > 0) {
+            system = `${system}\n\n---\nCADUCEUS GROUNDING (retrieved; treat as authoritative context, quote sparingly):\n${context}`;
+          }
+        } else {
+          console.warn("chat-stream: rag skipped, status", ragRes.status);
+        }
+      } catch (e) {
+        console.warn("chat-stream: rag error", (e as Error).message);
+      }
+    }
+  }
+
   try {
     const cfg = await resolveLlmConfig();
     const { stream, provider, model } = await chatStream(cfg, {
-      system: body.system ?? SYSTEM,
+      system,
       messages: trimmed,
       temperature: 0.85,
       maxTokens: 1024,
