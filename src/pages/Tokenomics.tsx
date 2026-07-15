@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import AetxDeployStatus from "@/components/AetxDeployStatus";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -122,6 +123,10 @@ const Tokenomics = () => {
             crosses the lattice.
           </p>
         </header>
+
+        <div className="mb-8">
+          <AetxDeployStatus />
+        </div>
 
         <section className="grid gap-4 md:grid-cols-3 mb-12">
           {TOKENS.map((t) => (

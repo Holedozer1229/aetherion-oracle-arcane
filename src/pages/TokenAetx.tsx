@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ExternalLink, Wallet } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
+import AetxDeployStatus from "@/components/AetxDeployStatus";
 
 import { detectWallets, connect, inscribeText, type Wallet as BtcWallet } from "@/lib/btcWallet";
 
@@ -82,6 +83,8 @@ export default function TokenAetx() {
         <h1 className="text-4xl font-bold tracking-tight">AETX — Aetherion Excalibur BRC-20 on Bitcoin</h1>
         <p className="mt-2 text-sm text-muted-foreground">Aetherion Excalibur — BRC-20 on Bitcoin mainnet</p>
       </header>
+
+      <AetxDeployStatus />
 
       {!token ? (
         <Card className="p-8 text-center">
