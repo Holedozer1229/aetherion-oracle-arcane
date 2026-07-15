@@ -78,8 +78,8 @@ export default function TokenAetx() {
         description="AETX is the Aetherion Excalibur BRC-20 token inscribed on Bitcoin mainnet — max supply 21,000,000, mint limit 1,000 per op. On-chain attestation of EXCALIBUR mining rounds."
         path="/token/aetx"
         ogType="article"
-        image="https://static.unisat.space/preview/81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0"
-        imageAlt="AETX BRC-20 deploy inscription preview on Bitcoin mainnet"
+        image={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-aetx`}
+        imageAlt="AETX BRC-20 live deploy card — inscription ID, tick, and minted progress"
         jsonLd={[
           {
             "@context": "https://schema.org",
