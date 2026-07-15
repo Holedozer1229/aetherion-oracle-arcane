@@ -1499,7 +1499,7 @@ const SettingsDialog = ({
               value={walletDraft}
               onChange={(e) => onWalletDraft(e.target.value)}
               placeholder="0x…"
-              className="flex-1 min-w-0 px-3 py-2 rounded-sm bg-secondary/40 border border-border font-mono text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary"
+              className="flex-1 min-w-0 px-3 py-2 rounded-sm bg-secondary/40 border border-border font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
             />
             <button
               onClick={onWalletSave}

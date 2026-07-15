@@ -259,7 +259,7 @@ export default function Emf() {
                   {running ? magnitude.toFixed(1) : "--"}
                 </div>
                 <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">µT</div>
-                <div className={`text-xs font-mono uppercase tracking-widest ${running ? cls.tone : "text-muted-foreground/50"}`}>
+                <div className={`text-xs font-mono uppercase tracking-widest ${running ? cls.tone : "text-muted-foreground"}`}>
                   {running ? cls.label : "idle"}
                 </div>
               </div>
@@ -293,7 +293,7 @@ export default function Emf() {
                     </div>
                   )}
                   {deviceId && (
-                    <div className="text-[10px] font-mono text-muted-foreground/60">
+                    <div className="text-[10px] font-mono text-muted-foreground">
                       device {deviceId.slice(0, 8)}
                     </div>
                   )}
@@ -305,7 +305,7 @@ export default function Emf() {
                   <div
                     className={`text-2xl font-display tabular-nums ${
                       delta === null
-                        ? "text-muted-foreground/50"
+                        ? "text-muted-foreground"
                         : Math.abs(delta) < 2
                         ? "text-emerald-400"
                         : Math.abs(delta) < 15

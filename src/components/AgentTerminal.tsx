@@ -238,7 +238,7 @@ export const AgentTerminal = () => {
           }}
           disabled={busy}
           placeholder='help · tier.show · eth.balance {"address":"0x…"} · ssh ls -la'
-          className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground/50"
+          className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           spellCheck={false}
           autoComplete="off"
         />
