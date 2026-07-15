@@ -75,8 +75,37 @@ export default function TokenAetx() {
     <div className="container mx-auto max-w-2xl space-y-6 p-6">
       <PageHead
         title="AETX — Aetherion Excalibur BRC-20 on Bitcoin"
-        description="AETX is the Aetherion Excalibur BRC-20 token inscribed on Bitcoin mainnet, the on-chain attestation of EXCALIBUR mining rounds."
+        description="AETX is the Aetherion Excalibur BRC-20 token inscribed on Bitcoin mainnet — max supply 21,000,000, mint limit 1,000 per op. On-chain attestation of EXCALIBUR mining rounds."
         path="/token/aetx"
+        ogType="article"
+        image="https://static.unisat.space/preview/81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0"
+        imageAlt="AETX BRC-20 deploy inscription preview on Bitcoin mainnet"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://aetherion-oracle.com/" },
+              { "@type": "ListItem", position: 2, name: "Tokenomics", item: "https://aetherion-oracle.com/tokenomics" },
+              { "@type": "ListItem", position: 3, name: "AETX", item: "https://aetherion-oracle.com/token/aetx" },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: "AETX — Aetherion Excalibur BRC-20",
+            category: "Cryptocurrency Token",
+            description: "AETX BRC-20 token on Bitcoin mainnet. Max supply 21,000,000; mint limit 1,000 per inscription; 18 decimals.",
+            brand: { "@type": "Brand", name: "Aetherion" },
+            identifier: "81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0",
+            image: "https://static.unisat.space/preview/81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0",
+            url: "https://aetherion-oracle.com/token/aetx",
+            sameAs: [
+              "https://ordinals.com/inscription/81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0",
+              "https://unisat.io/brc20/AETX",
+            ],
+          },
+        ]}
       />
       <header className="text-center">
 
