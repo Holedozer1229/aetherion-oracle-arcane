@@ -84,6 +84,8 @@ export default function TokenAetx() {
         <p className="mt-2 text-sm text-muted-foreground">Aetherion Excalibur — BRC-20 on Bitcoin mainnet</p>
       </header>
 
+      <AetxDeployStatus />
+
       {!token ? (
         <Card className="p-8 text-center">
           <p className="text-muted-foreground">AETX has not been inscribed yet.</p>
