@@ -86,6 +86,10 @@ async function main() {
   let trainHandle: Deno.FsFile | null = null;
   let inShard = 0;
   const encoder = new TextEncoder();
+  const bigintReplacer = (_: string, v: unknown) =>
+    typeof v === "bigint" ? v.toString() : v;
+  const stringify = (o: unknown) => JSON.stringify(o, bigintReplacer);
+
 
   async function openShard() {
     const base = `${args.out}/shard-${pad(shardIdx)}`;
