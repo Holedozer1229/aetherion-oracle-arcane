@@ -24,6 +24,9 @@ verify_jwt = false
 [functions.petition-og]
 verify_jwt = false
 
+[functions.og-aetx]
+verify_jwt = false
+
 [functions.founder-offer]
 verify_jwt = false
 
