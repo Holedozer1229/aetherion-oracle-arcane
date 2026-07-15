@@ -223,6 +223,48 @@ export type Database = {
         }
         Relationships: []
       }
+      caduceus_corpus: {
+        Row: {
+          aetherion_phase: string | null
+          created_at: string
+          embedding: string | null
+          engine_state: Json
+          harmony: number | null
+          hexagram_number: number | null
+          id: string
+          resolution: string
+          seed: number | null
+          tags: string[]
+          word: string
+        }
+        Insert: {
+          aetherion_phase?: string | null
+          created_at?: string
+          embedding?: string | null
+          engine_state: Json
+          harmony?: number | null
+          hexagram_number?: number | null
+          id?: string
+          resolution: string
+          seed?: number | null
+          tags?: string[]
+          word: string
+        }
+        Update: {
+          aetherion_phase?: string | null
+          created_at?: string
+          embedding?: string | null
+          engine_state?: Json
+          harmony?: number | null
+          hexagram_number?: number | null
+          id?: string
+          resolution?: string
+          seed?: number | null
+          tags?: string[]
+          word?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
@@ -620,6 +662,42 @@ export type Database = {
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+        }
+        Relationships: []
+      }
+      hexagram_docs: {
+        Row: {
+          content: string
+          created_at: string
+          embedding: string | null
+          hexagram_number: number | null
+          id: string
+          kind: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          embedding?: string | null
+          hexagram_number?: number | null
+          id?: string
+          kind?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          hexagram_number?: number | null
+          id?: string
+          kind?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1931,6 +2009,39 @@ export type Database = {
         Returns: {
           share_pct: number
           user_id: string
+        }[]
+      }
+      match_caduceus_corpus: {
+        Args: {
+          _match_count?: number
+          _min_similarity?: number
+          _query_embedding: string
+        }
+        Returns: {
+          aetherion_phase: string
+          engine_state: Json
+          harmony: number
+          hexagram_number: number
+          id: string
+          resolution: string
+          similarity: number
+          word: string
+        }[]
+      }
+      match_hexagram_docs: {
+        Args: {
+          _match_count?: number
+          _min_similarity?: number
+          _query_embedding: string
+        }
+        Returns: {
+          content: string
+          hexagram_number: number
+          id: string
+          kind: string
+          similarity: number
+          tags: string[]
+          title: string
         }[]
       }
       match_user_memories: {
