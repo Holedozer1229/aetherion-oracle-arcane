@@ -124,6 +124,10 @@ const Tokenomics = () => {
           </p>
         </header>
 
+        <div className="mb-8">
+          <AetxDeployStatus />
+        </div>
+
         <section className="grid gap-4 md:grid-cols-3 mb-12">
           {TOKENS.map((t) => (
             <Card key={t.tick} className="bg-card/60 backdrop-blur-sm">
