@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import AetxDeployStatus from "@/components/AetxDeployStatus";
 
 const SITE = "https://aetherion-oracle.com";
 
