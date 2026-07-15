@@ -377,7 +377,7 @@ const Auth = () => {
               )}
             </div>
 
-            <p className="mt-6 text-center font-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground/50">
+            <p className="mt-6 text-center font-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground">
               15 free invocations per day · no card required
             </p>
           </div>
