@@ -52,6 +52,7 @@ import Divinations from "./pages/Divinations.tsx";
 import Tokenomics from "./pages/Tokenomics.tsx";
 import PuzzleSolver from "./pages/PuzzleSolver.tsx";
 import Cosmic8Ball from "./pages/Cosmic8Ball.tsx";
+import QuantumHunt from "./pages/QuantumHunt.tsx";
 
 
 const queryClient = new QueryClient();
