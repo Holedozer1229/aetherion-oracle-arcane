@@ -125,6 +125,7 @@ const App = () => (
           <Route path="/divinations" element={<Divinations />} />
           <Route path="/puzzle" element={<PuzzleSolver />} />
           <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
+          <Route path="/quantum-hunt" element={<QuantumHunt />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
