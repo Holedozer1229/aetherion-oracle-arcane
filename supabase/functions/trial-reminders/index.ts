@@ -26,11 +26,37 @@ Deno.serve(async (req) => {
 
   const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY");
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+  const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
   const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+  const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+  // Auth: cron secret, service_role JWT, or an admin user. Never anonymous.
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  const provided = req.headers.get("x-cron-secret");
+  let allowed = !!(cronSecret && provided && cronSecret === provided);
+  if (!allowed) {
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (token) {
+      const userClient = createClient(SUPABASE_URL, ANON_KEY, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: cd } = await userClient.auth.getClaims(token);
+      const role = cd?.claims?.role as string | undefined;
+      const uid = cd?.claims?.sub as string | undefined;
+      if (role === "service_role") {
+        allowed = true;
+      } else if (uid) {
+        const { data: isAdmin } = await admin.rpc("has_role", { _user_id: uid, _role: "admin" });
+        if (isAdmin) allowed = true;
+      }
+    }
+  }
+  if (!allowed) return json({ error: "forbidden" }, 403);
+
   if (!STRIPE_KEY) return json({ error: "STRIPE_SECRET_KEY not configured" }, 500);
 
   const stripe = new Stripe(STRIPE_KEY, { apiVersion: "2024-06-20" });
-  const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
   const results: Array<{ email: string; template: string; status: string; error?: string }> = [];
 
