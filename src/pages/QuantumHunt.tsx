@@ -165,7 +165,7 @@ export default function QuantumHunt() {
       <PageHead
         title="Quantum Key Hunt — Φ-Guided BTC Search | Aetherion"
         description="Aetherion's IIT v7 Φ engine measures the non-abelian ergotropy of secp256k1 neighbourhoods and steers a coherence-guided search for Bitcoin keys."
-        canonicalPath="/quantum-hunt"
+        path="/quantum-hunt"
       />
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-10">
         <header className="mb-8">
