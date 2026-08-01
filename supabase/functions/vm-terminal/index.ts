@@ -40,7 +40,7 @@ async function broadcast(topic: string, event: string, payload: unknown) {
         Authorization: `Bearer ${SERVICE_KEY}`,
       },
       body: JSON.stringify({
-        messages: [{ topic, event, payload, private: false }],
+        messages: [{ topic, event, payload, private: true }],
       }),
     });
   } catch (_) { /* ignore */ }

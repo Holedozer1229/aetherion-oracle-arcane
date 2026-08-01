@@ -87,7 +87,7 @@ export const AgentTerminal = () => {
         const liveBuf = { stdout: "", stderr: "" };
         let gotDone = false;
         const channel = supabase
-          .channel(topic, { config: { broadcast: { self: true } } })
+          .channel(topic, { config: { private: true, broadcast: { self: true } } })
           .on("broadcast", { event: "chunk" }, (msg) => {
             const p = msg.payload as { stream: "stdout" | "stderr"; text: string };
             liveBuf[p.stream] += p.text;
