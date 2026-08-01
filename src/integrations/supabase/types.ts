@@ -1964,6 +1964,21 @@ export type Database = {
         }[]
       }
       funnel_summary: { Args: { _window_days?: number }; Returns: Json }
+      get_public_brc20_tokens: {
+        Args: { _network?: string; _tick?: string }
+        Returns: {
+          created_at: string
+          decimals: number
+          id: string
+          inscription_id: string
+          lim: number
+          max: number
+          network: string
+          reveal_tx: string
+          status: string
+          tick: string
+        }[]
+      }
       get_public_ledger: {
         Args: { _limit?: number }
         Returns: {

@@ -2,6 +2,7 @@
 // Runs the same deterministic 16-bit Feistel / period-8 SHA-256 pipeline as the
 // browser worker. Intended for CI, replay, and small server-side sweeps.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { sha256 } from "npm:@noble/hashes@2.2.0/sha2.js";
 import { z } from "npm:zod@3.23.8";
 
@@ -43,6 +44,28 @@ function seedInt32ToBytes(n: number): Uint8Array {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // Auth gate: compute-heavy sweeps require a signed-in user.
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  {
+    const userClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: `Bearer ${token}` } } },
+    );
+    const { data: claims } = await userClient.auth.getClaims(token);
+    if (!claims?.claims?.sub) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  }
+
   try {
     const parsed = BodySchema.safeParse(await req.json());
     if (!parsed.success) {

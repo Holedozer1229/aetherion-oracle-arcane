@@ -35,8 +35,9 @@ export default function TokenAetx() {
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setSignedIn(!!session);
-      const { data } = await supabase.from("brc20_tokens").select("*").eq("tick", "AETX").eq("network", "mainnet").eq("status", "inscribed").maybeSingle();
-      setToken((data as unknown as TokenInfo) ?? null);
+      const { data } = await supabase.rpc("get_public_brc20_tokens", { _tick: "AETX", _network: "mainnet" });
+      const row = Array.isArray(data) ? data[0] : null;
+      setToken((row as unknown as TokenInfo) ?? null);
       setLoading(false);
     })();
   }, []);
