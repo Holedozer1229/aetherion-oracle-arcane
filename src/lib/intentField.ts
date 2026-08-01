@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadBaseline } from "@/lib/emfBaseline";
+import { computePhi, matrixFromSeries, confidenceLabel, GOLDILOCKS_MIN } from "@/lib/phiEngine";
 
 export const SCHUMANN_HZ = 7.83;
 const SAMPLE_HZ = 20;
