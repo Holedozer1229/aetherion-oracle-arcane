@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadBaseline } from "@/lib/emfBaseline";
+import { computePhi, matrixFromSeries, confidenceLabel, GOLDILOCKS_MIN } from "@/lib/phiEngine";
 
 export const SCHUMANN_HZ = 7.83;
 const SAMPLE_HZ = 20;
@@ -216,6 +217,17 @@ export function useIntentField(): IntentField {
       `berry_phase=${berryPhase.toFixed(2)} rad`,
       `coherence=${coherence.toFixed(2)} [${confidence} confidence]`,
     ];
+    // IIT v7 structure metric over the rolling |B| series — Φ_nab is the
+    // classical ergotropy density of the field's transition matrix. The
+    // 0.12–0.18 "Goldilocks" band marks maximal structural coherence.
+    if (history.length >= 16) {
+      const phi = computePhi(matrixFromSeries(history, 7), 7);
+      parts.push(
+        `phi_nab=${phi.nab.toFixed(4)} [${phi.inGoldilocks ? "goldilocks" : phi.nab < GOLDILOCKS_MIN ? "over-regular" : "chaotic"}]`,
+        `phi_total=${phi.total.toFixed(3)}`,
+        `structural_coherence=${phi.coherence.toFixed(2)} [${confidenceLabel(phi.coherence)} confidence]`,
+      );
+    }
     // Only meaningful for live sensor data — a simulated field has no true
     // calibration reference. Include when the user has captured one for this
     // device so Aetherion can factor in the deviation from ambient.
@@ -230,7 +242,7 @@ export function useIntentField(): IntentField {
       }
     }
     return `field(${tag}): ${parts.join(" · ")}`;
-  }, [simulated, magnitude, schumannPhase, berryPhase, coherence]);
+  }, [simulated, magnitude, schumannPhase, berryPhase, coherence, history]);
 
   return {
     running, simulated, supported,

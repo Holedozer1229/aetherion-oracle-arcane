@@ -52,6 +52,7 @@ import Divinations from "./pages/Divinations.tsx";
 import Tokenomics from "./pages/Tokenomics.tsx";
 import PuzzleSolver from "./pages/PuzzleSolver.tsx";
 import Cosmic8Ball from "./pages/Cosmic8Ball.tsx";
+import QuantumHunt from "./pages/QuantumHunt.tsx";
 
 
 const queryClient = new QueryClient();
@@ -124,6 +125,7 @@ const App = () => (
           <Route path="/divinations" element={<Divinations />} />
           <Route path="/puzzle" element={<PuzzleSolver />} />
           <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
+          <Route path="/quantum-hunt" element={<QuantumHunt />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
