@@ -164,6 +164,13 @@ export type Database = {
             referencedRelation: "brc20_tokens"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "brc20_operations_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "brc20_tokens_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       brc20_tokens: {
@@ -1841,7 +1848,45 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      brc20_tokens_public: {
+        Row: {
+          created_at: string | null
+          dec: number | null
+          id: string | null
+          inscription_id: string | null
+          lim: number | null
+          max: number | null
+          network: string | null
+          reveal_tx: string | null
+          status: string | null
+          tick: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          dec?: number | null
+          id?: string | null
+          inscription_id?: string | null
+          lim?: number | null
+          max?: number | null
+          network?: string | null
+          reveal_tx?: string | null
+          status?: string | null
+          tick?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          dec?: number | null
+          id?: string | null
+          inscription_id?: string | null
+          lim?: number | null
+          max?: number | null
+          network?: string | null
+          reveal_tx?: string | null
+          status?: string | null
+          tick?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_create_promo_codes: {
