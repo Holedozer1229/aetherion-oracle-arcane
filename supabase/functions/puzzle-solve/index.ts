@@ -2,6 +2,7 @@
 // Runs the same deterministic 16-bit Feistel / period-8 SHA-256 pipeline as the
 // browser worker. Intended for CI, replay, and small server-side sweeps.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { sha256 } from "npm:@noble/hashes@2.2.0/sha2.js";
 import { z } from "npm:zod@3.23.8";
 
