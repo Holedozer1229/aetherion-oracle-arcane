@@ -25,15 +25,35 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
+// Auth note: verify_jwt = true only proves the caller presented *some* valid
+// JWT — the public anon key satisfies that. Since this function sends real
+// email to arbitrary recipients, we additionally require the caller's JWT role
+// to be service_role (internal callers only), same as process-email-queue.
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
+
+  const authToken = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  let callerRole: string | undefined
+  try {
+    const [, payload] = authToken.split('.')
+    if (payload) {
+      const decoded = JSON.parse(
+        atob(payload.replace(/-/g, '+').replace(/_/g, '/').padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '=')),
+      )
+      callerRole = decoded?.role
+    }
+  } catch { /* invalid token shape */ }
+  if (callerRole !== 'service_role') {
+    return new Response(
+      JSON.stringify({ error: 'Forbidden' }),
+      { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    )
+  }
+
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
