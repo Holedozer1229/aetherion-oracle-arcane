@@ -16,6 +16,17 @@
 //   --modifiers  optional path to newline-delimited modifiers
 //   --format  "training" (prompt/completion) | "rag" (word + engine_state + resolution)
 //             | "both" (default) — writes two shards per batch.
+//   --upload  upload each finished shard + a manifest to Supabase Storage using
+//             resumable (tus) multipart uploads. Requires SUPABASE_URL and
+//             SUPABASE_SERVICE_ROLE_KEY (or --key) in the environment.
+//   --bucket  storage bucket for uploads (default "corpus-shards")
+//   --prefix  key prefix inside the bucket (default "caduceus/<run-id>")
+//   --key     override the storage API key (defaults to SUPABASE_SERVICE_ROLE_KEY)
+//   --keep    keep local shard files after a successful upload (default: keep;
+//             pass --keep false to delete each shard once uploaded)
+//
+// Uploads are resumable: interrupted transfers are continued from the byte
+// offset the server confirmed, tracked in <out>/.upload-state.json.
 //
 // Each pair records the full CaduceusResult snapshot plus the natural-language
 // resolution built by _shared/caduceusCorpus.ts, so it can be re-embedded or
@@ -28,6 +39,7 @@ import {
   SEED_WORDS,
   PHASE_MODIFIERS,
 } from "../supabase/functions/_shared/caduceusCorpus.ts";
+import { ResumableUploader } from "./lib/resumableUpload.ts";
 
 interface Args {
   count: number;
@@ -37,6 +49,11 @@ interface Args {
   words?: string;
   modifiers?: string;
   format: "training" | "rag" | "both";
+  upload: boolean;
+  bucket: string;
+  prefix?: string;
+  key?: string;
+  keep: boolean;
 }
 
 function parseArgs(): Args {
@@ -45,6 +62,7 @@ function parseArgs(): Args {
     const i = args.indexOf(`--${k}`);
     return i >= 0 ? args[i + 1] : d;
   };
+  const has = (k: string) => args.includes(`--${k}`);
   return {
     count: parseInt(get("count", "1000000")!, 10),
     shard: parseInt(get("shard", "100000")!, 10),
@@ -53,8 +71,14 @@ function parseArgs(): Args {
     words: get("words"),
     modifiers: get("modifiers"),
     format: (get("format", "both") as Args["format"]),
+    upload: has("upload"),
+    bucket: get("bucket", "corpus-shards")!,
+    prefix: get("prefix"),
+    key: get("key"),
+    keep: get("keep", "true") !== "false",
   };
 }
+
 
 async function loadLines(path?: string): Promise<string[] | null> {
   if (!path) return null;
