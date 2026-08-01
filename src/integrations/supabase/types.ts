@@ -164,13 +164,6 @@ export type Database = {
             referencedRelation: "brc20_tokens"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "brc20_operations_token_id_fkey"
-            columns: ["token_id"]
-            isOneToOne: false
-            referencedRelation: "brc20_tokens_public"
-            referencedColumns: ["id"]
-          },
         ]
       }
       brc20_tokens: {
@@ -1848,45 +1841,7 @@ export type Database = {
       }
     }
     Views: {
-      brc20_tokens_public: {
-        Row: {
-          created_at: string | null
-          dec: number | null
-          id: string | null
-          inscription_id: string | null
-          lim: number | null
-          max: number | null
-          network: string | null
-          reveal_tx: string | null
-          status: string | null
-          tick: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          dec?: number | null
-          id?: string | null
-          inscription_id?: string | null
-          lim?: number | null
-          max?: number | null
-          network?: string | null
-          reveal_tx?: string | null
-          status?: string | null
-          tick?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          dec?: number | null
-          id?: string | null
-          inscription_id?: string | null
-          lim?: number | null
-          max?: number | null
-          network?: string | null
-          reveal_tx?: string | null
-          status?: string | null
-          tick?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       admin_create_promo_codes: {
@@ -2009,6 +1964,21 @@ export type Database = {
         }[]
       }
       funnel_summary: { Args: { _window_days?: number }; Returns: Json }
+      get_public_brc20_tokens: {
+        Args: { _network?: string; _tick?: string }
+        Returns: {
+          created_at: string
+          decimals: number
+          id: string
+          inscription_id: string
+          lim: number
+          max: number
+          network: string
+          reveal_tx: string
+          status: string
+          tick: string
+        }[]
+      }
       get_public_ledger: {
         Args: { _limit?: number }
         Returns: {
