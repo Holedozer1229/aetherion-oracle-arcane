@@ -1064,25 +1064,30 @@ const Index = () => {
 
           {tierAtLeast(tier, "oracle_pro") && agentMode && (
             <div className="mt-3 space-y-3">
-              <AetherionWalletPanel />
-              <AgentTerminal />
-              <WheelerTerminal />
+              <Suspense fallback={<div className="text-xs text-muted-foreground">Loading tools…</div>}>
+                <AetherionWalletPanel />
+                <AgentTerminal />
+                <WheelerTerminal />
+              </Suspense>
             </div>
           )}
 
 
           {voicePreviewOpen && (
             <div className="mt-4">
-              <VoiceResonancePreview
-                transcript={voicePreview}
-                listening={listening === "query"}
-                permission={micPermission}
-                onSend={confirmVoicePreview}
-                onRetry={retryVoicePreview}
-                onCancel={cancelVoicePreview}
-              />
+              <Suspense fallback={null}>
+                <VoiceResonancePreview
+                  transcript={voicePreview}
+                  listening={listening === "query"}
+                  permission={micPermission}
+                  onSend={confirmVoicePreview}
+                  onRetry={retryVoicePreview}
+                  onCancel={cancelVoicePreview}
+                />
+              </Suspense>
             </div>
           )}
+
 
           {/* Input */}
           <form
