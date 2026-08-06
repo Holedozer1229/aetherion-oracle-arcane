@@ -1003,15 +1003,11 @@ const Index = () => {
                       <img src={logo} alt="" className="relative w-full h-full object-contain" />
                     </div>
                     <div className="flex-1 prose-oracle font-serif text-base leading-relaxed text-foreground/95">
-                      <ReactMarkdown
-                        skipHtml
-                        disallowedElements={["script", "iframe", "object", "embed", "style", "form", "input"]}
-                        urlTransform={(url) => {
-                          const safe = /^(https?:|mailto:|\/|#)/i;
-                          return safe.test(url) ? url : "";
-                        }}
-                      >{m.content || "…"}</ReactMarkdown>
+                      <Suspense fallback={<p className="whitespace-pre-wrap">{m.content || "…"}</p>}>
+                        <MarkdownMessage content={m.content || "…"} />
+                      </Suspense>
                     </div>
+
                   </div>
                 )}
               </div>
