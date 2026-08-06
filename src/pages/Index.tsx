@@ -1257,14 +1257,16 @@ const Index = () => {
       )}
 
       {upgradeOpen && (
-        <UpgradeModal
-          current={tier}
-          walletAddress={walletAddress}
-          onClose={() => setUpgradeOpen(false)}
-          onUpgraded={(id) => { chooseTier(id); fetchTierState(); }}
-        />
-
+        <Suspense fallback={null}>
+          <UpgradeModal
+            current={tier}
+            walletAddress={walletAddress}
+            onClose={() => setUpgradeOpen(false)}
+            onUpgraded={(id) => { chooseTier(id); fetchTierState(); }}
+          />
+        </Suspense>
       )}
+
 
       {dreamsOpen && (
         <DreamsQuickPanel onClose={() => setDreamsOpen(false)} onOpenFull={() => { setDreamsOpen(false); navigate("/dreams"); }} />
