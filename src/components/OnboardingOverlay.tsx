@@ -4,7 +4,7 @@ import {
   Sparkles, Pickaxe, Sparkle, Moon, Anchor, Wallet, Crown, KeyRound,
   ChevronLeft, ChevronRight, X,
 } from "lucide-react";
-import logo from "@/assets/unicornos-logo.jpg";
+import logo from "@/assets/unicornos-logo.webp";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Step {

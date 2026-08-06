@@ -5,7 +5,7 @@ import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Papercli
 import DreamState from "@/components/DreamState";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
-import logo from "@/assets/unicornos-logo.jpg";
+import logo from "@/assets/unicornos-logo.webp";
 import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress, clearTierCache } from "@/lib/tiers";
 import { TierBadge } from "@/components/TierBadge";
 import { ResponseCounter } from "@/components/ResponseCounter";
