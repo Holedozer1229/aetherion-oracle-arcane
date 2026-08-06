@@ -1,6 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX, Sparkles, Image } from "lucide-react";
 import DreamState from "@/components/DreamState";
@@ -10,12 +9,7 @@ import logo from "@/assets/unicornos-logo.jpg";
 import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress, clearTierCache } from "@/lib/tiers";
 import { TierBadge } from "@/components/TierBadge";
 import { ResponseCounter } from "@/components/ResponseCounter";
-import { UpgradeModal } from "@/components/UpgradeModal";
 import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
-import { BillingPanel } from "@/components/BillingPanel";
-import { AgentTerminal } from "@/components/AgentTerminal";
-import { WheelerTerminal } from "@/components/WheelerTerminal";
-import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
 import CosmicWhisper from "@/components/CosmicWhisper";
@@ -23,7 +17,18 @@ import { PageHead } from "@/components/PageHead";
 import PublicHome from "@/components/PublicHome";
 
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
-import VoiceResonancePreview from "@/components/VoiceResonancePreview";
+
+// Heavy / conditionally-rendered surfaces are code-split so the first paint
+// never downloads the wallet (viem, btc-signer), Stripe, terminal or markdown
+// bundles. Each only loads when the user actually opens it.
+const MarkdownMessage = lazy(() => import("@/components/MarkdownMessage"));
+const UpgradeModal = lazy(() => import("@/components/UpgradeModal").then((m) => ({ default: m.UpgradeModal })));
+const BillingPanel = lazy(() => import("@/components/BillingPanel").then((m) => ({ default: m.BillingPanel })));
+const AgentTerminal = lazy(() => import("@/components/AgentTerminal").then((m) => ({ default: m.AgentTerminal })));
+const WheelerTerminal = lazy(() => import("@/components/WheelerTerminal").then((m) => ({ default: m.WheelerTerminal })));
+const AetherionWalletPanel = lazy(() => import("@/components/AetherionWalletPanel"));
+const VoiceResonancePreview = lazy(() => import("@/components/VoiceResonancePreview"));
+
 
 import type { PaymentStatus } from "@/lib/tiers";
 
