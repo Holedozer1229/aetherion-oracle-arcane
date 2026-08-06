@@ -1446,13 +1446,16 @@ const SettingsDialog = ({
           <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3">
             Billing &amp; Subscription
           </h3>
-          <BillingPanel
-            currentTier={currentTier}
-            isAdmin={isAdmin}
-            pendingTier={pendingTier}
-            pendingEffectiveAt={pendingEffectiveAt}
-            cancelAtPeriodEnd={cancelAtPeriodEnd}
-          />
+          <Suspense fallback={<div className="text-xs text-muted-foreground">Loading billing…</div>}>
+            <BillingPanel
+              currentTier={currentTier}
+              isAdmin={isAdmin}
+              pendingTier={pendingTier}
+              pendingEffectiveAt={pendingEffectiveAt}
+              cancelAtPeriodEnd={cancelAtPeriodEnd}
+            />
+          </Suspense>
+
         </section>
 
         {/* AI model */}
