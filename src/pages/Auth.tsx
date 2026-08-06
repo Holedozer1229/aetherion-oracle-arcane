@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import AuroraBackground from "@/components/AuroraBackground";
 import MatrixRain from "@/components/MatrixRain";
-import logo from "@/assets/unicornos-logo.jpg";
+import logo from "@/assets/unicornos-logo.webp";
 import { PageHead } from "@/components/PageHead";
 import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";

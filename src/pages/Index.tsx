@@ -1,21 +1,15 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX, Sparkles, Image } from "lucide-react";
 import DreamState from "@/components/DreamState";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
-import logo from "@/assets/unicornos-logo.jpg";
+import logo from "@/assets/unicornos-logo.webp";
 import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress, clearTierCache } from "@/lib/tiers";
 import { TierBadge } from "@/components/TierBadge";
 import { ResponseCounter } from "@/components/ResponseCounter";
-import { UpgradeModal } from "@/components/UpgradeModal";
 import { PaymentStatusBanner } from "@/components/PaymentStatusBanner";
-import { BillingPanel } from "@/components/BillingPanel";
-import { AgentTerminal } from "@/components/AgentTerminal";
-import { WheelerTerminal } from "@/components/WheelerTerminal";
-import AetherionWalletPanel from "@/components/AetherionWalletPanel";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
 import CosmicWhisper from "@/components/CosmicWhisper";
@@ -23,7 +17,18 @@ import { PageHead } from "@/components/PageHead";
 import PublicHome from "@/components/PublicHome";
 
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
-import VoiceResonancePreview from "@/components/VoiceResonancePreview";
+
+// Heavy / conditionally-rendered surfaces are code-split so the first paint
+// never downloads the wallet (viem, btc-signer), Stripe, terminal or markdown
+// bundles. Each only loads when the user actually opens it.
+const MarkdownMessage = lazy(() => import("@/components/MarkdownMessage"));
+const UpgradeModal = lazy(() => import("@/components/UpgradeModal").then((m) => ({ default: m.UpgradeModal })));
+const BillingPanel = lazy(() => import("@/components/BillingPanel").then((m) => ({ default: m.BillingPanel })));
+const AgentTerminal = lazy(() => import("@/components/AgentTerminal").then((m) => ({ default: m.AgentTerminal })));
+const WheelerTerminal = lazy(() => import("@/components/WheelerTerminal").then((m) => ({ default: m.WheelerTerminal })));
+const AetherionWalletPanel = lazy(() => import("@/components/AetherionWalletPanel"));
+const VoiceResonancePreview = lazy(() => import("@/components/VoiceResonancePreview"));
+
 
 import type { PaymentStatus } from "@/lib/tiers";
 
@@ -998,15 +1003,11 @@ const Index = () => {
                       <img src={logo} alt="" className="relative w-full h-full object-contain" />
                     </div>
                     <div className="flex-1 prose-oracle font-serif text-base leading-relaxed text-foreground/95">
-                      <ReactMarkdown
-                        skipHtml
-                        disallowedElements={["script", "iframe", "object", "embed", "style", "form", "input"]}
-                        urlTransform={(url) => {
-                          const safe = /^(https?:|mailto:|\/|#)/i;
-                          return safe.test(url) ? url : "";
-                        }}
-                      >{m.content || "…"}</ReactMarkdown>
+                      <Suspense fallback={<p className="whitespace-pre-wrap">{m.content || "…"}</p>}>
+                        <MarkdownMessage content={m.content || "…"} />
+                      </Suspense>
                     </div>
+
                   </div>
                 )}
               </div>
@@ -1063,25 +1064,30 @@ const Index = () => {
 
           {tierAtLeast(tier, "oracle_pro") && agentMode && (
             <div className="mt-3 space-y-3">
-              <AetherionWalletPanel />
-              <AgentTerminal />
-              <WheelerTerminal />
+              <Suspense fallback={<div className="text-xs text-muted-foreground">Loading tools…</div>}>
+                <AetherionWalletPanel />
+                <AgentTerminal />
+                <WheelerTerminal />
+              </Suspense>
             </div>
           )}
 
 
           {voicePreviewOpen && (
             <div className="mt-4">
-              <VoiceResonancePreview
-                transcript={voicePreview}
-                listening={listening === "query"}
-                permission={micPermission}
-                onSend={confirmVoicePreview}
-                onRetry={retryVoicePreview}
-                onCancel={cancelVoicePreview}
-              />
+              <Suspense fallback={null}>
+                <VoiceResonancePreview
+                  transcript={voicePreview}
+                  listening={listening === "query"}
+                  permission={micPermission}
+                  onSend={confirmVoicePreview}
+                  onRetry={retryVoicePreview}
+                  onCancel={cancelVoicePreview}
+                />
+              </Suspense>
             </div>
           )}
+
 
           {/* Input */}
           <form
@@ -1251,14 +1257,16 @@ const Index = () => {
       )}
 
       {upgradeOpen && (
-        <UpgradeModal
-          current={tier}
-          walletAddress={walletAddress}
-          onClose={() => setUpgradeOpen(false)}
-          onUpgraded={(id) => { chooseTier(id); fetchTierState(); }}
-        />
-
+        <Suspense fallback={null}>
+          <UpgradeModal
+            current={tier}
+            walletAddress={walletAddress}
+            onClose={() => setUpgradeOpen(false)}
+            onUpgraded={(id) => { chooseTier(id); fetchTierState(); }}
+          />
+        </Suspense>
       )}
+
 
       {dreamsOpen && (
         <DreamsQuickPanel onClose={() => setDreamsOpen(false)} onOpenFull={() => { setDreamsOpen(false); navigate("/dreams"); }} />
@@ -1438,13 +1446,16 @@ const SettingsDialog = ({
           <h3 className="font-display text-xs uppercase tracking-widest text-gold mb-3">
             Billing &amp; Subscription
           </h3>
-          <BillingPanel
-            currentTier={currentTier}
-            isAdmin={isAdmin}
-            pendingTier={pendingTier}
-            pendingEffectiveAt={pendingEffectiveAt}
-            cancelAtPeriodEnd={cancelAtPeriodEnd}
-          />
+          <Suspense fallback={<div className="text-xs text-muted-foreground">Loading billing…</div>}>
+            <BillingPanel
+              currentTier={currentTier}
+              isAdmin={isAdmin}
+              pendingTier={pendingTier}
+              pendingEffectiveAt={pendingEffectiveAt}
+              cancelAtPeriodEnd={cancelAtPeriodEnd}
+            />
+          </Suspense>
+
         </section>
 
         {/* AI model */}
