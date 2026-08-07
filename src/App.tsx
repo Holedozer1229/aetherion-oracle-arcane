@@ -34,6 +34,7 @@ const PetitionPublic = lazy(() => import("./pages/PetitionPublic.tsx"));
 const SharedDream = lazy(() => import("./pages/SharedDream.tsx"));
 const DreamSymbol = lazy(() => import("./pages/DreamSymbol.tsx"));
 const DreamSymbolsIndex = lazy(() => import("./pages/DreamSymbolsIndex.tsx"));
+const AiDreamInterpreter = lazy(() => import("./pages/AiDreamInterpreter.tsx"));
 const Tarot = lazy(() => import("./pages/Tarot.tsx"));
 const TarotMeanings = lazy(() => import("./pages/TarotMeanings.tsx"));
 const TarotGuide = lazy(() => import("./pages/TarotGuide.tsx"));
