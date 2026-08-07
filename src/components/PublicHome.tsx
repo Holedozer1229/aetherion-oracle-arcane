@@ -320,6 +320,13 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               </Link>
             ))}
           </div>
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            New to dream work?{" "}
+            <Link to="/ai-dream-interpreter" className="text-foreground underline underline-offset-4 decoration-border hover:text-primary">
+              See how the AI dream interpreter reads and seals a dream
+            </Link>
+            .
+          </p>
         </section>
 
         {/* Proof strip */}
