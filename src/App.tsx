@@ -107,6 +107,7 @@ const App = () => (
             <Route path="/dreams" element={<Dreams />} />
             <Route path="/dreams/symbols" element={<DreamSymbolsIndex />} />
             <Route path="/dreams/symbols/:slug" element={<DreamSymbol />} />
+            <Route path="/ai-dream-interpreter" element={<AiDreamInterpreter />} />
             <Route path="/tarot" element={<Tarot />} />
             <Route path="/tarot/yes-no" element={<TarotYesNo />} />
             <Route path="/tarot/meanings" element={<TarotMeanings />} />
