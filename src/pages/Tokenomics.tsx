@@ -163,6 +163,8 @@ const Tokenomics = () => {
         </section>
 
         <article className="space-y-10">
+          <CrossChainMap />
+
           <section>
             <h2 className="font-display text-2xl uppercase tracking-widest text-gold mb-3 flex items-center gap-2">
               <Layers className="h-5 w-5" /> The three-token loop
