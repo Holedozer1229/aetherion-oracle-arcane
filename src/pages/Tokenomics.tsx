@@ -260,6 +260,8 @@ const Tokenomics = () => {
             {[
               { label: "Claim ATART on Bitcoin", href: "/claim/tart" },
               { label: "AETX token page", href: "/token/aetx" },
+              { label: "SKYNT on Ethereum", href: "/token/skynt" },
+              { label: "wURUU on Solana", href: "/token/wuruu" },
               { label: "EXCALIBUR mining", href: "/mining" },
               { label: "Verified contracts", href: "/contracts" },
               { label: "BRC-20 Oracle explainer", href: "/oracle/brc20-oracle" },
