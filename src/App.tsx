@@ -22,6 +22,8 @@ const Debug = lazy(() => import("./pages/Debug.tsx"));
 const AdminAudit = lazy(() => import("./pages/AdminAudit.tsx"));
 const AdminBrc20 = lazy(() => import("./pages/AdminBrc20.tsx"));
 const TokenAetx = lazy(() => import("./pages/TokenAetx.tsx"));
+const TokenSkynt = lazy(() => import("./pages/TokenSkynt.tsx"));
+const TokenWuruu = lazy(() => import("./pages/TokenWuruu.tsx"));
 const Wallet = lazy(() => import("./pages/Wallet.tsx"));
 const Terms = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Terms })));
 const Privacy = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Privacy })));
