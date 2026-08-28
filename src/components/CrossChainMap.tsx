@@ -1,5 +1,6 @@
 // Cross-chain liquidity map: SKYNT (Ethereum) ↔ wURUU (Solana) ↔ ATART (Bitcoin),
 // bridged by URUU over zkSync. Presentational only — no wallet, no RPC.
+import { Link } from "react-router-dom";
 import { ArrowLeftRight, Link2, Waves } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ interface Node {
   venue: string;
   note: string;
   accent: string;
+  href: string;
 }
 
 const NODES: Node[] = [

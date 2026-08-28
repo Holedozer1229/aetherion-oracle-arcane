@@ -129,6 +129,8 @@ const App = () => (
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/lp" element={<Lp />} />
             <Route path="/token/aetx" element={<TokenAetx />} />
+            <Route path="/token/skynt" element={<TokenSkynt />} />
+            <Route path="/token/wuruu" element={<TokenWuruu />} />
             <Route path="/tokenomics" element={<Tokenomics />} />
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/terms" element={<Terms />} />
