@@ -23,6 +23,7 @@ const NODES: Node[] = [
     venue: "WETH pair",
     note: "Pool depth anchors the reference price for the whole lattice.",
     accent: "text-primary",
+    href: "/token/skynt",
   },
   {
     chain: "Solana",
@@ -31,6 +32,7 @@ const NODES: Node[] = [
     venue: "Bonding curve",
     note: "Curve absorbs WETH-side depth and prices URUU continuously.",
     accent: "text-accent",
+    href: "/token/wuruu",
   },
   {
     chain: "Bitcoin",
@@ -39,6 +41,7 @@ const NODES: Node[] = [
     venue: "UniSat",
     note: "Reading receipts route a BRC-20 bonus into the curve.",
     accent: "text-gold",
+    href: "/claim/tart",
   },
 ];
 
@@ -73,7 +76,7 @@ export default function CrossChainMap() {
               <Badge variant="outline" className="text-[10px] uppercase tracking-widest">
                 {n.chain}
               </Badge>
-              <div className={`font-mono text-lg ${n.accent}`}>{n.tick}</div>
+              <Link to={n.href} className={`font-mono text-lg hover:underline ${n.accent}`}>{n.tick}</Link>
               <div className="font-mono text-xs text-muted-foreground">{n.standard}</div>
               <div className="text-sm font-medium">{n.venue}</div>
               <p className="text-xs leading-relaxed text-muted-foreground">{n.note}</p>
