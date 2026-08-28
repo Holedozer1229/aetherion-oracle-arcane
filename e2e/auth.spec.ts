@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 
 test("auth page surfaces sign-in form", async ({ page }) => {
   await page.goto("/auth", { waitUntil: "domcontentloaded" });
-  const email = page.getByLabel(/email/i).first();
+  const email = page.locator('input[type="email"]').first();
   await expect(email).toBeVisible();
   await email.fill("not-an-email");
   // Don't actually submit (we don't want to hit the backend); just ensure form is interactive.

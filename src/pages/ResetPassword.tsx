@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { PageHead } from "@/components/PageHead";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -40,6 +41,8 @@ const ResetPassword = () => {
   };
 
   return (
+    <>
+      <PageHead title="Reset password | Aetherion" description="Reset your Aetherion account password." path="/reset-password" noIndex />
     <div className="min-h-screen flex items-center justify-center px-4 text-foreground">
       <div className="w-full max-w-md border-rune rounded-sm bg-card/60 backdrop-blur-md shadow-deep p-6 sm:p-8 animate-fade-in">
         <h1 className="font-display text-xl gradient-neon-text tracking-[0.3em] text-center mb-6">
@@ -89,6 +92,7 @@ const ResetPassword = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
 

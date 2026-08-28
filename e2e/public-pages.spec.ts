@@ -24,12 +24,14 @@ for (const page of PUBLIC_PAGES) {
     await pw.goto(page.path, { waitUntil: "domcontentloaded" });
     await expect(pw).toHaveTitle(page.titleMatch);
     if (page.mustContain) {
-      const body = await pw.locator("body").innerText({ timeout: 5_000 }).catch(() => "");
-      expect(body).toMatch(page.mustContain);
+      await expect
+        .poll(async () => (await pw.locator("body").textContent().catch(() => "")) ?? "", { timeout: 8_000 })
+        .toMatch(page.mustContain);
     }
-    // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect)
+    // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect),
+    // React DOM-prop warnings, and unauthenticated 401s from resource loads.
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });

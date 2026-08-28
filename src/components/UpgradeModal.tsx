@@ -7,10 +7,11 @@ import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { FounderOfferCard } from "@/components/FounderOfferCard";
 
-// USD prices shown next to the Stripe button.
+// USD prices shown next to the Stripe button. Founder plan lives under the
+// `acolyte` tier ID for backward-compat with subscribers.subscription_tier.
 const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
-  acolyte:    { month: "$9.99/mo",  year: "$99.90/yr" },
-  oracle_pro: { month: "$49.99/mo", year: "$499.90/yr" },
+  acolyte:    { month: "$9/mo",   year: "$79/yr" },
+  oracle_pro: { month: "$9/mo",   year: "$79/yr" },
 };
 
 // Maps tier+interval to the human-readable Stripe lookup_key created via batch_create_product.
@@ -52,13 +53,16 @@ const CHAIN_OPTIONS = [
 const VERIFY_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-payment`;
 
 export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Props) => {
-  const tiers = [TIERS.seeker, TIERS.acolyte, TIERS.oracle_pro];
+  // Single Founder plan — oracle_pro tier is retired from the user-facing modal.
+  const tiers = [TIERS.seeker, TIERS.acolyte];
   const [selected, setSelected] = useState<Exclude<TierId, "seeker"> | null>(null);
   const [chainId, setChainId] = useState<number>(11155111);
   const [busy, setBusy] = useState(false);
   const [txHash, setTxHash] = useState("");
 
   const [interval, setInterval] = useState<"month" | "year">("month");
+  const [useTrial, setUseTrial] = useState(true);
+  const [trialNotice, setTrialNotice] = useState<string | null>(null);
   const [stripeMode] = useState<StripeMode>(() => {
     if (!isPaymentsConfigured()) return "unconfigured";
     try { return getStripeEnvironment() === "sandbox" ? "test" : "live"; } catch { return "unknown"; }
@@ -79,10 +83,6 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
 
   const payWithStripe = async () => {
     if (!selected) return;
-    if (!isPaymentsConfigured()) {
-      toast.error("Payments aren't configured yet. Complete go-live to accept cards.");
-      return;
-    }
     setBusy(true);
     try {
       const { data: sess } = await supabase.auth.getSession();
@@ -91,12 +91,30 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
       if (referralCode.trim()) {
         try { localStorage.setItem("aetherion_ref", referralCode.trim().toUpperCase()); } catch { /* ignore */ }
       }
-      openCheckout({
-        priceId: PRICE_IDS[selected][interval],
-        userId: user.id,
-        customerEmail: user.email ?? undefined,
-        returnUrl: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`,
+      setTrialNotice(null);
+      // BYOK Stripe path — hosted Checkout via the stripe-checkout edge function.
+      // Returns { url, trial_applied } where trial_applied=false means the user
+      // was ineligible (already had a subscription on this Stripe customer).
+      const { data, error } = await supabase.functions.invoke("stripe-checkout", {
+        body: {
+          tier: selected,
+          interval,
+          trial: useTrial,
+          referral_code: referralCode.trim() || undefined,
+          success_url: `${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}&tier=${selected}`,
+          cancel_url: `${window.location.origin}${window.location.pathname}?upgrade=cancelled`,
+        },
       });
+      if (error || !data?.url) {
+        throw new Error(error?.message || data?.error || "Could not start checkout.");
+      }
+      if (useTrial && data.trial_applied === false) {
+        setUseTrial(false);
+        const msg = "Free trial isn't available — our records show you've subscribed before. You'll be charged immediately at the standard price.";
+        setTrialNotice(msg);
+        toast.info("Free trial not available", { description: msg });
+      }
+      window.location.assign(data.url as string);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start checkout.");
     } finally {
@@ -245,7 +263,13 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         </div>
 
         {checkoutOpen && (
-          <div className="relative p-5 bg-background/80 min-h-[500px]">
+          <div className="relative p-5 bg-background/80 min-h-[500px] space-y-3">
+            {trialNotice && (
+              <div className="text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/40 rounded-sm px-3 py-2">
+                <div className="font-display uppercase tracking-widest text-[10px] text-amber-400 mb-0.5">Free trial not available</div>
+                {trialNotice}
+              </div>
+            )}
             {checkoutElement}
           </div>
         )}
@@ -338,16 +362,34 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
                 autoComplete="off"
               />
             </label>
+            <label className="flex items-start gap-3 px-3 py-2.5 rounded-sm border border-primary/40 bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors">
+              <input
+                type="checkbox"
+                checked={useTrial}
+                onChange={(e) => setUseTrial(e.target.checked)}
+                className="mt-0.5 accent-[hsl(var(--primary))]"
+              />
+              <span className="flex-1">
+                <span className="block text-xs font-display uppercase tracking-widest text-primary">Start with 14-day free trial</span>
+                <span className="block text-[10px] font-mono text-muted-foreground mt-0.5 normal-case">
+                  No charge for 14 days. Cancel anytime before then and you won't be billed. New subscribers only.
+                </span>
+              </span>
+            </label>
             <button
               disabled={busy}
               onClick={payWithStripe}
               className="w-full px-4 py-2 rounded-sm font-display uppercase tracking-widest text-xs border border-primary/60 bg-primary/15 text-primary hover:bg-primary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
             >
               {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CreditCard className="w-3 h-3" />}
-              Continue to Stripe — {FIAT_PRICES[selected][interval]}
+              {useTrial
+                ? `Start 14-day free trial — then ${FIAT_PRICES[selected][interval]}`
+                : `Continue to Stripe — ${FIAT_PRICES[selected][interval]}`}
             </button>
             <p className="text-[10px] font-mono text-muted-foreground text-center">
-              Secure checkout via Stripe · cancel anytime · auto-renews
+              {useTrial
+                ? "Card required. First charge on day 15 unless canceled. Auto-renews."
+                : "Secure checkout via Stripe · cancel anytime · auto-renews"}
             </p>
             {stripeMode === "test" && (
               <div className="text-[10px] font-mono text-amber-400/80 bg-amber-500/5 border border-amber-500/30 rounded-sm px-3 py-2 space-y-0.5">

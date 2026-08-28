@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import AuroraBackground from "@/components/AuroraBackground";
 import MatrixRain from "@/components/MatrixRain";
-import logo from "@/assets/unicornos-logo.jpg";
+import logo from "@/assets/unicornos-logo.webp";
 import { PageHead } from "@/components/PageHead";
 import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";
@@ -306,7 +306,7 @@ const Auth = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40 focus:border-[hsl(var(--neon-cyan))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-cyan))]"
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground focus:border-[hsl(var(--neon-cyan))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-cyan))]"
                   placeholder="you@construct.io"
                 />
               </div>
@@ -321,7 +321,7 @@ const Auth = () => {
                   required
                   minLength={6}
                   autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40 focus:border-[hsl(var(--neon-magenta))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-magenta))]"
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground focus:border-[hsl(var(--neon-magenta))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-magenta))]"
                   placeholder="••••••••"
                 />
               </div>
@@ -377,7 +377,7 @@ const Auth = () => {
               )}
             </div>
 
-            <p className="mt-6 text-center font-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground/50">
+            <p className="mt-6 text-center font-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground">
               15 free invocations per day · no card required
             </p>
           </div>

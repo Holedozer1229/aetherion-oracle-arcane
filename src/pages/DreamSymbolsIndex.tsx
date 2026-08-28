@@ -65,6 +65,9 @@ const DreamSymbolsIndex = () => {
               <Link to="/dreams">Open the Dream Oracle <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
             <Button asChild variant="outline">
+              <Link to="/ai-dream-interpreter">How the AI dream interpreter works</Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link to="/tarot">Cinematic Tarot Reading</Link>
             </Button>
           </div>

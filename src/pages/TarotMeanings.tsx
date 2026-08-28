@@ -34,7 +34,7 @@ const TarotMeanings = () => {
       <GalacticBackground />
       <PageHead
         title="Tarot Card Meanings — All 78 Cards Online | Aetherion Oracle"
-        description="Free tarot cards online encyclopedia. Every Major and Minor Arcana meaning — upright, reversed, and read through Aetherion's Caduceus engine. Browse all 78 tarot meanings."
+        description="Free tarot encyclopedia: every Major and Minor Arcana meaning — upright, reversed, and read through Aetherion's Caduceus engine. All 78 cards."
         path="/tarot/meanings"
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -54,9 +54,12 @@ const TarotMeanings = () => {
             the ascending current of intent, the descending current of memory,
             braided around the staff of the present moment.
           </p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild>
               <Link to="/tarot"><Sparkles className="w-4 h-4 mr-2" /> Draw your spread</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/tarot/guide">Read the complete tarot guide</Link>
             </Button>
           </div>
         </header>

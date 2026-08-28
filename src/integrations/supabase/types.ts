@@ -10,10 +10,85 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
+      aetx_claims: {
+        Row: {
+          amount: number
+          btc_address: string
+          created_at: string
+          id: string
+          inscription_id: string | null
+          note: string | null
+          processed_at: string | null
+          status: string
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          btc_address: string
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          note?: string | null
+          processed_at?: string | null
+          status?: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          btc_address?: string
+          created_at?: string
+          id?: string
+          inscription_id?: string | null
+          note?: string | null
+          processed_at?: string | null
+          status?: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      aetx_ledger: {
+        Row: {
+          claim_id: string | null
+          created_at: string
+          delta: number
+          id: string
+          metadata: Json
+          reason: string
+          receipt_id: string | null
+          user_id: string
+        }
+        Insert: {
+          claim_id?: string | null
+          created_at?: string
+          delta: number
+          id?: string
+          metadata?: Json
+          reason: string
+          receipt_id?: string | null
+          user_id: string
+        }
+        Update: {
+          claim_id?: string | null
+          created_at?: string
+          delta?: number
+          id?: string
+          metadata?: Json
+          reason?: string
+          receipt_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           key: string
@@ -145,6 +220,107 @@ export type Database = {
           tick?: string
           updated_at?: string
           wallet_used?: string | null
+        }
+        Relationships: []
+      }
+      caduceus_corpus: {
+        Row: {
+          aetherion_phase: string | null
+          created_at: string
+          embedding: string | null
+          engine_state: Json
+          harmony: number | null
+          hexagram_number: number | null
+          id: string
+          resolution: string
+          seed: number | null
+          tags: string[]
+          word: string
+        }
+        Insert: {
+          aetherion_phase?: string | null
+          created_at?: string
+          embedding?: string | null
+          engine_state: Json
+          harmony?: number | null
+          hexagram_number?: number | null
+          id?: string
+          resolution: string
+          seed?: number | null
+          tags?: string[]
+          word: string
+        }
+        Update: {
+          aetherion_phase?: string | null
+          created_at?: string
+          embedding?: string | null
+          engine_state?: Json
+          harmony?: number | null
+          hexagram_number?: number | null
+          id?: string
+          resolution?: string
+          seed?: number | null
+          tags?: string[]
+          word?: string
+        }
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "chat_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_threads: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -489,6 +665,42 @@ export type Database = {
         }
         Relationships: []
       }
+      hexagram_docs: {
+        Row: {
+          content: string
+          created_at: string
+          embedding: string | null
+          hexagram_number: number | null
+          id: string
+          kind: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          embedding?: string | null
+          hexagram_number?: number | null
+          id?: string
+          kind?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          hexagram_number?: number | null
+          id?: string
+          kind?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       learn_articles: {
         Row: {
           body_markdown: string
@@ -708,6 +920,42 @@ export type Database = {
           wallet_address?: string | null
           word?: string
           zk_proof_ref?: string | null
+        }
+        Relationships: []
+      }
+      oracle_history: {
+        Row: {
+          created_at: string
+          glyph: string | null
+          id: string
+          model: string | null
+          provider: string | null
+          query: string | null
+          response: string
+          user_id: string
+          word: string
+        }
+        Insert: {
+          created_at?: string
+          glyph?: string | null
+          id?: string
+          model?: string | null
+          provider?: string | null
+          query?: string | null
+          response: string
+          user_id: string
+          word: string
+        }
+        Update: {
+          created_at?: string
+          glyph?: string | null
+          id?: string
+          model?: string | null
+          provider?: string | null
+          query?: string | null
+          response?: string
+          user_id?: string
+          word?: string
         }
         Relationships: []
       }
@@ -1634,6 +1882,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      aetx_balance: { Args: { _user_id: string }; Returns: number }
       apply_tier_payment: {
         Args: {
           _email: string
@@ -1672,6 +1921,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      burn_aetx_for_seal: { Args: { _receipt_id: string }; Returns: Json }
       consume_query_quota: {
         Args: { _daily_limit?: number; _user_id: string }
         Returns: Json
@@ -1698,6 +1948,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      email_queue_dispatch: { Args: never; Returns: undefined }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -1713,6 +1964,21 @@ export type Database = {
         }[]
       }
       funnel_summary: { Args: { _window_days?: number }; Returns: Json }
+      get_public_brc20_tokens: {
+        Args: { _network?: string; _tick?: string }
+        Returns: {
+          created_at: string
+          decimals: number
+          id: string
+          inscription_id: string
+          lim: number
+          max: number
+          network: string
+          reveal_tx: string
+          status: string
+          tick: string
+        }[]
+      }
       get_public_ledger: {
         Args: { _limit?: number }
         Returns: {
@@ -1732,6 +1998,15 @@ export type Database = {
       }
       get_user_bonuses: { Args: { _user_id: string }; Returns: Json }
       get_user_tier_state: { Args: { _user_id: string }; Returns: Json }
+      grant_aetx: {
+        Args: {
+          _amount: number
+          _reason: string
+          _ref?: string
+          _user_id: string
+        }
+        Returns: number
+      }
       grant_tarot_credits: {
         Args: { _amount: number; _user_id: string }
         Returns: number
@@ -1749,6 +2024,39 @@ export type Database = {
         Returns: {
           share_pct: number
           user_id: string
+        }[]
+      }
+      match_caduceus_corpus: {
+        Args: {
+          _match_count?: number
+          _min_similarity?: number
+          _query_embedding: string
+        }
+        Returns: {
+          aetherion_phase: string
+          engine_state: Json
+          harmony: number
+          hexagram_number: number
+          id: string
+          resolution: string
+          similarity: number
+          word: string
+        }[]
+      }
+      match_hexagram_docs: {
+        Args: {
+          _match_count?: number
+          _min_similarity?: number
+          _query_embedding: string
+        }
+        Returns: {
+          content: string
+          hexagram_number: number
+          id: string
+          kind: string
+          similarity: number
+          tags: string[]
+          title: string
         }[]
       }
       match_user_memories: {
@@ -1846,6 +2154,28 @@ export type Database = {
         Returns: boolean
       }
       redeem_promo_code: { Args: { _code: string }; Returns: Json }
+      request_aetx_claim: {
+        Args: { _amount: number; _btc_address: string }
+        Returns: {
+          amount: number
+          btc_address: string
+          created_at: string
+          id: string
+          inscription_id: string | null
+          note: string | null
+          processed_at: string | null
+          status: string
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "aetx_claims"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       request_tart_claim: {
         Args: { _amount: number; _btc_address: string }
         Returns: {

@@ -4,11 +4,10 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { resolveLlmConfig, chat } from "../_shared/llm.ts";
 
-const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const MODEL = "google/gemini-3-flash-preview";
 
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,80})$/;
 
@@ -60,32 +59,22 @@ Return STRICT JSON (no code fences) with this shape:
   "body_markdown": "<800-1200 word markdown article with: intro paragraph, 4-6 H2 sections, short paragraphs, one bullet list, a closing 'Practice' section linking to /oracle, /tarot, /dreams as appropriate>"
 }`;
 
-  const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${LOVABLE_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      response_format: { type: "json_object" },
-    }),
-  });
-
-  if (aiRes.status === 429) return json({ error: "rate_limited" }, 429);
-  if (aiRes.status === 402) return json({ error: "credits_exhausted" }, 402);
-  if (!aiRes.ok) {
-    const t = await aiRes.text();
-    console.error("ai gateway failed", aiRes.status, t);
-    return json({ error: "ai_failed", status: aiRes.status }, 500);
+  const cfg = await resolveLlmConfig();
+  let content: string;
+  try {
+    const result = await chat(cfg, {
+      system,
+      messages: [{ role: "user", content: user }],
+      jsonObject: true,
+    });
+    content = result.text;
+  } catch (e) {
+    const msg = (e as Error).message;
+    if (msg === "RATE_LIMIT") return json({ error: "rate_limited" }, 429);
+    if (msg === "LLM_NOT_CONFIGURED" || msg === "CREDITS_EXHAUSTED") return json({ error: "LLM_NOT_CONFIGURED", message: "No local LLM configured. Admin: configure one in /admin/settings." }, 503);
+    console.error("ai failed", msg);
+    return json({ error: "ai_failed" }, 500);
   }
-
-  const aiJson = await aiRes.json();
-  const content = aiJson?.choices?.[0]?.message?.content;
   if (!content) return json({ error: "empty_completion" }, 500);
 
   let parsed: { title?: string; summary?: string; body_markdown?: string };
@@ -105,7 +94,7 @@ Return STRICT JSON (no code fences) with this shape:
     summary: parsed.summary.slice(0, 200),
     body_markdown: parsed.body_markdown,
     keyword: keyword.slice(0, 80),
-    model: MODEL,
+    model: cfg.model,
   };
 
   const { data: saved, error: saveErr } = await sb

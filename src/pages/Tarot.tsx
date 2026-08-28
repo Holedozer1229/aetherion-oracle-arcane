@@ -18,6 +18,11 @@ import { ReferralCard } from "@/components/funnel/ReferralCard";
 import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";
 import PaywallCTA from "@/components/PaywallCTA";
+import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
+import { CardOfTheDay } from "@/components/CardOfTheDay";
+import { PostReadingFounderModal } from "@/components/PostReadingFounderModal";
+import SiteFooter from "@/components/SiteFooter";
+
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -183,6 +188,11 @@ const Tarot = () => {
     await new Promise((r) => setTimeout(r, 1800));
     setPhase("reading");
     setReading(payload);
+    void trackEvent("tarot_cast_completed", {
+      nonce: payload.divination?.nonce ?? null,
+      from_lp: fromLp,
+      signed_in: !!userId,
+    });
     if (fromLp) {
       void trackEvent("lp_cast_completed", { nonce: payload.divination?.nonce ?? null });
     }
@@ -242,6 +252,8 @@ const Tarot = () => {
           </Link>
         </nav>
 
+        <SelfContainedLlmBanner />
+
         <header className="text-center space-y-4">
           <motion.div
             initial={{ opacity: 0, y: -8 }}
@@ -279,6 +291,10 @@ const Tarot = () => {
         </header>
 
         <PhaseOfTheHour />
+
+        <CardOfTheDay />
+
+
 
 
 
@@ -486,22 +502,74 @@ const Tarot = () => {
 
                   {reading.echo && <EchoFromAnotherSeeker echo={reading.echo} />}
                   {reading.divination && <VerifyThisTarot divination={reading.divination} />}
-                  <ReferralCard />
-                  <PaywallCTA
-                    variant="card"
-                    source="tarot_post_cast"
-                    headline="Cast unlimited tarot with Oracle Pro"
-                    subline="Lift the daily limit, get Pro Vision card art, and seal every reading on BRC-20."
-                  />
+                  {!userId && reading.divination && (
+                    <PostReadingSignupCard nonce={reading.divination.nonce} />
+                  )}
+                  {userId && <ReferralCard />}
+                  {userId && (
+                    <PaywallCTA
+                      variant="card"
+                      source="tarot_post_cast"
+                      headline="Cast unlimited tarot with Oracle Pro"
+                      subline="Lift the daily limit, get Pro Vision card art, and seal every reading on BRC-20."
+                    />
+                  )}
                 </motion.div>
               )}
             </motion.section>
           )}
         </AnimatePresence>
       </div>
+
+      {/* Post-reading founder-price paywall for signed-in seekers */}
+      <PostReadingFounderModal
+        triggered={!!reading && !!userId}
+        nonce={reading?.divination?.nonce ?? null}
+      />
+
+      <SiteFooter />
     </div>
   );
 };
+
+const PostReadingSignupCard = ({ nonce }: { nonce: string }) => {
+  useEffect(() => { void trackEvent("post_reading_signup_shown", { nonce }); }, [nonce]);
+  const shortNonce = nonce.slice(0, 8);
+  return (
+    <Card className="border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-violet-500/5 to-card/80 backdrop-blur">
+      <CardContent className="p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-5 w-5 text-amber-300" />
+          <h3 className="text-lg font-semibold">Your artifact is sealed</h3>
+          <Badge className="bg-amber-500/15 text-amber-200 border-amber-500/40 text-[10px] uppercase tracking-widest">nonce {shortNonce}…</Badge>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          This reading exists. The seal is cryptographic — but the receipt belongs to whoever claims it.
+          Sign up free to <span className="text-foreground">claim it on-chain forever</span>, mint your ATART artifact,
+          and unlock <span className="text-foreground">15 free invocations</span> + AETX airdrop eligibility.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild className="bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:from-amber-400 hover:to-orange-400">
+            <Link
+              to={`/auth?redirect=${encodeURIComponent(`/tarot?claim=${nonce}`)}`}
+              onClick={() => void trackEvent("post_reading_signup_clicked", { nonce })}
+            >
+              Claim my artifact <Sparkles className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="border-border/60">
+            <Link to="/verify">Verify a receipt</Link>
+          </Button>
+        </div>
+        <p className="text-[10px] text-muted-foreground/70">
+          No card required · founder price ($5.99/mo) unlocks after your first reading.
+        </p>
+      </CardContent>
+    </Card>
+  );
+};
+
+
 
 type VerifyState =
   | { kind: "idle" }

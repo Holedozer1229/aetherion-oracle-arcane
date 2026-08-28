@@ -8,6 +8,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
+import { resolveLlmConfig, chat } from "../_shared/llm.ts";
 
 const MAJOR_ARCANA = [
   "The Fool","The Magician","The High Priestess","The Empress","The Emperor",
@@ -105,12 +106,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const key = Deno.env.get("LOVABLE_API_KEY");
-    if (!key) {
+    let llmCfg;
+    try {
+      llmCfg = await resolveLlmConfig();
+    } catch {
       return new Response(JSON.stringify({ error: "Caduceus engine offline." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
 
     const body = await req.json().catch(() => ({})) as {
       question?: unknown; wallet?: unknown;
@@ -232,38 +236,41 @@ Deno.serve(async (req) => {
       ...quantumLines,
     ].join("\n");
 
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-    });
-
-    if (aiRes.status === 429) {
-      return new Response(JSON.stringify({ error: "The deck is overwhelmed — try again in a moment." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    let interpretation = "";
+    try {
+      const chatResult = await chat(llmCfg, {
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: userPrompt }],
       });
-    }
-    if (aiRes.status === 402) {
-      return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (!aiRes.ok) {
-      const txt = await aiRes.text();
-      console.error("tarot AI gateway error:", aiRes.status, txt.slice(0, 500));
+      interpretation = chatResult.text;
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (msg === "RATE_LIMIT") {
+        return new Response(JSON.stringify({ error: "The deck is overwhelmed — try again in a moment." }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (msg === "CREDITS_EXHAUSTED" || msg === "LLM_NOT_CONFIGURED") {
+        return new Response(JSON.stringify({
+          error: "LLM_NOT_CONFIGURED",
+          message: "Aetherion is running self-contained — an admin must configure a local LLM endpoint in /admin/settings.",
+        }), {
+          status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (msg === "AUTH_FAILED") {
+        return new Response(JSON.stringify({
+          error: "LLM_AUTH_FAILED",
+          message: "The configured LLM API key was rejected by the provider. An admin must update ADMIN_LLM_API_KEY in /admin/settings.",
+        }), {
+          status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      console.error("tarot AI error:", msg);
       return new Response(JSON.stringify({ error: "AI service temporarily unavailable." }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    const json = await aiRes.json() as { choices?: Array<{ message?: { content?: string } }> };
-    const interpretation = json.choices?.[0]?.message?.content ?? "";
 
     const phaseHarmony: Record<string, number> = {
       HARMONY: 1.0, RESONANCE: 0.75, TENSION: 0.4, CATASTROPHE: 0.15,

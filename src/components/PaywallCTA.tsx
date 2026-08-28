@@ -181,18 +181,18 @@ const PaywallCTA = ({
         <Crown className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div className="min-w-0">
           <p className="text-sm font-medium leading-tight">
-            {headline ?? `Unlock ${label} — ${price}`}
+            {headline ?? `Try ${label} free for 14 days`}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
             {subline ?? (feature
-              ? `${feature} and more, included with ${label}.`
-              : "Lift quotas, Pro Vision images, BRC-20 lattice, on-chain receipts.")}
+              ? `${feature} and more, included with ${label}. No charge for 14 days.`
+              : `Then ${price}. Cancel anytime. Lift quotas, Pro Vision images, on-chain receipts.`)}
           </p>
         </div>
       </div>
       <Button asChild size="sm" className="gap-1.5 shrink-0">
         <Link to={href}>
-          Upgrade
+          Start free trial
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </Button>

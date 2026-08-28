@@ -4,14 +4,12 @@
 //   - "nightly"     : authed user requests a fresh nightly vision for themselves (idempotent per UTC day).
 //   - "nightly_all" : cron / admin trigger — generates one vision for every eligible user that hasn't received one today.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { resolveLlmConfig, chat } from "../_shared/llm.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
-const MODEL = "google/gemini-3-flash-preview";
-const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 interface DreamPayload {
   title: string;
@@ -26,25 +24,13 @@ interface DreamPayload {
 const VITALITY_POOL = ["ASCEND", "DESCEND", "ECHO", "PULSE", "SILENCE", "RADIANCE", "REND", "WEAVE"];
 
 async function callAI(system: string, user: string): Promise<DreamPayload> {
-  const key = Deno.env.get("LOVABLE_API_KEY");
-  if (!key) throw new Error("LOVABLE_API_KEY missing");
-  const r = await fetch(GATEWAY, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      response_format: { type: "json_object" },
-    }),
+  const cfg = await resolveLlmConfig();
+  const result = await chat(cfg, {
+    system,
+    messages: [{ role: "user", content: user }],
+    jsonObject: true,
   });
-  if (r.status === 429) throw new Error("RATE_LIMIT");
-  if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
-  if (!r.ok) throw new Error(`AI ${r.status}: ${await r.text()}`);
-  const json = await r.json();
-  const content = json?.choices?.[0]?.message?.content ?? "{}";
+  const content = result.text || "{}";
   const parsed = JSON.parse(content);
   return {
     title: String(parsed.title ?? "Untitled Vision").slice(0, 120),
@@ -102,7 +88,7 @@ async function generateForUser(
     harmony: payload.harmony,
     sponge_harmonic: payload.sponge_harmonic,
     vitality: payload.vitality,
-    model: MODEL,
+    model: (await resolveLlmConfig()).model,
   });
   if (error) throw new Error(`db: ${error.message}`);
   return payload;
@@ -209,7 +195,7 @@ Deno.serve(async (req) => {
     console.error("dream-weaver error:", e);
     const msg = (e as Error).message;
     if (msg === "RATE_LIMIT") return new Response(JSON.stringify({ error: "RATE_LIMIT" }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    if (msg === "CREDITS_EXHAUSTED") return new Response(JSON.stringify({ error: "CREDITS_EXHAUSTED" }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (msg === "LLM_NOT_CONFIGURED" || msg === "CREDITS_EXHAUSTED") return new Response(JSON.stringify({ error: "LLM_NOT_CONFIGURED", message: "No local LLM configured. Admin: set one in /admin/settings." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     return new Response(JSON.stringify({ error: "An internal error occurred." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

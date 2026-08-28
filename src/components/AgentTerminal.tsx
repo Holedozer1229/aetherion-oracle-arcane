@@ -87,7 +87,7 @@ export const AgentTerminal = () => {
         const liveBuf = { stdout: "", stderr: "" };
         let gotDone = false;
         const channel = supabase
-          .channel(topic, { config: { broadcast: { self: true } } })
+          .channel(topic, { config: { private: true, broadcast: { self: true } } })
           .on("broadcast", { event: "chunk" }, (msg) => {
             const p = msg.payload as { stream: "stdout" | "stderr"; text: string };
             liveBuf[p.stream] += p.text;
@@ -238,7 +238,7 @@ export const AgentTerminal = () => {
           }}
           disabled={busy}
           placeholder='help · tier.show · eth.balance {"address":"0x…"} · ssh ls -la'
-          className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground/50"
+          className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           spellCheck={false}
           autoComplete="off"
         />

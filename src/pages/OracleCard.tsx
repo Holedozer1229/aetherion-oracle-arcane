@@ -299,7 +299,7 @@ function CardArtwork({ card, palette, sigil, dedication, hash }: {
           <span>aetherion-oracle.com</span>
           <span>seed · {seed}</span>
         </div>
-        <div className="text-center text-white/40 text-[9px] tracking-[0.2em] font-mono uppercase">
+        <div className="text-center text-muted-foreground text-[9px] tracking-[0.2em] font-mono uppercase">
           verify · {hash}
         </div>
       </div>

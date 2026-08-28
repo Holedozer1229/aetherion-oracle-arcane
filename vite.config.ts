@@ -18,10 +18,23 @@ export default defineConfig(({ mode }) => ({
     __BUILD_MODE__: JSON.stringify(mode),
   },
   build: {
-    // Emit source maps for production builds so Lighthouse / Sentry / browser
-    // devtools can resolve minified stack traces back to original sources.
+    // Source maps are emitted as separate .map files (never downloaded by
+    // visitors) so Lighthouse / Sentry / devtools can resolve minified stacks.
     sourcemap: true,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // Split rarely-changing vendor code out of the app bundle so it stays
+        // cached across deploys, and keep heavy libs off the critical path.
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          "query-vendor": ["@tanstack/react-query"],
+          "supabase-vendor": ["@supabase/supabase-js"],
+        },
+      },
+    },
   },
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

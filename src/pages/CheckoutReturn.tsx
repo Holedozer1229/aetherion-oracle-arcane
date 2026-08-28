@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHead } from "@/components/PageHead";
+import { trackEvent } from "@/lib/funnel";
 
 
 export default function CheckoutReturn() {
@@ -19,7 +20,19 @@ export default function CheckoutReturn() {
           const { data } = await supabase.from("subscribers")
             .select("subscription_tier, subscribed")
             .eq("user_id", user.id).maybeSingle();
-          if (data?.subscribed && data.subscription_tier) { setTier(data.subscription_tier); return; }
+          if (data?.subscribed && data.subscription_tier) {
+            setTier(data.subscription_tier);
+            // Fire purchase-success conversions exactly once per return.
+            void trackEvent("founder_purchase_success", {
+              session_id: sessionId,
+              tier: data.subscription_tier,
+            });
+            void trackEvent("first_paid_conversion", {
+              session_id: sessionId,
+              tier: data.subscription_tier,
+            });
+            return;
+          }
         }
         await new Promise((r) => setTimeout(r, 2000));
       }
