@@ -48,7 +48,7 @@ const RAILS = [
     icon: Coins,
     href: "/buy/uruu",
     cta: "Buy URUU",
-    detail: `${uruuShort()} · bonding curve on zkSync Era`,
+    detail: `${uruuShort} · bonding curve on zkSync Era`,
     tag: "Token",
   },
   {

@@ -57,6 +57,7 @@ const TarotMeanings = lazy(() => import("./pages/TarotMeanings.tsx"));
 const TarotGuide = lazy(() => import("./pages/TarotGuide.tsx"));
 const TarotCardMeaning = lazy(() => import("./pages/TarotCardMeaning.tsx"));
 const TarotYesNo = lazy(() => import("./pages/TarotYesNo.tsx"));
+const VerifyDivination = lazy(() => import("./pages/VerifyDivination.tsx"));
 const VerifyDeliberation = lazy(() => import("./pages/VerifyDeliberation.tsx"));
 const EnterpriseDeliberation = lazy(() => import("./pages/EnterpriseDeliberation.tsx"));
 const DevnetRollup = lazy(() => import("./pages/DevnetRollup.tsx"));

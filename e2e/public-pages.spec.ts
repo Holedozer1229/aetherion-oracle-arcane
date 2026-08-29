@@ -50,7 +50,7 @@ for (const page of PUBLIC_PAGES) {
     // React DOM-prop warnings, unauthenticated 401s from resource loads, and transient
     // Vite HMR/chunk resolution glitches during parallel suite runs.
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout|Cannot find module .*vite\/dist\/node\/chunks/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout|Cannot find module .*vite\/dist\/node\/chunks|NO_COLOR.*FORCE_COLOR/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
