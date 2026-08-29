@@ -7,7 +7,7 @@
  */
 
 import { encodeFunctionData, getAddress, type Hex } from "viem";
-import { TREASURE_VAULT } from "./pirateTreasureFunding";
+import { ETH_USD_ORACLE, TREASURE_VAULT } from "./pirateTreasureFunding";
 import { BITCOIN_GENESIS_ADDRESS } from "./skyntProvenance";
 import { SKYNT_SOURCE_WALLET } from "./zkStarknetClaim";
 import { ZKSYNC_L2_ETH_TOKEN, ZKSYNC_L2_SHARED_BRIDGE } from "./bootySwapFinalize";
@@ -17,7 +17,7 @@ export { ZKSYNC_L2_ETH_TOKEN, ZKSYNC_L2_SHARED_BRIDGE };
 export const ETHEREUM_RPC_DEFAULT = "https://ethereum.publicnode.com";
 export const ZKSYNC_RPC_DEFAULT = "https://mainnet.era.zksync.io";
 export const SOLANA_RPC_DEFAULT = "https://api.mainnet-beta.solana.com";
-export const VACUUM_INTERVAL_MS_DEFAULT = 300_000;
+export const VACUUM_INTERVAL_MS_DEFAULT = 60_000;
 export const DUST_VACUUM_STATUS_PATH = "/treasure/dust-vacuum-status.json";
 
 export const SKYNT_PORTFOLIO = SKYNT_SOURCE_WALLET;
@@ -29,8 +29,12 @@ export const BTC_ATTESTATION_TAPROOT = "bc1pql83shz0m4znewzk82u2k5mdgeh94r3c8ks9
 /** zkSync Era L1 Diamond (Mailbox / finalizeEthWithdrawal). */
 export const ZKSYNC_L1_DIAMOND = "0x32400084C286CF3E17e7B677ea9583e60c1ace52";
 
-export const L2_GAS_RESERVE_WEI = 200_000_000_000_000n; // 0.0002 ETH
-export const L1_GAS_RESERVE_WEI = 500_000_000_000_000n; // 0.0005 ETH
+/** @deprecated fixed reserves left money on the table — use live fee only. */
+export const L2_GAS_RESERVE_WEI = 0n;
+export const L1_GAS_RESERVE_WEI = 0n;
+
+/** 1 whole stablecoin → wei at the in-repo ETH/USD oracle (never invents 137 ETH). */
+export const STABLE_WEI_PER_WHOLE = 10n ** 18n / BigInt(ETH_USD_ORACLE);
 
 export const WATCH_GAS = {
   l1Transfer: 21_000n,
@@ -38,6 +42,7 @@ export const WATCH_GAS = {
   l1Erc20Transfer: 65_000n,
   l1Claim: 180_000n,
   zkWithdraw: 250_000n,
+  zkWithdrawL1Finalize: 150_000n,
   solanaTxLamports: 5_000n,
   solanaAtaRentLamports: 2_039_280n,
 } as const;
@@ -86,6 +91,8 @@ export type WatchFinding = {
   to: string;
   role: WatchRole;
   amountAtomic: bigint;
+  /** Raw units to broadcast (token amount / ETH send). Defaults to netAtomic. */
+  sweepAtomic?: bigint;
   feeAtomic: bigint;
   netAtomic: bigint;
   unit: "wei" | "lamport" | "sat" | "allowance";
@@ -118,9 +125,9 @@ export type WatchedSpender = {
 
 export const WATCHED_TOKENS: WatchedToken[] = [
   { symbol: "WETH", address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", decimals: 18, weiPerWhole: 10n ** 18n },
-  { symbol: "USDC", address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", decimals: 6 },
-  { symbol: "USDT", address: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6 },
-  { symbol: "DAI", address: "0x6B175474E89094C44Da98b954EedeAC495271d0F", decimals: 18 },
+  { symbol: "USDC", address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", decimals: 6, weiPerWhole: STABLE_WEI_PER_WHOLE },
+  { symbol: "USDT", address: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6, weiPerWhole: STABLE_WEI_PER_WHOLE },
+  { symbol: "DAI", address: "0x6B175474E89094C44Da98b954EedeAC495271d0F", decimals: 18, weiPerWhole: STABLE_WEI_PER_WHOLE },
 ];
 
 export const WATCHED_SPENDERS: WatchedSpender[] = [
@@ -281,6 +288,12 @@ export function weiToEthNumber(wei: bigint): number {
 export function evmCostWei(gasPriceWei: bigint, gasLimit: bigint): bigint {
   if (gasPriceWei < 0n || gasLimit < 0n) return 0n;
   return gasPriceWei * gasLimit;
+}
+
+/** Sweep anything whose gross strictly beats the live fee — no 0.0005 withhold. */
+export function spendableAfterFee(balance: bigint, feeWei: bigint): bigint {
+  if (balance <= 0n || feeWei < 0n) return 0n;
+  return balance > feeWei ? balance : 0n;
 }
 
 export function isLiveBroadcastEnabled(
@@ -549,7 +562,7 @@ export function scanFailedTxRefunds(input: FailedTxInput[], quotes: WatchQuotes)
       continue;
     }
 
-    const spendable = row.wei > L1_GAS_RESERVE_WEI ? row.wei - L1_GAS_RESERVE_WEI : 0n;
+    const gross = spendableAfterFee(row.wei, fee);
     const failedNote =
       row.failedTxCount && row.failedTxCount > 0
         ? `${row.failedTxCount} failed tx(s) observed; leftover refunds sit on the sender`
@@ -563,12 +576,13 @@ export function scanFailedTxRefunds(input: FailedTxInput[], quotes: WatchQuotes)
         from: row.address,
         to: TREASURE_VAULT,
         role: row.role,
-        amountAtomic: spendable,
-        feeAtomic: spendable > 0n ? fee : 0n,
+        amountAtomic: gross,
+        sweepAtomic: gross > fee ? gross - fee : 0n,
+        feeAtomic: gross > 0n ? fee : 0n,
         unit: "wei",
-        action: spendable > fee ? "consolidate_to_vault" : "skip",
-        blocker: spendable > 0n && spendable <= fee ? "dust_below_gas" : undefined,
-        detail: `${failedNote}. Spendable ${weiToEthNumber(spendable)} ETH after ${weiToEthNumber(L1_GAS_RESERVE_WEI)} ETH gas reserve.`,
+        action: gross > fee ? "consolidate_to_vault" : "skip",
+        blocker: row.wei > 0n && gross <= fee ? "dust_below_gas" : undefined,
+        detail: `${failedNote}. Gross ${weiToEthNumber(row.wei)} ETH vs live fee ${weiToEthNumber(fee)} ETH (no 0.0005 withhold).`,
       }),
     );
   }
@@ -610,7 +624,8 @@ export function scanL2Bridges(input: L2BridgeInput[], quotes: WatchQuotes): Watc
       continue;
     }
 
-    const withdrawable = row.l2Wei > L2_GAS_RESERVE_WEI ? row.l2Wei - L2_GAS_RESERVE_WEI : 0n;
+    const pathFee = withdrawFee + evmCostWei(quotes.l1WeiPerGas, WATCH_GAS.zkWithdrawL1Finalize);
+    const gross = spendableAfterFee(row.l2Wei, pathFee);
     out.push(
       findingBase({
         id: `l2-balance-${row.role}`,
@@ -619,12 +634,13 @@ export function scanL2Bridges(input: L2BridgeInput[], quotes: WatchQuotes): Watc
         from: row.address,
         to: TREASURE_VAULT,
         role: row.role,
-        amountAtomic: withdrawable,
-        feeAtomic: withdrawable > 0n ? withdrawFee : 0n,
+        amountAtomic: gross,
+        sweepAtomic: gross > withdrawFee ? gross - withdrawFee : 0n,
+        feeAtomic: gross > 0n ? pathFee : 0n,
         unit: "wei",
-        action: withdrawable > withdrawFee ? "withdraw_l2" : "skip",
-        blocker: withdrawable > 0n && withdrawable <= withdrawFee ? "dust_below_gas" : undefined,
-        detail: `zkSync unused bridge/wallet ${weiToEthNumber(row.l2Wei)} ETH (shared bridge ${ZKSYNC_L2_SHARED_BRIDGE}, L2 ETH ${ZKSYNC_L2_ETH_TOKEN})`,
+        action: gross > pathFee ? "withdraw_l2" : "skip",
+        blocker: row.l2Wei > 0n && gross <= pathFee ? "dust_below_gas" : undefined,
+        detail: `zkSync unused ${weiToEthNumber(row.l2Wei)} ETH vs L2+L1 finalize fee ${weiToEthNumber(pathFee)} ETH (no 0.0002 withhold)`,
       }),
     );
 
@@ -738,7 +754,7 @@ export function scanForgottenSends(input: ForgottenSendInput[], quotes: WatchQuo
 
     const token = row.token;
     if (!token) {
-      const spendable = row.amountAtomic > L1_GAS_RESERVE_WEI ? row.amountAtomic - L1_GAS_RESERVE_WEI : 0n;
+      const gross = spendableAfterFee(row.amountAtomic, ethFee);
       out.push(
         findingBase({
           id: `send-eth-${row.role}`,
@@ -747,18 +763,19 @@ export function scanForgottenSends(input: ForgottenSendInput[], quotes: WatchQuo
           from: row.address,
           to: TREASURE_VAULT,
           role: row.role,
-          amountAtomic: spendable,
-          feeAtomic: spendable > 0n ? ethFee : 0n,
+          amountAtomic: gross,
+          sweepAtomic: gross > ethFee ? gross - ethFee : 0n,
+          feeAtomic: gross > 0n ? ethFee : 0n,
           unit: "wei",
-          action: spendable > ethFee ? "consolidate_to_vault" : "skip",
-          blocker: spendable > 0n && spendable <= ethFee ? "dust_below_gas" : undefined,
-          detail: `Forgotten ETH on ${row.role}: ${weiToEthNumber(row.amountAtomic)} ETH`,
+          action: gross > ethFee ? "consolidate_to_vault" : "skip",
+          blocker: row.amountAtomic > 0n && gross <= ethFee ? "dust_below_gas" : undefined,
+          detail: `Forgotten ETH on ${row.role}: ${weiToEthNumber(row.amountAtomic)} ETH vs live fee ${weiToEthNumber(ethFee)}`,
         }),
       );
       continue;
     }
 
-    const priced = token.weiPerWhole != null;
+    const priced = token.weiPerWhole != null && token.weiPerWhole > 0n;
     const weiEquiv = priced
       ? (row.amountAtomic * token.weiPerWhole) / 10n ** BigInt(token.decimals)
       : 0n;
@@ -771,6 +788,7 @@ export function scanForgottenSends(input: ForgottenSendInput[], quotes: WatchQuo
         to: TREASURE_VAULT,
         role: row.role,
         amountAtomic: priced ? weiEquiv : row.amountAtomic,
+        sweepAtomic: row.amountAtomic,
         feeAtomic: row.amountAtomic > 0n ? tokenFee : 0n,
         unit: priced ? "wei" : "allowance",
         action: priced && weiEquiv > tokenFee ? "consolidate_to_vault" : row.amountAtomic > 0n ? "inventory_only" : "skip",
@@ -780,7 +798,7 @@ export function scanForgottenSends(input: ForgottenSendInput[], quotes: WatchQuo
             ? "dust_below_gas"
             : undefined,
         detail: priced
-          ? `Forgotten ${token.symbol} ≈ ${weiToEthNumber(weiEquiv)} ETH`
+          ? `Forgotten ${token.symbol} ≈ ${weiToEthNumber(weiEquiv)} ETH @ $${ETH_USD_ORACLE}/ETH oracle`
           : `Forgotten ${token.symbol} ${row.amountAtomic.toString()} raw — no oracle, fail-closed UNPROFITABLE`,
       }),
     );
@@ -855,7 +873,7 @@ export function evaluateWatchProfit(findings: WatchFinding[]): ProfitSummary {
   let costLamports = 0n;
 
   for (const f of findings) {
-    if (f.action === "skip" || f.blocker === "stranger_wallet_refused") continue;
+    if (f.action === "skip" || f.action === "inventory_only" || f.blocker === "stranger_wallet_refused") continue;
     if (f.unit === "allowance") continue;
     if (f.unit === "sat") continue;
     if (f.unit === "lamport") {

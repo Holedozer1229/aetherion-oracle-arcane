@@ -145,6 +145,22 @@ describe("L2 bridge scanner", () => {
     expect(findings[0].profitable).toBe(true);
   });
 
+  it("does not count inventory-only unclaimed withdrawals as profit", () => {
+    const findings = scanL2Bridges(
+      [
+        {
+          address: TREASURE_VAULT,
+          role: "treasure_vault",
+          l2Wei: 0n,
+          unclaimedWithdrawalWei: 10n ** 18n,
+          unclaimedProofReady: false,
+        },
+      ],
+      QUOTES,
+    );
+    expect(evaluateWatchProfit(findings).recoverableWei).toBe(0n);
+  });
+
   it("inventories unclaimed withdrawals without a merkle proof", () => {
     const findings = scanL2Bridges(
       [
@@ -187,14 +203,24 @@ describe("allowance scanner", () => {
 });
 
 describe("forgotten send scanner", () => {
-  it("does not invent a price for unpriced ERC-20s", () => {
+  it("prices USDC via the in-repo ETH/USD oracle so leftover stables count", () => {
     const usdc = WATCHED_TOKENS.find((t) => t.symbol === "USDC")!;
     const findings = scanForgottenSends(
       [{ address: SKYNT_PORTFOLIO, role: "skynt_portfolio", token: usdc, amountAtomic: 1_000_000n }],
       QUOTES,
     );
-    expect(findings[0].blocker).toBe("no_honest_wei_price_unprofitable");
-    expect(findings[0].profitable).toBe(false);
+    expect(findings[0].action).toBe("consolidate_to_vault");
+    expect(findings[0].profitable).toBe(true);
+    expect(findings[0].sweepAtomic).toBe(1_000_000n);
+  });
+
+  it("sweeps SKYNT 0.00016 ETH dust that the old 0.0005 reserve skipped", () => {
+    const findings = scanFailedTxRefunds(
+      [{ address: SKYNT_PORTFOLIO, role: "skynt_portfolio", wei: 160_000_000_000_000n }],
+      QUOTES,
+    );
+    expect(findings[0].action).toBe("consolidate_to_vault");
+    expect(findings[0].profitable).toBe(true);
   });
 
   it("treats WETH as wei-equivalent and can be profitable", () => {

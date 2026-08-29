@@ -5,7 +5,7 @@
  * Default: dry-run scanner. Always writes public/treasure/dust-vacuum-status.json.
  * Scanner / dry-run exits 0 even when the verdict is UNPROFITABLE.
  *
- *   VACUUM_INTERVAL_MS=300000   loop delay (default 5 min)
+ *   VACUUM_INTERVAL_MS=60000    loop delay (default 60s)
  *   VACUUM_LIVE=1               required to broadcast
  *   VACUUM_REVOKE=1             required to revoke stuck allowances (costs gas)
  *   --once                      single cycle (tests / cron)
@@ -136,7 +136,9 @@ async function unclaimedZkWithdrawals(address) {
       const status = String(row?.status ?? row?.type ?? "").toLowerCase();
       if (/claimed|finalized|done|complete/.test(status)) continue;
       wei += parseAtomic(row?.amount ?? row?.value ?? "0");
-      if (/ready|available|pending/.test(status)) proofReady = proofReady || false;
+      if (/ready|available|proven|executable/.test(status) && !/pending_proof|unknown/.test(status)) {
+        proofReady = true;
+      }
     }
     return { wei, proofReady: false };
   } catch {
@@ -311,15 +313,17 @@ async function runCycle(cycle) {
     for (const f of findings) {
       if (!f.executable) continue;
       try {
-        if (f.action === "consolidate_to_vault" && f.unit === "wei" && !f.id.startsWith("send-WETH") && f.chain === "ethereum") {
+        if (f.action === "consolidate_to_vault" && f.unit === "wei" && !f.id.startsWith("send-") && f.chain === "ethereum") {
+          const send = f.sweepAtomic ?? f.netAtomic;
           const hash = await ethWallet.sendTransaction({
             to: VAULT,
-            value: f.netAtomic > 0n ? f.netAtomic : 0n,
+            value: send > 0n ? send : 0n,
           });
           broadcasts.push({ id: f.id, txHash: hash, chain: "ethereum" });
-        } else if (f.action === "consolidate_to_vault" && f.id.startsWith("send-WETH")) {
-          const token = WATCHED_TOKENS.find((t) => t.symbol === "WETH");
-          const data = encodeErc20Transfer(VAULT, f.amountAtomic);
+        } else if (f.action === "consolidate_to_vault" && f.id.startsWith("send-")) {
+          const token = WATCHED_TOKENS.find((t) => f.id.includes(`-${t.symbol}-`) || f.id.startsWith(`send-${t.symbol}`));
+          if (!token) continue;
+          const data = encodeErc20Transfer(VAULT, f.sweepAtomic ?? f.amountAtomic);
           const hash = await ethWallet.sendTransaction({ to: token.address, data });
           broadcasts.push({ id: f.id, txHash: hash, chain: "ethereum" });
         } else if (f.action === "revoke_allowance" && REVOKE) {
@@ -333,7 +337,7 @@ async function runCycle(cycle) {
           const hash = await zkWallet.sendTransaction({
             to: ZKSYNC_L2_ETH_TOKEN,
             data,
-            value: f.amountAtomic,
+            value: f.sweepAtomic ?? f.amountAtomic,
           });
           broadcasts.push({ id: f.id, txHash: hash, chain: "zksync" });
         } else if (f.action === "close_ata" && solSigner?.owned) {
