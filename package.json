@@ -129,6 +129,7 @@
       "@solana-mobile/wallet-adapter-mobile": "file:vendor/solana-mobile-wallet-stub"
     },
     "valibot": "^1.2.0",
-    "axios": "^1.18.0"
+    "axios": "^1.18.0",
+    "uuid": "^14.0.0"
   }
 }
