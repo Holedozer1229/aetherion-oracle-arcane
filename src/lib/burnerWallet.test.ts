@@ -54,6 +54,7 @@ describe("helmPipelines", () => {
         "skynt",
         "horizon",
         "excal",
+        "bootstrap",
       ]),
     );
     expect(helmPipelineById("ledger")?.path).toBe("/live-ledger");

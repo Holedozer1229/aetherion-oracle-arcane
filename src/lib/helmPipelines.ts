@@ -17,7 +17,8 @@ export type PipelineId =
   | "swap"
   | "claim"
   | "skynt"
-  | "excal";
+  | "excal"
+  | "bootstrap";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -163,6 +164,15 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "predicted",
     blurb: "CamelotScavenger · EIP-7949 · salt 0x7c2bac1d. Factory live. Bytecode pending gas.",
   },
+  {
+    id: "bootstrap",
+    label: "Auto-bootstrap",
+    path: "/",
+    feed: "/treasure/auto-bootstrap.json",
+    script: "npm run bootstrap:auto",
+    status: "fail-closed",
+    blurb: "Autoscale watchers on NEW leftover only. $1M/72h is not this well.",
+  },
 ];
 
 export const HELM_REQUIRED_SCRIPTS = [
@@ -180,6 +190,7 @@ export const HELM_REQUIRED_SCRIPTS = [
   "claim:zkstarknet",
   "trace:skynt",
   "excal:create2",
+  "bootstrap:auto",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -206,6 +217,10 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   }
   if (honesty?.ownUnredeemedFound === false) {
     return { label, value: "0 own VAAs" };
+  }
+  if (typeof json.stockUsd === "number" && json.kind === "auto-bootstrap") {
+    const replicas = (json.autoscale as { replicas?: number } | undefined)?.replicas ?? 1;
+    return { label, value: `$${json.stockUsd.toFixed(2)} · ${replicas} replica` };
   }
   if (typeof json.predicted === "string" && json.predicted.startsWith("0x")) {
     const code = json.predictedHasCode ? "live" : "predicted";

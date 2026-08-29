@@ -11,6 +11,7 @@ import { LAST_VACUUM_NET_WEI } from "@/lib/engineSelfFund";
 import { ETH_USD_ORACLE } from "@/lib/pirateTreasureFunding";
 import { buildContractAtlas, type OptimizeStep } from "@/lib/contractAtlas";
 import type { LiveMainnetLedger } from "@/lib/liveMainnetLedger";
+import { AUTO_BOOTSTRAP_PATH, type AutoBootstrap } from "@/lib/autoBootstrap";
 import {
   BITCOIN_GENESIS_ADDRESS,
   CREATE2_FACTORY,
@@ -49,6 +50,7 @@ export default function HelmDashboard() {
   const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
   const [optimize, setOptimize] = useState<OptimizeStep[]>(() => buildContractAtlas().optimize);
   const [excal, setExcal] = useState<ExcalCreate2Status | null>(null);
+  const [boot, setBoot] = useState<AutoBootstrap | null>(null);
 
   const rainbowWeb = useMemo(() => rainbowDeepLink("/", "web"), []);
   const rainbowApp = useMemo(() => rainbowDeepLink("/", "app"), []);
@@ -79,15 +81,17 @@ export default function HelmDashboard() {
       );
       setFeeds(next);
       try {
-        const [atlas, ex] = await Promise.all([
+        const [atlas, ex, bs] = await Promise.all([
           fetch(`/treasure/contract-atlas.json?t=${Date.now()}`),
           fetch(`${EXCAL_STATUS_PATH}?t=${Date.now()}`),
+          fetch(`${AUTO_BOOTSTRAP_PATH}?t=${Date.now()}`),
         ]);
         if (atlas.ok) {
           const json = (await atlas.json()) as { optimize?: OptimizeStep[] };
           if (json.optimize?.length) setOptimize(json.optimize);
         }
         if (ex.ok) setExcal((await ex.json()) as ExcalCreate2Status);
+        if (bs.ok) setBoot((await bs.json()) as AutoBootstrap);
       } catch {
         /* static atlas already loaded */
       }
@@ -132,9 +136,9 @@ export default function HelmDashboard() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Mainnet helm</p>
-          <h2 className="font-saga text-2xl sm:text-3xl">Dashboard · burner + Rainbow · every pipeline</h2>
+          <h2 className="font-saga text-2xl sm:text-3xl">Dashboard · auto-bootstrap · every pipeline</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Leftover stock ≈ ${stockUsd} once. Operator L1 is empty — pipelines stay fail-closed until gas or a vault key.
+            Leftover ≈ ${stockUsd} once. $1M in 72h needs new leftover, not more replicas of this well.
           </p>
         </div>
         <Badge variant="outline" className="tracking-[0.18em] uppercase text-[10px]">
@@ -165,12 +169,24 @@ export default function HelmDashboard() {
         </Card>
         <Card className="border-amber-500/25 bg-card/40">
           <CardContent className="space-y-1 p-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Broadcast</p>
-            <p className="font-saga text-2xl">{ledger?.operator.canBroadcast ? "ready" : "blocked"}</p>
-            <p className="text-xs text-muted-foreground">{ledger?.anchor.blocker ?? "operator_l1_empty"}</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Autoscale</p>
+            <p className="font-saga text-2xl">{boot?.autoscale.replicas ?? 1}×</p>
+            <p className="text-xs text-muted-foreground">{boot?.autoscale.reason ?? "operator_empty"}</p>
           </CardContent>
         </Card>
       </div>
+
+      <Card className="mb-4 border-rose-500/25 bg-card/40" data-testid="helm-72h-honesty">
+        <CardContent className="space-y-2 p-5">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">72h millionaire gap — honest</p>
+          <p className="text-sm text-muted-foreground">
+            Target $1,000,000 / 72h ≈ ${boot?.millionaire.usdPerHourNeeded ?? "13,888.89"}/hr of{" "}
+            <span className="text-foreground">new</span> leftover. This well is ${liveUsd} once, then $0/hr.
+            Multiple needed ≈ {(boot?.millionaire.multipleNeeded ?? 56148).toLocaleString()}×. Autoscale does not mint
+            yield.
+          </p>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="border-violet-500/30 bg-card/40" data-testid="helm-wallet-card">
