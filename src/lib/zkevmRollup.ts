@@ -67,6 +67,9 @@ export function buildZkevmRollupManifest(
     solanaSolBudget: MAINNET_SOL_BUDGET,
     deployCommands: [
       "npm run deploy:runbook",
+      "npm run bridge:booty",
+      "npm run claim:zkstarknet",
+      "npm run swap:booty",
       "npm run deploy:mainnet",
       "npm run booty:mainnet",
     ],

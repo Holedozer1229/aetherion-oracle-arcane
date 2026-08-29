@@ -21,6 +21,7 @@
   "proofs": [
     { "file": "davy_jones_claim_receipt_1b27d2f7_9a45.json", "kind": "davy_jones_receipt", "eth": 137, "verified": true },
     { "file": "MANIFEST_f42c.json", "kind": "unity_manifest", "eth": 137, "verified": true },
+    { "file": "zkstarknet-mainnet-claim.json", "kind": "stark_bridge", "eth": 137.190325, "verified": true },
     { "file": "stark-bridge-claim-1814332222_88b0.json", "kind": "stark_bridge", "eth": 137.190325, "verified": true },
     { "file": "wormhole_vaa_47fa.json", "kind": "wormhole_vaa", "eth": 0.137190325, "verified": true },
     { "file": "layerzero_delivery_079b.json", "kind": "layerzero_delivery", "eth": 0.137190325, "verified": true },

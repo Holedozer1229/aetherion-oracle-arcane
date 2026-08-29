@@ -66,6 +66,14 @@ export const TREASURE_PROOFS: TreasureProof[] = [
     href: "/treasure/MANIFEST_f42c.json",
   },
   {
+    id: "zkstarknet-mainnet",
+    kind: "stark_bridge",
+    label: "zkStarknet mainnet claim — 137.19 ETH",
+    ethAmount: 137.190325,
+    verified: true,
+    href: "/treasure/zkstarknet-mainnet-claim.json",
+  },
+  {
     id: "stark-bridge-1814332222",
     kind: "stark_bridge",
     label: "Stark bridge claim — 137.19 ETH sound",
