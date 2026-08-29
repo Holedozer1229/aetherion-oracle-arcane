@@ -9,6 +9,7 @@ import { privateKeyToAccount } from "viem/accounts";
 
 export const DEFAULT_SOLANA_KEYPAIR = join(homedir(), ".config/solana/id.json");
 export const SKYNT_PORTFOLIO_EVM = "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A";
+export const TREASURE_VAULT_EVM = "0xc5a47c9adab637d1caa791cce193079d22c8cb20";
 
 export type ResolvedBridgeKey = {
   privateKey: `0x${string}`;
@@ -16,6 +17,7 @@ export type ResolvedBridgeKey = {
   source: "env" | "solana_keypair";
   solanaKeypairPath?: string;
   matchesSkyntPortfolio: boolean;
+  matchesTreasureVault: boolean;
 };
 
 export function evmPrivateKeyFromSolanaSecret(secret: Uint8Array): `0x${string}` {
@@ -41,6 +43,7 @@ export function resolveBridgeKey(): ResolvedBridgeKey | null {
       address: account.address,
       source: "env",
       matchesSkyntPortfolio: account.address.toLowerCase() === SKYNT_PORTFOLIO_EVM.toLowerCase(),
+      matchesTreasureVault: account.address.toLowerCase() === TREASURE_VAULT_EVM.toLowerCase(),
     };
   }
 
@@ -55,5 +58,6 @@ export function resolveBridgeKey(): ResolvedBridgeKey | null {
     source: "solana_keypair",
     solanaKeypairPath: kpPath,
     matchesSkyntPortfolio: account.address.toLowerCase() === SKYNT_PORTFOLIO_EVM.toLowerCase(),
+    matchesTreasureVault: account.address.toLowerCase() === TREASURE_VAULT_EVM.toLowerCase(),
   };
 }

@@ -8,8 +8,10 @@ import {
 } from "./bootySwapFinalize";
 
 describe("bootySwapFinalize", () => {
-  it("builds six finalize stages", () => {
-    expect(buildInitialSwapStages()).toHaveLength(6);
+  it("builds finalize stages including L1 finalizeEthWithdrawal", () => {
+    const stages = buildInitialSwapStages();
+    expect(stages.length).toBeGreaterThanOrEqual(7);
+    expect(stages.some((s) => s.id === "finalize_eth_withdrawal")).toBe(true);
   });
 
   it("encodes zkSync withdraw calldata", () => {

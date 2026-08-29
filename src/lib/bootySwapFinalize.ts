@@ -37,6 +37,7 @@ export const ZKSYNC_WITHDRAW_ABI = [
 export type SwapStageId =
   | "claim"
   | "withdraw_zksync"
+  | "finalize_eth_withdrawal"
   | "wormhole_bridge"
   | "redeem_solana"
   | "jupiter_sol"
@@ -86,6 +87,7 @@ export function buildInitialSwapStages(): SwapStage[] {
   return [
     { id: "claim", label: "zkStarknet / micro-claim release", status: "pending" },
     { id: "withdraw_zksync", label: "zkSync Era → L1 withdraw", status: "pending" },
+    { id: "finalize_eth_withdrawal", label: "L1 finalizeEthWithdrawal (Prover API + log proof)", status: "pending" },
     { id: "wormhole_bridge", label: "Wormhole ETH → Solana WETH", status: "pending" },
     { id: "redeem_solana", label: "Redeem VAA on Solana", status: "pending" },
     { id: "jupiter_sol", label: "Jupiter WETH → native SOL", status: "pending" },
