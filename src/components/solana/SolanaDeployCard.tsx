@@ -8,6 +8,7 @@ import {
   latticePda,
   type ClusterName,
 } from "@/lib/solana/fairLatticeProgram";
+import { hostedProgramUrls } from "@/lib/solana/hostedProgram";
 import { Connection } from "@solana/web3.js";
 import PoweredByUI3 from "@/components/PoweredByUI3";
 
@@ -92,6 +93,16 @@ export default function SolanaDeployCard({ cluster = "devnet", className = "" }:
         <p className="text-[11px] text-muted-foreground">
           Power curve P(s)=P₀(1+s/S)ⁿ, two-way buy/sell, on-chain referral attributes.
           Deploy: <code className="text-[10px]">CLUSTER={cluster} ./scripts/deploy-solana.sh</code>
+        </p>
+        <p className="text-[10px] text-muted-foreground">
+          Hosted on this React server:{" "}
+          <a href={hostedProgramUrls().idl} className="text-primary hover:underline">
+            IDL
+          </a>
+          {" · "}
+          <a href={hostedProgramUrls().manifest} className="text-primary hover:underline">
+            manifest
+          </a>
         </p>
         <PoweredByUI3 className="text-center" />
       </CardContent>

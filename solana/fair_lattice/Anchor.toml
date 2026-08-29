@@ -8,6 +8,9 @@ skip-lint = false
 [programs.devnet]
 fair_lattice = "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
 
+[programs.mainnet]
+fair_lattice = "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+
 [programs.localnet]
 fair_lattice = "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
 

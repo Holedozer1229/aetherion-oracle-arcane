@@ -1,0 +1,35 @@
+{
+  "name": "fair_lattice",
+  "description": "Fair lattice bonding curve + referral attributes — hosted by Aetherion React server",
+  "version": "0.1.0",
+  "hosted": true,
+  "generatedAt": "2026-08-29T19:04:48Z",
+  "idl": "/solana/fair_lattice.json",
+  "programBinary": "/solana/fair_lattice.so",
+  "programBinarySha256": "3e472b5e9a7fc3656ceb0f06d304f4968a3a4c672889f3a73641cb7a67690116",
+  "defaultCluster": "mainnet-beta",
+  "clusters": {
+    "mainnet-beta": {
+      "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+      "rpc": "https://api.mainnet-beta.solana.com",
+      "deployment": "/solana/deployments/mainnet-beta.json"
+    },
+    "devnet": {
+      "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+      "rpc": "https://api.devnet.solana.com",
+      "deployment": "/solana/deployments/devnet.json"
+    },
+    "localnet": {
+      "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+      "rpc": "http://127.0.0.1:8899",
+      "deployment": "/solana/deployments/localnet.json"
+    }
+  },
+  "active": {
+    "cluster": "devnet",
+    "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+    "rpc": "https://api.devnet.solana.com",
+    "lattice": "",
+    "mint": ""
+  }
+}

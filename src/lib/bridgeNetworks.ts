@@ -1,7 +1,7 @@
 /**
  * Bridge network catalog: zkEVM ↔ Solana.
- * Default console mode is Faucet lab (Cardona + zkSync Sepolia + Solana Devnet).
- * Mainnet lattice is optional for live URUU on zkSync Era 324.
+ * Default console mode is Mainnet lattice (zkSync Era 324 + Polygon zkEVM 1101).
+ * Faucet lab (Cardona + zkSync Sepolia + Solana Devnet) for dry-runs.
  */
 
 import { URUU_ADDRESS, URUU_CHAIN_ID, URUU_EXPLORER, URUU_TICK } from "@/lib/uruu";

@@ -36,6 +36,9 @@ verify_jwt = false
 [functions.aetx-claims-worker]
 verify_jwt = false
 
+[functions.dust-vacuum-worker]
+verify_jwt = false
+
 [functions.process-email-queue]
 verify_jwt = true
 

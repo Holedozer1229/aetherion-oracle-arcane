@@ -34,6 +34,10 @@ const ALLOWED_EVENTS = new Set([
   "referral_link_copied",
   "referral_signup_attributed",
   "first_paid_conversion",
+  "deliberation_seal_started",
+  "deliberation_seal_completed",
+  "rollup_strip_click",
+  "rollup_visit",
 ]);
 
 const trim = (v: unknown, max = 200) =>

@@ -42,6 +42,8 @@ const CamelotFair = lazy(() => import("./pages/CamelotFair.tsx"));
 const WarChest = lazy(() => import("./pages/WarChest.tsx"));
 const Overnight = lazy(() => import("./pages/Overnight.tsx"));
 const BlackPearl = lazy(() => import("./pages/BlackPearl.tsx"));
+const MindOfTheCosmos = lazy(() => import("./pages/MindOfTheCosmos.tsx"));
+const LiveMainnetLedger = lazy(() => import("./pages/LiveMainnetLedger.tsx"));
 const BountyBoard = lazy(() => import("./pages/BountyBoard.tsx"));
 const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
 const AetherionOracle = lazy(() => import("./pages/AetherionOracle.tsx"));
@@ -58,6 +60,9 @@ const TarotGuide = lazy(() => import("./pages/TarotGuide.tsx"));
 const TarotCardMeaning = lazy(() => import("./pages/TarotCardMeaning.tsx"));
 const TarotYesNo = lazy(() => import("./pages/TarotYesNo.tsx"));
 const VerifyDivination = lazy(() => import("./pages/VerifyDivination.tsx"));
+const VerifyDeliberation = lazy(() => import("./pages/VerifyDeliberation.tsx"));
+const EnterpriseDeliberation = lazy(() => import("./pages/EnterpriseDeliberation.tsx"));
+const DevnetRollup = lazy(() => import("./pages/DevnetRollup.tsx"));
 const Lp = lazy(() => import("./pages/Lp.tsx"));
 const FunnelDashboard = lazy(() => import("./pages/admin/FunnelDashboard.tsx"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings.tsx"));
@@ -140,6 +145,9 @@ const App = () => (
             <Route path="/oracle-card" element={<OracleCard />} />
             <Route path="/emf" element={<Emf />} />
             <Route path="/verify" element={<VerifyDivination />} />
+            <Route path="/verify/deliberation" element={<VerifyDeliberation />} />
+            <Route path="/enterprise/deliberation" element={<EnterpriseDeliberation />} />
+            <Route path="/rollup" element={<DevnetRollup />} />
             <Route path="/d/:token" element={<SharedDream />} />
             <Route path="/debug" element={<Debug />} />
             <Route path="/admin/audit" element={<AdminAudit />} />
@@ -166,6 +174,8 @@ const App = () => (
             <Route path="/war-chest" element={<WarChest />} />
             <Route path="/overnight" element={<Overnight />} />
             <Route path="/black-pearl" element={<BlackPearl />} />
+            <Route path="/mind-of-the-cosmos" element={<MindOfTheCosmos />} />
+            <Route path="/live-ledger" element={<LiveMainnetLedger />} />
             <Route path="/bounty" element={<BountyBoard />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />

@@ -1,14 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { Program, AnchorProvider, BN } from "@coral-xyz/anchor";
+import { BN } from "@coral-xyz/anchor";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import idl from "@/lib/solana/fair_lattice.json";
+import { useHostedFairLatticeProgram } from "@/hooks/useHostedFairLatticeProgram";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
@@ -22,28 +22,14 @@ import { getStoredReferralCode } from "@/lib/funnel";
 import PoweredByUI3 from "@/components/PoweredByUI3";
 
 export default function SolanaLatticePanel() {
-  const { connection } = useConnection();
   const wallet = useWallet();
+  const { program, idlSource, loading } = useHostedFairLatticeProgram();
   const [solIn, setSolIn] = useState("0.1");
   const [tokensIn, setTokensIn] = useState("1000");
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const [lattice] = useMemo(() => latticePda(), []);
-
-  const program = useMemo(() => {
-    if (!wallet.publicKey || !wallet.signTransaction) return null;
-    const provider = new AnchorProvider(
-      connection,
-      {
-        publicKey: wallet.publicKey,
-        signTransaction: wallet.signTransaction,
-        signAllTransactions: wallet.signAllTransactions!,
-      },
-      { commitment: "confirmed" },
-    );
-    return new Program(idl as never, provider);
-  }, [connection, wallet]);
 
   const recordReferral = useCallback(
     async (lamports: number, refStr: string) => {
@@ -148,9 +134,17 @@ export default function SolanaLatticePanel() {
               Live Solana swap
             </h2>
             <PoweredByUI3 className="mt-1 normal-case tracking-widest" />
+            {idlSource && (
+              <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                IDL: {idlSource === "hosted" ? "/solana/fair_lattice.json" : "bundled"}
+              </p>
+            )}
           </div>
           <WalletMultiButton className="!h-8 !text-xs" />
         </div>
+        {loading && (
+          <p className="text-sm text-muted-foreground">Loading hosted program from React server…</p>
+        )}
         <p className="text-sm text-muted-foreground">
           Buy and sell wURUU on-chain through the fair lattice program. 1% fee cap is enforced
           in the program. Referral volume from <code className="text-xs">aetherion_ref</code> is
