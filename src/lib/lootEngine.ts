@@ -79,6 +79,12 @@ export const SHARE_RAILS: ShareRail[] = [
     hook: "Arrr scallywag — the Black Pearl sails at www.excaliburcrypto.com/black-pearl. Plunder the lattice tonight.",
   },
   {
+    id: "mind_cosmos",
+    label: "Mind of the Cosmos",
+    path: "/mind-of-the-cosmos",
+    hook: "Mind of the Cosmos — 24/7 leftover extraction compounded into SKYNT/WETH liquidity.",
+  },
+  {
     id: "overnight",
     label: "Overnight velocity",
     path: "/overnight",

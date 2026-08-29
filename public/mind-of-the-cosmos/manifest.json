@@ -1,0 +1,16 @@
+{
+  "name": "Mind of the Cosmos",
+  "version": "1.0.0",
+  "vercel": {
+    "project": "mind-of-the-cosmos",
+    "framework": "vite",
+    "path": "/mind-of-the-cosmos"
+  },
+  "loop": {
+    "extract": "own-wallet leftover above live fee",
+    "compound": "100% of net into SKYNT/WETH liquidity berth",
+    "watchMs": 60000
+  },
+  "berth": "0xc1FDAd265861030256A913e4Ba4D1E98fD87dD04",
+  "ghostGalleonExcluded": true
+}
