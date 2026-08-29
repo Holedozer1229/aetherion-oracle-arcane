@@ -112,7 +112,7 @@ const ClaimAetx = () => {
           name="description"
           content="Claim your earned AETX as a real BRC-20 inscription on Bitcoin mainnet, sent to your wallet."
         />
-        <link rel="canonical" href="https://aetherion-oracle.com/claim/aetx" />
+        <link rel="canonical" href="https://www.excaliburcrypto.com/claim/aetx" />
       </Helmet>
 
       <header className="border-b border-border/40 bg-card/40 backdrop-blur sticky top-0 z-10">
@@ -137,6 +137,14 @@ const ClaimAetx = () => {
           <p className="text-sm text-muted-foreground mt-2">
             AETX is the fuel layer of Aetherion — burn it to upgrade a reading to a <strong>Premium Seal</strong>, or
             claim your balance below to receive a real BRC-20 inscription on Bitcoin mainnet.
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground/90">
+            Status flow: <strong>pending</strong> → admin inscribes mint+transfer on L1 → <strong>inscribed</strong>.
+            Earn AETX via mining rounds and founder eligibility — see{" "}
+            <Link to="/airdrop" className="text-primary hover:underline">
+              /airdrop
+            </Link>
+            .
           </p>
         </motion.div>
 

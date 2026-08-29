@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getLearnTopic, LEARN_TOPICS } from "@/data/learnTopics";
 import PaywallCTA from "@/components/PaywallCTA";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 interface Article {
   slug: string;

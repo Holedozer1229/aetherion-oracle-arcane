@@ -195,6 +195,19 @@ const Mining = () => {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div
+          role="note"
+          className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-foreground/90"
+        >
+          <strong className="text-amber-300">Two mining rails.</strong> This page attests Oracle
+          consultations for EXCALIBUR (SKYNT-backed). Host-chain{" "}
+          <Link to="/exs" className="text-primary underline underline-offset-4 hover:text-primary/90">
+            EXS Tetra-PoW
+          </Link>{" "}
+          forges mint $EXS via Proof-of-Forge — see the merge page for the prophecy → Taproot
+          pipeline.
+        </div>
+
         {/* Lattice Bridge */}
         <LatticeBridgePanel />
 

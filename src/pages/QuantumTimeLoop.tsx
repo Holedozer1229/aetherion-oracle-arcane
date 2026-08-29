@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { computeRegalLoop, COURT, LOOP_HOURS } from "@/lib/quantumTimeLoop";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 export default function QuantumTimeLoop() {
   const today = new Date().toISOString().slice(0, 10);

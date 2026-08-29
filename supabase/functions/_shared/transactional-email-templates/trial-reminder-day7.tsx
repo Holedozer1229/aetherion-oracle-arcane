@@ -24,7 +24,7 @@ const Email = ({ name, daysLeft = 7, trialEndDate }: Props) => (
           <Text style={li}>· Full tarot, dreams, petitions & Caduceus voice</Text>
         </Section>
         <Section style={{ textAlign: 'center', margin: '28px 0' }}>
-          <Button href="https://aetherion-oracle.com/chat" style={btn}>Open the Oracle</Button>
+          <Button href="https://www.excaliburcrypto.com/chat" style={btn}>Open the Oracle</Button>
         </Section>
         <Text style={muted}>Cancel anytime from your account — you won't be billed if you cancel before day 15.</Text>
       </Container>

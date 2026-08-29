@@ -126,7 +126,7 @@ const Welcome = () => {
       <Helmet>
         <title>Welcome · Aetherion Oracle Setup</title>
         <meta name="description" content="First-run setup for the Aetherion Oracle: name, Arbitrum wallet, and Bitcoin target." />
-        <link rel="canonical" href="https://aetherion-oracle.com/welcome" />
+        <link rel="canonical" href="https://www.excaliburcrypto.com/welcome" />
       </Helmet>
 
       <main className="min-h-dvh bg-background px-4 py-10 text-foreground flex items-center justify-center">

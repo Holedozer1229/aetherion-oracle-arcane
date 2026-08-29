@@ -12,6 +12,16 @@ dist
 dist-ssr
 *.local
 
+# Solana / Anchor build artifacts
+solana/fair_lattice/target/
+solana/fair_lattice/test-ledger/
+solana/fair_lattice/.anchor/
+solana/fair_lattice/node_modules/
+
+# Test output
+test-results/
+test-ledger/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -22,3 +32,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.vercel

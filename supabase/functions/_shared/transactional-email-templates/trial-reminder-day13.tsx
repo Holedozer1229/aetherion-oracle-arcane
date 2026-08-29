@@ -19,7 +19,7 @@ const Email = ({ name, trialEndDate, priceLabel = '$9/mo · $79/yr' }: Props) =>
           If you want to stay, do nothing — everything keeps working. If not, you can cancel in one click:
         </Text>
         <Section style={{ textAlign: 'center', margin: '28px 0' }}>
-          <Button href="https://aetherion-oracle.com/settings/billing" style={btn}>Manage subscription</Button>
+          <Button href="https://www.excaliburcrypto.com/settings/billing" style={btn}>Manage subscription</Button>
         </Section>
         <Text style={muted}>Thanks for trying Aetherion — whatever you decide.</Text>
       </Container>

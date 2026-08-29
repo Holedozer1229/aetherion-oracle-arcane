@@ -14,7 +14,7 @@ import GalacticBackground from "@/components/GalacticBackground";
 import { computeForce } from "@/lib/forceOracle";
 import { toast } from "@/hooks/use-toast";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 function Hexagram({ lines }: { lines: number[] }) {
   // Render bottom-to-top per I Ching convention.

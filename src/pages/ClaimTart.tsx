@@ -100,7 +100,7 @@ const ClaimTart = () => {
           name="description"
           content="Convert your earned ATART tarot tokens into a real BRC-20 inscription on Bitcoin, sent to your wallet."
         />
-        <link rel="canonical" href="https://aetherion-oracle.com/claim/tart" />
+        <link rel="canonical" href="https://www.excaliburcrypto.com/claim/tart" />
       </Helmet>
 
       <header className="border-b border-border/40 bg-card/40 backdrop-blur sticky top-0 z-10">
@@ -125,6 +125,10 @@ const ClaimTart = () => {
           <p className="text-sm text-muted-foreground mt-2">
             Every verified tarot reading mints <strong>+1 ATART</strong> to your off-chain balance. Request a claim
             below and your tokens will be inscribed as a real BRC-20 transfer to your Bitcoin wallet.
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground/90">
+            Status flow: <strong>pending</strong> → admin inscribes on L1 → <strong>inscribed</strong> with ordinals
+            link. Typical turnaround depends on mempool fees and queue depth.
           </p>
         </motion.div>
 

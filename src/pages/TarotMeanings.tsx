@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MAJOR_CARDS, MINOR_CARDS, TAROT_CARDS } from "@/data/tarotCards";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 const TarotMeanings = () => {
   const bySuit = (suit: string) =>
