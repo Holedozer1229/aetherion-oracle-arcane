@@ -13,9 +13,9 @@ import {
 } from "@/lib/walletDeepLinks";
 
 describe("bridgeNetworks", () => {
-  it("defaults to faucet-lab", () => {
-    expect(DEFAULT_BRIDGE_MODE).toBe("faucet-lab");
-    expect(parseBridgeMode(null)).toBe("faucet-lab");
+  it("defaults to mainnet zkEVM", () => {
+    expect(DEFAULT_BRIDGE_MODE).toBe("mainnet");
+    expect(parseBridgeMode(null)).toBe("mainnet");
     expect(parseBridgeMode("lab")).toBe("faucet-lab");
     expect(parseBridgeMode("mainnet")).toBe("mainnet");
   });
@@ -40,10 +40,10 @@ describe("bridgeNetworks", () => {
 });
 
 describe("walletDeepLinks", () => {
-  it("builds MetaMask and Rainbow dapp links for faucet lab", () => {
-    expect(BRIDGE_PATH).toContain("faucet-lab");
+  it("builds MetaMask and Rainbow dapp links for mainnet zkEVM", () => {
+    expect(BRIDGE_PATH).toContain("mainnet");
     expect(metamaskDappLink()).toMatch(/metamask\.app\.link\/dapp\//);
-    expect(metamaskDappLink()).toContain("faucet-lab");
+    expect(metamaskDappLink()).toContain("mainnet");
     expect(rainbowDappLink()).toMatch(/rainbow\.me\/dapp\?url=/);
     const links = bridgeWalletDeepLinks();
     expect(links.map((l) => l.id)).toEqual(["metamask", "rainbow"]);

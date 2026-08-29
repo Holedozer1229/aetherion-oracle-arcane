@@ -89,6 +89,6 @@ export const QUEST_DISTRICT_META: Record<
   round_table: { label: "Round Table", href: "/mining", token: "EXCALIBUR" },
   forge: { label: "Forge Anvil", href: "/exs", token: "EXS" },
   merchant: { label: "Merchant Row", href: "/buy/uruu", token: "URUU" },
-  bridge: { label: "Bridge Gate", href: "/bridge?mode=faucet-lab", token: "SphinxOS" },
+  bridge: { label: "Bridge Gate", href: "/bridge?mode=mainnet", token: "SphinxOS" },
   founder: { label: "Founder Pavilion", href: "/airdrop", token: "AETX" },
 };

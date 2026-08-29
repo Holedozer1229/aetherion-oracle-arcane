@@ -8,8 +8,8 @@ import { SITE_ORIGIN as FALLBACK_ORIGIN } from "@/lib/site";
 const SITE_ORIGIN =
   typeof window !== "undefined" ? window.location.origin : FALLBACK_ORIGIN;
 
-/** Path that opens the SphinxOS bridge console (faucet lab by default). */
-export const BRIDGE_PATH = "/bridge?mode=faucet-lab";
+/** Path that opens the SphinxOS bridge console (mainnet zkEVM by default). */
+export const BRIDGE_PATH = "/bridge?mode=mainnet";
 
 export function dappAbsoluteUrl(path = BRIDGE_PATH): string {
   const base = SITE_ORIGIN.replace(/\/$/, "");

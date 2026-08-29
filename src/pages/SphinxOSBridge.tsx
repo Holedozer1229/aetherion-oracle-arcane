@@ -47,7 +47,7 @@ export default function SphinxOSBridge() {
             Aetherion
           </Link>
           <ChevronRight className="h-3 w-3" />
-          <span className="text-foreground">SphinxOS Faucet lab</span>
+          <span className="text-foreground">SphinxOS zkEVM Bridge</span>
         </nav>
 
         <SphinxOSBridgePanel />

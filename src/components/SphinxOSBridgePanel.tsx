@@ -56,7 +56,7 @@ const STEP_LABELS: Record<StepId, string> = {
   wrap: "Bridge / wrap checklist",
 };
 
-const MODE_ORDER: BridgeMode[] = ["faucet-lab", "mainnet"];
+const MODE_ORDER: BridgeMode[] = ["mainnet", "faucet-lab"];
 
 function shortAddr(a: string) {
   return `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -68,7 +68,7 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
     parseBridgeMode(searchParams.get("mode")),
   );
   const profile = BRIDGE_PROFILES[mode];
-  const deepLinks = useMemo(() => bridgeWalletDeepLinks("/bridge?mode=faucet-lab"), []);
+  const deepLinks = useMemo(() => bridgeWalletDeepLinks("/bridge?mode=mainnet"), []);
 
   const setMode = (next: BridgeMode) => {
     setModeState(next);
@@ -243,9 +243,9 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
             {SPHINX_OS} Bridge
           </h2>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            {AETHERION} defaults to <strong className="text-foreground">Faucet lab</strong>: claim
-            public drips on zkSync Sepolia, Polygon zkEVM Cardona, and Solana Devnet, then connect
-            MetaMask or Rainbow and exercise the live fair_lattice program.
+            {AETHERION} defaults to <strong className="text-foreground">Mainnet lattice</strong>:
+            connect MetaMask or Rainbow on zkSync Era (324) for live URUU, then switch to Polygon
+            zkEVM (1101) for SphinxOS attestation. Use Faucet lab to dry-run with public drips.
           </p>
         </div>
         <div className="flex gap-2" role="group" aria-label="Bridge mode">

@@ -65,6 +65,8 @@ cat <<EOF
 
 Frontend:  $SITE_URL (Vercel)
 Postgres:  https://${PROJECT_REF}.supabase.co (Supabase hosted)
+zkEVM:     /bridge defaults to mainnet — zkSync Era (324) + Polygon zkEVM (1101)
+           Live URUU: 0x5B6C9d85465Cc6FFe84039183872239657D90208
 Env vars:  VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_PAYMENTS_CLIENT_TOKEN
 DNS:       www → Vercel CNAME; apex → Vercel A/ALIAS (see vercel.json redirects)
 

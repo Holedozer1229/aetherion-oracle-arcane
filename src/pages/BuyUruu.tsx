@@ -144,10 +144,14 @@ export default function BuyUruu() {
             </a>
             . The bonding curve below is a calculator. Do not send SOL or URUU to demo addresses.
             Connect MetaMask or Rainbow on zkSync Era via the{" "}
-            <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
-              SphinxOS Faucet lab
+            <Link to="/bridge?mode=mainnet" className="text-primary hover:underline">
+              SphinxOS zkEVM bridge
             </Link>
-            .
+            {" "}(or{" "}
+            <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
+              Faucet lab
+            </Link>
+            ).
           </span>
         </div>
 

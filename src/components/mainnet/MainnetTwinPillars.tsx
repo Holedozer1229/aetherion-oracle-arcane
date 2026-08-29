@@ -152,6 +152,9 @@ export default function MainnetTwinPillars({
             <Button asChild size="sm" variant="outline">
               <Link to="/token/lattice">Fair lattice</Link>
             </Button>
+            <Button asChild size="sm" variant="outline" className="gap-1">
+              <Link to="/bridge?mode=mainnet">Engage zkEVM</Link>
+            </Button>
             <Button asChild size="sm" variant="ghost" className="gap-1">
               <a href={URUU_EXPLORER} target="_blank" rel="noreferrer">
                 Explorer
