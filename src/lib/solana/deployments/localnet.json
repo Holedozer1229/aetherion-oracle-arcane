@@ -1,6 +1,6 @@
 {
   "cluster": "localnet",
   "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
-  "rpc": "http://127.0.0.1:8899",
-  "note": "Deployed from Cloud Agent local validator. Use scripts/deploy-solana.sh for devnet."
+  "deployedAt": "2026-08-29T14:48:43Z",
+  "rpc": "http://localhost:8899"
 }
