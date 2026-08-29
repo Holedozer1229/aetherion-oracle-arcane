@@ -24,6 +24,7 @@ const AdminBrc20 = lazy(() => import("./pages/AdminBrc20.tsx"));
 const TokenAetx = lazy(() => import("./pages/TokenAetx.tsx"));
 const TokenSkynt = lazy(() => import("./pages/TokenSkynt.tsx"));
 const TokenWuruu = lazy(() => import("./pages/TokenWuruu.tsx"));
+const FairLattice = lazy(() => import("./pages/FairLattice.tsx"));
 const Wallet = lazy(() => import("./pages/Wallet.tsx"));
 const Terms = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Terms })));
 const Privacy = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Privacy })));
@@ -132,6 +133,7 @@ const App = () => (
             <Route path="/token/aetx" element={<TokenAetx />} />
             <Route path="/token/skynt" element={<TokenSkynt />} />
             <Route path="/token/wuruu" element={<TokenWuruu />} />
+            <Route path="/token/lattice" element={<FairLattice />} />
             <Route path="/tokenomics" element={<Tokenomics />} />
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/terms" element={<Terms />} />

@@ -1,0 +1,289 @@
+// /token/lattice — fair (slightly extractive) Aetherion wrap + two-way curve.
+// Presentational. No wallet. No live lock. No exclusive relayer.
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronRight, ShieldCheck, Scale, Ban, Unlock } from "lucide-react";
+import { PageHead } from "@/components/PageHead";
+import GalacticBackground from "@/components/GalacticBackground";
+import SiteFooter from "@/components/SiteFooter";
+import FairCurvePanel from "@/components/FairCurvePanel";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { PROTOCOL_FEE_PERCENT, INTENDED_FEE_PERCENT, MAX_PROTOCOL_FEE_PERCENT } from "@/lib/fairLattice";
+
+const SITE = "https://aetherion-oracle.com";
+
+const RULES = [
+  {
+    k: "Protocol fee",
+    v: `${PROTOCOL_FEE_PERCENT}% each way`,
+    note: "Disclosed. Same on buy and sell. The only extraction.",
+  },
+  {
+    k: "Curve",
+    v: "Two-way constant product",
+    note: "You can sell back. Price impact is visible before you would sign.",
+  },
+  {
+    k: "Wrap",
+    v: "Opt-in, 1:1, user unlock",
+    note: "URUU is immutable on zkSync. No transfer tax. No operator freeze.",
+  },
+  {
+    k: "Relayer",
+    v: "None",
+    note: "No exclusive bot that can withhold a release. No live wrap until a public verifier exists.",
+  },
+];
+
+const FORBIDDEN = [
+  { power: "Sweep user deposits", why: "Locked URUU stays user-owned until they unlock." },
+  { power: "One-way curve", why: "Sell is the inverse of buy, minus the same fee." },
+  { power: "Fee above 1%", why: "1% each way is the cap. 0.3058% is the intended operating number. Clamp, don't hide." },
+  { power: "Exclusive release key", why: "If it cannot be verified in public, it is not a bridge." },
+];
+
+const FAQS = [
+  {
+    q: "Is this extractive?",
+    a: `Yes, at the maximum this page will quote: ${PROTOCOL_FEE_PERCENT}% each way. Round-trip is about 2% plus impact. That pays for a two-way market. It is not a lock, freeze, or one-way vacuum for SOL.`,
+  },
+  {
+    q: "Can I get out?",
+    a: "Yes. Sell wURUU back through the same curve. Round-trip cost is about two fees plus price impact. There is no time-lock and no operator permission.",
+  },
+  {
+    q: "Why not 0%? Why not 5%?",
+    a: `0% is free-ridden to death. 5% each way is an exit tax. The ceiling here is ${MAX_PROTOCOL_FEE_PERCENT}%. The 0.3058% figure is the intended operating fee — below the cap, disclosed, symmetric.`,
+  },
+  {
+    q: "Is the wrap live?",
+    a: "No. Do not send URUU, SOL, or wURUU to any address shown as a demo. This page is the rule sheet and a calculator. Live lock contracts are out of scope until exit is as public as entry.",
+  },
+  {
+    q: "Is this an investment?",
+    a: "No. Aetherion makes no price, revenue, or return claims. Nothing here is an offer, solicitation, or financial advice.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: "Tokenomics", item: `${SITE}/tokenomics` },
+      { "@type": "ListItem", position: 3, name: "Fair lattice", item: `${SITE}/token/lattice` },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+
+export default function FairLattice() {
+  return (
+    <div className="relative min-h-screen text-foreground">
+      <GalacticBackground />
+      <PageHead
+        title="Fair Lattice — Two-Way wURUU Curve, 1% Maximum Fee"
+        description="Aetherion's fair lattice: two-way wURUU/SOL quotes with a 1% maximum protocol fee (the 0.3058% number is below the cap). User-owned wrap, no exclusive relayer. Calculator only — not live."
+        path="/token/lattice"
+        ogType="article"
+        jsonLd={jsonLd}
+      />
+
+      <main className="relative z-10 mx-auto max-w-3xl px-5 py-12 md:py-20">
+        <nav className="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Link to="/" className="hover:text-foreground">Aetherion</Link>
+          <ChevronRight className="h-3 w-3" />
+          <Link to="/tokenomics" className="hover:text-foreground">Tokenomics</Link>
+          <ChevronRight className="h-3 w-3" />
+          <span className="text-foreground">Fair lattice</span>
+        </nav>
+
+        <header className="mb-10">
+          <Badge variant="outline" className="mb-4 text-[10px] uppercase tracking-widest">
+            Max extraction · 1% each way
+          </Badge>
+          <h1 className="mb-4 font-display text-4xl uppercase tracking-widest gradient-neon-text md:text-5xl">
+            Fair lattice
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Maximum allowable extraction is {MAX_PROTOCOL_FEE_PERCENT}% of
+            each swap input — the same on buy and sell. The aesthetic{" "}
+            {INTENDED_FEE_PERCENT}% number sits under that cap. Anything
+            above 1% is an exit tax. Exclusive relayers and one-way SOL
+            traps stay refused.
+          </p>
+        </header>
+
+        <div
+          role="status"
+          className="mb-8 rounded-md border border-gold/50 bg-gold/10 px-4 py-3 text-sm"
+        >
+          <strong className="text-gold">Not live.</strong>{" "}
+          <span className="text-foreground/90">
+            Do not send funds. Quotes use virtual reserves so you can see the
+            fee and the round-trip cost before any contract exists.
+          </span>
+        </div>
+
+        <Card className="mb-10 bg-card/60 backdrop-blur-sm">
+          <CardContent className="p-5">
+            <dl className="divide-y divide-border text-sm">
+              {RULES.map((r) => (
+                <div key={r.k} className="py-2">
+                  <div className="flex items-center justify-between gap-4">
+                    <dt className="text-muted-foreground">{r.k}</dt>
+                    <dd className="text-right font-mono text-xs md:text-sm">{r.v}</dd>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">{r.note}</p>
+                </div>
+              ))}
+            </dl>
+          </CardContent>
+        </Card>
+
+        <div className="mb-10">
+          <FairCurvePanel />
+        </div>
+
+        <article className="space-y-10">
+          <section>
+            <h2 className="mb-3 flex items-center gap-2 font-display text-2xl uppercase tracking-widest text-primary">
+              <Scale className="h-5 w-5" /> Maximum allowable extraction
+            </h2>
+            <p className="mb-3 text-sm leading-relaxed text-foreground/90 md:text-base">
+              The lattice quotes at {PROTOCOL_FEE_PERCENT}% of each swap
+              input — the maximum this design will allow. Buy SOL→wURUU and
+              sell wURUU→SOL pay the same rate. The {INTENDED_FEE_PERCENT}%
+              “ghost” number is still the intended operating fee; it is
+              below the cap. Exclusive release keys, one-way curves that
+              keep all SOL, and operator sweeps of locked URUU stay refused.
+            </p>
+            <p className="text-sm leading-relaxed text-foreground/90 md:text-base">
+              URUU at{" "}
+              <a
+                className="text-primary hover:underline"
+                href="https://zksync.blockscout.com/token/0x5B6C9d85465Cc6FFe84039183872239657D90208"
+                target="_blank"
+                rel="noreferrer"
+              >
+                0x5B6C9d…0208
+              </a>{" "}
+              is immutable. There is no proxy slot, so there is no transfer
+              tax on the token itself. Any wrap is opt-in. The{" "}
+              <Link to="/token/skynt" className="text-primary hover:underline">SKYNT/WETH</Link>{" "}
+              pair remains a reference price, not a gravity well that mints
+              extra wURUU you cannot sell.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="mb-3 flex items-center gap-2 font-display text-2xl uppercase tracking-widest text-accent">
+              <Ban className="h-5 w-5" /> Negative space — operator powers that do not exist
+            </h2>
+            <p className="mb-4 text-sm leading-relaxed text-foreground/90 md:text-base">
+              The structure is the list of things this lattice is not allowed
+              to do. That constraint is the product.
+            </p>
+            <div className="space-y-3">
+              {FORBIDDEN.map((f) => (
+                <Card key={f.power} className="bg-card/60 backdrop-blur-sm">
+                  <CardContent className="p-4">
+                    <h3 className="mb-1 font-mono text-sm text-gold">{f.power}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{f.why}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="mb-3 flex items-center gap-2 font-display text-2xl uppercase tracking-widest text-gold">
+              <Unlock className="h-5 w-5" /> Wrap rules (when a contract exists)
+            </h2>
+            <ul className="list-disc space-y-2 pl-5 text-sm text-foreground/90">
+              <li>Lock and unlock are the same user. No third-party release key.</li>
+              <li>1:1 URUU in, 1:1 URUU out, minus network gas — wrap itself takes no protocol fee.</li>
+              <li>The {PROTOCOL_FEE_PERCENT}% fee lives on the two-way curve, where you can see it in the quote.</li>
+              <li>
+                ATART remains a{" "}
+                <Link to="/claim/tart" className="text-primary hover:underline">practice receipt</Link>
+                , not a hidden mint bonus from a vault you cannot audit.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="mb-3 flex items-center gap-2 font-display text-2xl uppercase tracking-widest text-primary">
+              <ShieldCheck className="h-5 w-5" /> Disclosure
+            </h2>
+            <p className="text-sm leading-relaxed text-foreground/90 md:text-base">
+              Aetherion makes no price, revenue, or return claims. This page
+              is a rule sheet and a calculator. It is not a live market, not
+              a bridge, and not an offer to buy or sell any token.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="mb-4 font-display text-2xl uppercase tracking-widest text-accent">
+              Frequently asked
+            </h2>
+            <div className="space-y-3">
+              {FAQS.map((f) => (
+                <Card key={f.q} className="bg-card/60 backdrop-blur-sm">
+                  <CardContent className="p-4">
+                    <h3 className="mb-1 text-sm font-medium">{f.q}</h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        </article>
+
+        <section className="mt-12 border-t border-border pt-8">
+          <h2 className="mb-4 text-sm uppercase tracking-widest text-muted-foreground">
+            Explore further
+          </h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {[
+              { label: "wURUU on Solana", href: "/token/wuruu" },
+              { label: "SKYNT on Ethereum", href: "/token/skynt" },
+              { label: "Full tokenomics", href: "/tokenomics" },
+              { label: "Claim ATART on Bitcoin", href: "/claim/tart" },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link
+                  to={l.href}
+                  className="flex items-center justify-between rounded-md border border-border px-4 py-3 text-sm transition-colors hover:bg-muted"
+                >
+                  <span>{l.label}</span>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="mt-12 text-center">
+          <Button asChild size="lg" className="gap-2">
+            <Link to="/tokenomics">
+              Back to tokenomics
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

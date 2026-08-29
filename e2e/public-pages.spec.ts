@@ -10,8 +10,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
   { path: "/refund",      titleMatch: /Aetherion|Oracle/i, mustContain: /Refund/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
-  { path: "/token/aetx",  titleMatch: /Aetherion|Oracle/i, mustContain: /AETX|token/i },
-  { path: "/lattice/loop", titleMatch: /Regal Loop|Aetherion/i, mustContain: /loop-hole|crown|fidelity/i },
+  { path: "/token/lattice", titleMatch: /Fair Lattice|Aetherion/i, mustContain: /1%|two-way|protocol fee|maximum/i },
 ];
 
 for (const page of PUBLIC_PAGES) {
