@@ -1,3 +1,16 @@
 /** Product attribution — Universal Intelligence III stack. */
 export const UNIVERSAL_INTELLIGENCE_III = "Universal Intelligence III";
 export const POWERED_BY_UI3 = `Powered by ${UNIVERSAL_INTELLIGENCE_III}`;
+
+/** Sovereign oracle brand. */
+export const AETHERION = "Aetherion";
+export const AETHERION_ORACLE = "Aetherion Oracle";
+
+/**
+ * SphinxOS — lattice OS layer that routes zkEVM / Solana bridge state,
+ * wallet deep links, and faucet labs under the Aetherion product surface.
+ */
+export const SPHINX_OS = "SphinxOS";
+export const SPHINX_OS_TAGLINE = "Lattice OS · zkEVM ↔ Solana";
+export const POWERED_BY_SPHINX_OS = `Powered by ${SPHINX_OS}`;
+export const AETHERION_X_SPHINX = `${AETHERION} × ${SPHINX_OS}`;

@@ -73,6 +73,7 @@ export default function MeetAetherion() {
               { label: "Cinematic tarot", href: "/tarot", icon: Sparkles },
               { label: "Chat with Aetherion", href: "/chat", icon: MessageCircle },
               { label: "The Oracle", href: "/oracle", icon: ShieldCheck },
+              { label: "SphinxOS Bridge", href: "/bridge", icon: ArrowRight },
               { label: "Fair lattice", href: "/token/lattice", icon: ArrowRight },
             ].map((l) => (
               <li key={l.href}>

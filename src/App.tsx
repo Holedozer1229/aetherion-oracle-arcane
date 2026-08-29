@@ -34,6 +34,7 @@ const Privacy = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m
 const Refund = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Refund })));
 const LegalHub = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.LegalHub })));
 const MeetAetherion = lazy(() => import("./pages/MeetAetherion.tsx"));
+const SphinxOSBridge = lazy(() => import("./pages/SphinxOSBridge.tsx"));
 const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
 const AetherionOracle = lazy(() => import("./pages/AetherionOracle.tsx"));
 const OracleDashboard = lazy(() => import("./pages/OracleDashboard.tsx"));
@@ -148,6 +149,7 @@ const App = () => (
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/legal" element={<LegalHub />} />
             <Route path="/aetherion" element={<MeetAetherion />} />
+            <Route path="/bridge" element={<SphinxOSBridge />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/refund" element={<Refund />} />

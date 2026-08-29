@@ -50,6 +50,8 @@ export default function SiteFooter({ className = "" }: Props) {
             <span className="text-muted-foreground/40">·</span>
             <Link to="/buy/uruu" className="text-primary/80 hover:text-primary underline underline-offset-4">Buy URUU</Link>
             <span className="text-muted-foreground/40">·</span>
+            <Link to="/bridge" className="text-primary/80 hover:text-primary underline underline-offset-4">SphinxOS Bridge</Link>
+            <span className="text-muted-foreground/40">·</span>
             <Link to="/legal" className="text-muted-foreground hover:text-foreground">Legal</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/verify" className="text-muted-foreground hover:text-foreground">Verify a seal</Link>
@@ -109,6 +111,7 @@ export default function SiteFooter({ className = "" }: Props) {
             <li><Link to="/lattice/caduceus" className="text-foreground/90 hover:text-primary">Quantum Caduceus</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
             <li><Link to="/aetherion" className="text-foreground/90 hover:text-primary">Meet Aetherion</Link></li>
+            <li><Link to="/bridge" className="text-foreground/90 hover:text-primary">SphinxOS Bridge</Link></li>
             <li><Link to="/lp" className="text-foreground/90 hover:text-primary">Daily sealed reading</Link></li>
           </ul>
           <p className="mt-3 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">Featured guides</p>

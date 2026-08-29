@@ -76,7 +76,7 @@ export default function TokenAetx() {
     <div className="container mx-auto max-w-2xl space-y-6 p-6">
       <PageHead
         title="AETX — Aetherion Excalibur BRC-20 on Bitcoin"
-        description="AETX is the Aetherion Excalibur BRC-20 token inscribed on Bitcoin mainnet — max supply 21,000,000, mint limit 1,000 per op. On-chain attestation of EXCALIBUR mining rounds."
+        description="AETX is the Aetherion Excalibur BRC-20 on Bitcoin — max supply 21M, mint limit 1,000. On-chain attestation of EXCALIBUR mining rounds."
         path="/token/aetx"
         ogType="article"
         image={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-aetx`}

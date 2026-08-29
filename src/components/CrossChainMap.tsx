@@ -131,6 +131,10 @@ export default function CrossChainMap() {
           <Link to="/token/uruu" className="text-primary hover:underline">
             contract
           </Link>
+          {" · "}
+          <Link to="/bridge" className="text-primary hover:underline">
+            SphinxOS Bridge
+          </Link>
           .
         </span>
       </div>

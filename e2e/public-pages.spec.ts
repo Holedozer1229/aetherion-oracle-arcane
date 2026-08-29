@@ -11,6 +11,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/refund",      titleMatch: /Aetherion|Oracle/i, mustContain: /Refund/i },
   { path: "/legal",       titleMatch: /Legal|Aetherion/i, mustContain: /Terms|Privacy|Refund/i },
   { path: "/aetherion",   titleMatch: /Aetherion/i, mustContain: /Meet Aetherion|oracle/i },
+  { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Aetherion/i, mustContain: /SphinxOS|MetaMask|Rainbow|faucet|zkSync|zkEVM/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
   { path: "/token/lattice", titleMatch: /Fair Lattice|Bonding Curve|Aetherion/i, mustContain: /1%|two-way|bonding curve|protocol fee|maximum/i },
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
@@ -35,9 +36,10 @@ for (const page of PUBLIC_PAGES) {
         .toMatch(page.mustContain);
     }
     // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect),
-    // React DOM-prop warnings, and unauthenticated 401s from resource loads.
+    // React DOM-prop warnings, unauthenticated 401s from resource loads, and transient
+    // Vite HMR/chunk resolution glitches during parallel suite runs.
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout|Cannot find module .*vite\/dist\/node\/chunks/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });

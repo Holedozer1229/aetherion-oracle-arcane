@@ -143,6 +143,11 @@ export default function BuyUruu() {
               {URUU_ADDRESS.slice(0, 10)}…
             </a>
             . The bonding curve below is a calculator. Do not send SOL or URUU to demo addresses.
+            Connect MetaMask or Rainbow on zkSync Era via the{" "}
+            <Link to="/bridge" className="text-primary hover:underline">
+              SphinxOS Bridge
+            </Link>
+            .
           </span>
         </div>
 
