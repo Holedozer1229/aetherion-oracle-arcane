@@ -22,6 +22,7 @@ import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import { CardOfTheDay } from "@/components/CardOfTheDay";
 import { PostReadingFounderModal } from "@/components/PostReadingFounderModal";
 import SealRaidShare from "@/components/camelot/SealRaidShare";
+import PostReadingTwinCta from "@/components/mainnet/PostReadingTwinCta";
 import { completeQuestDistrict } from "@/lib/camelotQuest";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -513,6 +514,7 @@ const Tarot = () => {
                   {userId && reading.divination && (
                     <SealRaidShare nonce={reading.divination.nonce} />
                   )}
+                  {reading.divination && <PostReadingTwinCta />}
                   {userId && (
                     <PaywallCTA
                       variant="card"

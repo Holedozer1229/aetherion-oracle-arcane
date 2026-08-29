@@ -16,6 +16,8 @@ import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import PoweredByUI3 from "@/components/PoweredByUI3";
 import CamelotQuestPanel from "@/components/camelot/CamelotQuestPanel";
+import MainnetTwinPillars from "@/components/mainnet/MainnetTwinPillars";
+import UruuContractCard from "@/components/UruuContractCard";
 import { FounderOfferCard } from "@/components/FounderOfferCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,12 +36,14 @@ import { siteUrl } from "@/lib/site";
 
 const LOOT_RAILS = [
   { label: "Founder seat · $5.99/mo", href: "/auth?from=war_chest", icon: Crown, tag: "Revenue" },
+  { label: "Buy URUU · zkSync Era", href: "/buy/uruu", icon: Coins, tag: "URUU" },
+  { label: "Fair lattice · 1% cap", href: "/token/lattice", icon: Coins, tag: "URUU" },
+  { label: "SphinxOS Mainnet bridge", href: "/bridge?mode=mainnet", icon: Coins, tag: "URUU" },
   { label: "Knight's Bounty referrals", href: "/bounty", icon: Swords, tag: "Viral" },
   { label: "Camelot Fair quests", href: "/camelot-fair", icon: Flame, tag: "Retention" },
   { label: "ATART · tarot receipts", href: "/claim/tart", icon: Gift, tag: "Bitcoin" },
   { label: "AETX · mining seals", href: "/claim/aetx", icon: Shield, tag: "Bitcoin" },
   { label: "EXS Tetra-PoW forges", href: "/exs", icon: Coins, tag: "Host chain" },
-  { label: "URUU · Merchant Row", href: "/buy/uruu", icon: Coins, tag: "zkSync" },
   { label: "Full tokenomics", href: "/tokenomics", icon: Coins, tag: "Docs" },
 ];
 
@@ -84,8 +88,8 @@ export default function WarChest() {
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
       <PageHead
-        title="War Chest — Excalibur Crypto Command Center"
-        description={`${CAMELOT_FAIR_FULL} loot rails: founder seats, quest streaks, bounty referrals, ATART/AETX/EXS/URUU paths.`}
+        title="War Chest — Revenue + URUU Command Center"
+        description="Equal mainnet pillars: founder Stripe revenue and live URUU on zkSync Era — plus quests, bounty, and Bitcoin claims."
         path="/war-chest"
         ogType="article"
         jsonLd={[
@@ -115,12 +119,56 @@ export default function WarChest() {
             War Chest
           </h1>
           <p className="text-lg text-muted-foreground">
-            One screen for every monetization rail on the lattice — founder seats, viral bounties,
-            daily fair quests, and on-chain claim paths. No magic money: stack real conversion loops.
+            Two mainnet pillars carry equal weight: <strong className="text-foreground">Revenue</strong>{" "}
+            (founder seats, referrals) and <strong className="text-foreground">URUU</strong> (live zkSync
+            token, fair lattice, bridge). Bitcoin claims and Camelot quests support both.
           </p>
         </header>
 
-        <div className="mb-8 grid gap-3 sm:grid-cols-3">
+        <MainnetTwinPillars
+          className="mb-8"
+          hideFounderIfSubscribed
+          subscribed={tier === "oracle_pro"}
+        />
+
+        <div className="mb-8 grid gap-4 md:grid-cols-2">
+          <section aria-labelledby="revenue-pillar">
+            <h2 id="revenue-pillar" className="mb-3 font-display text-sm uppercase tracking-widest text-amber-200">
+              Revenue pillar
+            </h2>
+            {tier !== "oracle_pro" ? (
+              <FounderOfferCard currentTier={tier} />
+            ) : (
+              <Card className="border-emerald-500/30 bg-emerald-500/5">
+                <CardContent className="p-4 text-sm text-muted-foreground">
+                  Oracle Pro active — share your bounty link to keep revenue compounding.
+                  <Button asChild variant="link" className="mt-2 h-auto p-0">
+                    <Link to="/bounty">Open Bounty Board</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </section>
+          <section aria-labelledby="uruu-pillar">
+            <h2 id="uruu-pillar" className="mb-3 font-display text-sm uppercase tracking-widest text-primary">
+              URUU pillar
+            </h2>
+            <UruuContractCard />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button asChild size="sm">
+                <Link to="/buy/uruu">Buy URUU</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/embed/lattice">Embed curve</Link>
+              </Button>
+              <Button asChild size="sm" variant="ghost">
+                <Link to="/bridge?mode=mainnet">Mainnet bridge</Link>
+              </Button>
+            </div>
+          </section>
+        </div>
+
+        <div className="mb-8 grid grid-cols-3 gap-3">
           {[
             { k: "Bounty rank", v: bountyTier.title },
             { k: "Quest streak", v: `${quest.streakDays}d` },
@@ -134,12 +182,6 @@ export default function WarChest() {
             </Card>
           ))}
         </div>
-
-        {tier !== "oracle_pro" && (
-          <div className="mb-8">
-            <FounderOfferCard currentTier={tier} />
-          </div>
-        )}
 
         <div className="mb-8">
           <CamelotQuestPanel />

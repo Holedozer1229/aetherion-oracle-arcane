@@ -13,7 +13,10 @@
     "test:watch": "vitest",
     "solana:build": "cd solana/fair_lattice && anchor build",
     "solana:test": "cd solana/fair_lattice && anchor test --skip-local-validator --provider.cluster localnet",
-    "solana:deploy": "CLUSTER=${CLUSTER:-devnet} ./scripts/deploy-solana.sh"
+    "solana:deploy": "CLUSTER=${CLUSTER:-devnet} ./scripts/deploy-solana.sh",
+    "stack:start": "bash ./scripts/start-local-stack.sh",
+    "stack:postgres": "bash ./scripts/start-local-stack.sh postgres",
+    "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

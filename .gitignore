@@ -32,3 +32,4 @@ test-ledger/
 *.njsproj
 *.sln
 *.sw?
+.vercel

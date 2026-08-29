@@ -23,6 +23,39 @@ Vite + React lattice app for **Aetherion Oracle**, hosted on Vercel at
 
 `vercel.json` also SPA-rewrites to `index.html` and redirects legacy `aetherion-oracle.com` hosts to the Excalibur domain.
 
+## Full-stack deploy (Postgres + React + Vercel)
+
+| Layer | Production | Local dev |
+| --- | --- | --- |
+| **Postgres** | Supabase hosted (`zdnulzxymjdtidlqnjoe`) | `docker compose up -d postgres` → `:5432` |
+| **React** | Vercel (`dist/` from `npm run build`) | `npm run dev` → `http://localhost:8080` |
+| **Edge API** | Supabase functions | Same project; deploy via CLI |
+
+### One-command local stack
+
+```bash
+npm run stack:start          # Postgres (Docker) + Vite on :8080
+npm run stack:postgres       # Postgres only
+```
+
+### One-command production deploy
+
+Export `VERCEL_TOKEN` and `SUPABASE_ACCESS_TOKEN`, then:
+
+```bash
+npm run deploy:fullstack
+VERCEL_PRODUCTION=1 npm run deploy:fullstack   # promote to production
+```
+
+Or push to `main` with GitHub Actions secrets (`VERCEL_*`, `SUPABASE_*`, `VITE_*`) — see `.github/workflows/deploy.yml`.
+
+### Required Vercel env vars
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY` (anon key)
+- `VITE_PAYMENTS_CLIENT_TOKEN` (Stripe publishable key)
+- Optional: `VITE_SITE_URL=https://www.excaliburcrypto.com`
+
 ## Bitcoin mainnet (ATART / AETX)
 
 **Live today:** AETX BRC-20 deploy on Bitcoin L1 (see `/token/aetx` + Hiro indexer). User claim pages: `/claim/tart`, `/claim/aetx`.
