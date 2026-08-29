@@ -34,7 +34,7 @@ const FAQS = [
   },
   {
     q: "How does the bridge work?",
-    a: "The URUU bridge routes over zkSync, connecting the Ethereum SKYNT pool to the Solana wURUU curve. Wrapped URUU on Solana is the destination representation of the bridged position.",
+    a: "The URUU token is live on zkSync Era. Any wrap into Solana wURUU is opt-in and not live. The custom bonding curve on /token/lattice is a calculator. See /token/uruu.",
   },
 ];
 
@@ -115,10 +115,12 @@ export default function TokenSkynt() {
             <p className="mb-3 text-sm leading-relaxed text-foreground/90 md:text-base">
               A bonding curve is only as honest as the price it references.
               The SKYNT/WETH pool is the deepest venue in the lattice, so its
-              mid-price is the least manipulable signal available. The{" "}
-              <Link to="/token/wuruu" className="text-primary hover:underline">wURUU curve</Link>{" "}
-              on Solana absorbs that depth rather than inventing its own
-              starting price.
+              mid-price is the least manipulable signal available. It is the
+              floor P₀ of the{" "}
+              <Link to="/token/lattice" className="text-primary hover:underline">custom bonding curve</Link>
+              {" "}on Solana, which quotes{" "}
+              <span className="font-mono text-sm">P(s) = P₀ (1 + s/S)ⁿ</span>
+              {" "}rather than inventing its own starting price.
             </p>
             <p className="text-sm leading-relaxed text-foreground/90 md:text-base">
               That relationship is one-directional by design: Ethereum prices,
@@ -133,9 +135,11 @@ export default function TokenSkynt() {
               <Link2 className="h-5 w-5" /> The URUU bridge
             </h2>
             <p className="text-sm leading-relaxed text-foreground/90 md:text-base">
-              URUU bridges over zkSync, connecting the Ethereum SKYNT pool to
-              the Solana wURUU curve. The wrapped representation on Solana is
-              the destination side of that route — see the{" "}
+              <Link to="/token/uruu" className="text-primary hover:underline">URUU</Link>{" "}
+              is live on zkSync Era. Connecting the Ethereum SKYNT pool to
+              the Solana wURUU curve is an opt-in wrap that is not live. The
+              wrapped representation on Solana is the destination side of that
+              route — see the{" "}
               <Link to="/tokenomics" className="text-primary hover:underline">
                 cross-chain lattice map
               </Link>{" "}
@@ -181,8 +185,9 @@ export default function TokenSkynt() {
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
+              { label: "URUU on zkSync", href: "/token/uruu" },
               { label: "wURUU on Solana", href: "/token/wuruu" },
-              { label: "Fair lattice (two-way curve)", href: "/token/lattice" },
+              { label: "Custom bonding curve", href: "/token/lattice" },
               { label: "AETX token page", href: "/token/aetx" },
               { label: "Full tokenomics", href: "/tokenomics" },
               { label: "Verified contracts", href: "/contracts" },

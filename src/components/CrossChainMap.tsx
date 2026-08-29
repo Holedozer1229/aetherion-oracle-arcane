@@ -1,9 +1,10 @@
-// Cross-chain liquidity map: SKYNT (Ethereum) ↔ wURUU (Solana) ↔ ATART (Bitcoin),
-// bridged by URUU over zkSync. Presentational only — no wallet, no RPC.
+// Cross-chain liquidity map: SKYNT (Ethereum) ↔ URUU (zkSync) ↔ wURUU (Solana)
+// ↔ ATART (Bitcoin). Presentational only — no wallet, no RPC.
 import { Link } from "react-router-dom";
 import { ArrowLeftRight, Link2, Waves } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { uruuShort } from "@/lib/uruu";
 
 interface Node {
   chain: string;
@@ -21,16 +22,25 @@ const NODES: Node[] = [
     tick: "SKYNT",
     standard: "ERC-20",
     venue: "WETH pair",
-    note: "Pool depth anchors the reference price for the whole lattice.",
+    note: "Pool depth anchors the reference floor P₀ for the bonding curve.",
     accent: "text-primary",
     href: "/token/skynt",
+  },
+  {
+    chain: "zkSync Era",
+    tick: "URUU",
+    standard: "ERC-20 · live",
+    venue: uruuShort,
+    note: "Token is live. Wrap and curve are calculators only.",
+    accent: "text-primary",
+    href: "/token/uruu",
   },
   {
     chain: "Solana",
     tick: "wURUU",
     standard: "SPL · wrapped",
-    venue: "Two-way curve",
-    note: "Disclosed 1% cap. Sell is open. No exclusive relayer.",
+    venue: "Custom bonding curve",
+    note: "P(s) = P₀ (1 + s/S)ⁿ. Disclosed 1% cap. Sell is open.",
     accent: "text-accent",
     href: "/token/lattice",
   },
@@ -46,7 +56,8 @@ const NODES: Node[] = [
 ];
 
 const EDGES = [
-  { from: "SKYNT", to: "wURUU", label: "WETH → pool depth" },
+  { from: "SKYNT", to: "wURUU", label: "WETH → P₀ floor" },
+  { from: "URUU", to: "wURUU", label: "opt-in wrap (not live)" },
   { from: "ATART", to: "wURUU", label: "BRC-20 bonus" },
 ];
 
@@ -63,17 +74,17 @@ export default function CrossChainMap() {
         </h2>
       </div>
       <p className="text-sm md:text-base leading-relaxed text-foreground/90">
-        Three chains, one liquidity surface. Ethereum carries the SKYNT/WETH
-        pair, Solana hosts the two-way wURUU curve (1% maximum protocol
-        fee), and Bitcoin issues ATART as a BRC-20. Any wrap of
-        immutable URUU is opt-in. See the{" "}
+        Four legs, one liquidity surface. Ethereum carries the SKYNT/WETH
+        pair, zkSync hosts live URUU, Solana hosts the custom two-way wURUU
+        curve (1% maximum protocol fee), and Bitcoin issues ATART as a
+        BRC-20. Any wrap of immutable URUU is opt-in and not live. See the{" "}
         <Link to="/token/lattice" className="text-primary hover:underline">
           fair lattice
         </Link>{" "}
-        for the rule sheet.
+        for the curve.
       </p>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {NODES.map((n) => (
           <Card key={n.tick} className="bg-card/60 backdrop-blur-sm">
             <CardContent className="space-y-2 p-4">
@@ -107,10 +118,14 @@ export default function CrossChainMap() {
       <div className="flex items-center gap-2 rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-xs">
         <Link2 className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
         <span>
-          <strong>URUU wrap</strong> — immutable zkSync token, opt-in only.
-          No exclusive relayer. Rule sheet:{" "}
+          <strong>URUU</strong> — live on zkSync Era. Wrap is opt-in and not
+          live. No exclusive relayer. Curve:{" "}
           <Link to="/token/lattice" className="text-primary hover:underline">
             fair lattice
+          </Link>
+          {" · "}
+          <Link to="/token/uruu" className="text-primary hover:underline">
+            contract
           </Link>
           .
         </span>

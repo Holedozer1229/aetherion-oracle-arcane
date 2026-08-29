@@ -1,15 +1,18 @@
-// /token/lattice — fair (slightly extractive) Aetherion wrap + two-way curve.
-// Presentational. No wallet. No live lock. No exclusive relayer.
+// /token/lattice — custom two-way bonding curve + fair wrap rules.
+// Presentational. URUU token is live. Wrap and curve are not.
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, ShieldCheck, Scale, Ban, Unlock } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
+import BondingCurvePanel from "@/components/BondingCurvePanel";
 import FairCurvePanel from "@/components/FairCurvePanel";
+import UruuContractCard from "@/components/UruuContractCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PROTOCOL_FEE_PERCENT, INTENDED_FEE_PERCENT, MAX_PROTOCOL_FEE_PERCENT } from "@/lib/fairLattice";
+import { URUU_EXPLORER, uruuShort } from "@/lib/uruu";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -21,24 +24,24 @@ const RULES = [
   },
   {
     k: "Curve",
-    v: "Two-way constant product",
-    note: "You can sell back. Price impact is visible before you would sign.",
+    v: "Two-way power curve P(s) = P₀ (1 + s/S)ⁿ",
+    note: "Sell is the inverse integral of buy. Curvature n is visible. Price impact is quoted before you would sign.",
   },
   {
     k: "Wrap",
-    v: "Opt-in, 1:1, user unlock",
-    note: "URUU is immutable on zkSync. No transfer tax. No operator freeze.",
+    v: "Opt-in, 1:1, user unlock — not live",
+    note: "URUU is immutable on zkSync. No transfer tax. No operator freeze. No live lock until exit is public.",
   },
   {
     k: "Relayer",
     v: "None",
-    note: "No exclusive bot that can withhold a release. No live wrap until a public verifier exists.",
+    note: "No exclusive bot that can withhold a release.",
   },
 ];
 
 const FORBIDDEN = [
   { power: "Sweep user deposits", why: "Locked URUU stays user-owned until they unlock." },
-  { power: "One-way curve", why: "Sell is the inverse of buy, minus the same fee." },
+  { power: "One-way curve", why: "Sell is the inverse integral of buy, minus the same fee." },
   { power: "Fee above 1%", why: "1% each way is the cap. 0.3058% is the intended operating number. Clamp, don't hide." },
   { power: "Exclusive release key", why: "If it cannot be verified in public, it is not a bridge." },
 ];
@@ -49,6 +52,10 @@ const FAQS = [
     a: `Yes, at the maximum this page will quote: ${PROTOCOL_FEE_PERCENT}% each way. Round-trip is about 2% plus impact. That pays for a two-way market. It is not a lock, freeze, or one-way vacuum for SOL.`,
   },
   {
+    q: "What makes the curve custom?",
+    a: "Spot price is P(s) = P0 · (1 + s/S)^n, with n on a slider. Buy pays the integral; sell receives the inverse integral. That is not Uniswap xy=k, and it is not a one-way launch curve that keeps the reserve.",
+  },
+  {
     q: "Can I get out?",
     a: "Yes. Sell wURUU back through the same curve. Round-trip cost is about two fees plus price impact. There is no time-lock and no operator permission.",
   },
@@ -57,8 +64,8 @@ const FAQS = [
     a: `0% is free-ridden to death. 5% each way is an exit tax. The ceiling here is ${MAX_PROTOCOL_FEE_PERCENT}%. The 0.3058% figure is the intended operating fee — below the cap, disclosed, symmetric.`,
   },
   {
-    q: "Is the wrap live?",
-    a: "No. Do not send URUU, SOL, or wURUU to any address shown as a demo. This page is the rule sheet and a calculator. Live lock contracts are out of scope until exit is as public as entry.",
+    q: "Is URUU live? Is the wrap live?",
+    a: "URUU the token is live on zkSync Era. The wrap and this curve are not. Do not send URUU, SOL, or wURUU to any address shown as a demo. Live lock contracts are out of scope until exit is as public as entry.",
   },
   {
     q: "Is this an investment?",
@@ -92,8 +99,8 @@ export default function FairLattice() {
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
       <PageHead
-        title="Fair Lattice — Two-Way wURUU Curve, 1% Maximum Fee"
-        description="Aetherion's fair lattice: two-way wURUU/SOL quotes with a 1% maximum protocol fee (the 0.3058% number is below the cap). User-owned wrap, no exclusive relayer. Calculator only — not live."
+        title="Fair Lattice — Custom Two-Way Bonding Curve, 1% Max Fee"
+        description="Aetherion custom bonding curve: P(s)=P0(1+s/S)^n, two-way quotes, 1% max fee. URUU is live on zkSync; wrap and curve are calculators only."
         path="/token/lattice"
         ogType="article"
         jsonLd={jsonLd}
@@ -110,28 +117,34 @@ export default function FairLattice() {
 
         <header className="mb-10">
           <Badge variant="outline" className="mb-4 text-[10px] uppercase tracking-widest">
-            Max extraction · 1% each way
+            Custom curve · 1% each way
           </Badge>
           <h1 className="mb-4 font-display text-4xl uppercase tracking-widest gradient-neon-text md:text-5xl">
             Fair lattice
           </h1>
           <p className="text-lg text-muted-foreground">
+            A custom two-way bonding curve: spot price{" "}
+            <span className="font-mono text-sm">P(s) = P₀ (1 + s/S)ⁿ</span>.
             Maximum allowable extraction is {MAX_PROTOCOL_FEE_PERCENT}% of
-            each swap input — the same on buy and sell. The aesthetic{" "}
-            {INTENDED_FEE_PERCENT}% number sits under that cap. Anything
-            above 1% is an exit tax. Exclusive relayers and one-way SOL
-            traps stay refused.
+            each swap input — the same on buy and sell. Anything above 1%
+            is an exit tax. Exclusive relayers and one-way SOL traps stay
+            refused.
           </p>
         </header>
+
+        <div className="mb-8">
+          <UruuContractCard compact />
+        </div>
 
         <div
           role="status"
           className="mb-8 rounded-md border border-gold/50 bg-gold/10 px-4 py-3 text-sm"
         >
-          <strong className="text-gold">Not live.</strong>{" "}
+          <strong className="text-gold">Curve not live.</strong>{" "}
           <span className="text-foreground/90">
-            Do not send funds. Quotes use virtual reserves so you can see the
-            fee and the round-trip cost before any contract exists.
+            URUU the token is live; this calculator is not a pool. Do not
+            send funds. Quotes use a virtual power curve so you can see the
+            fee and the round-trip cost before any market exists.
           </span>
         </div>
 
@@ -152,8 +165,19 @@ export default function FairLattice() {
         </Card>
 
         <div className="mb-10">
-          <FairCurvePanel />
+          <BondingCurvePanel />
         </div>
+
+        <details className="mb-10 rounded-md border border-border bg-card/40 p-4">
+          <summary className="cursor-pointer font-display text-sm uppercase tracking-widest text-muted-foreground">
+            Compare: constant-product AMM
+          </summary>
+          <p className="mb-4 mt-3 text-xs leading-relaxed text-muted-foreground">
+            The previous fair-lattice quote was Uniswap-style xy=k. Same 1%
+            cap, still two-way. The power curve above is the custom shape.
+          </p>
+          <FairCurvePanel />
+        </details>
 
         <article className="space-y-10">
           <section>
@@ -172,17 +196,18 @@ export default function FairLattice() {
               URUU at{" "}
               <a
                 className="text-primary hover:underline"
-                href="https://zksync.blockscout.com/token/0x5B6C9d85465Cc6FFe84039183872239657D90208"
+                href={URUU_EXPLORER}
                 target="_blank"
                 rel="noreferrer"
               >
-                0x5B6C9d…0208
+                {uruuShort}
               </a>{" "}
-              is immutable. There is no proxy slot, so there is no transfer
-              tax on the token itself. Any wrap is opt-in. The{" "}
+              is live and immutable. There is no proxy slot, so there is no
+              transfer tax on the token itself. Any wrap is opt-in and not
+              live. The{" "}
               <Link to="/token/skynt" className="text-primary hover:underline">SKYNT/WETH</Link>{" "}
-              pair remains a reference price, not a gravity well that mints
-              extra wURUU you cannot sell.
+              pair remains a reference floor (P₀), not a gravity well that
+              mints extra wURUU you cannot sell.
             </p>
           </section>
 
@@ -256,6 +281,7 @@ export default function FairLattice() {
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
+              { label: "URUU on zkSync", href: "/token/uruu" },
               { label: "wURUU on Solana", href: "/token/wuruu" },
               { label: "SKYNT on Ethereum", href: "/token/skynt" },
               { label: "Full tokenomics", href: "/tokenomics" },

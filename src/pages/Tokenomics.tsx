@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import AetxDeployStatus from "@/components/AetxDeployStatus";
+import UruuContractCard from "@/components/UruuContractCard";
 import CrossChainMap from "@/components/CrossChainMap";
 
 const SITE = "https://aetherion-oracle.com";
@@ -44,6 +45,16 @@ const TOKENS = [
     role: "Non-financial proof-of-practice. Free-tier friendly, subsidized gas.",
     color: "text-accent",
     href: "/mining",
+  },
+  {
+    tick: "URUU",
+    name: "Lattice bridge asset",
+    chain: "zkSync Era · ERC-20",
+    supply: "On-chain · see explorer",
+    mint: "Immutable contract — no wrap mint here",
+    role: "Live token. Custom bonding curve and wrap are calculators only.",
+    color: "text-primary",
+    href: "/token/uruu",
   },
 ];
 
@@ -125,11 +136,12 @@ const Tokenomics = () => {
           </p>
         </header>
 
-        <div className="mb-8">
+        <div className="mb-8 space-y-4">
           <AetxDeployStatus />
+          <UruuContractCard compact />
         </div>
 
-        <section className="grid gap-4 md:grid-cols-3 mb-12">
+        <section className="mb-12 grid gap-4 sm:grid-cols-2">
           {TOKENS.map((t) => (
             <Card key={t.tick} className="bg-card/60 backdrop-blur-sm">
               <CardContent className="p-5 space-y-2">
@@ -260,9 +272,10 @@ const Tokenomics = () => {
             {[
               { label: "Claim ATART on Bitcoin", href: "/claim/tart" },
               { label: "AETX token page", href: "/token/aetx" },
+              { label: "URUU on zkSync", href: "/token/uruu" },
               { label: "SKYNT on Ethereum", href: "/token/skynt" },
               { label: "wURUU on Solana", href: "/token/wuruu" },
-              { label: "Fair lattice (two-way curve)", href: "/token/lattice" },
+              { label: "Custom bonding curve", href: "/token/lattice" },
               { label: "EXCALIBUR mining", href: "/mining" },
               { label: "Verified contracts", href: "/contracts" },
               { label: "BRC-20 Oracle explainer", href: "/oracle/brc20-oracle" },

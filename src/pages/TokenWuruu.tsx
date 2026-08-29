@@ -8,13 +8,14 @@ import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import UruuContractCard from "@/components/UruuContractCard";
 
 const SITE = "https://aetherion-oracle.com";
 
 const FACTS = [
   { k: "Chain", v: "Solana" },
   { k: "Standard", v: "SPL · wrapped URUU" },
-  { k: "Primary venue", v: "Two-way curve" },
+  { k: "Primary venue", v: "Custom bonding curve" },
   { k: "Price input", v: "SKYNT/WETH pool depth (Ethereum)" },
   { k: "Flow input", v: "ATART BRC-20 reading bonus (Bitcoin)" },
 ];
@@ -22,11 +23,11 @@ const FACTS = [
 const FAQS = [
   {
     q: "What is wURUU?",
-    a: "wURUU is the wrapped Solana representation of URUU, the bridge asset of the Aetherion lattice. It trades against a bonding curve that continuously prices URUU using depth carried over from the Ethereum SKYNT/WETH pair.",
+    a: "wURUU is the wrapped Solana representation of URUU, the live zkSync Era token. It is quoted on a custom two-way bonding curve P(s) = P0 (1 + s/S)^n that uses depth carried over from the Ethereum SKYNT/WETH pair as the floor P0.",
   },
   {
     q: "Why a two-way curve instead of a one-way bonding curve?",
-    a: "A one-way curve that keeps all SOL is a trap. The fair lattice quotes both buy and sell with a 1% maximum protocol fee (0.3058% is the intended operating number) so you can exit. See /token/lattice.",
+    a: "A one-way curve that keeps all SOL is a trap. The fair lattice quotes a custom power curve both ways with a 1% maximum protocol fee (0.3058% is the intended operating number) so you can exit. See /token/lattice.",
   },
   {
     q: "How does the ATART bonus enter the curve?",
@@ -65,7 +66,7 @@ export default function TokenWuruu() {
       <GalacticBackground />
       <PageHead
         title="wURUU — Solana Bonding Curve Leg of the Aetherion Lattice"
-        description="wURUU is the wrapped SPL leg of Aetherion's cross-chain lattice on Solana: a bonding curve priced off the Ethereum SKYNT/WETH pair and fed by ATART reading receipts."
+        description="wURUU is the Solana wrap of live zkSync URUU: a custom two-way bonding curve priced off SKYNT/WETH, 1% fee cap, calculator only."
         path="/token/wuruu"
         ogType="article"
         jsonLd={jsonLd}
@@ -88,11 +89,16 @@ export default function TokenWuruu() {
             wURUU
           </h1>
           <p className="text-lg text-muted-foreground">
-            The Solana leg of the Aetherion lattice. A bonding curve that
-            absorbs Ethereum-side depth and prices URUU continuously, with a
-            Bitcoin-side bonus routed in from tarot reading receipts.
+            The Solana leg of the Aetherion lattice. A custom bonding curve
+            that absorbs Ethereum-side depth as P₀ and prices URUU
+            continuously, with a Bitcoin-side bonus routed in from tarot
+            reading receipts. The wrap is not live.
           </p>
         </header>
+
+        <div className="mb-8">
+          <UruuContractCard compact />
+        </div>
 
         <Card className="mb-10 bg-card/60 backdrop-blur-sm">
           <CardContent className="p-5">
@@ -118,9 +124,15 @@ export default function TokenWuruu() {
               <Link to="/token/skynt" className="text-primary hover:underline">
                 SKYNT/WETH pair on Ethereum
               </Link>{" "}
-              — the deepest, least manipulable venue in the lattice — and
-              quotes URUU against it continuously. That keeps the Solana leg
-              anchored instead of drifting on thin local flow.
+              as the floor P₀ of{" "}
+              <span className="font-mono text-sm">P(s) = P₀ (1 + s/S)ⁿ</span>
+              — the deepest venue in the lattice — and quotes URUU against
+              it continuously. That keeps the Solana leg anchored instead of
+              drifting on thin local flow. See the{" "}
+              <Link to="/token/lattice" className="text-primary hover:underline">
+                custom bonding curve
+              </Link>
+              .
             </p>
             <p className="text-sm leading-relaxed text-foreground/90 md:text-base">
               Flow arrives from Bitcoin too: every verified reading on the{" "}
@@ -136,9 +148,10 @@ export default function TokenWuruu() {
               <Link2 className="h-5 w-5" /> Bridged by URUU over zkSync
             </h2>
             <p className="text-sm leading-relaxed text-foreground/90 md:text-base">
-              wURUU is the wrapped destination representation of URUU bridged
-              from Ethereum over zkSync. The full topology — three chains, one
-              liquidity surface, plus the{" "}
+              wURUU is the wrapped destination representation of{" "}
+              <Link to="/token/uruu" className="text-primary hover:underline">URUU</Link>,
+              live on zkSync Era. The wrap itself is not live. The full
+              topology — four legs, one liquidity surface, plus the{" "}
               <Link to="/token/aetx" className="text-primary hover:underline">AETX</Link>{" "}
               round seal — is mapped on the{" "}
               <Link to="/tokenomics" className="text-primary hover:underline">tokenomics page</Link>.
@@ -180,8 +193,9 @@ export default function TokenWuruu() {
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
+              { label: "URUU on zkSync", href: "/token/uruu" },
               { label: "SKYNT on Ethereum", href: "/token/skynt" },
-              { label: "Fair lattice (two-way curve)", href: "/token/lattice" },
+              { label: "Custom bonding curve", href: "/token/lattice" },
               { label: "AETX token page", href: "/token/aetx" },
               { label: "Full tokenomics", href: "/tokenomics" },
               { label: "Claim ATART on Bitcoin", href: "/claim/tart" },
