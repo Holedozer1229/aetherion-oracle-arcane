@@ -1,23 +1,34 @@
 #!/usr/bin/env bash
-# Dust / leftover-fee vacuum + fail-closed profit test (max-allowable own funds).
-# Default is status/dry-run (exit 0 even when unprofitable).
-# Live sweep: SWEEP=1 or VACUUM_LIVE=1 ./scripts/vacuum-dust-fees.sh --sweep
-# Watch: ./scripts/vacuum-dust-fees.sh --watch  (60s, backoff on 429)
+# 24/7 MAINNET vacuum watch — leftover refunds, L2 bridges, allowances,
+# forgotten test sends, Solana rent. Documented wallets only.
+#
+# Default: dry-run daemon loop every VACUUM_INTERVAL_MS (300000 = 5 min).
+# Single scan:  ./scripts/vacuum-dust-fees.sh --once
+# Live txs:     VACUUM_LIVE=1 ./scripts/vacuum-dust-fees.sh
+# Revokes:      VACUUM_LIVE=1 VACUUM_REVOKE=1 ./scripts/vacuum-dust-fees.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 export PATH="${HOME}/.local/share/solana/install/active_release/bin:${PATH:-}"
+export ETHEREUM_RPC="${ETHEREUM_RPC:-https://ethereum.publicnode.com}"
+export VACUUM_INTERVAL_MS="${VACUUM_INTERVAL_MS:-300000}"
 
 echo "╔══════════════════════════════════════════════════════════════╗"
-echo "║  🏴‍☠️  DUST VACUUM — max limit, own funds, value > sweep fee   ║"
+echo "║  24/7 MAINNET VACUUM WATCH                                   ║"
 echo "╚══════════════════════════════════════════════════════════════╝"
 echo ""
-
-echo "==> [1/2] Unit tests (dustVacuum + dustVacuumMax)"
-npm test -- src/lib/dustVacuum.test.ts src/lib/dustVacuumMax.test.ts
-
+echo "RPC:       ${ETHEREUM_RPC}"
+echo "Interval:  ${VACUUM_INTERVAL_MS} ms"
+echo "Live:      ${VACUUM_LIVE:-0}   revoke: ${VACUUM_REVOKE:-0}"
 echo ""
-echo "==> [2/2] Live inventory + profit test (status / dry-run unless --sweep / VACUUM_LIVE=1)"
-npx --yes tsx "$ROOT/scripts/vacuum-dust-fees.mjs" "$@"
+
+if [[ "${VACUUM_SKIP_TESTS:-0}" != "1" ]]; then
+  echo "==> [1/2] Unit tests (vacuumWatch)"
+  npm test -- src/lib/vacuumWatch.test.ts
+  echo ""
+fi
+
+echo "==> [2/2] Watch daemon (dry-run unless VACUUM_LIVE=1)"
+exec npx --yes tsx "$ROOT/scripts/vacuum-dust-daemon.mjs" "$@"

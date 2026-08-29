@@ -1,21 +1,23 @@
 {
   "kind": "dust-vacuum-status",
-  "version": "1.0.0",
-  "updatedAt": "2026-08-29T20:00:12.693Z",
+  "version": "1.1.0",
+  "role": "watch-daemon",
+  "updatedAt": "2026-08-29T20:41:45.808Z",
   "mode": "dry-run",
+  "intervalMs": 300000,
+  "cycle": 1,
   "rpc": {
     "ethereum": "https://ethereum.publicnode.com",
     "zksync": "https://mainnet.era.zksync.io",
-    "solana": "https://api.mainnet-beta.solana.com",
-    "bitcoin": "https://mempool.space/api"
+    "solana": "https://api.mainnet-beta.solana.com"
   },
-  "addressesScanned": [
+  "wallets": [
     {
       "id": "vault-l1",
       "chain": "ethereum",
       "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "role": "treasure_vault",
-      "sweepable": true
+      "sweepable": false
     },
     {
       "id": "vault-zksync",
@@ -36,6 +38,27 @@
       "chain": "zksync",
       "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "sol-derived-l1",
+      "chain": "ethereum",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "solana_derived_evm",
+      "sweepable": true
+    },
+    {
+      "id": "sol-derived-zksync",
+      "chain": "zksync",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "solana_derived_evm",
+      "sweepable": true
+    },
+    {
+      "id": "sol-deploy",
+      "chain": "solana",
+      "address": "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
+      "role": "solana_deploy",
       "sweepable": true
     },
     {
@@ -50,329 +73,152 @@
       "chain": "bitcoin",
       "address": "bc1pql83shz0m4znewzk82u2k5mdgeh94r3c8ks9ws00m4dm26qnjvyq0prk4n",
       "role": "btc_taproot_attestation",
-      "sweepable": true
-    },
-    {
-      "id": "btc-claim-vault",
-      "chain": "bitcoin",
-      "address": "bc1qje303rflvf855ap74egk0wgmtuumfvxg73agal",
-      "role": "btc_claim_vault",
-      "sweepable": true
-    },
-    {
-      "id": "btc-spectral",
-      "chain": "bitcoin",
-      "address": "bc1qxtahdr77cwsp7pp48877ucwj6tlx2a3u9e437y",
-      "role": "btc_spectral_payout",
-      "sweepable": true
-    },
-    {
-      "id": "sol-deploy",
-      "chain": "solana",
-      "address": "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
-      "role": "solana_deploy",
-      "sweepable": true
-    },
-    {
-      "id": "operator-signer-l1",
-      "chain": "ethereum",
-      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-      "role": "operator_signer",
-      "sweepable": true
-    },
-    {
-      "id": "operator-signer-zksync",
-      "chain": "zksync",
-      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-      "role": "operator_signer",
-      "sweepable": true
+      "sweepable": false
     }
   ],
-  "dustFound": [
-    {
-      "id": "vault-l1",
-      "chain": "ethereum",
-      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
-      "role": "treasure_vault",
-      "amountAtomic": "4799693119737",
-      "unit": "wei",
-      "display": "0.000004799693119737 ETH",
-      "sweepable": true
-    },
-    {
-      "id": "vault-zksync",
-      "chain": "zksync",
-      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
-      "role": "treasure_vault",
-      "amountAtomic": "6664630444351097",
-      "unit": "wei",
-      "display": "0.006664630444351097 ETH",
-      "sweepable": true
-    },
-    {
-      "id": "skynt-l1",
-      "chain": "ethereum",
-      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
-      "role": "skynt_portfolio",
-      "amountAtomic": "155757356182537",
-      "unit": "wei",
-      "display": "0.000155757356182537 ETH",
-      "sweepable": true
-    },
-    {
-      "id": "skynt-zksync",
-      "chain": "zksync",
-      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
-      "role": "skynt_portfolio",
-      "amountAtomic": "0",
-      "unit": "wei",
-      "display": "0 ETH",
-      "sweepable": true
-    },
-    {
-      "id": "btc-genesis",
-      "chain": "bitcoin",
-      "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
-      "role": "btc_genesis_attestation",
-      "amountAtomic": "5743051733",
-      "unit": "sat",
-      "display": "57.43051733 BTC",
-      "sweepable": false,
-      "skipReason": "Historic Bitcoin genesis coinbase — third-party / attestation only. Never sweep."
-    },
-    {
-      "id": "btc-taproot",
-      "chain": "bitcoin",
-      "address": "bc1pql83shz0m4znewzk82u2k5mdgeh94r3c8ks9ws00m4dm26qnjvyq0prk4n",
-      "role": "btc_taproot_attestation",
-      "amountAtomic": "0",
-      "unit": "sat",
-      "display": "0 BTC",
-      "sweepable": true
-    },
-    {
-      "id": "btc-claim-vault",
-      "chain": "bitcoin",
-      "address": "bc1qje303rflvf855ap74egk0wgmtuumfvxg73agal",
-      "role": "btc_claim_vault",
-      "amountAtomic": "0",
-      "unit": "sat",
-      "display": "0 BTC",
-      "sweepable": true
-    },
-    {
-      "id": "btc-spectral",
-      "chain": "bitcoin",
-      "address": "bc1qxtahdr77cwsp7pp48877ucwj6tlx2a3u9e437y",
-      "role": "btc_spectral_payout",
-      "amountAtomic": "0",
-      "unit": "sat",
-      "display": "0 BTC",
-      "sweepable": true
-    },
-    {
-      "id": "sol-deploy",
-      "chain": "solana",
-      "address": "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
-      "role": "solana_deploy",
-      "amountAtomic": "0",
-      "unit": "lamport",
-      "display": "0 SOL",
-      "sweepable": true
-    },
-    {
-      "id": "operator-signer-l1",
-      "chain": "ethereum",
-      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-      "role": "operator_signer",
-      "amountAtomic": "0",
-      "unit": "wei",
-      "display": "0 ETH",
-      "sweepable": true
-    },
-    {
-      "id": "operator-signer-zksync",
-      "chain": "zksync",
-      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-      "role": "operator_signer",
-      "amountAtomic": "0",
-      "unit": "wei",
-      "display": "0 ETH",
-      "sweepable": true
-    }
+  "scanners": [
+    "failed_tx_refund",
+    "l2_bridge",
+    "erc20_allowance",
+    "forgotten_send",
+    "solana_rent"
   ],
-  "sweepPlan": [
+  "findings": [
     {
-      "id": "vault-l1",
+      "id": "refund-vault-retain",
+      "scanner": "failed_tx_refund",
       "chain": "ethereum",
       "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
-      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
-      "amountAtomic": "4799693119737",
-      "feeAtomic": "0",
-      "netAtomic": "4799693119737",
-      "action": "retain",
-      "executable": false,
-      "blocker": "Already at destination — retain as engine capital (no sweep tx)"
-    },
-    {
-      "id": "vault-zksync",
-      "chain": "zksync",
-      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
-      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
-      "amountAtomic": "6664630444351097",
-      "feeAtomic": "0",
-      "netAtomic": "6664630444351097",
-      "action": "retain",
-      "executable": false,
-      "blocker": "Already at destination — retain as engine capital (no sweep tx)"
-    },
-    {
-      "id": "skynt-l1",
-      "chain": "ethereum",
-      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
-      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
-      "amountAtomic": "155757356182537",
-      "feeAtomic": "1085581014000",
-      "netAtomic": "154671775168537",
-      "action": "consolidate_to_vault",
-      "executable": false,
-      "blocker": "No signing key for this address — status/dry-run only"
-    },
-    {
-      "id": "skynt-zksync",
-      "chain": "zksync",
-      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "0",
       "feeAtomic": "0",
       "netAtomic": "0",
-      "action": "skip",
-      "executable": false,
-      "blocker": "No leftover wei on this address"
-    },
-    {
-      "id": "btc-genesis",
-      "chain": "bitcoin",
-      "from": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
-      "to": "engine",
-      "amountAtomic": "5743051733",
-      "feeAtomic": "0",
-      "netAtomic": "0",
+      "unit": "wei",
       "action": "inventory_only",
       "executable": false,
-      "blocker": "Historic Bitcoin genesis coinbase — third-party / attestation only. Never sweep."
+      "profitable": false,
+      "detail": "Vault holds 0.000004799693119737 ETH — destination, not a refund sweep"
     },
     {
-      "id": "btc-taproot",
-      "chain": "bitcoin",
-      "from": "bc1pql83shz0m4znewzk82u2k5mdgeh94r3c8ks9ws00m4dm26qnjvyq0prk4n",
-      "to": "engine",
-      "amountAtomic": "0",
-      "feeAtomic": "0",
-      "netAtomic": "0",
-      "action": "skip",
+      "id": "refund-skynt_portfolio",
+      "scanner": "failed_tx_refund",
+      "chain": "ethereum",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "155757356182537",
+      "feeAtomic": "963182409000",
+      "netAtomic": "154794173773537",
+      "unit": "wei",
+      "action": "consolidate_to_vault",
       "executable": false,
-      "blocker": "No UTXOs on this documented BTC address"
+      "profitable": true,
+      "blocker": "dry_run_default",
+      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0.000155757356182537 ETH vs live fee 9.63182409e-7 ETH (no 0.0005 withhold)."
     },
     {
-      "id": "btc-claim-vault",
-      "chain": "bitcoin",
-      "from": "bc1qje303rflvf855ap74egk0wgmtuumfvxg73agal",
-      "to": "engine",
-      "amountAtomic": "0",
-      "feeAtomic": "0",
-      "netAtomic": "0",
-      "action": "skip",
-      "executable": false,
-      "blocker": "No UTXOs on this documented BTC address"
-    },
-    {
-      "id": "btc-spectral",
-      "chain": "bitcoin",
-      "from": "bc1qxtahdr77cwsp7pp48877ucwj6tlx2a3u9e437y",
-      "to": "engine",
-      "amountAtomic": "0",
-      "feeAtomic": "0",
-      "netAtomic": "0",
-      "action": "skip",
-      "executable": false,
-      "blocker": "No UTXOs on this documented BTC address"
-    },
-    {
-      "id": "sol-deploy",
-      "chain": "solana",
-      "from": "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
-      "to": "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
-      "amountAtomic": "0",
-      "feeAtomic": "0",
-      "netAtomic": "0",
-      "action": "skip",
-      "executable": false,
-      "blocker": "No leftover lamports on deploy wallet"
-    },
-    {
-      "id": "operator-signer-l1",
+      "id": "refund-solana_derived_evm",
+      "scanner": "failed_tx_refund",
       "chain": "ethereum",
       "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "0",
       "feeAtomic": "0",
       "netAtomic": "0",
+      "unit": "wei",
       "action": "skip",
       "executable": false,
-      "blocker": "No leftover wei on this address"
+      "profitable": false,
+      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0 ETH vs live fee 9.63182409e-7 ETH (no 0.0005 withhold)."
     },
     {
-      "id": "operator-signer-zksync",
+      "id": "l2-balance-treasure_vault",
+      "scanner": "l2_bridge",
+      "chain": "zksync",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "6664630444351097",
+      "feeAtomic": "18192374350000",
+      "netAtomic": "6646438070001097",
+      "unit": "wei",
+      "action": "withdraw_l2",
+      "executable": false,
+      "profitable": true,
+      "blocker": "dry_run_default",
+      "detail": "zkSync unused 0.006664630444351097 ETH vs L2+L1 finalize fee 0.00001819237435 ETH (no 0.0002 withhold)"
+    },
+    {
+      "id": "l2-balance-skynt_portfolio",
+      "scanner": "l2_bridge",
+      "chain": "zksync",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "unit": "wei",
+      "action": "skip",
+      "executable": false,
+      "profitable": false,
+      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001819237435 ETH (no 0.0002 withhold)"
+    },
+    {
+      "id": "l2-balance-solana_derived_evm",
+      "scanner": "l2_bridge",
       "chain": "zksync",
       "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "0",
       "feeAtomic": "0",
       "netAtomic": "0",
+      "unit": "wei",
       "action": "skip",
       "executable": false,
-      "blocker": "No leftover wei on this address"
+      "profitable": false,
+      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001819237435 ETH (no 0.0002 withhold)"
+    },
+    {
+      "id": "send-USDC-skynt_portfolio",
+      "scanner": "forgotten_send",
+      "chain": "ethereum",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "324736000000000",
+      "feeAtomic": "2981278885000",
+      "netAtomic": "321754721115000",
+      "unit": "wei",
+      "action": "consolidate_to_vault",
+      "executable": false,
+      "profitable": true,
+      "blocker": "dry_run_default",
+      "detail": "Forgotten USDC ≈ 0.000324736 ETH @ $2500/ETH oracle"
     }
   ],
-  "estimatedGas": {
-    "l1TransferWei": "1085581014000",
-    "l1ClaimWei": "9304980120000",
-    "l1DeployWei": "62033200800000",
-    "zkWithdrawWei": "19066650100000",
-    "solanaDeployLamports": "5000000000",
-    "solanaDeployWeiEquiv": "300000000000000000",
-    "btcSweepFeeSats": "78"
-  },
-  "netProfit": {
-    "wei": "6824101912639371",
-    "eth": 0.006824101912639371,
-    "lamports": "0",
-    "sats": "0",
-    "canBeNegative": true
-  },
-  "verdict": "PROFITABLE",
-  "engine": {
-    "canonicalBootyEth": 137.190325,
-    "canFundCanonicalBooty": false,
-    "canFundEngineGas": true,
-    "coverage": {
-      "l1Claim": true,
-      "l1Deploy": true,
-      "zkWithdraw": true,
-      "solanaDeploy": false
-    },
-    "note": "Proof-ledger 137 ETH is not on-chain dust. Vacuum cannot mint it."
+  "profit": {
+    "recoverableWei": "7145123800533634",
+    "costWei": "22136835644000",
+    "netWei": "7122986964889634",
+    "recoverableEth": 0.007145123800533634,
+    "netEth": 0.007122986964889634,
+    "recoverableLamports": "0",
+    "costLamports": "0",
+    "netLamports": "0",
+    "verdict": "PROFITABLE",
+    "note": "At least one lot nets more than gas / rent-close fee."
   },
   "signer": {
     "present": true,
     "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-    "source": "solana_keypair",
-    "matchesSkyntPortfolio": false,
-    "matchesTreasureVault": false
+    "source": "solana_keypair"
+  },
+  "live": {
+    "enabled": false,
+    "revokeEnabled": false,
+    "broadcasts": []
   },
   "blockers": [
-    "Vacuum cannot fund 137.190325 ETH engine — on-chain sweepable dust is 0.006825187493653371 ETH (proof-ledger only until claimed)",
-    "Bitcoin genesis / unsweepable UTXOs (5743051733 sat) excluded from profit — never counted as engine capital"
-  ]
+    "refund-skynt_portfolio: dry_run_default",
+    "l2-balance-treasure_vault: dry_run_default",
+    "send-USDC-skynt_portfolio: dry_run_default"
+  ],
+  "note": "24/7 watch daemon (cursor/vacuum-watch-7402). Merge with the one-shot dust-vacuum PR if both land. Dry-run default; VACUUM_LIVE=1 to broadcast; VACUUM_REVOKE=1 to revoke allowances."
 }
