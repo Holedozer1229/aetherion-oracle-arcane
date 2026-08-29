@@ -575,6 +575,7 @@ export function planEvmSweep(input: {
   signer?: string | null;
   destMode?: "vault" | "signer";
   signerOwnsSource?: boolean;
+  extraOwnedEvm?: readonly string[];
 }): SweepStep {
   const vault = input.vault ?? TREASURE_VAULT;
   const dest = pickSweepDest({
@@ -601,7 +602,7 @@ export function planEvmSweep(input: {
     };
   }
 
-  if (!isAllowedEvmSweepSource(from, input.signer)) {
+  if (!isAllowedEvmSweepSource(from, input.signer, input.extraOwnedEvm)) {
     return {
       id: input.lot.id,
       chain: input.lot.chain,
