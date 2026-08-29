@@ -15,7 +15,7 @@ import { createPublicClient, createWalletClient, http, formatEther } from "viem"
 import { privateKeyToAccount } from "viem/accounts";
 import { mainnet } from "viem/chains";
 import { Keypair } from "@solana/web3.js";
-import { resolveBridgeKey, DEFAULT_SOLANA_KEYPAIR } from "./lib/resolve-bridge-key.mjs";
+import { resolveBridgeKey, DEFAULT_SOLANA_KEYPAIR } from "../src/lib/bridgeKeyResolver.ts";
 import {
   BTC_UTXO_API_DEFAULT,
   ENGINE_GAS,
