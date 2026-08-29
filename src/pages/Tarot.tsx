@@ -21,6 +21,8 @@ import PaywallCTA from "@/components/PaywallCTA";
 import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import { CardOfTheDay } from "@/components/CardOfTheDay";
 import { PostReadingFounderModal } from "@/components/PostReadingFounderModal";
+import SealRaidShare from "@/components/camelot/SealRaidShare";
+import { completeQuestDistrict } from "@/lib/camelotQuest";
 import SiteFooter from "@/components/SiteFooter";
 
 
@@ -193,6 +195,8 @@ const Tarot = () => {
       from_lp: fromLp,
       signed_in: !!userId,
     });
+    completeQuestDistrict("divination");
+    window.dispatchEvent(new Event("camelot-quest-updated"));
     if (fromLp) {
       void trackEvent("lp_cast_completed", { nonce: payload.divination?.nonce ?? null });
     }
@@ -506,6 +510,9 @@ const Tarot = () => {
                     <PostReadingSignupCard nonce={reading.divination.nonce} />
                   )}
                   {userId && <ReferralCard />}
+                  {userId && reading.divination && (
+                    <SealRaidShare nonce={reading.divination.nonce} />
+                  )}
                   {userId && (
                     <PaywallCTA
                       variant="card"

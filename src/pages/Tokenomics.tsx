@@ -333,7 +333,19 @@ const Tokenomics = () => {
                 /claim/tart
               </Link>
               . EXCALIBUR attestations on Arbitrum close into AETX round seals. Live URUU sits on{" "}
-              {URUU_CHAIN} as the lattice bridge asset.
+              {URUU_CHAIN} as the lattice bridge asset.{" "}
+              <Link to="/camelot-fair" className="text-primary hover:underline">
+                Camelot Fair: Rise of Excalibur
+              </Link>{" "}
+              gamifies the same loop — stack quests on the{" "}
+              <Link to="/war-chest" className="text-primary hover:underline">
+                War Chest
+              </Link>{" "}
+              and recruit via the{" "}
+              <Link to="/bounty" className="text-primary hover:underline">
+                Bounty Board
+              </Link>
+              .
             </p>
           </section>
 
@@ -395,6 +407,9 @@ const Tokenomics = () => {
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
               { label: "EXS Tetra-PoW", href: "/exs" },
+              { label: "Camelot Fair game", href: "/camelot-fair" },
+              { label: "War Chest command", href: "/war-chest" },
+              { label: "Knight's Bounty Board", href: "/bounty" },
               { label: "Airdrop hub", href: "/airdrop" },
               { label: "Buy URUU (mainnet)", href: "/buy/uruu" },
               { label: "SphinxOS Mainnet bridge", href: "/bridge?mode=mainnet" },

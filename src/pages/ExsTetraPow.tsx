@@ -194,6 +194,8 @@ export default function ExsTetraPow() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
               { label: "EXCALIBUR mining ritual", href: "/mining" },
+              { label: "Camelot Fair · Rise of Excalibur", href: "/camelot-fair" },
+              { label: "War Chest command", href: "/war-chest" },
               { label: "AETX on Bitcoin", href: "/token/aetx" },
               { label: "Full tokenomics", href: "/tokenomics" },
               { label: "Airdrop hub", href: "/airdrop" },

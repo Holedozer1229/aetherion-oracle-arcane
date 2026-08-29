@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
+import FairLootSiren from "@/components/camelot/FairLootSiren";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -68,6 +69,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground">
+      <FairLootSiren />
       <Helmet>
         <title>Verifiable AI Artifacts — Sealed, Wallet-Bound | Aetherion</title>
         <meta

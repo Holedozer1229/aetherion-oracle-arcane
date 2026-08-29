@@ -48,6 +48,10 @@ export default function SiteFooter({ className = "" }: Props) {
             <span className="text-muted-foreground/40">·</span>
             <Link to="/exs" className="text-primary/80 hover:text-primary underline underline-offset-4">EXS Tetra-PoW</Link>
             <span className="text-muted-foreground/40">·</span>
+            <Link to="/camelot-fair" className="text-primary/80 hover:text-primary underline underline-offset-4">Camelot Fair</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/war-chest" className="text-primary/80 hover:text-primary underline underline-offset-4">War Chest</Link>
+            <span className="text-muted-foreground/40">·</span>
             <Link to="/token/lattice" className="text-primary/80 hover:text-primary underline underline-offset-4">Fair lattice</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/token/uruu" className="text-primary/80 hover:text-primary underline underline-offset-4">URUU</Link>
@@ -115,6 +119,9 @@ export default function SiteFooter({ className = "" }: Props) {
             <li><Link to="/lattice/caduceus" className="text-foreground/90 hover:text-primary">Quantum Caduceus</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
             <li><Link to="/exs" className="text-foreground/90 hover:text-primary">EXS Tetra-PoW</Link></li>
+            <li><Link to="/camelot-fair" className="text-foreground/90 hover:text-primary">Camelot Fair</Link></li>
+            <li><Link to="/war-chest" className="text-foreground/90 hover:text-primary">War Chest</Link></li>
+            <li><Link to="/bounty" className="text-foreground/90 hover:text-primary">Bounty Board</Link></li>
             <li><Link to="/airdrop" className="text-foreground/90 hover:text-primary">Airdrop hub</Link></li>
             <li><Link to="/aetherion" className="text-foreground/90 hover:text-primary">Meet Aetherion</Link></li>
             <li><Link to="/bridge?mode=faucet-lab" className="text-foreground/90 hover:text-primary">SphinxOS Faucet lab</Link></li>

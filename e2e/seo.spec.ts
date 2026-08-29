@@ -18,7 +18,7 @@ test("sitemap.xml is valid XML and contains key public routes", async ({ request
   const body = await res.text();
   expect(body).toMatch(/<\?xml/);
   expect(body).toMatch(/<urlset/);
-  for (const path of ["/", "/tarot", "/tarot/yes-no", "/token/aetx", "/ledger", "/buy/uruu", "/exs"]) {
+  for (const path of ["/", "/tarot", "/tarot/yes-no", "/token/aetx", "/ledger", "/buy/uruu", "/exs", "/camelot-fair", "/war-chest", "/bounty"]) {
     expect(body).toContain(`<loc>https://www.excaliburcrypto.com${path}</loc>`);
   }
   // Sensitive routes must NOT be indexed.

@@ -1,0 +1,100 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Flame, Sword, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/funnel";
+import { CAMELOT_FAIR_SUBTITLE } from "@/lib/camelotFair";
+
+const DISMISS_KEY = "ae_fair_loot_siren_dismissed";
+const FOUNDER_SEATS = 500;
+
+export default function FairLootSiren() {
+  const [hidden, setHidden] = useState(true);
+  const [seatsLeft, setSeatsLeft] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
+    } catch {
+      /* noop */
+    }
+    setHidden(false);
+
+    (async () => {
+      try {
+        const { count } = await supabase
+          .from("subscribers")
+          .select("*", { count: "exact", head: true })
+          .eq("subscribed", true);
+        if (typeof count === "number") {
+          setSeatsLeft(Math.max(0, FOUNDER_SEATS - count));
+        }
+      } catch {
+        /* noop */
+      }
+    })();
+  }, []);
+
+  if (hidden) return null;
+
+  const dismiss = () => {
+    setHidden(true);
+    try {
+      sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      /* noop */
+    }
+  };
+
+  return (
+    <div
+      role="region"
+      aria-label="Camelot Fair opening"
+      className="relative z-30 border-b border-amber-500/40 bg-gradient-to-r from-amber-600/20 via-rose-600/15 to-violet-600/20 px-4 py-2.5"
+      data-testid="fair-loot-siren"
+    >
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-3 text-center sm:justify-between sm:text-left">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-sm sm:justify-start">
+          <Sword className="h-4 w-4 text-amber-300" />
+          <span className="font-display uppercase tracking-widest text-amber-100">
+            {CAMELOT_FAIR_SUBTITLE}
+          </span>
+          <span className="text-muted-foreground">·</span>
+          <Link
+            to="/war-chest"
+            onClick={() => void trackEvent("founder_strip_click", { via: "fair_siren" })}
+            className="text-amber-200 underline-offset-4 hover:underline"
+          >
+            Open War Chest
+          </Link>
+          {seatsLeft !== null && seatsLeft > 0 && (
+            <>
+              <span className="hidden text-muted-foreground sm:inline">·</span>
+              <span className="inline-flex items-center gap-1 text-xs text-amber-200/90">
+                <Flame className="h-3 w-3" />
+                {seatsLeft} founder seats left
+              </span>
+            </>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/camelot-fair"
+            className="rounded-full border border-amber-400/50 bg-amber-500/15 px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-amber-100 hover:bg-amber-500/25"
+            onClick={() => void trackEvent("founder_strip_click", { via: "fair_siren_camelot" })}
+          >
+            Enter the fair
+          </Link>
+          <button
+            type="button"
+            onClick={dismiss}
+            className="rounded p-1 text-muted-foreground hover:text-foreground"
+            aria-label="Dismiss"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
