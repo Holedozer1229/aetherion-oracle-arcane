@@ -2,11 +2,6 @@ import { useCallback, useMemo, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { Program, AnchorProvider, BN } from "@coral-xyz/anchor";
-import {
-  ASSOCIATED_TOKEN_PROGRAM_ID,
-  TOKEN_PROGRAM_ID,
-  getAssociatedTokenAddressSync,
-} from "@solana/spl-token";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import idl from "@/lib/solana/fair_lattice.json";
 import {
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+  TOKEN_PROGRAM_ID,
+  associatedTokenAddress,
   latticePda,
   referralAttributePda,
   refCodeBytes,
@@ -75,7 +73,7 @@ export default function SolanaLatticePanel() {
       const state = await program.account.latticeState.fetch(lattice);
       const mint = state.mint as PublicKey;
       const [vault] = solVaultPda(lattice);
-      const buyerToken = getAssociatedTokenAddressSync(mint, wallet.publicKey);
+      const buyerToken = associatedTokenAddress(mint, wallet.publicKey);
       const refStr = getStoredReferralCode() ?? "";
       const refCode = refCodeBytes(refStr);
 
@@ -85,7 +83,7 @@ export default function SolanaLatticePanel() {
           buyer: wallet.publicKey,
           lattice,
           mint,
-          tokenVault: getAssociatedTokenAddressSync(mint, lattice, true),
+          tokenVault: associatedTokenAddress(mint, lattice, true),
           buyerToken,
           solVault: vault,
           tokenProgram: TOKEN_PROGRAM_ID,
@@ -115,7 +113,7 @@ export default function SolanaLatticePanel() {
       const state = await program.account.latticeState.fetch(lattice);
       const mint = state.mint as PublicKey;
       const [vault] = solVaultPda(lattice);
-      const sellerToken = getAssociatedTokenAddressSync(mint, wallet.publicKey);
+      const sellerToken = associatedTokenAddress(mint, wallet.publicKey);
       const refCode = refCodeBytes(getStoredReferralCode() ?? "");
 
       const sig = await program.methods
@@ -124,7 +122,7 @@ export default function SolanaLatticePanel() {
           seller: wallet.publicKey,
           lattice,
           mint,
-          tokenVault: getAssociatedTokenAddressSync(mint, lattice, true),
+          tokenVault: associatedTokenAddress(mint, lattice, true),
           sellerToken,
           solVault: vault,
           tokenProgram: TOKEN_PROGRAM_ID,

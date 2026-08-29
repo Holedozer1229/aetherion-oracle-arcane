@@ -10,6 +10,27 @@ export const FAIR_LATTICE_PROGRAM_ID = new PublicKey(
   "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
 );
 
+export const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+export const ASSOCIATED_TOKEN_PROGRAM_ID = new PublicKey(
+  "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+);
+
+/** SPL associated token account address (same seeds as @solana/spl-token). */
+export function associatedTokenAddress(
+  mint: PublicKey,
+  owner: PublicKey,
+  allowOwnerOffCurve = false,
+): PublicKey {
+  if (!allowOwnerOffCurve && !PublicKey.isOnCurve(owner.toBuffer())) {
+    throw new Error("Token owner must be on-curve unless allowOwnerOffCurve is set");
+  }
+  const [address] = PublicKey.findProgramAddressSync(
+    [owner.toBuffer(), TOKEN_PROGRAM_ID.toBuffer(), mint.toBuffer()],
+    ASSOCIATED_TOKEN_PROGRAM_ID,
+  );
+  return address;
+}
+
 export const LATTICE_SEED = Buffer.from("lattice");
 export const VAULT_SEED = Buffer.from("vault");
 export const REF_ATTR_SEED = Buffer.from("ref_attr");
