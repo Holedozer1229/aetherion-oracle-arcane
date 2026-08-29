@@ -15,6 +15,7 @@ import { URUU_EXPLORER, uruuShort } from "@/lib/uruu";
 import { DEFAULT_BRIDGE_MODE, BRIDGE_PROFILES } from "@/lib/bridgeNetworks";
 import { calculatePotentialProfit, LATTICE_MOON_PRESET } from "@/lib/potentialProfit";
 import { Connection } from "@solana/web3.js";
+import TreasureFundingPanel from "@/components/pirate/TreasureFundingPanel";
 
 const MOON = calculatePotentialProfit({
   founderSeats: 50,
@@ -129,6 +130,8 @@ export default function DevnetRollup() {
           </div>
         </header>
 
+        <TreasureFundingPanel compact className="mb-8" />
+
         <div className="grid gap-3 sm:grid-cols-2">
           {RAILS.map((rail) => (
             <Card
@@ -181,7 +184,11 @@ export default function DevnetRollup() {
         </Card>
 
         <p className="mt-8 text-center text-xs text-muted-foreground">
-          Deploy: <code className="text-[10px]">npm run deploy:rollup</code> ·{" "}
+          Deploy: <code className="text-[10px]">npm run deploy:plunder</code> ·{" "}
+          <Link to="/black-pearl" className="text-primary hover:underline">
+            Black Pearl booty
+          </Link>
+          {" · "}
           <Link to="/enterprise/deliberation" className="text-primary hover:underline">
             B2B demo
           </Link>

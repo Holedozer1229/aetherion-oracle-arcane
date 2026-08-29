@@ -63,3 +63,7 @@
   Content-Type: application/octet-stream
   Access-Control-Allow-Origin: *
 
+/treasure/*
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+

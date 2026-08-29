@@ -27,6 +27,9 @@ npm test
 npm run build
 
 echo "==> [2/7] Fund + deploy Solana fair_lattice (CLUSTER=$CLUSTER)"
+if [[ -f "./public/treasure/booty-manifest.json" ]]; then
+  echo "    🏴‍☠️ Treasure booty manifest found — plunder funding enabled"
+fi
 if [[ "$CLUSTER" == "devnet" ]]; then
   bash ./scripts/fund-devnet.sh || CLUSTER=localnet
 fi

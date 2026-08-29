@@ -18,6 +18,14 @@ export type PlunderRail = {
 
 export const PLUNDER_RAILS: PlunderRail[] = [
   {
+    id: "davy_jones_booty",
+    title: "Davy Jones booty",
+    pirateHook: "137 ETH conserved in the locker — guardians signed, rollup deploy be fully funded.",
+    href: "/rollup",
+    cta: "Fund the rollup",
+    booty: "137+ ETH proofs",
+  },
+  {
     id: "treasure_chest",
     title: "Captain's treasure chest",
     pirateHook: "Founder seats be $5.99 doubloons a moon — lock yer cut before the hold fills.",

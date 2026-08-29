@@ -21,7 +21,8 @@
     "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh",
     "deploy:runbook": "bash ./scripts/deploy-runbook.sh",
     "deploy:lattice-moon": "bash ./scripts/deploy-lattice-moon.sh",
-    "deploy:rollup": "bash ./scripts/deploy-full-rollup.sh"
+    "deploy:rollup": "bash ./scripts/deploy-full-rollup.sh",
+    "deploy:plunder": "bash ./scripts/plunder-fund-rollup.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
