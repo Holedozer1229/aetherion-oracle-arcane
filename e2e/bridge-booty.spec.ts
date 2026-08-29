@@ -65,4 +65,15 @@ test.describe("bridged ETH booty", () => {
     expect(json.zkevm.zkSyncEra.status).toBe("live");
     expect(json.deployCommands).toContain("npm run bridge:booty");
   });
+
+  test("zkstarknet mainnet claim artifact is ready", async ({ request }) => {
+    const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:8080";
+    const res = await request.get(`${base}/treasure/zkstarknet-mainnet-claim.json`);
+    expect(res.ok()).toBeTruthy();
+    const json = await res.json();
+    expect(json.kind).toBe("sphinx-zkstarknet-mainnet-claim");
+    expect(json.amountEth).toBeGreaterThanOrEqual(137);
+    expect(json.mainnetClaim.status).toMatch(/READY|BROADCAST/);
+    expect(json.mainnetClaim.calldata).toMatch(/^0x/);
+  });
 });

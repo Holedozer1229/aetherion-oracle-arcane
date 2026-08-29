@@ -12,22 +12,30 @@ echo "║  🏴‍☠️  BRIDGE BOOTY — treasure vault → SOL → fair_latti
 echo "╚══════════════════════════════════════════════════════════════╝"
 echo ""
 
-echo "==> [1/5] Treasure proof audit"
-npm test -- src/lib/bootyBridge.test.ts src/lib/pirateTreasureFunding.test.ts
+echo "==> [1/6] Treasure + zkStarknet claim tests"
+npm test -- src/lib/bootyBridge.test.ts src/lib/pirateTreasureFunding.test.ts src/lib/zkStarknetClaim.test.ts
 
-echo "==> [2/5] On-chain vault audit + claim broadcast"
+echo "==> [2/6] Generate zkStarknet mainnet claim (137 ETH)"
+SKYNT_EXPORT_PATH="${SKYNT_EXPORT_PATH:-}" SOLANA_DEPLOY_WALLET="${SOLANA_DEPLOY_WALLET:-$(solana address 2>/dev/null || true)}" \
+  bash "$ROOT/scripts/generate-zkstarknet-claim.sh" || true
+
+echo "==> [3/6] Attempt zkStarknet mainnet claim broadcast"
+node "$ROOT/scripts/claim-zkstarknet-mainnet.mjs" && echo "    ✓ zkStarknet claim sent" || \
+  echo "    ⊘ Claim not broadcast — set TREASURE_BRIDGE_PRIVATE_KEY + zkSync gas"
+
+echo "==> [4/6] Wormhole micro-claim path"
 if node "$ROOT/scripts/bridge-booty-exec.mjs"; then
   echo "    ✓ Claim path executed"
 else
   echo "    ⊘ Bridge blocked (see above) — set TREASURE_BRIDGE_PRIVATE_KEY + fund vault/signer"
 fi
 
-echo "==> [3/5] Solana mainnet fund check"
+echo "==> [5/6] Solana mainnet fund check"
 if bash "$ROOT/scripts/fund-mainnet.sh"; then
   echo "==> [4/5] Deploy Solana mainnet program"
   CLUSTER=mainnet-beta bash "$ROOT/scripts/deploy-solana.sh"
   CLUSTER=mainnet-beta bash "$ROOT/scripts/init-lattice.sh"
-  echo "==> [5/5] Sync artifacts + build"
+  echo "==> [6/6] Sync artifacts + build"
   npm run build
   echo ""
   echo "╔══════════════════════════════════════════════════════════════╗"
@@ -35,7 +43,7 @@ if bash "$ROOT/scripts/fund-mainnet.sh"; then
   echo "╚══════════════════════════════════════════════════════════════╝"
   cat "$ROOT/src/lib/solana/deployments/mainnet-beta.json" 2>/dev/null || true
 else
-  echo "==> [4/5] Devnet fallback faucet (bootstrap until mainnet SOL arrives)"
+  echo "==> [6/6] Devnet fallback faucet (bootstrap until mainnet SOL arrives)"
   solana config set --url devnet >/dev/null
   TARGET_SOL=3 bash "$ROOT/scripts/fund-devnet.sh" 2>/dev/null && \
     CLUSTER=devnet bash "$ROOT/scripts/plunder-fund-rollup.sh" || \

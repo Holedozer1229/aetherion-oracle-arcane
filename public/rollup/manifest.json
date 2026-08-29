@@ -11,7 +11,8 @@
     "npm run deploy:runbook",
     "npm run bridge:booty",
     "npm run deploy:mainnet",
-    "npm run booty:mainnet"
+    "npm run bridge:booty",
+    "npm run claim:zkstarknet"
   ],
   "zkevm": {
     "mode": "mainnet",

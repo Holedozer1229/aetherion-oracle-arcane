@@ -68,6 +68,7 @@ export function buildZkevmRollupManifest(
     deployCommands: [
       "npm run deploy:runbook",
       "npm run bridge:booty",
+      "npm run claim:zkstarknet",
       "npm run deploy:mainnet",
       "npm run booty:mainnet",
     ],

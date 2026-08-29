@@ -28,7 +28,8 @@
     "deploy:mainnet": "bash ./scripts/deploy-mainnet-production.sh",
     "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh",
     "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh",
-    "bridge:booty": "bash ./scripts/bridge-booty.sh"
+    "bridge:booty": "bash ./scripts/bridge-booty.sh",
+    "claim:zkstarknet": "bash ./scripts/generate-zkstarknet-claim.sh && node ./scripts/claim-zkstarknet-mainnet.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
