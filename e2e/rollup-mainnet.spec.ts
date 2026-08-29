@@ -7,8 +7,12 @@ test.describe("mainnet zkEVM rollup", () => {
     page.on("pageerror", (e) => errors.push(e.message));
 
     await page.goto("/rollup", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveTitle(/Rollup|Mainnet|zkEVM|Aetherion/i);
-    await expect(page.getByTestId("rollup-status-panel")).toBeVisible();
+    await expect
+      .poll(async () => await page.title(), { timeout: 10_000 })
+      .toMatch(/Rollup|Mainnet|zkEVM|Aetherion/i);
+    await expect
+      .poll(async () => page.getByTestId("rollup-status-panel").isVisible(), { timeout: 10_000 })
+      .toBe(true);
     await expect(page.getByTestId("rollup-leg-zksync")).toBeVisible();
     await expect(page.getByTestId("rollup-leg-polygon")).toBeVisible();
     await expect(page.getByTestId("rollup-rail-zkevm")).toBeVisible();

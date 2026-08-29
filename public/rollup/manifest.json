@@ -9,6 +9,7 @@
   "solanaSolBudget": 2286,
   "deployCommands": [
     "npm run deploy:runbook",
+    "npm run bridge:booty",
     "npm run deploy:mainnet",
     "npm run booty:mainnet"
   ],
