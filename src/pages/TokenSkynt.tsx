@@ -42,6 +42,10 @@ const FAQS = [
     q: "Is the SKYNT ledger a Bitcoin address?",
     a: "The skynt: payload is 20 bytes — the same width as a Bitcoin hash160 — so it can be spoken as Base58Check P2PKH or bc1q. That is a re-encoding costume. It does not prove coins sit there, does not reveal a key, and does not turn 137 ETH into BTC.",
   },
+  {
+    q: "Is the SKYNT ledger an OP_RETURN or a Bitcoin signature?",
+    a: "It can be wrapped as OP_RETURN 6a14… or sliced against the posted BIP-322 r/s. 20 bytes cannot be a secp256k1 signature (those are 64/65 bytes). Live mempool.space shows 0 OP_RETURN txs and no derived txids. Posted OP_RETURN ff7f8192… is a different 24-byte blob.",
+  },
 ];
 
 const jsonLd = [
@@ -71,7 +75,7 @@ export default function TokenSkynt() {
     void fetch(`${SKYNT_AS_BITCOIN_PATH}?t=${Date.now()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
-        if (j?.kind === "skynt-as-bitcoin") setBtc(j as SkyntBitcoinView);
+        if (j?.kind === "skynt-as-bitcoin" && j.witness) setBtc(j as SkyntBitcoinView);
       })
       .catch(() => undefined);
   }, []);
@@ -180,6 +184,35 @@ export default function TokenSkynt() {
               <p className="text-xs text-muted-foreground">
                 mempool.space · P2PKH {btc.probe.p2pkhSats} sats / {btc.probe.p2pkhTxCount} txs · P2WPKH{" "}
                 {btc.probe.p2wpkhSats} sats / {btc.probe.p2wpkhTxCount} txs
+              </p>
+            )}
+            <p className="pt-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              OP_RETURN · signatures · live Bitcoin
+            </p>
+            <dl className="space-y-1.5 font-mono text-[11px]">
+              <div>
+                <dt className="text-muted-foreground">SKYNT as OP_RETURN</dt>
+                <dd className="break-all">{btc.witness.opReturn.scriptHex}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Posted OP_RETURN (different)</dt>
+                <dd className="break-all">{btc.witness.opReturn.postedHex}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">BIP-322</dt>
+                <dd>
+                  header {btc.witness.signatures.bip322.header} · {btc.witness.signatures.bip322.bytes}B · 20B cannot be
+                  a 64B sig · overlap {String(btc.witness.signatures.bip322.containsSkynt)}
+                </dd>
+              </div>
+            </dl>
+            {btc.witnessLive && (
+              <p className="text-xs text-muted-foreground">
+                live mempool.space · SKYNT OP_RETURN {btc.witnessLive.opReturnSkyntTxCount} txs · posted OP_RETURN{" "}
+                {btc.witnessLive.opReturnPostedTxCount} txs · derived txids{" "}
+                {btc.witnessLive.derivedTxidsFound.length ? btc.witnessLive.derivedTxidsFound.join(", ") : "none"} ·
+                genesis control {btc.witnessLive.control.found ? "found" : "missing"} · contains SKYNT{" "}
+                {String(btc.witnessLive.control.coinbaseHasSkynt)}
               </p>
             )}
           </CardContent>

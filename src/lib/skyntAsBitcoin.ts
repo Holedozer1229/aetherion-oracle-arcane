@@ -7,6 +7,7 @@
 import { base58, base58check, bech32 } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { SKYNT_LEDGER_ADDR, SKYNT_SOURCE_WALLET } from "./zkStarknetClaim";
+import { buildSkyntBitcoinWitness, type SkyntBitcoinWitness, type SkyntWitnessLive } from "./skyntBitcoinWitness";
 
 /** Satoshi's genesis — attestation only. Never sweep. */
 export const BITCOIN_GENESIS_ADDRESS = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
@@ -55,7 +56,7 @@ function toHex(bytes: Uint8Array): string {
 
 export type SkyntBitcoinView = {
   kind: "skynt-as-bitcoin";
-  version: "1.0.0";
+  version: "1.1.0";
   updatedAt: string;
   skyntLedger: typeof SKYNT_LEDGER_ADDR;
   hash160Hex: string;
@@ -78,11 +79,14 @@ export type SkyntBitcoinView = {
     p2pkhTxCount: number;
     p2wpkhTxCount: number;
   };
+  witness: SkyntBitcoinWitness;
+  witnessLive?: SkyntWitnessLive;
   honesty: {
     reencodingOnly: true;
     notAPrivateKey: true;
     doesNotMint137Btc: true;
     bitcoinGenesisNeverSweep: true;
+    twentyBytesIsNotASignature: true;
     genesis: typeof BITCOIN_GENESIS_ADDRESS;
     note: string;
   };
@@ -93,7 +97,7 @@ export function buildSkyntAsBitcoin(updatedAt = new Date().toISOString()): Skynt
   const evm = evmAsHash160();
   return {
     kind: "skynt-as-bitcoin",
-    version: "1.0.0",
+    version: "1.1.0",
     updatedAt,
     skyntLedger: SKYNT_LEDGER_ADDR,
     hash160Hex: toHex(h160),
@@ -109,13 +113,15 @@ export function buildSkyntAsBitcoin(updatedAt = new Date().toISOString()): Skynt
       p2pkh: hash160ToP2pkh(evm),
       p2wpkh: hash160ToP2wpkh(evm),
     },
+    witness: buildSkyntBitcoinWitness(),
     honesty: {
       reencodingOnly: true,
       notAPrivateKey: true,
       doesNotMint137Btc: true,
       bitcoinGenesisNeverSweep: true,
+      twentyBytesIsNotASignature: true,
       genesis: BITCOIN_GENESIS_ADDRESS,
-      note: "20-byte SKYNT payload can be spoken as a Bitcoin address. That is a costume, not a UTXO, not a key, and not 137 BTC. 1A1zP1… stays attestation-only.",
+      note: "20-byte SKYNT payload can be spoken as a Bitcoin address or wrapped as OP_RETURN 6a14…. That is a costume, not a UTXO, not a secp256k1 signature, and not 137 BTC. Posted OP_RETURN ff7f8192… is a different blob. 1A1zP1… stays attestation-only.",
     },
   };
 }

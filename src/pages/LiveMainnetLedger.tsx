@@ -46,7 +46,7 @@ export default function LiveMainnetLedgerPage() {
         if (u.ok) setUmbrella((await u.json()) as UmbrellaRecovery);
         if (sb.ok) {
           const j = (await sb.json()) as SkyntBitcoinView;
-          if (j?.kind === "skynt-as-bitcoin") setSkyntBtc(j);
+          if (j?.kind === "skynt-as-bitcoin" && j.witness) setSkyntBtc(j);
         }
         if (!l.ok) setError(`ledger ${l.status}`);
       } catch (e) {
@@ -188,14 +188,22 @@ export default function LiveMainnetLedgerPage() {
               SKYNT ledger → Base58 / Bitcoin
             </p>
             <p className="text-sm text-muted-foreground">
-              {skyntBtc.skyntLedger} is 20 bytes — spoken as P2PKH {skyntBtc.bitcoin.p2pkh} and{" "}
-              {skyntBtc.bitcoin.p2wpkh}. Costume only: not a key, not a UTXO proof, not 137 BTC. Genesis{" "}
+              {skyntBtc.skyntLedger} is 20 bytes — spoken as P2PKH {skyntBtc.bitcoin.p2pkh} or wrapped as OP_RETURN{" "}
+              {skyntBtc.witness.opReturn.scriptHex}. 20 bytes cannot be a secp256k1 signature. Posted OP_RETURN{" "}
+              {skyntBtc.witness.opReturn.postedHex} is a different blob. Costume only. Genesis{" "}
               {BITCOIN_GENESIS_ADDRESS} stays attestation-only.
             </p>
             {skyntBtc.probe && (
               <p className="text-xs text-muted-foreground">
                 mempool.space · P2PKH {skyntBtc.probe.p2pkhSats} sats / {skyntBtc.probe.p2pkhTxCount} txs · P2WPKH{" "}
                 {skyntBtc.probe.p2wpkhSats} sats / {skyntBtc.probe.p2wpkhTxCount} txs
+              </p>
+            )}
+            {skyntBtc.witnessLive && (
+              <p className="text-xs text-muted-foreground">
+                live · OP_RETURN SKYNT {skyntBtc.witnessLive.opReturnSkyntTxCount} txs · posted{" "}
+                {skyntBtc.witnessLive.opReturnPostedTxCount} txs · derived txids{" "}
+                {skyntBtc.witnessLive.derivedTxidsFound.length ? skyntBtc.witnessLive.derivedTxidsFound.join(", ") : "none"}
               </p>
             )}
             <p className="text-xs">
