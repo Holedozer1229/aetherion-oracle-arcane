@@ -1,28 +1,48 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Flame, RefreshCw, Wallet } from "lucide-react";
+import { Copy, ExternalLink, Flame, RefreshCw, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { HELM_PIPELINES } from "@/lib/helmPipelines";
+import { HELM_PIPELINES, parseFeedHint, type FeedHint } from "@/lib/helmPipelines";
 import { clearBurnerWallet, createBurnerWallet, loadOrCreateBurner, type BurnerWallet } from "@/lib/burnerWallet";
 import { connectInjectedWallet, rainbowDeepLink } from "@/lib/rainbowDeepLink";
 import { LAST_VACUUM_NET_WEI } from "@/lib/engineSelfFund";
 import { ETH_USD_ORACLE } from "@/lib/pirateTreasureFunding";
-
-type FeedHint = { label: string; value: string };
+import { buildContractAtlas, type OptimizeStep } from "@/lib/contractAtlas";
+import type { LiveMainnetLedger } from "@/lib/liveMainnetLedger";
 
 function shortAddr(a: string) {
   return `${a.slice(0, 6)}…${a.slice(-4)}`;
 }
 
+function preferRainbowKind(): "web" | "scheme" {
+  if (typeof navigator !== "undefined" && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+    return "scheme";
+  }
+  return "web";
+}
+
+const STATUS_CLASS: Record<string, string> = {
+  "live-read": "border-emerald-500/40 text-emerald-200",
+  "fail-closed": "border-amber-500/40 text-amber-200",
+  "token-live": "border-cyan-500/40 text-cyan-200",
+  predicted: "border-violet-500/40 text-violet-200",
+};
+
 export default function HelmDashboard() {
   const [burner, setBurner] = useState<BurnerWallet | null>(null);
   const [injected, setInjected] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
   const [feeds, setFeeds] = useState<Record<string, FeedHint>>({});
+  const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
+  const [optimize, setOptimize] = useState<OptimizeStep[]>(() => buildContractAtlas().optimize);
 
-  const rainbowHref = useMemo(() => rainbowDeepLink("/"), []);
+  const rainbowWeb = useMemo(() => rainbowDeepLink("/", "web"), []);
+  const rainbowApp = useMemo(() => rainbowDeepLink("/", "app"), []);
+  const rainbowScheme = useMemo(() => rainbowDeepLink("/", "scheme"), []);
+  const rainbowHref = preferRainbowKind() === "scheme" ? rainbowScheme : rainbowWeb;
 
   useEffect(() => {
     setBurner(loadOrCreateBurner());
@@ -37,22 +57,25 @@ export default function HelmDashboard() {
             const res = await fetch(`${p.feed}?t=${Date.now()}`);
             if (!res.ok) return;
             const json = (await res.json()) as Record<string, unknown>;
-            const usd =
-              (json as { extractableUsd?: number; usdPerDryRun?: number; honesty?: { usdPerDryRun?: number } })
-                .extractableUsd ??
-              (json as { usdPerDryRun?: number }).usdPerDryRun ??
-              (json as { honesty?: { usdPerDryRun?: number } }).honesty?.usdPerDryRun;
-            const note = typeof json.note === "string" ? json.note : p.status;
-            next[p.id] = {
-              label: p.label,
-              value: typeof usd === "number" ? `$${usd.toFixed(2)}` : note.slice(0, 72),
-            };
+            next[p.id] = parseFeedHint(p.label, p.status, json);
+            if (p.id === "ledger" && json.kind === "live-mainnet-ledger") {
+              setLedger(json as unknown as LiveMainnetLedger);
+            }
           } catch {
             /* feed optional */
           }
         }),
       );
       setFeeds(next);
+      try {
+        const atlas = await fetch(`/treasure/contract-atlas.json?t=${Date.now()}`);
+        if (atlas.ok) {
+          const json = (await atlas.json()) as { optimize?: OptimizeStep[] };
+          if (json.optimize?.length) setOptimize(json.optimize);
+        }
+      } catch {
+        /* static atlas already loaded */
+      }
     })();
   }, []);
 
@@ -60,21 +83,37 @@ export default function HelmDashboard() {
     setBurner(createBurnerWallet());
   }, []);
 
+  const copyText = useCallback(async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+      setTimeout(() => setCopied(null), 1600);
+    } catch {
+      setErr("clipboard blocked");
+    }
+  }, []);
+
   const connectRainbow = useCallback(async () => {
     setErr(null);
     const eth = (window as unknown as { ethereum?: Parameters<typeof connectInjectedWallet>[0] }).ethereum;
-    const session = await connectInjectedWallet(eth);
-    if (session) {
-      setInjected(session.address);
-      return;
+    try {
+      const session = await connectInjectedWallet(eth);
+      if (session) {
+        setInjected(session.address);
+        return;
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "wallet rejected");
     }
     window.open(rainbowHref, "_blank", "noopener,noreferrer");
   }, [rainbowHref]);
 
   const stockUsd = ((Number(LAST_VACUUM_NET_WEI) / 1e18) * ETH_USD_ORACLE).toFixed(2);
+  const liveUsd = ledger?.totals.nativeUsd.toFixed(2) ?? stockUsd;
+  const helmAddress = injected ?? burner?.address ?? null;
 
   return (
-    <section className="w-full" data-testid="helm-dashboard">
+    <section id="helm" className="w-full scroll-mt-20" data-testid="helm-dashboard">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Mainnet helm</p>
@@ -88,6 +127,34 @@ export default function HelmDashboard() {
         </Badge>
       </div>
 
+      <div className="mb-4 grid gap-3 sm:grid-cols-3" data-testid="helm-stock-strip">
+        <Card className="border-violet-500/25 bg-card/40">
+          <CardContent className="space-y-1 p-4">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Keyed leftover</p>
+            <p className="font-saga text-2xl" data-testid="helm-live-usd">
+              ${liveUsd}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {ledger ? `${ledger.totals.nativeEth.toFixed(6)} ETH · ${ledger.mode}` : "vacuum well · stock, not a wage"}
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="border-cyan-500/25 bg-card/40">
+          <CardContent className="space-y-1 p-4">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">CREATE2 berth</p>
+            <p className="font-saga text-2xl">{ledger?.berth.empty === false ? "docked" : "empty"}</p>
+            <p className="font-mono text-[10px] text-muted-foreground">0xc1FDAd…dD04</p>
+          </CardContent>
+        </Card>
+        <Card className="border-amber-500/25 bg-card/40">
+          <CardContent className="space-y-1 p-4">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Broadcast</p>
+            <p className="font-saga text-2xl">{ledger?.operator.canBroadcast ? "ready" : "blocked"}</p>
+            <p className="text-xs text-muted-foreground">{ledger?.anchor.blocker ?? "operator_l1_empty"}</p>
+          </CardContent>
+        </Card>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="border-violet-500/30 bg-card/40" data-testid="helm-wallet-card">
           <CardContent className="space-y-3 p-5">
@@ -97,10 +164,19 @@ export default function HelmDashboard() {
             </p>
             <p className="text-xs text-muted-foreground">
               Session-only viem key. Address is shown; the secret never leaves this tab and is not a vault key.
+              {burner?.source === "session" ? " Restored from this tab." : " Fresh mint."}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={mintBurner}>
                 <Flame className="mr-2 h-3.5 w-3.5" /> New burner
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!burner}
+                onClick={() => burner && void copyText("burner", burner.address)}
+              >
+                <Copy className="mr-2 h-3.5 w-3.5" /> {copied === "burner" ? "Copied" : "Copy"}
               </Button>
               <Button
                 size="sm"
@@ -128,15 +204,35 @@ export default function HelmDashboard() {
                 <Wallet className="mr-2 h-3.5 w-3.5" /> Connect / open Rainbow
               </Button>
               <Button size="sm" variant="outline" asChild>
-                <a href={rainbowHref} target="_blank" rel="noreferrer">
-                  Deep link <ExternalLink className="ml-1 h-3 w-3" />
+                <a href={rainbowWeb} target="_blank" rel="noreferrer">
+                  Web <ExternalLink className="ml-1 h-3 w-3" />
                 </a>
               </Button>
+              <Button size="sm" variant="outline" asChild>
+                <a href={rainbowApp} target="_blank" rel="noreferrer">
+                  App
+                </a>
+              </Button>
+              <Button size="sm" variant="ghost" asChild>
+                <a href={rainbowScheme}>rainbow://</a>
+              </Button>
+              {injected && (
+                <Button size="sm" variant="ghost" onClick={() => void copyText("rainbow", injected)}>
+                  <Copy className="mr-2 h-3.5 w-3.5" /> {copied === "rainbow" ? "Copied" : "Copy"}
+                </Button>
+              )}
             </div>
             {err && <p className="text-xs text-destructive">{err}</p>}
           </CardContent>
         </Card>
       </div>
+
+      {helmAddress && (
+        <p className="mt-3 text-center font-mono text-[11px] text-muted-foreground" data-testid="helm-session-identity">
+          Session helm · {shortAddr(helmAddress)}
+          {injected ? " · Rainbow" : " · burner"}
+        </p>
+      )}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="helm-pipeline-grid">
         {HELM_PIPELINES.map((p) => (
@@ -145,7 +241,7 @@ export default function HelmDashboard() {
               <CardContent className="space-y-2 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-saga text-base">{p.label}</h3>
-                  <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+                  <Badge variant="outline" className={`text-[10px] uppercase tracking-wider ${STATUS_CLASS[p.status]}`}>
                     {p.status}
                   </Badge>
                 </div>
@@ -159,6 +255,27 @@ export default function HelmDashboard() {
           </Link>
         ))}
       </div>
+
+      <Card className="mt-6 border-border/50 bg-card/25" data-testid="helm-optimize">
+        <CardContent className="space-y-3 p-5">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Profit flow to optimize</p>
+          <ol className="space-y-2 text-sm leading-relaxed">
+            {optimize.slice(0, 3).map((step) => (
+              <li key={step.id}>
+                <span className="font-medium text-foreground">
+                  {step.rank}. {step.title}
+                </span>
+                <p className="text-xs text-muted-foreground">{step.why}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="text-xs">
+            <Link to="/live-ledger" className="text-violet-200 underline underline-offset-4 hover:text-violet-100">
+              Full atlas + live RPC ledger →
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         <RefreshCw className="mr-1 inline h-3 w-3" />

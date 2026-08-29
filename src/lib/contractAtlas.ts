@@ -4,7 +4,7 @@
  */
 
 import { TREASURE_VAULT } from "./pirateTreasureFunding";
-import { SKYNT_PORTFOLIO_EVM } from "./bridgeKeyResolver";
+import { SKYNT_SOURCE_WALLET as SKYNT_PORTFOLIO_EVM } from "./zkStarknetClaim";
 import { FLYWHEEL_BERTH } from "./unchartedDustFlywheel";
 import { URUU_ADDRESS } from "./uruu";
 import {

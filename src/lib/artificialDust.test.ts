@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CANONICAL_BOOTY_ETH, ETH_USD_ORACLE, TREASURE_VAULT } from "./pirateTreasureFunding";
 import { LAST_VACUUM_NET_WEI, parseWei } from "./engineSelfFund";
-import { SKYNT_PORTFOLIO_EVM } from "./bridgeKeyResolver";
+import { SKYNT_SOURCE_WALLET as SKYNT_PORTFOLIO_EVM } from "./zkStarknetClaim";
 import {
   ARTIFICIAL_CRUMB_COUNT,
   SOLANA_DERIVED_EVM,

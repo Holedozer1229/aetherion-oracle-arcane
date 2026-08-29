@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { createBurnerWallet, isBurnerAddress, loadOrCreateBurner, readBurnerAddress, clearBurnerWallet } from "./burnerWallet";
 import { connectInjectedWallet, dappUrlForRainbow, rainbowDeepLink } from "./rainbowDeepLink";
-import { HELM_PIPELINES, helmPipelineById } from "./helmPipelines";
+import { HELM_PIPELINES, HELM_REQUIRED_SCRIPTS, helmPipelineById, parseFeedHint } from "./helmPipelines";
 
 describe("burnerWallet", () => {
   beforeEach(() => {
@@ -38,10 +38,36 @@ describe("rainbowDeepLink", () => {
 });
 
 describe("helmPipelines", () => {
-  it("hooks vacuum, flywheel, ledger, sail, and URUU", () => {
+  it("hooks vacuum, flywheel, ledger, sail, URUU, and booty rails", () => {
     const ids = HELM_PIPELINES.map((p) => p.id);
-    expect(ids).toEqual(expect.arrayContaining(["vacuum", "flywheel", "ledger", "sail", "uruu", "cosmos"]));
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "vacuum",
+        "flywheel",
+        "ledger",
+        "sail",
+        "uruu",
+        "cosmos",
+        "inject",
+        "swap",
+        "claim",
+        "skynt",
+        "horizon",
+      ]),
+    );
     expect(helmPipelineById("ledger")?.path).toBe("/live-ledger");
+    expect(helmPipelineById("uruu")?.path).toBe("/buy/uruu");
     expect(HELM_PIPELINES.every((p) => p.path.startsWith("/"))).toBe(true);
+    expect(HELM_PIPELINES.map((p) => p.script.replace(/^npm run /, ""))).toEqual(
+      expect.arrayContaining([...HELM_REQUIRED_SCRIPTS]),
+    );
+  });
+
+  it("parses live feed hints without inventing 137 ETH", () => {
+    expect(parseFeedHint("ledger", "live-read", { totals: { nativeUsd: 17.93 } }).value).toBe("$17.93");
+    expect(parseFeedHint("horizon", "fail-closed", { honesty: { ownUnredeemedFound: false } }).value).toBe("0 own VAAs");
+    expect(parseFeedHint("sail", "fail-closed", { broadcast: "FAIL_CLOSED", blockers: ["operator_l1_empty"] }).value).toBe(
+      "operator_l1_empty",
+    );
   });
 });

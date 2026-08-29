@@ -5,7 +5,7 @@
 
 import { keccak256, stringToHex } from "viem";
 import { CANONICAL_BOOTY_ETH, ETH_USD_ORACLE, TREASURE_VAULT } from "./pirateTreasureFunding";
-import { SKYNT_PORTFOLIO_EVM } from "./bridgeKeyResolver";
+import { SKYNT_SOURCE_WALLET as SKYNT_PORTFOLIO_EVM } from "./zkStarknetClaim";
 import { LAST_VACUUM_NET_WEI, ethToUsd, parseWei, roundUsd, weiToEth } from "./engineSelfFund";
 import { FLYWHEEL_BERTH } from "./unchartedDustFlywheel";
 
@@ -137,8 +137,16 @@ export function planLedgerAnchor(input: {
   };
 }
 
+function envDict(): Record<string, string | undefined> {
+  try {
+    return typeof process !== "undefined" && process.env ? process.env : {};
+  } catch {
+    return {};
+  }
+}
+
 export function isLedgerLive(
-  env: NodeJS.Dict<string> | Record<string, string | undefined> = process.env,
+  env: Record<string, string | undefined> = envDict(),
 ): boolean {
   return env.LEDGER_LIVE === "1" || env.LEDGER_LIVE === "true";
 }

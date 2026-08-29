@@ -12,7 +12,13 @@ export type PipelineId =
   | "cosmos"
   | "uruu"
   | "bridge"
-  | "compound";
+  | "compound"
+  | "inject"
+  | "swap"
+  | "claim"
+  | "skynt";
+
+export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
 export type HelmPipeline = {
   id: PipelineId;
@@ -20,7 +26,7 @@ export type HelmPipeline = {
   path: string;
   feed?: string;
   script: string;
-  status: "live-read" | "fail-closed" | "token-live" | "predicted";
+  status: HelmStatus;
   blurb: string;
 };
 
@@ -90,7 +96,7 @@ export const HELM_PIPELINES: HelmPipeline[] = [
   {
     id: "uruu",
     label: "URUU token",
-    path: "/token/uruu",
+    path: "/buy/uruu",
     script: "npm run buy:uruu",
     status: "token-live",
     blurb: "Live ERC-20 on zkSync Era. Wrap/curve not live.",
@@ -112,8 +118,84 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "live-read",
     blurb: "$17.81 once, then $0/day until new leftover.",
   },
+  {
+    id: "inject",
+    label: "L1 booty inject",
+    path: "/black-pearl",
+    feed: "/treasure/booty-manifest.json",
+    script: "npm run inject:booty",
+    status: "fail-closed",
+    blurb: "SKYNT genesis inject. Needs vault key + operator gas.",
+  },
+  {
+    id: "swap",
+    label: "Booty → SOL",
+    path: "/black-pearl",
+    script: "npm run swap:booty",
+    status: "fail-closed",
+    blurb: "Wormhole + Jupiter plan. 137 ETH is not on L1.",
+  },
+  {
+    id: "claim",
+    label: "zkStarknet claim",
+    path: "/live-ledger",
+    feed: "/treasure/zkstarknet-mainnet-claim.json",
+    script: "npm run claim:zkstarknet",
+    status: "fail-closed",
+    blurb: "Proof-ledger claim artifact. Does not mint 137 ETH.",
+  },
+  {
+    id: "skynt",
+    label: "SKYNT provenance",
+    path: "/token/skynt",
+    feed: "/treasure/skynt-provenance-chain.json",
+    script: "npm run trace:skynt",
+    status: "live-read",
+    blurb: "Portfolio 0x5592… has bytecode. Controlling key required.",
+  },
 ];
+
+export const HELM_REQUIRED_SCRIPTS = [
+  "vacuum:dust:once",
+  "dust:flywheel",
+  "dust:forge",
+  "wormhole:horizon",
+  "ledger:live",
+  "sail:l1",
+  "buy:uruu",
+  "bridge:booty",
+  "self-fund:day",
+  "inject:booty",
+  "swap:booty",
+  "claim:zkstarknet",
+  "trace:skynt",
+] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
   return HELM_PIPELINES.find((p) => p.id === id);
+}
+
+export type FeedHint = { label: string; value: string };
+
+export function parseFeedHint(label: string, fallback: string, json: Record<string, unknown>): FeedHint {
+  const honesty = json.honesty as { usdPerDryRun?: number; ownUnredeemedFound?: boolean } | undefined;
+  const totals = json.totals as { nativeUsd?: number; vacuumWellUsd?: number } | undefined;
+  const usd =
+    (typeof json.extractableUsd === "number" && json.extractableUsd) ||
+    (typeof json.usdPerDryRun === "number" && json.usdPerDryRun) ||
+    (typeof honesty?.usdPerDryRun === "number" && honesty.usdPerDryRun) ||
+    (typeof totals?.nativeUsd === "number" && totals.nativeUsd) ||
+    (typeof totals?.vacuumWellUsd === "number" && totals.vacuumWellUsd) ||
+    (typeof json.usd === "number" && json.usd);
+  if (typeof usd === "number") return { label, value: `$${usd.toFixed(2)}` };
+
+  if (json.broadcast === "FAIL_CLOSED" || json.berthEmpty === true) {
+    const blockers = Array.isArray(json.blockers) ? json.blockers.join(", ") : "fail-closed";
+    return { label, value: String(blockers || "fail-closed") };
+  }
+  if (honesty?.ownUnredeemedFound === false) {
+    return { label, value: "0 own VAAs" };
+  }
+  const note = typeof json.note === "string" ? json.note : fallback;
+  return { label, value: note.slice(0, 72) };
 }

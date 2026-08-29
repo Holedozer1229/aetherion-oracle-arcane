@@ -12,7 +12,7 @@
 
 import { CANONICAL_BOOTY_ETH, ETH_USD_ORACLE, TREASURE_VAULT } from "./pirateTreasureFunding";
 import { LAST_VACUUM_NET_WEI, ethToUsd, parseWei, roundUsd, weiToEth } from "./engineSelfFund";
-import { SKYNT_PORTFOLIO_EVM } from "./bridgeKeyResolver";
+import { SKYNT_SOURCE_WALLET as SKYNT_PORTFOLIO_EVM } from "./zkStarknetClaim";
 
 export const ARTIFICIAL_DUST_PATH = "/treasure/artificial-dust.json";
 export const ARTIFICIAL_CRUMB_COUNT = 13;
