@@ -98,6 +98,8 @@ export default function SiteFooter({ className = "" }: Props) {
           <h3 className="font-display uppercase tracking-widest text-[10px] text-primary mb-3">Learn</h3>
           <ul className="space-y-1.5 text-[12px]">
             <li><Link to="/learn" className="text-foreground/90 hover:text-primary">All guides</Link></li>
+            <li><Link to="/lattice/force" className="text-foreground/90 hover:text-primary">Force Oracle</Link></li>
+            <li><Link to="/lattice/loop" className="text-foreground/90 hover:text-primary">Regal loop-hole</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
             <li><Link to="/aetherion" className="text-foreground/90 hover:text-primary">Meet Aetherion</Link></li>
             <li><Link to="/lp" className="text-foreground/90 hover:text-primary">Daily sealed reading</Link></li>
