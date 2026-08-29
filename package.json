@@ -10,7 +10,10 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "solana:build": "cd solana/fair_lattice && anchor build",
+    "solana:test": "cd solana/fair_lattice && anchor test --skip-local-validator --provider.cluster localnet",
+    "solana:deploy": "CLUSTER=${CLUSTER:-devnet} ./scripts/deploy-solana.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

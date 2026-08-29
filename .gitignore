@@ -20,6 +20,7 @@ solana/fair_lattice/node_modules/
 
 # Test output
 test-results/
+test-ledger/
 
 # Editor directories and files
 .vscode/*
