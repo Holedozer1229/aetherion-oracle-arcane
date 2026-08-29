@@ -121,7 +121,8 @@ export default async function handler(req, res) {
     deploy: {
       production: "https://www.excaliburcrypto.com",
       api: "/api/auto-bootstrap",
-      cron: "17 */6 * * *",
+      cron: "17 3 * * *",
+      watchCron: "17 */6 * * *",
       scalesYield: false,
     },
     honesty: {

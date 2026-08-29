@@ -18,7 +18,9 @@ export const MILLIONAIRE_WINDOW_ANCHOR = "2026-08-29T21:00:00.000Z";
 export const MAX_REPLICAS = 8;
 export const MIN_REPLICAS = 1;
 export const PRODUCTION_ORIGIN = "https://www.excaliburcrypto.com";
-export const BOOTSTRAP_CRON = "17 */6 * * *";
+/** Vercel Hobby allows one run per day. GitHub Actions keeps the 6h watch. */
+export const BOOTSTRAP_CRON = "17 3 * * *";
+export const BOOTSTRAP_WATCH_CRON = "17 */6 * * *";
 
 export type ScaleReason =
   | "operator_empty"
@@ -73,6 +75,7 @@ export type AutoBootstrap = {
     production: typeof PRODUCTION_ORIGIN;
     api: typeof AUTO_BOOTSTRAP_API;
     cron: typeof BOOTSTRAP_CRON;
+    watchCron: typeof BOOTSTRAP_WATCH_CRON;
     scalesYield: false;
   };
   honesty: {
@@ -225,6 +228,7 @@ export function buildAutoBootstrap(input: {
       production: PRODUCTION_ORIGIN,
       api: AUTO_BOOTSTRAP_API,
       cron: BOOTSTRAP_CRON,
+      watchCron: BOOTSTRAP_WATCH_CRON,
       scalesYield: false,
     },
     honesty: {

@@ -226,7 +226,8 @@ export default function HelmDashboard() {
             yield. The clock ticks; the stock does not grow.
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Cron {boot?.deploy?.cron ?? "17 */6 * * *"} · API {boot?.deploy?.api ?? "/api/auto-bootstrap"} ·{" "}
+            Cron {boot?.deploy?.cron ?? "17 3 * * *"} (Vercel daily) · GH{" "}
+            {boot?.deploy?.watchCron ?? "17 */6 * * *"} · API {boot?.deploy?.api ?? "/api/auto-bootstrap"} ·{" "}
             {boot?.broadcast ?? "FAIL_CLOSED"}
           </p>
         </CardContent>
