@@ -132,8 +132,8 @@ export default function CrossChainMap() {
             contract
           </Link>
           {" · "}
-          <Link to="/bridge" className="text-primary hover:underline">
-            SphinxOS Bridge
+          <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
+            SphinxOS Faucet lab
           </Link>
           .
         </span>

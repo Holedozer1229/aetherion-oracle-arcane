@@ -6,8 +6,8 @@
 const SITE_ORIGIN =
   typeof window !== "undefined" ? window.location.origin : "https://aetherion-oracle.com";
 
-/** Path that opens the SphinxOS bridge console. */
-export const BRIDGE_PATH = "/bridge";
+/** Path that opens the SphinxOS bridge console (faucet lab by default). */
+export const BRIDGE_PATH = "/bridge?mode=faucet-lab";
 
 export function dappAbsoluteUrl(path = BRIDGE_PATH): string {
   const base = SITE_ORIGIN.replace(/\/$/, "");

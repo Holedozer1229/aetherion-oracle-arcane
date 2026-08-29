@@ -25,7 +25,7 @@ const jsonLd = [
     url: `${SITE}/bridge`,
     applicationCategory: "FinanceApplication",
     description:
-      "Aetherion SphinxOS console: MetaMask and Rainbow deep links for zkSync Era / Polygon zkEVM mainnet, Solana Devnet faucet lab, and URUU↔wURUU bridge checklist.",
+      "Aetherion SphinxOS faucet lab: MetaMask/Rainbow on zkSync Sepolia + Polygon zkEVM Cardona, Solana Devnet faucets, and URUU↔wURUU bridge checklist.",
   },
 ];
 
@@ -34,8 +34,8 @@ export default function SphinxOSBridge() {
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
       <PageHead
-        title={`${SPHINX_OS} Bridge — ${AETHERION_X_SPHINX} zkEVM ↔ Solana`}
-        description={`${SPHINX_OS}: MetaMask/Rainbow on zkSync Era mainnet, Polygon zkEVM, Solana faucet lab, URUU↔wURUU bridge checklist.`}
+        title={`${SPHINX_OS} Bridge — Faucet lab · ${AETHERION_X_SPHINX}`}
+        description={`${SPHINX_OS} faucet lab: Cardona, zkSync Sepolia, Solana Devnet drips, MetaMask/Rainbow, URUU↔wURUU checklist.`}
         path="/bridge"
         ogType="website"
         jsonLd={jsonLd}
@@ -47,7 +47,7 @@ export default function SphinxOSBridge() {
             Aetherion
           </Link>
           <ChevronRight className="h-3 w-3" />
-          <span className="text-foreground">SphinxOS Bridge</span>
+          <span className="text-foreground">SphinxOS Faucet lab</span>
         </nav>
 
         <SphinxOSBridgePanel />

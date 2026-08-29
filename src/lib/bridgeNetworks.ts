@@ -1,12 +1,21 @@
 /**
- * Bridge network catalog: zkSync Era / Polygon zkEVM ↔ Solana.
- * Mainnet is the default destination for MetaMask / Rainbow deep links.
- * Faucet lab mode uses Cardona + Solana Devnet for end-to-end dry runs.
+ * Bridge network catalog: zkEVM ↔ Solana.
+ * Default console mode is Faucet lab (Cardona + zkSync Sepolia + Solana Devnet).
+ * Mainnet lattice is optional for live URUU on zkSync Era 324.
  */
 
 import { URUU_ADDRESS, URUU_CHAIN_ID, URUU_EXPLORER, URUU_TICK } from "@/lib/uruu";
 
 export type BridgeMode = "mainnet" | "faucet-lab";
+
+/** Default console mode — dry-run with public faucets + Solana Devnet program. */
+export const DEFAULT_BRIDGE_MODE: BridgeMode = "faucet-lab";
+
+export function parseBridgeMode(raw: string | null | undefined): BridgeMode {
+  if (raw === "mainnet") return "mainnet";
+  if (raw === "faucet-lab" || raw === "faucet" || raw === "lab") return "faucet-lab";
+  return DEFAULT_BRIDGE_MODE;
+}
 
 export type EvmChainDef = {
   chainId: number;
@@ -104,28 +113,28 @@ export type BridgeProfile = {
 };
 
 export const BRIDGE_PROFILES: Record<BridgeMode, BridgeProfile> = {
-  mainnet: {
-    mode: "mainnet",
-    title: "Mainnet lattice",
-    blurb:
-      "zkSync Era hosts live URUU. Polygon zkEVM is the SphinxOS attestation surface. Solana mainnet wrap is staged — use MetaMask or Rainbow on chain 324.",
-    source: ZKSYNC_ERA_MAINNET,
-    zkevm: POLYGON_ZKEVM_MAINNET,
-    solana: SOLANA_MAINNET,
-    uruuAddress: URUU_ADDRESS,
-    uruuExplorer: URUU_EXPLORER,
-    wrapLive: false,
-  },
   "faucet-lab": {
     mode: "faucet-lab",
     title: "Faucet lab",
     blurb:
-      "Fund Cardona + zkSync Sepolia + Solana Devnet from public faucets, then walk the full SphinxOS bridge checklist against the live fair_lattice program on Devnet.",
+      "Default SphinxOS path: fund zkSync Sepolia + Polygon zkEVM Cardona + Solana Devnet from public faucets, connect MetaMask/Rainbow, then exercise the live fair_lattice program on Devnet.",
     source: ZKSYNC_SEPOLIA,
     zkevm: POLYGON_ZKEVM_CARDONA,
     solana: SOLANA_DEVNET,
     uruuAddress: null,
     uruuExplorer: null,
+    wrapLive: false,
+  },
+  mainnet: {
+    mode: "mainnet",
+    title: "Mainnet lattice",
+    blurb:
+      "zkSync Era hosts live URUU. Polygon zkEVM is the SphinxOS attestation surface. Solana mainnet wrap is staged — use MetaMask or Rainbow on chain 324 after faucet-lab dry runs.",
+    source: ZKSYNC_ERA_MAINNET,
+    zkevm: POLYGON_ZKEVM_MAINNET,
+    solana: SOLANA_MAINNET,
+    uruuAddress: URUU_ADDRESS,
+    uruuExplorer: URUU_EXPLORER,
     wrapLive: false,
   },
 };

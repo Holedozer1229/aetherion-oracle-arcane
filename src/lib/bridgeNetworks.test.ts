@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { BRIDGE_PROFILES, allFaucets } from "@/lib/bridgeNetworks";
-import { bridgeWalletDeepLinks, metamaskDappLink, rainbowDappLink } from "@/lib/walletDeepLinks";
+import {
+  BRIDGE_PROFILES,
+  DEFAULT_BRIDGE_MODE,
+  allFaucets,
+  parseBridgeMode,
+} from "@/lib/bridgeNetworks";
+import {
+  BRIDGE_PATH,
+  bridgeWalletDeepLinks,
+  metamaskDappLink,
+  rainbowDappLink,
+} from "@/lib/walletDeepLinks";
 
 describe("bridgeNetworks", () => {
+  it("defaults to faucet-lab", () => {
+    expect(DEFAULT_BRIDGE_MODE).toBe("faucet-lab");
+    expect(parseBridgeMode(null)).toBe("faucet-lab");
+    expect(parseBridgeMode("lab")).toBe("faucet-lab");
+    expect(parseBridgeMode("mainnet")).toBe("mainnet");
+  });
+
   it("mainnet profile targets zkSync Era 324 and Polygon zkEVM 1101", () => {
     const p = BRIDGE_PROFILES.mainnet;
     expect(p.source.chainId).toBe(324);
@@ -23,11 +40,12 @@ describe("bridgeNetworks", () => {
 });
 
 describe("walletDeepLinks", () => {
-  it("builds MetaMask and Rainbow dapp links for /bridge", () => {
-    expect(metamaskDappLink("/bridge")).toMatch(/metamask\.app\.link\/dapp\//);
-    expect(metamaskDappLink("/bridge")).toContain("/bridge");
-    expect(rainbowDappLink("/bridge")).toMatch(/rainbow\.me\/dapp\?url=/);
-    const links = bridgeWalletDeepLinks("/bridge");
+  it("builds MetaMask and Rainbow dapp links for faucet lab", () => {
+    expect(BRIDGE_PATH).toContain("faucet-lab");
+    expect(metamaskDappLink()).toMatch(/metamask\.app\.link\/dapp\//);
+    expect(metamaskDappLink()).toContain("faucet-lab");
+    expect(rainbowDappLink()).toMatch(/rainbow\.me\/dapp\?url=/);
+    const links = bridgeWalletDeepLinks();
     expect(links.map((l) => l.id)).toEqual(["metamask", "rainbow"]);
   });
 });

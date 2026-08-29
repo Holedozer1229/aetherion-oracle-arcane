@@ -1,10 +1,10 @@
 /**
  * SphinxOS Bridge — Aetherion lattice console for zkEVM ↔ Solana.
- * Mainnet: MetaMask / Rainbow on zkSync Era (live URUU) + Polygon zkEVM.
- * Faucet lab: Cardona + zkSync Sepolia + Solana Devnet program dry-run.
+ * Default: Faucet lab (Cardona + zkSync Sepolia + Solana Devnet).
+ * Optional: Mainnet lattice for live URUU on zkSync Era.
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRightLeft,
   CheckCircle2,
@@ -23,6 +23,8 @@ import PoweredByUI3 from "@/components/PoweredByUI3";
 import {
   allFaucets,
   BRIDGE_PROFILES,
+  DEFAULT_BRIDGE_MODE,
+  parseBridgeMode,
   type BridgeMode,
   type BridgeProfile,
 } from "@/lib/bridgeNetworks";
@@ -53,14 +55,38 @@ const STEP_LABELS: Record<StepId, string> = {
   wrap: "Bridge / wrap checklist",
 };
 
+const MODE_ORDER: BridgeMode[] = ["faucet-lab", "mainnet"];
+
 function shortAddr(a: string) {
   return `${a.slice(0, 6)}…${a.slice(-4)}`;
 }
 
 export default function SphinxOSBridgePanel({ className = "" }: { className?: string }) {
-  const [mode, setMode] = useState<BridgeMode>("mainnet");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [mode, setModeState] = useState<BridgeMode>(() =>
+    parseBridgeMode(searchParams.get("mode")),
+  );
   const profile = BRIDGE_PROFILES[mode];
-  const deepLinks = useMemo(() => bridgeWalletDeepLinks("/bridge"), []);
+  const deepLinks = useMemo(() => bridgeWalletDeepLinks("/bridge?mode=faucet-lab"), []);
+
+  const setMode = (next: BridgeMode) => {
+    setModeState(next);
+    setDone({});
+    setToast(null);
+    setSearchParams(
+      (prev) => {
+        const p = new URLSearchParams(prev);
+        p.set("mode", next);
+        return p;
+      },
+      { replace: true },
+    );
+  };
+
+  useEffect(() => {
+    const fromUrl = parseBridgeMode(searchParams.get("mode"));
+    setModeState((cur) => (cur === fromUrl ? cur : fromUrl));
+  }, [searchParams]);
 
   const [account, setAccount] = useState<string | null>(null);
   const [walletName, setWalletName] = useState("—");
@@ -70,6 +96,7 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [done, setDone] = useState<Partial<Record<StepId, boolean>>>({});
+  const [faucetsOpened, setFaucetsOpened] = useState(0);
 
   const refreshBalances = useCallback(
     async (addr: string, p: BridgeProfile) => {
@@ -166,7 +193,9 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
         setToast("URUU added to wallet watch list");
       } else {
         mark("token");
-        setToast("Faucet lab: no mainnet URUU on this chain — checklist marked");
+        setToast(
+          "Faucet lab: skip mainnet URUU watch — fund Sepolia/Cardona then open Solana Devnet below",
+        );
       }
       if (account) await refreshBalances(account, profile);
     } catch (e) {
@@ -176,25 +205,31 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
     }
   };
 
-  const onFaucetOpened = () => mark("faucet");
+  const onFaucetOpened = () => {
+    setFaucetsOpened((n) => n + 1);
+    mark("faucet");
+    setToast("Faucet opened — claim drip, then switch wallet to that chain");
+  };
   const onSolanaReady = () => mark("solana");
   const onWrapAck = () => {
     mark("wrap");
     setToast(
       profile.wrapLive
         ? "Wrap live — submit on-chain when ready"
-        : "Wrap not live — checklist complete. Do not send funds to demo addresses.",
+        : "Faucet lab checklist complete. Wrap is not live custody — do not send funds to demo addresses.",
     );
   };
 
   const faucets = allFaucets(profile);
   const onSource = chainId === profile.source.chainId;
   const onZkevm = chainId === profile.zkevm.chainId;
+  const isLab = mode === "faucet-lab";
 
   return (
     <section
       className={`space-y-6 ${className}`}
       data-testid="sphinxos-bridge-panel"
+      data-bridge-mode={mode}
       aria-labelledby="sphinxos-bridge-heading"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -207,13 +242,13 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
             {SPHINX_OS} Bridge
           </h2>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            {AETHERION} routes URUU on zkSync Era and knight attestations on Polygon zkEVM into the
-            Solana wURUU lattice. Use MetaMask or Rainbow on mainnet — or open the faucet lab to
-            dry-run the full path.
+            {AETHERION} defaults to <strong className="text-foreground">Faucet lab</strong>: claim
+            public drips on zkSync Sepolia, Polygon zkEVM Cardona, and Solana Devnet, then connect
+            MetaMask or Rainbow and exercise the live fair_lattice program.
           </p>
         </div>
         <div className="flex gap-2" role="group" aria-label="Bridge mode">
-          {(["mainnet", "faucet-lab"] as BridgeMode[]).map((m) => (
+          {MODE_ORDER.map((m) => (
             <Button
               key={m}
               type="button"
@@ -227,6 +262,25 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
           ))}
         </div>
       </div>
+
+      {isLab && (
+        <div
+          role="status"
+          className="rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm"
+          data-testid="faucet-lab-banner"
+        >
+          <strong className="text-accent">Faucet lab active.</strong>{" "}
+          <span className="text-foreground/90">
+            Open each faucet below, switch MetaMask/Rainbow to that chain, then fund Solana Devnet
+            and run the lattice panel. Mode:{" "}
+            <code className="font-mono text-xs">{DEFAULT_BRIDGE_MODE}</code>
+            {faucetsOpened > 0
+              ? ` · ${faucetsOpened} faucet link${faucetsOpened === 1 ? "" : "s"} opened`
+              : ""}
+            .
+          </span>
+        </div>
+      )}
 
       <Card className="border-primary/30 bg-card/70 backdrop-blur-sm">
         <CardContent className="space-y-4 p-5">
@@ -246,7 +300,6 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
           </div>
           <p className="text-sm text-muted-foreground">{profile.blurb}</p>
 
-          {/* Deep links */}
           <div className="flex flex-wrap gap-2">
             {deepLinks.map((l) => (
               <Button key={l.id} asChild variant="outline" size="sm" className="gap-2">
@@ -259,7 +312,6 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
             ))}
           </div>
 
-          {/* Wallet status */}
           <div className="grid gap-3 rounded-md border border-border/60 bg-background/40 p-4 sm:grid-cols-2">
             <div>
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Wallet</p>
@@ -269,7 +321,9 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Chain / balances</p>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                Chain / balances
+              </p>
               <p className="font-mono text-sm">
                 {chainId != null ? `chainId ${chainId}` : "—"}
                 {onSource && " · source"}
@@ -313,8 +367,12 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
               disabled={!!busy || !account}
               className="gap-2"
             >
-              {busy === "watch" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shield className="h-4 w-4" />}
-              Watch URUU
+              {busy === "watch" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Shield className="h-4 w-4" />
+              )}
+              {isLab ? "Mark token step" : "Watch URUU"}
             </Button>
           </div>
 
@@ -326,44 +384,54 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
         </CardContent>
       </Card>
 
-      {/* Faucets */}
-      <Card className="bg-card/60 backdrop-blur-sm">
+      <Card className="border-accent/30 bg-card/60 backdrop-blur-sm">
         <CardContent className="space-y-3 p-5">
           <div className="flex items-center gap-2">
             <Droplets className="h-4 w-4 text-primary" />
-            <h3 className="font-display text-sm uppercase tracking-widest">Faucets</h3>
+            <h3 className="font-display text-sm uppercase tracking-widest">
+              {isLab ? "Faucet lab drips" : "Faucets"}
+            </h3>
           </div>
           {faucets.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Mainnet has no public ETH faucet. Fund zkSync Era / Polygon zkEVM with real ETH, or
-              switch to Faucet lab for Cardona + Sepolia + Solana Devnet drips.
+              Mainnet has no public ETH faucet. Switch to{" "}
+              <button
+                type="button"
+                className="text-primary underline"
+                onClick={() => setMode("faucet-lab")}
+              >
+                Faucet lab
+              </button>{" "}
+              for Cardona + Sepolia + Solana Devnet drips.
             </p>
           ) : (
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {faucets.map((f) => (
+            <ol className="grid gap-2">
+              {faucets.map((f, i) => (
                 <li key={f.url}>
                   <a
                     href={f.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={onFaucetOpened}
-                    className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm hover:bg-muted/40"
+                    className="flex items-center justify-between rounded-md border border-border px-3 py-3 text-sm transition-colors hover:border-accent/50 hover:bg-muted/40"
                     data-testid="faucet-link"
                   >
-                    <span>
-                      <span className="font-medium">{f.label}</span>
-                      <span className="mt-0.5 block text-[11px] text-muted-foreground">{f.leg}</span>
+                    <span className="flex items-start gap-3">
+                      <span className="font-mono text-xs text-accent">{i + 1}</span>
+                      <span>
+                        <span className="font-medium">{f.label}</span>
+                        <span className="mt-0.5 block text-[11px] text-muted-foreground">{f.leg}</span>
+                      </span>
                     </span>
-                    <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   </a>
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
         </CardContent>
       </Card>
 
-      {/* Checklist */}
       <Card className="bg-card/60 backdrop-blur-sm">
         <CardContent className="space-y-3 p-5">
           <div className="flex items-center gap-2">
@@ -406,13 +474,12 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Opt-in wrap is not a live custody bridge. SphinxOS surfaces the path; never send URUU or
-            SOL to undocumented addresses.
+            Opt-in wrap is not a live custody bridge. SphinxOS faucet lab surfaces the path; never
+            send URUU or SOL to undocumented addresses.
           </p>
         </CardContent>
       </Card>
 
-      {/* Solana leg */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-sm uppercase tracking-widest text-accent">
@@ -440,9 +507,9 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
           <Card className="bg-card/50">
             <CardContent className="space-y-2 p-5 text-sm text-muted-foreground">
               <p>
-                Fair lattice program is live on <strong className="text-foreground">Solana Devnet</strong>.
-                Mainnet wrap is staged — switch to Faucet lab to exercise buy/sell against the deployed
-                program with faucet SOL.
+                Fair lattice program is live on{" "}
+                <strong className="text-foreground">Solana Devnet</strong>. Mainnet wrap is staged —
+                stay in Faucet lab to exercise buy/sell with faucet SOL.
               </p>
               <Button type="button" size="sm" onClick={() => setMode("faucet-lab")}>
                 Open faucet lab

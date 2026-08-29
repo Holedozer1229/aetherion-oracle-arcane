@@ -167,8 +167,8 @@ export default function FairLattice() {
             attribute PDAs — powered by Universal Intelligence III. zkSync URUU wrap is still
             not live; connect a Solana wallet below to swap wURUU on devnet when the pool is
             initialized. For MetaMask / Rainbow on zkSync Era mainnet and faucet labs, open the{" "}
-            <Link to="/bridge" className="text-primary hover:underline">
-              SphinxOS Bridge
+            <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
+              SphinxOS Faucet lab
             </Link>
             .
           </span>
