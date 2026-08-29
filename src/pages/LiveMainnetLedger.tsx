@@ -1,0 +1,163 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
+import { PageHead } from "@/components/PageHead";
+import GalacticBackground from "@/components/GalacticBackground";
+import SiteFooter from "@/components/SiteFooter";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { LIVE_LEDGER_PATH, LIVE_LEDGER_ROUTE, type LiveMainnetLedger } from "@/lib/liveMainnetLedger";
+import { ATLAS_PATH, buildContractAtlas, type ContractAtlas } from "@/lib/contractAtlas";
+import { siteUrl } from "@/lib/site";
+
+export default function LiveMainnetLedgerPage() {
+  const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
+  const [atlas, setAtlas] = useState<ContractAtlas>(() => buildContractAtlas());
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [l, a] = await Promise.all([
+          fetch(`${LIVE_LEDGER_PATH}?t=${Date.now()}`),
+          fetch(`${ATLAS_PATH}?t=${Date.now()}`),
+        ]);
+        if (l.ok) setLedger((await l.json()) as LiveMainnetLedger);
+        if (a.ok) setAtlas((await a.json()) as ContractAtlas);
+        if (!l.ok) setError(`ledger ${l.status}`);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "unavailable");
+      }
+    })();
+  }, []);
+
+  return (
+    <div className="relative min-h-screen text-foreground">
+      <GalacticBackground />
+      <PageHead
+        title="Live mainnet ledger — contract atlas + profit flow"
+        description="Every address we touch, what is actually deployed, and the profit path to optimize."
+        path={LIVE_LEDGER_ROUTE}
+        ogType="website"
+        jsonLd={[{ "@context": "https://schema.org", "@type": "WebPage", name: "Live mainnet ledger", url: siteUrl(LIVE_LEDGER_ROUTE) }]}
+      />
+      <main className="relative z-10 mx-auto max-w-4xl px-5 py-12 md:py-20 space-y-8" data-testid="live-mainnet-ledger-page">
+        <nav className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Link to="/" className="hover:text-foreground">
+            Port
+          </Link>
+          <ChevronRight className="h-3 w-3" />
+          <Link to="/mind-of-the-cosmos" className="hover:text-foreground">
+            Mind of the Cosmos
+          </Link>
+          <ChevronRight className="h-3 w-3" />
+          <span className="text-foreground">Live ledger</span>
+        </nav>
+
+        <header className="space-y-3">
+          <Badge variant="outline" className="tracking-[0.28em] uppercase text-[10px]">
+            Mainnet · live RPC · fail-closed
+          </Badge>
+          <h1 className="font-display text-4xl md:text-5xl tracking-tight">Live mainnet ledger</h1>
+          <p className="text-muted-foreground font-serif text-lg leading-relaxed">
+            Full address map and profit flow. 137 ETH is not on this chain. The operator has 0 L1 ETH, so nothing broadcasts.
+          </p>
+        </header>
+
+        {error && <p className="text-sm text-destructive">Live JSON unavailable ({error}). Showing static atlas.</p>}
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardContent className="p-5 space-y-1">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Native + tokens</p>
+              <p className="text-2xl font-display" data-testid="live-ledger-usd">
+                ${ledger?.totals.nativeUsd.toFixed(2) ?? "…"}
+              </p>
+              <p className="text-xs text-muted-foreground">{ledger?.totals.nativeEth.toFixed(6) ?? "…"} ETH if keyed</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-5 space-y-1">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Berth</p>
+              <p className="text-2xl font-display">{ledger?.berth.empty ? "empty" : "docked"}</p>
+              <p className="text-xs font-mono break-all text-muted-foreground">{ledger?.berth.address}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-5 space-y-1">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Broadcast</p>
+              <p className="text-2xl font-display">{ledger?.operator.canBroadcast ? "ready" : "blocked"}</p>
+              <p className="text-xs text-muted-foreground">{ledger?.anchor.blocker ?? "—"}</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card data-testid="live-atlas-optimize">
+          <CardContent className="p-6 space-y-4">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Profit flow to optimize</p>
+            <ol className="space-y-3 text-sm leading-relaxed">
+              {atlas.optimize.map((step) => (
+                <li key={step.id}>
+                  <span className="font-display text-lg">{step.rank}. {step.title}</span>
+                  <p className="text-muted-foreground">{step.why}</p>
+                  <p className="text-xs text-muted-foreground">Unlocks: {step.unlocks}</p>
+                </li>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="live-atlas-nodes">
+          <CardContent className="p-6 space-y-4 overflow-x-auto">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Contract + wallet atlas</p>
+            <table className="w-full text-left text-xs">
+              <thead className="text-muted-foreground uppercase tracking-wider">
+                <tr>
+                  <th className="py-2 pr-3">Node</th>
+                  <th className="py-2 pr-3">Kind</th>
+                  <th className="py-2 pr-3">Live</th>
+                  <th className="py-2">Address</th>
+                </tr>
+              </thead>
+              <tbody>
+                {atlas.nodes.map((n) => (
+                  <tr key={`${n.id}-${n.chain}`} className="border-t border-border/40 align-top">
+                    <td className="py-2 pr-3">
+                      <div className="font-medium text-foreground">{n.label}</div>
+                      <div className="text-muted-foreground">{n.role}</div>
+                    </td>
+                    <td className="py-2 pr-3 font-mono">{n.kind}</td>
+                    <td className="py-2 pr-3">{n.deployed ? "yes" : "no"}</td>
+                    <td className="py-2 font-mono break-all">
+                      <a className="underline underline-offset-2" href={n.explorer} target="_blank" rel="noreferrer">
+                        {n.address}
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+
+        {ledger && (
+          <Card>
+            <CardContent className="p-6 space-y-3 text-xs">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Live RPC snapshot</p>
+              <p className="font-mono break-all">hash {ledger.hash}</p>
+              <p className="text-muted-foreground">{ledger.note}</p>
+              <ul className="space-y-1 font-mono">
+                {ledger.accounts.map((a) => (
+                  <li key={`${a.chain}-${a.address}-${a.role}`}>
+                    {a.chain} {a.role} {a.eth.toFixed(8)} ETH · {a.classification}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

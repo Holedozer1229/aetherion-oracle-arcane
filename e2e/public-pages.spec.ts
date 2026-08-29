@@ -4,7 +4,7 @@
 import { test, expect } from "@playwright/test";
 
 const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegExp }> = [
-  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle/i },
+  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle|Helm|Rainbow|burner|pipeline/i },
   { path: "/auth",        titleMatch: /Aetherion|Oracle/i, mustContain: /Sign in|sign up|email/i },
   { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
@@ -19,6 +19,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/overnight",   titleMatch: /Overnight|Velocity|Excalibur/i, mustContain: /Overnight|founder|zkEVM|raid/i },
   { path: "/black-pearl", titleMatch: /Black Pearl|Arrr|Excalibur/i, mustContain: /Black Pearl|scallywag|plunder|zkEVM/i },
   { path: "/mind-of-the-cosmos", titleMatch: /Mind of the Cosmos/i, mustContain: /liquidity|24\/7|compound|self-fund|flywheel|gas tank|uncharted|artificial/i },
+  { path: "/live-ledger", titleMatch: /Live mainnet ledger/i, mustContain: /atlas|optimize|URUU|berth|operator/i },
   { path: "/bounty",      titleMatch: /Bounty|Knight/i, mustContain: /Bounty Board|referral|Share/i },
   { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%|EXS/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },

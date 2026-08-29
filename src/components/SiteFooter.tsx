@@ -56,6 +56,8 @@ export default function SiteFooter({ className = "" }: Props) {
             <span className="text-muted-foreground/40">·</span>
             <Link to="/mind-of-the-cosmos" className="text-primary/80 hover:text-primary underline underline-offset-4">Mind of the Cosmos</Link>
             <span className="text-muted-foreground/40">·</span>
+            <Link to="/live-ledger" className="text-primary/80 hover:text-primary underline underline-offset-4">Live ledger</Link>
+            <span className="text-muted-foreground/40">·</span>
             <Link to="/token/lattice" className="text-primary/80 hover:text-primary underline underline-offset-4">Fair lattice</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/token/uruu" className="text-primary/80 hover:text-primary underline underline-offset-4">URUU</Link>

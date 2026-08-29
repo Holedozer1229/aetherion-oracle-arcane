@@ -85,6 +85,12 @@ export const SHARE_RAILS: ShareRail[] = [
     hook: "Mind of the Cosmos — 24/7 leftover extraction compounded into SKYNT/WETH liquidity.",
   },
   {
+    id: "live_ledger",
+    label: "Live mainnet ledger",
+    path: "/live-ledger",
+    hook: "Full contract atlas + profit flow — what is deployed, what is empty, what to optimize.",
+  },
+  {
     id: "overnight",
     label: "Overnight velocity",
     path: "/overnight",
