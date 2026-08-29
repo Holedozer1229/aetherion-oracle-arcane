@@ -4,7 +4,7 @@
 import { test, expect } from "@playwright/test";
 
 const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegExp }> = [
-  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /Word of Power|Aetherion|Oracle/i },
+  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle/i },
   { path: "/auth",        titleMatch: /Aetherion|Oracle/i, mustContain: /Sign in|sign up|email/i },
   { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },

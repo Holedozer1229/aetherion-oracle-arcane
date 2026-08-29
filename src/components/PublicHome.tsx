@@ -9,17 +9,15 @@ import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import {
   ShieldCheck, Sparkles, Hash, Lock, ArrowRight, Moon, MessageSquareQuote,
-  Flame, Crown,
+  Flame,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
-import DevnetRollupStrip from "@/components/DevnetRollupStrip";
 import FoundersStrip from "@/components/FoundersStrip";
-import MainnetTwinPillars from "@/components/mainnet/MainnetTwinPillars";
-import OvernightVelocityRail from "@/components/overnight/OvernightVelocityRail";
+import UruuShowcase from "@/components/UruuShowcase";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -72,7 +70,6 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground">
-      <DevnetRollupStrip />
       <FoundersStrip />
       <Helmet>
         <title>Verifiable AI Artifacts — Sealed, Wallet-Bound | Aetherion</title>
@@ -178,6 +175,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/dreams" className="hover:text-foreground">Dreams</Link>
           <Link to="/learn" className="hover:text-foreground">Learn</Link>
           <Link to="/verify" className="hover:text-foreground">Verify</Link>
+          <Link to="/token/uruu" className="hover:text-foreground">URUU</Link>
           <Link to="/token/aetx" className="hover:text-foreground">Tokens</Link>
         </nav>
         <Button asChild size="sm" variant="outline" className="border-violet-500/40">
@@ -188,29 +186,6 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-5 pb-20 pt-6 sm:pt-12">
-
-        {/* Overnight velocity — raid countdown + three money rails */}
-        <motion.div
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 w-full max-w-3xl"
-        >
-          <OvernightVelocityRail compact />
-        </motion.div>
-
-        {/* Mainnet twins — Revenue + URUU (equal weight) */}
-        <motion.div
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 w-full max-w-3xl"
-        >
-          <p className="mb-3 text-center text-[10px] font-mono uppercase tracking-[0.28em] text-muted-foreground">
-            Mainnet pillars
-          </p>
-          <MainnetTwinPillars />
-        </motion.div>
-
-        {/* Legacy founder urgency — folded into twin pillars; keep mobile sticky below */}
 
         {/* HERO */}
         <motion.div
@@ -225,7 +200,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
           <h1 className="font-saga text-4xl leading-[1.05] sm:text-6xl">
             Verifiable AI artifacts.{" "}
-            <span className="bg-gradient-to-r from-violet-300 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
               Sealed by the Aether.
             </span>
           </h1>
@@ -233,14 +208,6 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             Aetherion turns every AI output into a cryptographic artifact — bound to your wallet, sealed with a sha-256 commitment, replay-protected forever.
             <br className="hidden sm:inline" />
             <span className="text-foreground">Try it with a free tarot reading. No signup. No email.</span>
-          </p>
-          <p className="mt-3 max-w-xl text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
-            Hosted on{" "}
-            <Link to="/exs" className="text-amber-200/90 underline-offset-4 hover:underline">
-              Excalibur-EXS Tetra-PoW
-            </Link>
-            {" · "}
-            www.excaliburcrypto.com
           </p>
 
           {/* Inline cast form */}
@@ -266,23 +233,21 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <Link
               to="/lattice/force"
-              className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-gradient-to-r from-amber-500/15 to-rose-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-200 transition hover:border-amber-300 hover:text-amber-100"
+              className="inline-flex items-center gap-2 rounded-full border border-violet-400/40 bg-gradient-to-r from-violet-500/15 to-fuchsia-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-violet-100 transition hover:border-violet-300 hover:text-violet-50"
             >
-              <Sparkles className="h-3 w-3" /> Daily Force Oracle <ArrowRight className="h-3 w-3" />
-            </Link>
-            <Link
-              to="/lattice/loop"
-              className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-gradient-to-r from-amber-600/15 to-violet-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-100 transition hover:border-amber-200 hover:text-amber-50"
-            >
-              <Crown className="h-3 w-3" /> Regal loop-hole <ArrowRight className="h-3 w-3" />
-            </Link>
-            <Link
-              to="/lattice/caduceus"
-              className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-gradient-to-r from-amber-600/15 to-violet-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-100 transition hover:border-amber-200 hover:text-amber-50"
-            >
-              <Sparkles className="h-3 w-3" /> New · Quantum Caduceus <ArrowRight className="h-3 w-3" />
+              <Sparkles className="h-3 w-3" /> New · Daily Force Oracle <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
+        </motion.div>
+
+        {/* URUU — mainnet showcase */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mt-16 w-full"
+        >
+          <UruuShowcase />
         </motion.div>
 
         {/* Artifact types — tarot/dreams/oracle as sibling artifact types */}
@@ -351,22 +316,24 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
         {/* Founder offer card */}
         <section className="mt-16 w-full">
-          <Card className="overflow-hidden border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent">
+          <Card className="overflow-hidden border-violet-500/30 bg-gradient-to-br from-violet-600/15 via-fuchsia-600/10 to-cyan-600/5">
             <CardContent className="grid gap-6 p-8 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-amber-300">
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-violet-200">
                   <Flame className="h-3 w-3" /> Founders price · first 500 only
                 </div>
                 <h2 className="font-saga text-2xl sm:text-3xl">
                   <span className="text-muted-foreground line-through opacity-60">$49.99</span>{" "}
-                  <span className="text-amber-200">$5.99 / month</span>
+                  <span className="bg-gradient-to-r from-violet-200 to-fuchsia-200 bg-clip-text text-transparent">
+                    $5.99 / month
+                  </span>
                 </h2>
                 <p className="mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
                   Unlimited sealed readings, AETX airdrop eligibility, premium seal on every artifact, and lifetime grandfathering at the founder price.
                   No card to start — sign up free, claim your seat after your first reading.
                 </p>
               </div>
-              <Button asChild size="lg" className="bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:from-amber-400 hover:to-orange-400">
+              <Button asChild size="lg" className="bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:from-violet-500 hover:to-fuchsia-500">
                 <Link
                   to="/auth?from=founder_card"
                   onClick={() => void trackEvent("founder_card_click", { seats_remaining: seatsRemaining ?? undefined })}
@@ -378,10 +345,28 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </Card>
         </section>
 
-        {/* Token strip */}
+        {/* Token strip — URUU + protocol mesh */}
         <section className="mt-16 w-full">
           <div className="mb-4 text-center">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Aetherion Protocol · 3-token mesh</p>
+            <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              Aetherion Protocol · URUU + 3-token mesh
+            </p>
+          </div>
+          <div className="mb-3 grid gap-3 text-sm">
+            <div className="rounded-lg border border-violet-500/40 bg-gradient-to-r from-violet-600/10 to-fuchsia-600/5 p-4 backdrop-blur">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-mono text-xs text-violet-200">URUU · ERC-20 · zkSync Era</div>
+                  <div className="font-saga text-lg mt-1">Camelot liquidity</div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Live mainnet token · fair lattice · SphinxOS bridge.
+                  </p>
+                </div>
+                <Link to="/buy/uruu" className="text-xs text-violet-200 hover:text-violet-100">
+                  Buy URUU →
+                </Link>
+              </div>
+            </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-3 text-sm">
             <div className="rounded-lg border border-border/50 bg-card/30 p-4 backdrop-blur">
@@ -417,6 +402,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <div className="flex flex-wrap justify-center gap-4">
             <Link to="/learn" className="hover:text-foreground">Learn</Link>
             <Link to="/verify" className="hover:text-foreground">Verify a receipt</Link>
+            <Link to="/token/uruu" className="hover:text-foreground">URUU</Link>
             <Link to="/token/aetx" className="hover:text-foreground">Tokens</Link>
             <Link to="/terms" className="hover:text-foreground">Terms</Link>
             <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
@@ -427,14 +413,14 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
       {/* Mobile sticky founder CTA — only when seats remain and user is anonymous */}
       {seatsRemaining !== null && seatsRemaining > 0 && !hasSession && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-amber-500/30 bg-background/90 px-4 py-2 backdrop-blur sm:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-violet-500/30 bg-background/90 px-4 py-2 backdrop-blur sm:hidden">
           <Link
             to="/auth?from=founder_sticky"
             onClick={() => void trackEvent("founder_strip_click", { seats_remaining: seatsRemaining, via: "sticky_mobile" })}
-            className="flex items-center justify-between gap-3 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-semibold text-black"
+            className="flex items-center justify-between gap-3 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white"
           >
             <span className="flex items-center gap-2">
-              <Crown className="h-4 w-4" /> Founder $5.99/mo
+              <Flame className="h-4 w-4" /> Founder $5.99/mo
             </span>
             <span className="flex items-center gap-1 text-xs">
               {seatsRemaining} left <ArrowRight className="h-3.5 w-3.5" />
