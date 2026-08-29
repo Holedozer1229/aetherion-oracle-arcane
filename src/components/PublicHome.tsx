@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import FoundersStrip from "@/components/FoundersStrip";
 import UruuShowcase from "@/components/UruuShowcase";
+import HelmDashboard from "@/components/helm/HelmDashboard";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -175,6 +176,9 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/dreams" className="hover:text-foreground">Dreams</Link>
           <Link to="/learn" className="hover:text-foreground">Learn</Link>
           <Link to="/verify" className="hover:text-foreground">Verify</Link>
+          <a href="/#helm" className="hover:text-foreground">Dashboard</a>
+          <Link to="/live-ledger" className="hover:text-foreground">Ledger</Link>
+          <Link to="/mind-of-the-cosmos" className="hover:text-foreground">Helm</Link>
           <Link to="/token/uruu" className="hover:text-foreground">URUU</Link>
           <Link to="/token/aetx" className="hover:text-foreground">Tokens</Link>
         </nav>
@@ -238,6 +242,15 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               <Sparkles className="h-3 w-3" /> New · Daily Force Oracle <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.08 }}
+          className="mt-16 w-full"
+        >
+          <HelmDashboard />
         </motion.div>
 
         {/* URUU — mainnet showcase */}
