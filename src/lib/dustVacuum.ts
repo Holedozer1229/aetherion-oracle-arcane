@@ -23,30 +23,62 @@ export const BTC_UTXO_API_DEFAULT = "https://mempool.space/api";
 export const DUST_VACUUM_STATUS_PATH = "/treasure/dust-vacuum-status.json";
 
 export const SKYNT_PORTFOLIO = SKYNT_SOURCE_WALLET;
+/** Solana-derived secp256k1 operator (documented mainnet signer). */
+export const OPERATOR_EVM = "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6";
+export const SOLANA_DEPLOY_WALLET = "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt";
 export const BTC_ATTESTATION_TAPROOT = "bc1pql83shz0m4znewzk82u2k5mdgeh94r3c8ks9ws00m4dm26qnjvyq0prk4n";
 export const BTC_CLAIM_VAULT = "bc1qje303rflvf855ap74egk0wgmtuumfvxg73agal";
 export const BTC_SPECTRAL_PAYOUT = "bc1qxtahdr77cwsp7pp48877ucwj6tlx2a3u9e437y";
+
+/**
+ * Max-allowable dust floor: no 0.0001 ETH cutoff.
+ * Collect ANY amount whose value is strictly greater than the live sweep fee.
+ */
+export const MIN_DUST_WEI = 0n;
+export const ARBITRARY_DUST_CUTOFF_WEI = null;
+export const VACUUM_INTERVAL_MS_DEFAULT = 60_000;
+export const VACUUM_INTERVAL_MS_MAX = 900_000;
 
 /** Conservative engine gas units — multiplied by live quotes, never used as balances. */
 export const ENGINE_GAS = {
   l1Transfer: 21_000n,
   l1Claim: 180_000n,
   l1Deploy: 1_200_000n,
+  l1Approve: 46_000n,
+  l1Erc20Transfer: 65_000n,
   zkTransfer: 100_000n,
   zkWithdrawL2: 250_000n,
   /** Finalize on L1 is the expensive half of a zkSync withdraw. */
   zkWithdrawL1Finalize: 150_000n,
   solanaTxFeeLamports: 5_000n,
+  solanaAtaRentLamports: 2_039_280n,
   solanaDeployLamports: BigInt(MAINNET_MIN_PROGRAM_SOL) * 1_000_000_000n,
   btcSweepVbytesPerInput: 68n,
   btcSweepVbytesBase: 78n,
 } as const;
 
+export const EVM_DUST_CHAINS = [
+  "ethereum",
+  "zksync",
+  "arbitrum",
+  "optimism",
+  "base",
+  "polygon",
+  "linea",
+  "scroll",
+  "blast",
+] as const;
+export type EvmDustChain = (typeof EVM_DUST_CHAINS)[number];
 export type ProfitVerdict = "PROFITABLE" | "BREAK-EVEN" | "UNPROFITABLE";
-export type DustChain = "bitcoin" | "ethereum" | "zksync" | "solana";
+export type DustChain = EvmDustChain | "bitcoin" | "solana";
 export type SweepAction =
   | "consolidate_to_vault"
   | "fund_signer_gas"
+  | "withdraw_l2"
+  | "claim_l1_withdrawal"
+  | "transfer_erc20"
+  | "revoke_allowance"
+  | "close_ata"
   | "retain"
   | "inventory_only"
   | "skip";
@@ -59,7 +91,9 @@ export type AddressRole =
   | "btc_genesis_attestation"
   | "btc_taproot_attestation"
   | "btc_claim_vault"
-  | "btc_spectral_payout";
+  | "btc_spectral_payout"
+  | "skynt_export"
+  | "treasure_artifact";
 
 export type DocumentedAddress = {
   id: string;
@@ -133,11 +167,27 @@ export type ProfitTestResult = {
   blockers: string[];
 };
 
+export type DustVacuumMaxLimit = {
+  dustThreshold: "value_gt_sweep_fee";
+  minDustWei: "0";
+  arbitraryCutoffWei: null;
+  watchIntervalMs: number;
+  watchBackoffOn429: true;
+  liveFlags: ["VACUUM_LIVE=1", "SWEEP=1"];
+  dryRunDefault: true;
+  consolidateToVault: true;
+  scanners: string[];
+  l2Networks: string[];
+  ownFundsOnly: true;
+  bitcoinGenesisSweepable: false;
+};
+
 export type DustVacuumStatus = {
   kind: "dust-vacuum-status";
-  version: "1.0.0";
+  version: "1.2.0";
   updatedAt: string;
-  mode: "status" | "dry-run" | "sweep";
+  mode: "status" | "dry-run" | "sweep" | "watch";
+  maxLimit: DustVacuumMaxLimit;
   rpc: {
     ethereum: string;
     zksync: string;
@@ -217,15 +267,68 @@ export function isEvmAddress(value: string): boolean {
 const ALLOWED_EVM_SOURCES = new Set([
   normalizeEvm(TREASURE_VAULT),
   normalizeEvm(SKYNT_PORTFOLIO),
+  normalizeEvm(OPERATOR_EVM),
 ]);
 
 const ALLOWED_EVM_DESTS = new Set([
   normalizeEvm(TREASURE_VAULT),
 ]);
 
-export function isAllowedEvmSweepSource(address: string, operatorSigner?: string | null): boolean {
+export function isEvmDustChain(chain: DustChain): chain is EvmDustChain {
+  return (EVM_DUST_CHAINS as readonly string[]).includes(chain);
+}
+
+/** Dynamic economic floor — no 0.0001 / reserve withhold. */
+export function isAboveEconomicFloor(valueAtomic: bigint, feeAtomic: bigint): boolean {
+  if (valueAtomic <= MIN_DUST_WEI) return false;
+  return valueAtomic > feeAtomic;
+}
+
+export function isLiveBroadcastEnabled(
+  env: NodeJS.Dict<string> | Record<string, string | undefined> = process.env,
+): boolean {
+  const live = env.VACUUM_LIVE;
+  const sweep = env.SWEEP;
+  return live === "1" || live === "true" || sweep === "1" || sweep === "true";
+}
+
+export function watchIntervalMs(
+  env: NodeJS.Dict<string> | Record<string, string | undefined> = process.env,
+): number {
+  const raw = Number(env.VACUUM_INTERVAL_MS ?? VACUUM_INTERVAL_MS_DEFAULT);
+  if (!Number.isFinite(raw) || raw < 1_000) return VACUUM_INTERVAL_MS_DEFAULT;
+  return Math.floor(raw);
+}
+
+/** Reset to base on success; double on HTTP 429, capped. */
+export function nextWatchBackoffMs(
+  currentMs: number,
+  httpStatus: number,
+  baseMs = VACUUM_INTERVAL_MS_DEFAULT,
+): number {
+  const base = baseMs < 1_000 ? VACUUM_INTERVAL_MS_DEFAULT : baseMs;
+  if (httpStatus === 429) {
+    const from = currentMs > 0 ? currentMs : base;
+    return Math.min(from * 2, VACUUM_INTERVAL_MS_MAX);
+  }
+  return base;
+}
+
+export function ownedEvmAllowlist(extraOwned: readonly string[] = []): Set<string> {
+  const set = new Set(ALLOWED_EVM_SOURCES);
+  for (const addr of extraOwned) {
+    if (isEvmAddress(addr)) set.add(normalizeEvm(addr));
+  }
+  return set;
+}
+
+export function isAllowedEvmSweepSource(
+  address: string,
+  operatorSigner?: string | null,
+  extraOwned?: readonly string[],
+): boolean {
   const n = normalizeEvm(address);
-  if (ALLOWED_EVM_SOURCES.has(n)) return true;
+  if (ownedEvmAllowlist(extraOwned).has(n)) return true;
   if (operatorSigner && isEvmAddress(operatorSigner) && n === normalizeEvm(operatorSigner)) return true;
   return false;
 }
@@ -241,9 +344,16 @@ export function isBitcoinGenesisAddress(address: string): boolean {
   return address.trim() === BITCOIN_GENESIS_ADDRESS;
 }
 
+export function isOwnedSolanaAddress(address: string, extraOwned: readonly string[] = []): boolean {
+  const a = address.trim();
+  if (a === SOLANA_DEPLOY_WALLET) return true;
+  return extraOwned.includes(a);
+}
+
 export function documentedAddresses(input: {
   solanaDeploy?: string | null;
   operatorSigner?: string | null;
+  extraOwnedEvm?: readonly string[];
 } = {}): DocumentedAddress[] {
   const list: DocumentedAddress[] = [
     {
@@ -310,39 +420,90 @@ export function documentedAddresses(input: {
       sweepable: true,
       reason: "Documented spectral-proof payout — inventory; sweep only with operator BTC key",
     },
-  ];
-
-  if (input.solanaDeploy) {
-    list.push({
+    {
       id: "sol-deploy",
       chain: "solana",
-      address: input.solanaDeploy,
+      address: SOLANA_DEPLOY_WALLET,
       role: "solana_deploy",
       sweepable: true,
-      reason: "Solana deploy wallet leftover lamports — retain as engine capital",
+      reason: "Solana deploy wallet leftover lamports / rent-exempt ATAs — retain or close when net-positive",
+    },
+    {
+      id: "operator-signer-l1",
+      chain: "ethereum",
+      address: OPERATOR_EVM,
+      role: "operator_signer",
+      sweepable: true,
+      reason: "Documented operator 0xf8F395CE… leftover wei — consolidate-to-vault when value > fee",
+    },
+    {
+      id: "operator-signer-zksync",
+      chain: "zksync",
+      address: OPERATOR_EVM,
+      role: "operator_signer",
+      sweepable: true,
+      reason: "Documented operator leftover on zkSync — consolidate-to-vault when value > fee",
+    },
+  ];
+
+  const extraSol = input.solanaDeploy?.trim();
+  if (extraSol && extraSol !== SOLANA_DEPLOY_WALLET && isOwnedSolanaAddress(extraSol)) {
+    list.push({
+      id: "sol-export",
+      chain: "solana",
+      address: extraSol,
+      role: "solana_deploy",
+      sweepable: true,
+      reason: "Additional owned Solana address from SKYNT export / treasure artifacts",
     });
   }
 
   if (input.operatorSigner && isEvmAddress(input.operatorSigner)) {
     const n = normalizeEvm(input.operatorSigner);
-    if (!ALLOWED_EVM_SOURCES.has(n)) {
+    if (!ownedEvmAllowlist().has(n)) {
       list.push({
-        id: "operator-signer-l1",
+        id: "operator-extra-l1",
         chain: "ethereum",
         address: input.operatorSigner,
         role: "operator_signer",
         sweepable: true,
-        reason: "Operator deploy/signer leftover wei — fund gas or consolidate-to-vault",
+        reason: "Additional operator signer leftover wei — consolidate-to-vault when value > fee",
       });
       list.push({
-        id: "operator-signer-zksync",
+        id: "operator-extra-zksync",
         chain: "zksync",
         address: input.operatorSigner,
         role: "operator_signer",
         sweepable: true,
-        reason: "Operator deploy/signer leftover on zkSync",
+        reason: "Additional operator signer leftover on zkSync",
       });
     }
+  }
+
+  const seen = new Set(list.filter((a) => a.chain !== "bitcoin" && a.chain !== "solana").map((a) => `${a.chain}:${normalizeEvm(a.address)}`));
+  for (const extra of input.extraOwnedEvm ?? []) {
+    if (!isEvmAddress(extra)) continue;
+    const n = normalizeEvm(extra);
+    if (ownedEvmAllowlist().has(n)) continue;
+    const keyL1 = `ethereum:${n}`;
+    if (seen.has(keyL1)) continue;
+    seen.add(keyL1);
+    list.push({
+      id: `export-l1-${n.slice(2, 10)}`,
+      chain: "ethereum",
+      address: extra,
+      role: "skynt_export",
+      sweepable: true,
+      reason: "Owned address from SKYNT export / public/treasure artifacts — own funds only",
+    });
+    list.push({
+      id: `export-zksync-${n.slice(2, 10)}`,
+      chain: "zksync",
+      address: extra,
+      role: "skynt_export",
+      sweepable: true,
+      reason: "Owned address leftover on zkSync from SKYNT export / treasure artifacts",
+    });
   }
 
   return list;
@@ -414,6 +575,7 @@ export function planEvmSweep(input: {
   signer?: string | null;
   destMode?: "vault" | "signer";
   signerOwnsSource?: boolean;
+  extraOwnedEvm?: readonly string[];
 }): SweepStep {
   const vault = input.vault ?? TREASURE_VAULT;
   const dest = pickSweepDest({
@@ -440,7 +602,7 @@ export function planEvmSweep(input: {
     };
   }
 
-  if (!isAllowedEvmSweepSource(from, input.signer)) {
+  if (!isAllowedEvmSweepSource(from, input.signer, input.extraOwnedEvm)) {
     return {
       id: input.lot.id,
       chain: input.lot.chain,
@@ -506,7 +668,7 @@ export function planEvmSweep(input: {
   const action: SweepAction =
     normalizeEvm(dest) === normalizeEvm(vault) ? "consolidate_to_vault" : "fund_signer_gas";
 
-  if (net <= 0n) {
+  if (!isAboveEconomicFloor(input.lot.amountAtomic, fee)) {
     return {
       id: input.lot.id,
       chain: input.lot.chain,
@@ -517,7 +679,7 @@ export function planEvmSweep(input: {
       netAtomic: net,
       action,
       executable: false,
-      blocker: `Dust ${formatAtomic(input.lot.amountAtomic, "wei")} ≤ sweep fee ${formatAtomic(fee, "wei")}`,
+      blocker: `Dust ${formatAtomic(input.lot.amountAtomic, "wei")} ≤ sweep fee ${formatAtomic(fee, "wei")} (economic floor; no 0.0001 cutoff)`,
     };
   }
 
@@ -589,7 +751,7 @@ export function planBtcSweep(input: {
   }
 
   const net = input.lot.amountAtomic - fee;
-  if (net <= 0n) {
+  if (!isAboveEconomicFloor(input.lot.amountAtomic, fee)) {
     return {
       id: input.lot.id,
       chain: "bitcoin",
@@ -600,7 +762,7 @@ export function planBtcSweep(input: {
       netAtomic: net,
       action: "inventory_only",
       executable: false,
-      blocker: `BTC dust ${input.lot.amountAtomic} sat ≤ sweep fee ${fee} sat`,
+      blocker: `BTC dust ${input.lot.amountAtomic} sat ≤ sweep fee ${fee} sat (economic floor)`,
     };
   }
 
@@ -686,7 +848,8 @@ export function evaluateProfitTest(input: {
   }
 
   for (const step of input.steps) {
-    if (step.chain === "ethereum" || step.chain === "zksync") {
+    if (step.action === "revoke_allowance") continue;
+    if (isEvmDustChain(step.chain)) {
       if (step.action !== "retain" && step.action !== "skip" && step.action !== "inventory_only") {
         sweepCostWei += step.feeAtomic;
       }
@@ -786,6 +949,46 @@ export function evaluateProfitTest(input: {
   };
 }
 
+export const MAX_LIMIT_SCANNERS = [
+  "failed_tx_refund",
+  "unused_l2_bridge",
+  "unclaimed_withdrawal",
+  "stuck_allowance",
+  "forgotten_test_send",
+  "solana_rent_exempt",
+  "leftover_erc20",
+] as const;
+
+export const MAX_L2_NETWORK_IDS = [
+  "zksync",
+  "arbitrum",
+  "optimism",
+  "base",
+  "polygon",
+  "linea",
+  "scroll",
+  "blast",
+] as const;
+
+export function maxLimitSettings(
+  intervalMs = VACUUM_INTERVAL_MS_DEFAULT,
+): DustVacuumMaxLimit {
+  return {
+    dustThreshold: "value_gt_sweep_fee",
+    minDustWei: "0",
+    arbitraryCutoffWei: null,
+    watchIntervalMs: intervalMs,
+    watchBackoffOn429: true,
+    liveFlags: ["VACUUM_LIVE=1", "SWEEP=1"],
+    dryRunDefault: true,
+    consolidateToVault: true,
+    scanners: [...MAX_LIMIT_SCANNERS],
+    l2Networks: [...MAX_L2_NETWORK_IDS],
+    ownFundsOnly: true,
+    bitcoinGenesisSweepable: false,
+  };
+}
+
 export function buildDustVacuumStatus(input: {
   mode?: DustVacuumStatus["mode"];
   rpc?: Partial<DustVacuumStatus["rpc"]>;
@@ -800,15 +1003,17 @@ export function buildDustVacuumStatus(input: {
     matchesTreasureVault?: boolean;
   };
   extraBlockers?: string[];
+  watchIntervalMs?: number;
 }): DustVacuumStatus {
   const signerAddr = input.signer?.address ?? null;
   const blockers = [...input.profit.blockers, ...(input.extraBlockers ?? [])];
 
   return {
     kind: "dust-vacuum-status",
-    version: "1.0.0",
+    version: "1.2.0",
     updatedAt: new Date().toISOString(),
     mode: input.mode ?? "status",
+    maxLimit: maxLimitSettings(input.watchIntervalMs ?? VACUUM_INTERVAL_MS_DEFAULT),
     rpc: {
       ethereum: input.rpc?.ethereum ?? ETHEREUM_RPC_DEFAULT,
       zksync: input.rpc?.zksync ?? ZKSYNC_RPC_DEFAULT,

@@ -1,8 +1,39 @@
 {
   "kind": "dust-vacuum-status",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "updatedAt": "2026-08-29T20:00:12.693Z",
   "mode": "dry-run",
+  "maxLimit": {
+    "dustThreshold": "value_gt_sweep_fee",
+    "minDustWei": "0",
+    "arbitraryCutoffWei": null,
+    "watchIntervalMs": 60000,
+    "watchBackoffOn429": true,
+    "liveFlags": ["VACUUM_LIVE=1", "SWEEP=1"],
+    "dryRunDefault": true,
+    "consolidateToVault": true,
+    "scanners": [
+      "failed_tx_refund",
+      "unused_l2_bridge",
+      "unclaimed_withdrawal",
+      "stuck_allowance",
+      "forgotten_test_send",
+      "solana_rent_exempt",
+      "leftover_erc20"
+    ],
+    "l2Networks": [
+      "zksync",
+      "arbitrum",
+      "optimism",
+      "base",
+      "polygon",
+      "linea",
+      "scroll",
+      "blast"
+    ],
+    "ownFundsOnly": true,
+    "bitcoinGenesisSweepable": false
+  },
   "rpc": {
     "ethereum": "https://ethereum.publicnode.com",
     "zksync": "https://mainnet.era.zksync.io",

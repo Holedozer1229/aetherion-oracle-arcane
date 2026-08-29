@@ -58,9 +58,10 @@ describe("dustVacuum allowlist", () => {
     expect(BTC_ATTESTATION_TAPROOT.startsWith("bc1p")).toBe(true);
   });
 
-  it("allows only vault, SKYNT, and the operator signer", () => {
+  it("allows only vault, SKYNT, documented operator, and the live signer", () => {
     expect(isAllowedEvmSweepSource(TREASURE_VAULT)).toBe(true);
     expect(isAllowedEvmSweepSource(SKYNT_PORTFOLIO)).toBe(true);
+    expect(isAllowedEvmSweepSource("0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6")).toBe(true);
     expect(isAllowedEvmSweepSource(SIGNER, SIGNER)).toBe(true);
     expect(isAllowedEvmSweepSource(STRANGER)).toBe(false);
     expect(isAllowedEvmSweepSource(STRANGER, SIGNER)).toBe(false);
@@ -407,6 +408,13 @@ describe("dustVacuum profit test", () => {
       signer: { address: SIGNER, source: "solana_keypair", matchesSkyntPortfolio: false },
     });
     expect(status.kind).toBe("dust-vacuum-status");
+    expect(status.version).toBe("1.2.0");
+    expect(status.maxLimit.dustThreshold).toBe("value_gt_sweep_fee");
+    expect(status.maxLimit.minDustWei).toBe("0");
+    expect(status.maxLimit.arbitraryCutoffWei).toBeNull();
+    expect(status.maxLimit.watchIntervalMs).toBe(60_000);
+    expect(status.maxLimit.watchBackoffOn429).toBe(true);
+    expect(status.maxLimit.bitcoinGenesisSweepable).toBe(false);
     expect(status.netProfit.canBeNegative).toBe(true);
     expect(status.engine.canFundCanonicalBooty).toBe(false);
     expect(status.engine.canonicalBootyEth).toBe(CANONICAL_BOOTY_ETH);
