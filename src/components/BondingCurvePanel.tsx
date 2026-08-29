@@ -43,7 +43,7 @@ export default function BondingCurvePanel() {
   const samples = useMemo(() => sampleCurve(curve, 72, DEFAULT_SCALE * 2), [curve]);
 
   return (
-    <Card className="bg-card/60 backdrop-blur-sm">
+    <Card className="bg-card/60 backdrop-blur-sm" data-testid="custom-bonding-curve">
       <CardContent className="space-y-5 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl uppercase tracking-widest text-accent">
