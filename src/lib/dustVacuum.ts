@@ -848,7 +848,6 @@ export function evaluateProfitTest(input: {
   }
 
   for (const step of input.steps) {
-    if (step.action === "revoke_allowance") continue;
     if (isEvmDustChain(step.chain)) {
       if (step.action !== "retain" && step.action !== "skip" && step.action !== "inventory_only") {
         sweepCostWei += step.feeAtomic;

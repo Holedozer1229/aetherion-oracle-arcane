@@ -472,6 +472,32 @@ async function main() {
           extraOwnedEvm,
         }),
       );
+    } else if (isEvmDustChain(addr.chain)) {
+      const net = MAX_L2_NETWORKS.find((n) => n.id === addr.chain);
+      const rpc = net?.rpc ?? ZKSYNC_RPC;
+      const amount = await evmBalance(rpc, addr.address, extraBlockers, `${addr.id} ${addr.chain}`);
+      const dust = {
+        id: addr.id,
+        chain: addr.chain,
+        address: addr.address,
+        role: addr.role,
+        amountAtomic: amount,
+        unit: "wei",
+        sweepable: addr.sweepable,
+        skipReason: addr.sweepable ? undefined : addr.reason,
+      };
+      lots.push(dust);
+      steps.push(
+        planEvmSweep({
+          lot: dust,
+          gasPriceWei: quotes.zkWeiPerGas,
+          gasLimit: ENGINE_GAS.zkTransfer,
+          vault: VAULT,
+          signer: signerAddr,
+          destMode: DEST_MODE,
+          signerOwnsSource: signerOwnsLot(dust, signerAddr),
+        }),
+      );
     } else if (addr.chain === "solana") {
       const amount = await solBalance(addr.address, extraBlockers);
       const dust = {
