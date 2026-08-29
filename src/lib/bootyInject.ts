@@ -2,15 +2,33 @@
  * Booty mainnet injection — deploy SphinxBootyBridge + L1 claimStarkProof release.
  */
 
-import { encodeDeployData, type Hex } from "viem";
+import { concatHex, encodeDeployData, getContractAddress, padHex, type Hex } from "viem";
 import { CANONICAL_BOOTY_ETH, TREASURE_VAULT } from "./pirateTreasureFunding";
 import { encodeZkStarknetClaimCalldata } from "./zkStarknetClaim";
+import { CREATE2_SALT } from "./skyntProvenance";
 
 export const INJECT_STATUS_PATH = "/treasure/inject-booty-status.json";
 export const SPHINX_BOOTY_BRIDGE_BYTECODE_PATH =
   "build/contracts/contracts_SphinxBootyBridge_sol_SphinxBootyBridge.bin";
 export const CREATE2_FACTORY = "0x4e59b44847b379578588920cA78FbF26c0B4956C" as const;
 export const ETHEREUM_MAINNET_CHAIN_ID = 1;
+/** Genesis extraData / attestation salt, left-padded to bytes32. */
+export const GENESIS_CREATE2_SALT = padHex(CREATE2_SALT, { size: 32 });
+
+/** Predict SphinxBootyBridge address at the genesis CREATE2 salt (empty berth). */
+export function predictSphinxBridgeAddress(initCode: Hex): `0x${string}` {
+  return getContractAddress({
+    opcode: "CREATE2",
+    from: CREATE2_FACTORY,
+    salt: GENESIS_CREATE2_SALT,
+    bytecode: initCode,
+  });
+}
+
+/** Arachnid factory calldata: salt ‖ initCode. */
+export function encodeCreate2FactoryCall(initCode: Hex, salt: Hex = GENESIS_CREATE2_SALT): Hex {
+  return concatHex([salt, initCode]);
+}
 
 export const SPHINX_BOOTY_BRIDGE_ABI = [
   {

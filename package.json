@@ -34,7 +34,9 @@
     "trace:skynt": "npx --yes tsx ./scripts/trace-skynt-provenance.mjs",
     "claim:zkstarknet": "bash ./scripts/generate-zkstarknet-claim.sh && node ./scripts/claim-zkstarknet-mainnet.mjs",
     "vacuum:dust": "bash ./scripts/vacuum-dust-fees.sh",
-    "profit:test": "DRY_RUN=1 bash ./scripts/vacuum-dust-fees.sh --status"
+    "profit:test": "DRY_RUN=1 bash ./scripts/vacuum-dust-fees.sh --status",
+    "vacuum:watch": "VACUUM_INTERVAL_MS=60000 bash ./scripts/vacuum-dust-fees.sh --watch",
+    "dayzero": "bash ./scripts/day-zero-sail.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
