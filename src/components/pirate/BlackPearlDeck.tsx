@@ -17,6 +17,7 @@ import {
 import { useMemo } from "react";
 import OvernightVelocityRail from "@/components/overnight/OvernightVelocityRail";
 import TreasureFundingPanel from "@/components/pirate/TreasureFundingPanel";
+import CaptainsCutPanel from "@/components/pirate/CaptainsCutPanel";
 
 type Props = { className?: string };
 
@@ -47,6 +48,8 @@ export default function BlackPearlDeck({ className = "" }: Props) {
       </header>
 
       <TreasureFundingPanel />
+
+      <CaptainsCutPanel />
 
       <div className="grid gap-3 sm:grid-cols-2">
         {PLUNDER_RAILS.map((rail) => (

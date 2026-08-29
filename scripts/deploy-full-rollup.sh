@@ -41,7 +41,7 @@ if command -v supabase >/dev/null 2>&1 && [[ -n "${SUPABASE_ACCESS_TOKEN:-}" ]];
   supabase link --project-ref "$PROJECT_REF" --password "${SUPABASE_DB_PASSWORD:-}" 2>/dev/null || true
   supabase db push
   EDGE_FNS=(
-    deliberation-seal tart-claims-worker aetx-claims-worker founder-offer
+    deliberation-seal captains-cut-worker tart-claims-worker aetx-claims-worker founder-offer
     stripe-webhook stripe-checkout stripe-manage payments-webhook
     track-funnel-event create-checkout create-portal-session
     tarot-reading chat-stream dream-weaver process-email-queue
