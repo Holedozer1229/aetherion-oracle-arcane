@@ -8,6 +8,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
 import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
+import { CLAIM_TX_VALUE_WEI } from "../src/lib/zkStarknetClaim.ts";
+import { zksyncRpc } from "../src/lib/mainnetRpc.ts";
 import {
   createPublicClient,
   createWalletClient,
@@ -21,7 +23,7 @@ import { mainnet } from "viem/chains";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const CLAIM_PATH = join(ROOT, "public/treasure/zkstarknet-mainnet-claim.json");
-const RPC = process.env.ZKSYNC_RPC ?? "https://mainnet.era.zksync.io";
+const RPC = zksyncRpc();
 
 const zksync = {
   ...mainnet,
@@ -59,7 +61,7 @@ async function simulateClaim(publicClient, claim, from) {
       account: from,
       to: mainnetClaim.contract,
       data: mainnetClaim.calldata,
-      value: BigInt(mainnetClaim.valueWei),
+      value: 0n,
     });
     console.log("    ✓ Simulation returned:", result.data ?? "(empty)");
     return true;
@@ -81,6 +83,10 @@ async function simulateClaim(publicClient, claim, from) {
 async function main() {
   ensureClaim();
   const claim = JSON.parse(readFileSync(CLAIM_PATH, "utf8"));
+  if (claim.mainnetClaim) {
+    claim.mainnetClaim.valueWei = CLAIM_TX_VALUE_WEI;
+    writeFileSync(CLAIM_PATH, JSON.stringify(claim, null, 2));
+  }
   const { mainnetClaim, amountEth, source, dest } = claim;
 
   console.log("╔══════════════════════════════════════════════════════════════╗");
@@ -97,7 +103,9 @@ async function main() {
 
   const publicClient = createPublicClient({ chain: zksync, transport: http(RPC) });
   const code = await publicClient.getBytecode({ address: mainnetClaim.contract });
-  console.log(`Contract code: ${code && code !== "0x" ? `${(code.length - 2) / 2} bytes` : "EOA / no code"}`);
+  const isContract = Boolean(code && code !== "0x");
+  console.log(`Contract code: ${isContract ? `${(code.length - 2) / 2} bytes` : "EOA / no code"}`);
+  console.log(`Tx value:    ${CLAIM_TX_VALUE_WEI} wei (release from contract, do not attach 137 ETH)`);
 
   const resolved = resolveBridgeKey();
   const pk = resolved?.privateKey ?? null;
@@ -105,7 +113,19 @@ async function main() {
     ? privateKeyToAccount(pk).address
     : source.evmSource;
 
-  await simulateClaim(publicClient, claim, fromAddr);
+  if (!isContract) {
+    console.log("⊘ Vault is EOA — claimStarkProof eth_call is a no-op. Deploy SphinxBootyBridge (npm run inject:booty).");
+    claim.mainnetClaim.simulation = {
+      attemptedAt: new Date().toISOString(),
+      network: "zksync-era-mainnet",
+      contractIsContract: false,
+      result: "reverted_eoa_vault",
+      note: "Vault is EOA — deploy SphinxBootyBridge. valueWei is 0.",
+    };
+    writeFileSync(CLAIM_PATH, JSON.stringify(claim, null, 2));
+  } else {
+    await simulateClaim(publicClient, claim, fromAddr);
+  }
 
   if (!pk) {
     console.log("");
@@ -135,7 +155,7 @@ async function main() {
   const hash = await walletClient.sendTransaction({
     to: mainnetClaim.contract,
     data: mainnetClaim.calldata,
-    value: BigInt(mainnetClaim.valueWei),
+    value: 0n,
   });
 
   claim.mainnetClaim.status = "BROADCAST";

@@ -4,10 +4,11 @@
  */
 
 import { TREASURE_VAULT, solBudgetFromEthBooty, CANONICAL_BOOTY_ETH } from "./pirateTreasureFunding";
+import { ETHEREUM_RPC_DEFAULT, ZKSYNC_RPC_DEFAULT } from "./mainnetRpc";
 
 export const BOOTY_VAULT = TREASURE_VAULT;
-export const ZKSYNC_RPC = "https://mainnet.era.zksync.io";
-export const ETHEREUM_RPC = "https://eth.llamarpc.com";
+export const ZKSYNC_RPC = ZKSYNC_RPC_DEFAULT;
+export const ETHEREUM_RPC = ETHEREUM_RPC_DEFAULT;
 export const CLAIM_TX_PATH = "/treasure/claim_tx_eba9.json";
 
 export type VaultBalances = {

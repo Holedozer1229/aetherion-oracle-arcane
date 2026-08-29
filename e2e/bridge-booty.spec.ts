@@ -63,7 +63,9 @@ test.describe("bridged ETH booty", () => {
     expect(json.solanaSolBudget).toBeGreaterThanOrEqual(MIN_MAINNET_SOL);
     expect(json.treasureVault.toLowerCase()).toBe(VAULT.toLowerCase());
     expect(json.zkevm.zkSyncEra.status).toBe("live");
+    expect(json.deployCommands).toContain("npm run mainnet");
     expect(json.deployCommands).toContain("npm run bridge:booty");
+    expect(json.deployCommands).toContain("npm run claim:withdrawal");
     expect(json.deployCommands).toContain("npm run swap:booty");
   });
 
@@ -76,5 +78,6 @@ test.describe("bridged ETH booty", () => {
     expect(json.amountEth).toBeGreaterThanOrEqual(137);
     expect(json.mainnetClaim.status).toMatch(/READY|BROADCAST/);
     expect(json.mainnetClaim.calldata).toMatch(/^0x/);
+    expect(json.mainnetClaim.valueWei).toBe("0");
   });
 });

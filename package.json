@@ -26,6 +26,7 @@
     "deploy:rollup": "bash ./scripts/deploy-full-rollup.sh",
     "deploy:plunder": "bash ./scripts/plunder-fund-rollup.sh",
     "deploy:mainnet": "bash ./scripts/deploy-mainnet-production.sh",
+    "mainnet": "bash ./scripts/mainnet.sh",
     "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh",
     "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh",
     "bridge:booty": "bash ./scripts/bridge-booty.sh",

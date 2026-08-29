@@ -66,9 +66,12 @@ export function buildZkevmRollupManifest(
     treasureVault: TREASURE_VAULT,
     solanaSolBudget: MAINNET_SOL_BUDGET,
     deployCommands: [
+      "npm run mainnet",
       "npm run deploy:runbook",
       "npm run bridge:booty",
       "npm run claim:zkstarknet",
+      "npm run claim:withdrawal",
+      "npm run inject:booty",
       "npm run swap:booty",
       "npm run deploy:mainnet",
       "npm run booty:mainnet",
@@ -107,8 +110,9 @@ export function buildZkevmRollupManifest(
 export const ZKEVM_ROLLUP_RUNBOOK_STEPS = [
   { step: 1, label: "Unit tests + build", command: "npm test && npm run build" },
   { step: 2, label: "E2E smoke", command: "npm run test:e2e" },
-  { step: 3, label: "zkEVM bridge verify", command: "curl -sf $SITE/bridge?mode=mainnet" },
-  { step: 4, label: "Rollup manifest", command: "curl -sf $SITE/rollup/manifest.json" },
-  { step: 5, label: "Solana mainnet program", command: "npm run booty:mainnet" },
-  { step: 6, label: "Vercel production", command: "VERCEL_PRODUCTION=1 npm run deploy:runbook" },
+  { step: 3, label: "Mainnet operator dry-run", command: "npm run mainnet" },
+  { step: 4, label: "zkEVM bridge verify", command: "curl -sf $SITE/bridge?mode=mainnet" },
+  { step: 5, label: "Rollup manifest", command: "curl -sf $SITE/rollup/manifest.json" },
+  { step: 6, label: "Solana mainnet program", command: "npm run booty:mainnet" },
+  { step: 7, label: "Vercel production", command: "VERCEL_PRODUCTION=1 npm run deploy:runbook" },
 ] as const;
