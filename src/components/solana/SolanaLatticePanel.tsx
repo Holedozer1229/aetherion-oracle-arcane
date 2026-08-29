@@ -19,6 +19,7 @@ import {
   solVaultPda,
 } from "@/lib/solana/fairLatticeProgram";
 import { getStoredReferralCode } from "@/lib/funnel";
+import PoweredByUI3 from "@/components/PoweredByUI3";
 
 export default function SolanaLatticePanel() {
   const { connection } = useConnection();
@@ -142,9 +143,12 @@ export default function SolanaLatticePanel() {
     <Card className="mb-10 border-accent/30 bg-card/60" data-testid="solana-lattice-panel">
       <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg uppercase tracking-widest text-accent">
-            Live Solana swap
-          </h2>
+          <div>
+            <h2 className="font-display text-lg uppercase tracking-widest text-accent">
+              Live Solana swap
+            </h2>
+            <PoweredByUI3 className="mt-1 normal-case tracking-widest" />
+          </div>
           <WalletMultiButton className="!h-8 !text-xs" />
         </div>
         <p className="text-sm text-muted-foreground">

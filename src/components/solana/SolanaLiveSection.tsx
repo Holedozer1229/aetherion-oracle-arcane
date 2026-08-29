@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import PoweredByUI3 from "@/components/PoweredByUI3";
 import type { ClusterName } from "@/lib/solana/fairLatticeProgram";
 
 const SolanaShell = lazy(() => import("@/components/solana/SolanaShell"));
@@ -13,6 +14,7 @@ type Props = {
 export default function SolanaLiveSection({ cluster = "devnet", className = "" }: Props) {
   return (
     <section className={className} data-testid="solana-live-section">
+      <PoweredByUI3 className="mb-4 text-center text-accent/90" />
       <Suspense
         fallback={
           <p className="mb-10 text-sm text-muted-foreground">Loading Solana wallet…</p>

@@ -5,6 +5,7 @@
 
 import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
+import PoweredByUI3 from "@/components/PoweredByUI3";
 import { MAJOR_CARDS } from "@/data/tarotCards";
 import { DREAM_SYMBOLS } from "@/data/dreamSymbols";
 import { LEARN_TOPICS } from "@/data/learnTopics";
@@ -126,6 +127,7 @@ export default function SiteFooter({ className = "" }: Props) {
       <div className="border-t border-border/40">
         <div className="max-w-6xl mx-auto px-5 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
           <span>© {YEAR} {SITE} · Sealed on-chain</span>
+          <PoweredByUI3 className="normal-case tracking-[0.22em]" />
           <span className="italic normal-case tracking-normal">The rite is the receipt.</span>
         </div>
       </div>

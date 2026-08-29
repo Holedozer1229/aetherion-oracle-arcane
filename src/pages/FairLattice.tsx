@@ -164,8 +164,9 @@ export default function FairLattice() {
           <strong className="text-accent">Solana program live.</strong>{" "}
           <span className="text-foreground/90">
             The fair lattice Anchor program is deployed with on-chain buy/sell and referral
-            attribute PDAs. zkSync URUU wrap is still not live — connect a Solana wallet below
-            to swap wURUU on devnet when the pool is initialized.
+            attribute PDAs — powered by Universal Intelligence III. zkSync URUU wrap is still
+            not live; connect a Solana wallet below to swap wURUU on devnet when the pool is
+            initialized.
           </span>
         </div>
 

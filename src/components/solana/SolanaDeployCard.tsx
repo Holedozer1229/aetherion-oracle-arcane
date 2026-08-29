@@ -9,6 +9,7 @@ import {
   type ClusterName,
 } from "@/lib/solana/fairLatticeProgram";
 import { Connection } from "@solana/web3.js";
+import PoweredByUI3 from "@/components/PoweredByUI3";
 
 type Props = {
   cluster?: ClusterName;
@@ -92,6 +93,7 @@ export default function SolanaDeployCard({ cluster = "devnet", className = "" }:
           Power curve P(s)=P₀(1+s/S)ⁿ, two-way buy/sell, on-chain referral attributes.
           Deploy: <code className="text-[10px]">CLUSTER={cluster} ./scripts/deploy-solana.sh</code>
         </p>
+        <PoweredByUI3 className="text-center" />
       </CardContent>
     </Card>
   );
