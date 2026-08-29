@@ -35,7 +35,7 @@ export default function SphinxOSBridge() {
       <GalacticBackground />
       <PageHead
         title={`${SPHINX_OS} Bridge — Faucet lab · ${AETHERION_X_SPHINX}`}
-        description={`${SPHINX_OS} faucet lab: Cardona, zkSync Sepolia, Solana Devnet drips, MetaMask/Rainbow, URUU↔wURUU checklist.`}
+        description={`${SPHINX_OS} Bridge — mainnet zkSync Era / Polygon zkEVM + Faucet lab. MetaMask/Rainbow, URUU↔wURUU checklist.`}
         path="/bridge"
         ogType="website"
         jsonLd={jsonLd}

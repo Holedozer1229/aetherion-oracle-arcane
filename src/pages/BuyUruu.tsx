@@ -120,7 +120,7 @@ export default function BuyUruu() {
 
         <header className="mb-10">
           <Badge variant="outline" className="mb-4 text-[10px] uppercase tracking-widest">
-            {URUU_CHAIN} · buy intent
+            {URUU_CHAIN} · mainnet live
           </Badge>
           <h1 className="mb-4 font-display text-4xl uppercase tracking-widest gradient-neon-text md:text-5xl">
             Buy URUU

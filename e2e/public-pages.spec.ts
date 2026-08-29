@@ -12,6 +12,8 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/legal",       titleMatch: /Legal|Aetherion/i, mustContain: /Terms|Privacy|Refund/i },
   { path: "/aetherion",   titleMatch: /Aetherion/i, mustContain: /Meet Aetherion|oracle/i },
   { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Faucet|Aetherion/i, mustContain: /Faucet lab|MetaMask|Rainbow|Cardona|Sepolia|Solana Devnet/i },
+  { path: "/airdrop",     titleMatch: /Airdrop|AETX|Aetherion/i, mustContain: /founder|AETX|ATART|claim/i },
+  { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
   { path: "/token/lattice", titleMatch: /Fair Lattice|Bonding Curve|Aetherion/i, mustContain: /1%|two-way|bonding curve|protocol fee|maximum/i },
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },

@@ -283,6 +283,21 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
         </div>
       )}
 
+      {!isLab && (
+        <div
+          role="status"
+          className="rounded-md border border-primary/40 bg-primary/10 px-4 py-3 text-sm"
+          data-testid="mainnet-bridge-banner"
+        >
+          <strong className="text-primary">Mainnet lattice.</strong>{" "}
+          <span className="text-foreground/90">
+            Connect MetaMask or Rainbow on zkSync Era (324) for live URUU. Polygon zkEVM (1101) is
+            the SphinxOS attestation surface. Solana wrap is staged — switch to Faucet lab to
+            exercise the Devnet program with public drips.
+          </span>
+        </div>
+      )}
+
       <Card className="border-primary/30 bg-card/70 backdrop-blur-sm">
         <CardContent className="space-y-4 p-5">
           <div className="flex flex-wrap items-center gap-2">

@@ -1,6 +1,6 @@
 // /aetherion — meet the oracle persona; routes footer "Meet Aetherion" without 404.
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, MessageCircle, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronRight, MessageCircle, Sparkles, ShieldCheck, Gift } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -74,6 +74,7 @@ export default function MeetAetherion() {
               { label: "Chat with Aetherion", href: "/chat", icon: MessageCircle },
               { label: "The Oracle", href: "/oracle", icon: ShieldCheck },
               { label: "SphinxOS Faucet lab", href: "/bridge?mode=faucet-lab", icon: ArrowRight },
+              { label: "Airdrop hub", href: "/airdrop", icon: Gift },
               { label: "Fair lattice", href: "/token/lattice", icon: ArrowRight },
             ].map((l) => (
               <li key={l.href}>

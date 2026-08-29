@@ -44,6 +44,8 @@ export default function SiteFooter({ className = "" }: Props) {
           <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
             <Link to="/tokenomics" className="text-primary/80 hover:text-primary underline underline-offset-4">Tokenomics</Link>
             <span className="text-muted-foreground/40">·</span>
+            <Link to="/airdrop" className="text-primary/80 hover:text-primary underline underline-offset-4">Airdrop</Link>
+            <span className="text-muted-foreground/40">·</span>
             <Link to="/token/lattice" className="text-primary/80 hover:text-primary underline underline-offset-4">Fair lattice</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/token/uruu" className="text-primary/80 hover:text-primary underline underline-offset-4">URUU</Link>
@@ -110,6 +112,7 @@ export default function SiteFooter({ className = "" }: Props) {
             <li><Link to="/lattice/bit" className="text-foreground/90 hover:text-primary">It from Bit</Link></li>
             <li><Link to="/lattice/caduceus" className="text-foreground/90 hover:text-primary">Quantum Caduceus</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
+            <li><Link to="/airdrop" className="text-foreground/90 hover:text-primary">Airdrop hub</Link></li>
             <li><Link to="/aetherion" className="text-foreground/90 hover:text-primary">Meet Aetherion</Link></li>
             <li><Link to="/bridge?mode=faucet-lab" className="text-foreground/90 hover:text-primary">SphinxOS Faucet lab</Link></li>
             <li><Link to="/lp" className="text-foreground/90 hover:text-primary">Daily sealed reading</Link></li>
