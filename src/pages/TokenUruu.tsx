@@ -174,6 +174,7 @@ export default function TokenUruu() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
               { label: "Custom bonding curve", href: "/token/lattice" },
+              { label: "Buy URUU", href: "/buy/uruu" },
               { label: "wURUU on Solana", href: "/token/wuruu" },
               { label: "SKYNT on Ethereum", href: "/token/skynt" },
               { label: "Full tokenomics", href: "/tokenomics" },
@@ -191,8 +192,14 @@ export default function TokenUruu() {
           </ul>
         </section>
 
-        <div className="mt-12 text-center">
+        <div className="mt-12 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" className="gap-2">
+            <Link to="/buy/uruu">
+              Buy URUU guide
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="gap-2">
             <Link to="/token/lattice">
               Open the bonding curve
               <ArrowRight className="h-4 w-4" />

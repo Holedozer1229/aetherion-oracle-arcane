@@ -8,6 +8,10 @@ import SiteFooter from "@/components/SiteFooter";
 import BondingCurvePanel from "@/components/BondingCurvePanel";
 import MaxExtractionPanel from "@/components/MaxExtractionPanel";
 import VolumeMoonshotPanel from "@/components/VolumeMoonshotPanel";
+import CurveReferralHub from "@/components/CurveReferralHub";
+import { useUtm } from "@/hooks/useUtm";
+import { captureReferralFromSearch } from "@/lib/curveShare";
+import { useEffect } from "react";
 import FairCurvePanel from "@/components/FairCurvePanel";
 import UruuContractCard from "@/components/UruuContractCard";
 import { Button } from "@/components/ui/button";
@@ -105,6 +109,12 @@ const jsonLd = [
 ];
 
 export default function FairLattice() {
+  useUtm("curve_visit");
+
+  useEffect(() => {
+    captureReferralFromSearch(window.location.search);
+  }, []);
+
   return (
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
@@ -177,6 +187,8 @@ export default function FairLattice() {
         <MaxExtractionPanel />
 
         <VolumeMoonshotPanel />
+
+        <CurveReferralHub />
 
         <div className="mb-10">
           <BondingCurvePanel />

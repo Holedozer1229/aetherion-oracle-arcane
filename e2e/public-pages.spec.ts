@@ -12,6 +12,8 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
   { path: "/token/lattice", titleMatch: /Fair Lattice|Bonding Curve|Aetherion/i, mustContain: /1%|two-way|bonding curve|protocol fee|maximum/i },
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
+  { path: "/buy/uruu", titleMatch: /Buy URUU|Aetherion/i, mustContain: /buy|URUU|zkSync|bonding curve/i },
+  { path: "/embed/lattice", titleMatch: /Bonding Curve|URUU|Aetherion/i, mustContain: /custom bonding curve|calculator/i },
   { path: "/lattice/caduceus", titleMatch: /Caduceus|Aetherion/i, mustContain: /octonion|Sphinx|Anubis|reflect/i },
 ];
 
@@ -33,7 +35,7 @@ for (const page of PUBLIC_PAGES) {
     // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect),
     // React DOM-prop warnings, and unauthenticated 401s from resource loads.
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });

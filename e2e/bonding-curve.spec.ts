@@ -10,6 +10,7 @@ test.describe("custom bonding curve", () => {
     await expect(page.getByText(/curve not live/i)).toBeVisible();
     await expect(page.getByText(/token live/i).first()).toBeVisible();
     await expect(page.getByTestId("volume-moonshot-panel")).toBeVisible();
+    await expect(page.getByTestId("curve-referral-hub")).toBeVisible();
     await expect(page.getByTestId("moonshot-yearly")).toBeVisible();
     await expect(page.getByRole("heading", { name: /custom bonding curve/i })).toBeVisible();
 
@@ -42,6 +43,17 @@ test.describe("custom bonding curve", () => {
     await expect(page.getByRole("link", { name: /open the bonding curve/i })).toBeVisible();
     await expect(page.getByText(/total supply/i)).toBeVisible({ timeout: 12_000 });
     await expect(page.getByText(/100,000,000|100000000/)).toBeVisible();
+  });
+
+  test("/buy/uruu landing and /embed/lattice widget load", async ({ page }) => {
+    await page.goto("/buy/uruu", { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("buy-uruu-page")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /buy uruu/i })).toBeVisible();
+    await expect(page.getByTestId("custom-bonding-curve")).toBeVisible();
+
+    await page.goto("/embed/lattice", { waitUntil: "domcontentloaded" });
+    await expect(page.getByTestId("embed-lattice")).toBeVisible();
+    await expect(page.getByTestId("custom-bonding-curve")).toBeVisible();
   });
 
   test("/tokenomics and /token/wuruu stay consistent with live URUU", async ({ page }) => {

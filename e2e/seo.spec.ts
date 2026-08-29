@@ -18,7 +18,7 @@ test("sitemap.xml is valid XML and contains key public routes", async ({ request
   const body = await res.text();
   expect(body).toMatch(/<\?xml/);
   expect(body).toMatch(/<urlset/);
-  for (const path of ["/", "/tarot", "/tarot/yes-no", "/token/aetx", "/ledger"]) {
+  for (const path of ["/", "/tarot", "/tarot/yes-no", "/token/aetx", "/ledger", "/buy/uruu"]) {
     expect(body).toContain(`<loc>https://aetherion-oracle.com${path}</loc>`);
   }
   // Sensitive routes must NOT be indexed.
@@ -31,6 +31,7 @@ const HEAD_ROUTES: Array<{ path: string; titleMatch: RegExp; descMatch?: RegExp 
   { path: "/",              titleMatch: /Aetherion|Oracle/i },
   { path: "/tarot/yes-no",  titleMatch: /Yes|No|Tarot/i, descMatch: /yes|no|maybe|tarot/i },
   { path: "/token/aetx",    titleMatch: /AETX|Aetherion/i },
+  { path: "/buy/uruu",      titleMatch: /Buy URUU|Aetherion/i, descMatch: /buy|uruu|zkSync|bonding/i },
 ];
 
 for (const route of HEAD_ROUTES) {

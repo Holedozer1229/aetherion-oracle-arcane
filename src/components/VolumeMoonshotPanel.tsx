@@ -11,11 +11,12 @@ import {
   effectiveFeePct,
 } from "@/lib/volumeMoonshot";
 import {
-  captureCurveRef,
-  curveShareUrl,
-  ensureCurveShareCode,
-  readStoredCurveRef,
+  captureReferralFromSearch,
+  defaultOrigin,
+  ensureUserReferralCode,
+  latticeShareUrl,
 } from "@/lib/curveShare";
+import { trackEvent } from "@/lib/funnel";
 
 function fmtUsd(n: number): string {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
@@ -31,8 +32,11 @@ export default function VolumeMoonshotPanel() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    captureCurveRef(window.location.search);
-    setShareCode(readStoredCurveRef() ?? ensureCurveShareCode());
+    captureReferralFromSearch(window.location.search);
+    (async () => {
+      const userCode = await ensureUserReferralCode();
+      setShareCode(userCode);
+    })();
   }, []);
 
   const projection = useMemo(
@@ -42,7 +46,7 @@ export default function VolumeMoonshotPanel() {
 
   const shareLink = useMemo(() => {
     if (!shareCode) return "";
-    return curveShareUrl(window.location.origin, shareCode);
+    return latticeShareUrl(defaultOrigin(), shareCode);
   }, [shareCode]);
 
   async function copyShare() {
@@ -50,6 +54,7 @@ export default function VolumeMoonshotPanel() {
     try {
       await navigator.clipboard.writeText(shareLink);
       setCopied(true);
+      void trackEvent("curve_referral_link_copied", { code: shareCode, target: "moonshot" });
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       /* ignore */
@@ -179,24 +184,30 @@ export default function VolumeMoonshotPanel() {
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
               Viral bet — share the calculator
             </p>
-            <p className="truncate font-mono text-[11px] text-foreground/90">{shareLink}</p>
+            {shareLink ? (
+              <p className="truncate font-mono text-[11px] text-foreground/90">{shareLink}</p>
+            ) : (
+              <p className="text-[11px] text-muted-foreground">
+                <a href="/auth" className="text-primary hover:underline">Sign in</a> for your referral link.
+              </p>
+            )}
           </div>
-          <Button type="button" size="sm" variant="secondary" className="shrink-0 gap-1" onClick={copyShare}>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="shrink-0 gap-1"
+            onClick={copyShare}
+            disabled={!shareLink}
+          >
             <Copy className="h-3 w-3" />
             {copied ? "Copied" : "Copy link"}
           </Button>
         </div>
 
         <p className="text-[11px] text-muted-foreground">
-          {shareCode ? (
-            <>
-              Attributed ref <span className="font-mono text-foreground/80">{shareCode}</span> is
-              stored locally. If routing ever goes live, fee-share on referred volume is
-              unspecified — this is a distribution experiment, not a contract.
-            </>
-          ) : null}{" "}
-          Aetherion makes no return claims. Insane money requires insane volume at a fee you
-          already capped at 1%.
+          Referral codes use the same storage as /auth signups. Aetherion makes no return claims.
+          Insane money requires insane volume at a fee you already capped at 1%.
         </p>
       </CardContent>
     </Card>

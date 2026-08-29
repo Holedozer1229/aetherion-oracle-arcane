@@ -27,7 +27,9 @@ import { quoteBuy as quoteBuyCp, midPrice, DEFAULT_SOL_RESERVE, DEFAULT_WURUU_RE
 
 type Side = "buy" | "sell";
 
-export default function BondingCurvePanel() {
+type Props = { compact?: boolean };
+
+export default function BondingCurvePanel({ compact = false }: Props) {
   const [side, setSide] = useState<Side>("buy");
   const [amount, setAmount] = useState("1");
   const [n, setN] = useState(CURVE_PRESETS[2].n);
@@ -67,7 +69,7 @@ export default function BondingCurvePanel() {
     <Card className="bg-card/60 backdrop-blur-sm" data-testid="custom-bonding-curve">
       <CardContent className="space-y-5 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-xl uppercase tracking-widest text-accent">
+          <h2 className={`font-display uppercase tracking-widest text-accent ${compact ? "text-base" : "text-xl"}`}>
             Custom bonding curve
           </h2>
           <p className="font-mono text-[11px] text-muted-foreground">
@@ -121,6 +123,7 @@ export default function BondingCurvePanel() {
               aria-label="Bonding curve curvature"
             />
           </div>
+          {!compact && (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="curve-sold">Tokens on the curve</Label>
@@ -138,6 +141,7 @@ export default function BondingCurvePanel() {
               aria-label="Tokens currently sold onto the curve"
             />
           </div>
+          )}
         </div>
 
         <div className="flex gap-2" role="group" aria-label="Swap side">
@@ -181,7 +185,7 @@ export default function BondingCurvePanel() {
             <Row k="Avg price" v={`${formatSol(effectiveBuyPrice(buy.netSol, buy.tokensOut), 8)} SOL`} />
             <Row k="Spot after" v={`${formatSol(buy.priceAfter, 8)} SOL`} />
             <Row k="Impact" v={`${buy.priceImpactPct.toFixed(3)}%`} />
-            {cpCompare && (
+            {cpCompare && !compact && (
               <Row
                 k="vs xy=k (same fee)"
                 v={`${formatWuruu(cpCompare.wuruuOut)} wURUU · mid ${formatSol(midPrice(cpPool), 8)}`}
@@ -207,10 +211,16 @@ export default function BondingCurvePanel() {
         )}
 
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Illustrative virtual curve (P₀ {formatSol(DEFAULT_CURVE.p0, 8)} SOL,
-          S {formatWuruu(DEFAULT_SCALE, 0)}). Shaded band is this swap on
-          P(s). This panel does not send a transaction. Exit is the sell
-          side — the inverse integral, not an operator unlock.
+          {compact ? (
+            <>Calculator only · 1% max fee · not a live pool.</>
+          ) : (
+            <>
+              Illustrative virtual curve (P₀ {formatSol(DEFAULT_CURVE.p0, 8)} SOL,
+              S {formatWuruu(DEFAULT_SCALE, 0)}). Shaded band is this swap on
+              P(s). This panel does not send a transaction. Exit is the sell
+              side — the inverse integral, not an operator unlock.
+            </>
+          )}
         </p>
       </CardContent>
     </Card>

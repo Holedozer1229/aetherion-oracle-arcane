@@ -26,6 +26,8 @@ const TokenSkynt = lazy(() => import("./pages/TokenSkynt.tsx"));
 const TokenWuruu = lazy(() => import("./pages/TokenWuruu.tsx"));
 const TokenUruu = lazy(() => import("./pages/TokenUruu.tsx"));
 const FairLattice = lazy(() => import("./pages/FairLattice.tsx"));
+const BuyUruu = lazy(() => import("./pages/BuyUruu.tsx"));
+const EmbedLattice = lazy(() => import("./pages/EmbedLattice.tsx"));
 const Wallet = lazy(() => import("./pages/Wallet.tsx"));
 const Terms = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Terms })));
 const Privacy = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Privacy })));
@@ -138,6 +140,8 @@ const App = () => (
             <Route path="/token/wuruu" element={<TokenWuruu />} />
             <Route path="/token/uruu" element={<TokenUruu />} />
             <Route path="/token/lattice" element={<FairLattice />} />
+            <Route path="/buy/uruu" element={<BuyUruu />} />
+            <Route path="/embed/lattice" element={<EmbedLattice />} />
             <Route path="/tokenomics" element={<Tokenomics />} />
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/terms" element={<Terms />} />
