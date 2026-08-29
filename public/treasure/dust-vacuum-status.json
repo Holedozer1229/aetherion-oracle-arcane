@@ -1,7 +1,7 @@
 {
   "kind": "dust-vacuum-status",
   "version": "1.2.0",
-  "updatedAt": "2026-08-29T20:00:12.693Z",
+  "updatedAt": "2026-08-29T20:10:14.882Z",
   "mode": "dry-run",
   "maxLimit": {
     "dustThreshold": "value_gt_sweep_fee",
@@ -9,7 +9,10 @@
     "arbitraryCutoffWei": null,
     "watchIntervalMs": 60000,
     "watchBackoffOn429": true,
-    "liveFlags": ["VACUUM_LIVE=1", "SWEEP=1"],
+    "liveFlags": [
+      "VACUUM_LIVE=1",
+      "SWEEP=1"
+    ],
     "dryRunDefault": true,
     "consolidateToVault": true,
     "scanners": [
@@ -114,6 +117,153 @@
     {
       "id": "operator-signer-zksync",
       "chain": "zksync",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-arbitrum-c5a47c9a",
+      "chain": "arbitrum",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-arbitrum-5592cf58",
+      "chain": "arbitrum",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-arbitrum-f8f395ce",
+      "chain": "arbitrum",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-optimism-c5a47c9a",
+      "chain": "optimism",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-optimism-5592cf58",
+      "chain": "optimism",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-optimism-f8f395ce",
+      "chain": "optimism",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-base-c5a47c9a",
+      "chain": "base",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-base-5592cf58",
+      "chain": "base",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-base-f8f395ce",
+      "chain": "base",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-polygon-c5a47c9a",
+      "chain": "polygon",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-polygon-5592cf58",
+      "chain": "polygon",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-polygon-f8f395ce",
+      "chain": "polygon",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-linea-c5a47c9a",
+      "chain": "linea",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-linea-5592cf58",
+      "chain": "linea",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-linea-f8f395ce",
+      "chain": "linea",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-scroll-c5a47c9a",
+      "chain": "scroll",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-scroll-5592cf58",
+      "chain": "scroll",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-scroll-f8f395ce",
+      "chain": "scroll",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-blast-c5a47c9a",
+      "chain": "blast",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-blast-5592cf58",
+      "chain": "blast",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-blast-f8f395ce",
+      "chain": "blast",
       "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
       "role": "operator_signer",
       "sweepable": true
@@ -230,6 +380,216 @@
       "unit": "wei",
       "display": "0 ETH",
       "sweepable": true
+    },
+    {
+      "id": "treasure_vault-arbitrum-c5a47c9a",
+      "chain": "arbitrum",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-arbitrum-5592cf58",
+      "chain": "arbitrum",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-arbitrum-f8f395ce",
+      "chain": "arbitrum",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-optimism-c5a47c9a",
+      "chain": "optimism",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-optimism-5592cf58",
+      "chain": "optimism",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-optimism-f8f395ce",
+      "chain": "optimism",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-base-c5a47c9a",
+      "chain": "base",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "amountAtomic": "5242643124427",
+      "unit": "wei",
+      "display": "0.000005242643124427 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-base-5592cf58",
+      "chain": "base",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "amountAtomic": "17396747470619",
+      "unit": "wei",
+      "display": "0.000017396747470619 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-base-f8f395ce",
+      "chain": "base",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-polygon-c5a47c9a",
+      "chain": "polygon",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-polygon-5592cf58",
+      "chain": "polygon",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-polygon-f8f395ce",
+      "chain": "polygon",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-linea-c5a47c9a",
+      "chain": "linea",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-linea-5592cf58",
+      "chain": "linea",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-linea-f8f395ce",
+      "chain": "linea",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-scroll-c5a47c9a",
+      "chain": "scroll",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-scroll-5592cf58",
+      "chain": "scroll",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-scroll-f8f395ce",
+      "chain": "scroll",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "treasure_vault-blast-c5a47c9a",
+      "chain": "blast",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "role": "treasure_vault",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "skynt_portfolio-blast-5592cf58",
+      "chain": "blast",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "role": "skynt_portfolio",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
+    },
+    {
+      "id": "operator_signer-blast-f8f395ce",
+      "chain": "blast",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "role": "operator_signer",
+      "amountAtomic": "0",
+      "unit": "wei",
+      "display": "0 ETH",
+      "sweepable": true
     }
   ],
   "sweepPlan": [
@@ -263,8 +623,8 @@
       "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "155757356182537",
-      "feeAtomic": "1085581014000",
-      "netAtomic": "154671775168537",
+      "feeAtomic": "979132917000",
+      "netAtomic": "154778223265537",
       "action": "consolidate_to_vault",
       "executable": false,
       "blocker": "No signing key for this address — status/dry-run only"
@@ -364,20 +724,405 @@
       "action": "skip",
       "executable": false,
       "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "treasure_vault-arbitrum-c5a47c9a",
+      "chain": "arbitrum",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "skynt_portfolio-arbitrum-5592cf58",
+      "chain": "arbitrum",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "operator_signer-arbitrum-f8f395ce",
+      "chain": "arbitrum",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "treasure_vault-optimism-c5a47c9a",
+      "chain": "optimism",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "skynt_portfolio-optimism-5592cf58",
+      "chain": "optimism",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "operator_signer-optimism-f8f395ce",
+      "chain": "optimism",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "treasure_vault-base-c5a47c9a",
+      "chain": "base",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "5242643124427",
+      "feeAtomic": "0",
+      "netAtomic": "5242643124427",
+      "action": "retain",
+      "executable": false,
+      "blocker": "Already at destination — retain as engine capital (no sweep tx)"
+    },
+    {
+      "id": "skynt_portfolio-base-5592cf58",
+      "chain": "base",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "17396747470619",
+      "feeAtomic": "4525000000000",
+      "netAtomic": "12871747470619",
+      "action": "consolidate_to_vault",
+      "executable": false,
+      "blocker": "No signing key for this address — status/dry-run only"
+    },
+    {
+      "id": "operator_signer-base-f8f395ce",
+      "chain": "base",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "treasure_vault-polygon-c5a47c9a",
+      "chain": "polygon",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "skynt_portfolio-polygon-5592cf58",
+      "chain": "polygon",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "operator_signer-polygon-f8f395ce",
+      "chain": "polygon",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "treasure_vault-linea-c5a47c9a",
+      "chain": "linea",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "skynt_portfolio-linea-5592cf58",
+      "chain": "linea",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "operator_signer-linea-f8f395ce",
+      "chain": "linea",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "treasure_vault-scroll-c5a47c9a",
+      "chain": "scroll",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "skynt_portfolio-scroll-5592cf58",
+      "chain": "scroll",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "operator_signer-scroll-f8f395ce",
+      "chain": "scroll",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "treasure_vault-blast-c5a47c9a",
+      "chain": "blast",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "skynt_portfolio-blast-5592cf58",
+      "chain": "blast",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "operator_signer-blast-f8f395ce",
+      "chain": "blast",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false,
+      "blocker": "No leftover wei on this address"
+    },
+    {
+      "id": "erc20-vault-WETH",
+      "chain": "ethereum",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "retain",
+      "executable": false
+    },
+    {
+      "id": "erc20-vault-USDC",
+      "chain": "ethereum",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "retain",
+      "executable": false
+    },
+    {
+      "id": "erc20-vault-USDT",
+      "chain": "ethereum",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "retain",
+      "executable": false
+    },
+    {
+      "id": "erc20-vault-DAI",
+      "chain": "ethereum",
+      "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "retain",
+      "executable": false
+    },
+    {
+      "id": "erc20-WETH-skynt_portfolio",
+      "chain": "ethereum",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false
+    },
+    {
+      "id": "erc20-USDC-skynt_portfolio",
+      "chain": "ethereum",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "811840",
+      "feeAtomic": "3030649505000",
+      "netAtomic": "-3030648693160",
+      "action": "inventory_only",
+      "executable": false,
+      "blocker": "no_honest_wei_price"
+    },
+    {
+      "id": "erc20-USDT-skynt_portfolio",
+      "chain": "ethereum",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false
+    },
+    {
+      "id": "erc20-DAI-skynt_portfolio",
+      "chain": "ethereum",
+      "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false
+    },
+    {
+      "id": "erc20-WETH-operator_signer",
+      "chain": "ethereum",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false
+    },
+    {
+      "id": "erc20-USDC-operator_signer",
+      "chain": "ethereum",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false
+    },
+    {
+      "id": "erc20-USDT-operator_signer",
+      "chain": "ethereum",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false
+    },
+    {
+      "id": "erc20-DAI-operator_signer",
+      "chain": "ethereum",
+      "from": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "action": "skip",
+      "executable": false
     }
   ],
   "estimatedGas": {
-    "l1TransferWei": "1085581014000",
-    "l1ClaimWei": "9304980120000",
-    "l1DeployWei": "62033200800000",
-    "zkWithdrawWei": "19066650100000",
+    "l1TransferWei": "979132917000",
+    "l1ClaimWei": "8392567860000",
+    "l1DeployWei": "55950452400000",
+    "zkWithdrawWei": "18306306550000",
     "solanaDeployLamports": "5000000000",
     "solanaDeployWeiEquiv": "300000000000000000",
     "btcSweepFeeSats": "78"
   },
   "netProfit": {
-    "wei": "6824101912639371",
-    "eth": 0.006824101912639371,
+    "wei": "6842322751331417",
+    "eth": 0.006842322751331417,
     "lamports": "0",
     "sats": "0",
     "canBeNegative": true
@@ -403,7 +1148,8 @@
     "matchesTreasureVault": false
   },
   "blockers": [
-    "Vacuum cannot fund 137.190325 ETH engine — on-chain sweepable dust is 0.006825187493653371 ETH (proof-ledger only until claimed)",
-    "Bitcoin genesis / unsweepable UTXOs (5743051733 sat) excluded from profit — never counted as engine capital"
+    "Vacuum cannot fund 137.190325 ETH engine — on-chain sweepable dust is 0.006847826884248417 ETH (proof-ledger only until claimed)",
+    "Bitcoin genesis / unsweepable UTXOs (5743051733 sat) excluded from profit — never counted as engine capital",
+    "Max scanners: refunds=3 l2=24 unclaimed=0 erc20=12 allowances=0 solRent=0"
   ]
 }
