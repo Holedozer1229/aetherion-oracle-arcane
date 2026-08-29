@@ -16,7 +16,8 @@
     "solana:deploy": "CLUSTER=${CLUSTER:-devnet} ./scripts/deploy-solana.sh",
     "stack:start": "bash ./scripts/start-local-stack.sh",
     "stack:postgres": "bash ./scripts/start-local-stack.sh postgres",
-    "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh"
+    "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh",
+    "deploy:runbook": "bash ./scripts/deploy-runbook.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
