@@ -70,6 +70,14 @@ export default function FairLootSiren() {
           </span>
           <span className="text-muted-foreground">·</span>
           <Link
+            to="/black-pearl"
+            onClick={() => void trackEvent("black_pearl_plunder", { via: "fair_siren" })}
+            className="font-display text-amber-300 underline-offset-4 hover:underline"
+          >
+            ⚓ Black Pearl
+          </Link>
+          <span className="text-muted-foreground">·</span>
+          <Link
             to="/overnight"
             onClick={() => void trackEvent("overnight_rail_click", { via: "fair_siren" })}
             className="font-mono text-amber-300 underline-offset-4 hover:underline"

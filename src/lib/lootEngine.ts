@@ -73,6 +73,12 @@ export const SHARE_RAILS: ShareRail[] = [
     hook: "Founder AETX eligibility + ATART practice receipts on Bitcoin.",
   },
   {
+    id: "black_pearl",
+    label: "Black Pearl",
+    path: "/black-pearl",
+    hook: "Arrr scallywag — the Black Pearl sails at www.excaliburcrypto.com/black-pearl. Plunder the lattice tonight.",
+  },
+  {
     id: "overnight",
     label: "Overnight velocity",
     path: "/overnight",
