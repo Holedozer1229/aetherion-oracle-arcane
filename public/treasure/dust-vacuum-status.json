@@ -1,0 +1,49 @@
+{
+  "kind": "dust-vacuum-status",
+  "version": "1.1.0",
+  "role": "watch-daemon",
+  "updatedAt": "1970-01-01T00:00:00.000Z",
+  "mode": "dry-run",
+  "intervalMs": 300000,
+  "cycle": 0,
+  "rpc": {
+    "ethereum": "https://ethereum.publicnode.com",
+    "zksync": "https://mainnet.era.zksync.io",
+    "solana": "https://api.mainnet-beta.solana.com"
+  },
+  "wallets": [],
+  "scanners": [
+    "failed_tx_refund",
+    "l2_bridge",
+    "erc20_allowance",
+    "forgotten_send",
+    "solana_rent"
+  ],
+  "findings": [],
+  "profit": {
+    "recoverableWei": "0",
+    "costWei": "0",
+    "netWei": "0",
+    "recoverableEth": 0,
+    "netEth": 0,
+    "recoverableLamports": "0",
+    "costLamports": "0",
+    "netLamports": "0",
+    "verdict": "UNPROFITABLE",
+    "note": "Placeholder — overwritten each daemon cycle. Honest UNPROFITABLE until a scan lands."
+  },
+  "signer": {
+    "present": false,
+    "address": null,
+    "source": null
+  },
+  "live": {
+    "enabled": false,
+    "revokeEnabled": false,
+    "broadcasts": []
+  },
+  "blockers": [
+    "awaiting_first_cycle"
+  ],
+  "note": "24/7 watch daemon (cursor/vacuum-watch-7402). Dry-run default; VACUUM_LIVE=1 to broadcast."
+}

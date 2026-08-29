@@ -32,7 +32,9 @@
     "swap:booty": "bash ./scripts/swap-booty-to-sol.sh",
     "inject:booty": "bash ./scripts/inject-booty-mainnet.sh",
     "trace:skynt": "npx --yes tsx ./scripts/trace-skynt-provenance.mjs",
-    "claim:zkstarknet": "bash ./scripts/generate-zkstarknet-claim.sh && node ./scripts/claim-zkstarknet-mainnet.mjs"
+    "claim:zkstarknet": "bash ./scripts/generate-zkstarknet-claim.sh && node ./scripts/claim-zkstarknet-mainnet.mjs",
+    "vacuum:dust:watch": "bash ./scripts/vacuum-dust-fees.sh",
+    "vacuum:dust:once": "VACUUM_SKIP_TESTS=1 bash ./scripts/vacuum-dust-fees.sh --once"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
