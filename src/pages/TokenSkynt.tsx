@@ -182,6 +182,7 @@ export default function TokenSkynt() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
               { label: "wURUU on Solana", href: "/token/wuruu" },
+              { label: "Fair lattice (two-way curve)", href: "/token/lattice" },
               { label: "AETX token page", href: "/token/aetx" },
               { label: "Full tokenomics", href: "/tokenomics" },
               { label: "Verified contracts", href: "/contracts" },

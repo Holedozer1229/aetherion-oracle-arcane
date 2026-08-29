@@ -14,7 +14,7 @@ const SITE = "https://aetherion-oracle.com";
 const FACTS = [
   { k: "Chain", v: "Solana" },
   { k: "Standard", v: "SPL · wrapped URUU" },
-  { k: "Primary venue", v: "Bonding curve" },
+  { k: "Primary venue", v: "Two-way curve" },
   { k: "Price input", v: "SKYNT/WETH pool depth (Ethereum)" },
   { k: "Flow input", v: "ATART BRC-20 reading bonus (Bitcoin)" },
 ];
@@ -25,8 +25,8 @@ const FAQS = [
     a: "wURUU is the wrapped Solana representation of URUU, the bridge asset of the Aetherion lattice. It trades against a bonding curve that continuously prices URUU using depth carried over from the Ethereum SKYNT/WETH pair.",
   },
   {
-    q: "Why a bonding curve instead of a pool?",
-    a: "A curve quotes continuously and never runs out of a side, which suits an asset whose depth arrives from another chain. It reads the Ethereum reference price rather than bootstrapping its own, so the Solana leg cannot drift away from the lattice.",
+    q: "Why a two-way curve instead of a one-way bonding curve?",
+    a: "A one-way curve that keeps all SOL is a trap. The fair lattice quotes both buy and sell with a 1% maximum protocol fee (0.3058% is the intended operating number) so you can exit. See /token/lattice.",
   },
   {
     q: "How does the ATART bonus enter the curve?",
@@ -181,6 +181,7 @@ export default function TokenWuruu() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
               { label: "SKYNT on Ethereum", href: "/token/skynt" },
+              { label: "Fair lattice (two-way curve)", href: "/token/lattice" },
               { label: "AETX token page", href: "/token/aetx" },
               { label: "Full tokenomics", href: "/tokenomics" },
               { label: "Claim ATART on Bitcoin", href: "/claim/tart" },
