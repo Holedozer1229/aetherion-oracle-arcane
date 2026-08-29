@@ -12,6 +12,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
   { path: "/token/lattice", titleMatch: /Fair Lattice|Bonding Curve|Aetherion/i, mustContain: /1%|two-way|bonding curve|protocol fee|maximum/i },
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
+  { path: "/lattice/caduceus", titleMatch: /Caduceus|Aetherion/i, mustContain: /octonion|Sphinx|Anubis|reflect/i },
 ];
 
 for (const page of PUBLIC_PAGES) {
