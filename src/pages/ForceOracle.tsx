@@ -250,7 +250,7 @@ export default function ForceOracle() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link to="/lattice/loop">Walk the regal loop-hole</Link>
+            <Link to={`/lattice/loop?seed=${encodeURIComponent(seed)}`}>Walk the regal loop-hole</Link>
           </Button>
         </div>
 
