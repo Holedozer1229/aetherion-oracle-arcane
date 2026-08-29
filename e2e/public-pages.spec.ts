@@ -26,7 +26,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
   { path: "/buy/uruu", titleMatch: /Buy URUU|Aetherion/i, mustContain: /buy|URUU|zkSync|bonding curve/i },
   { path: "/embed/lattice", titleMatch: /Bonding Curve|URUU|Aetherion/i, mustContain: /custom bonding curve|calculator/i },
-  { path: "/rollup", titleMatch: /Rollup|Devnet|Aetherion/i, mustContain: /rollup|Solana|zkEVM|deliberation/i },
+  { path: "/rollup", titleMatch: /Rollup|Mainnet|zkEVM|Aetherion/i, mustContain: /rollup|Solana|zkEVM|deliberation|SphinxOS/i },
   { path: "/enterprise/deliberation", titleMatch: /Deliberation|Aetherion/i, mustContain: /Proof-of-Deliberation|dwell|scroll/i },
   { path: "/lattice/caduceus", titleMatch: /Caduceus|Aetherion/i, mustContain: /octonion|Sphinx|Anubis|reflect/i },
 ];
