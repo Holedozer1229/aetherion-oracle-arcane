@@ -16,6 +16,15 @@ export default defineConfig(({ mode }) => ({
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __BUILD_MODE__: JSON.stringify(mode),
+    global: "globalThis",
+  },
+  optimizeDeps: {
+    include: ["buffer"],
+    esbuildOptions: {
+      define: {
+        global: "globalThis",
+      },
+    },
   },
   build: {
     // Source maps are emitted as separate .map files (never downloaded by
@@ -38,6 +47,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      buffer: "buffer/",
       "@solana-mobile/wallet-adapter-mobile": path.resolve(
         __dirname,
         "vendor/solana-mobile-wallet-stub/index.js",

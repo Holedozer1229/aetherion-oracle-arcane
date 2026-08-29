@@ -11,6 +11,7 @@ import MaxExtractionPanel from "@/components/MaxExtractionPanel";
 import VolumeMoonshotPanel from "@/components/VolumeMoonshotPanel";
 import CurveReferralHub from "@/components/CurveReferralHub";
 const SolanaLiveSection = lazy(() => import("@/components/solana/SolanaLiveSection"));
+import SolanaErrorBoundary from "@/components/solana/SolanaErrorBoundary";
 import { useUtm } from "@/hooks/useUtm";
 import { captureReferralFromSearch } from "@/lib/curveShare";
 import FairCurvePanel from "@/components/FairCurvePanel";
@@ -174,9 +175,11 @@ export default function FairLattice() {
           </span>
         </div>
 
-        <Suspense fallback={null}>
-          <SolanaLiveSection cluster="devnet" className="mb-10" />
-        </Suspense>
+        <SolanaErrorBoundary>
+          <Suspense fallback={null}>
+            <SolanaLiveSection cluster="devnet" className="mb-10" />
+          </Suspense>
+        </SolanaErrorBoundary>
 
         <Card className="mb-10 bg-card/60 backdrop-blur-sm">
           <CardContent className="p-5">

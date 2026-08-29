@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import UruuContractCard from "@/components/UruuContractCard";
 import { lazy, Suspense } from "react";
 const SolanaLiveSection = lazy(() => import("@/components/solana/SolanaLiveSection"));
+import SolanaErrorBoundary from "@/components/solana/SolanaErrorBoundary";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -115,9 +116,11 @@ export default function TokenWuruu() {
           </CardContent>
         </Card>
 
-        <Suspense fallback={null}>
-          <SolanaLiveSection cluster="devnet" className="mb-10" />
-        </Suspense>
+        <SolanaErrorBoundary>
+          <Suspense fallback={null}>
+            <SolanaLiveSection cluster="devnet" className="mb-10" />
+          </Suspense>
+        </SolanaErrorBoundary>
 
         <article className="space-y-10">
           <section>

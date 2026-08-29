@@ -40,6 +40,7 @@ import {
   switchOrAddChain,
   watchUruuToken,
 } from "@/lib/evmWallet";
+import SolanaErrorBoundary from "@/components/solana/SolanaErrorBoundary";
 import { AETHERION, SPHINX_OS } from "@/lib/brand";
 
 const SolanaLiveSection = lazy(() => import("@/components/solana/SolanaLiveSection"));
@@ -500,9 +501,11 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
           )}
         </div>
         {profile.solana.programLive ? (
-          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading Solana wallet…</p>}>
-            <SolanaLiveSection cluster="devnet" />
-          </Suspense>
+          <SolanaErrorBoundary>
+            <Suspense fallback={<p className="text-sm text-muted-foreground">Loading Solana wallet…</p>}>
+              <SolanaLiveSection cluster="devnet" />
+            </Suspense>
+          </SolanaErrorBoundary>
         ) : (
           <Card className="bg-card/50">
             <CardContent className="space-y-2 p-5 text-sm text-muted-foreground">
