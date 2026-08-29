@@ -1,4 +1,4 @@
-// /rollup — devnet command center: Solana lattice + zkEVM + URUU + B2B deliberation
+// /rollup — mainnet zkEVM rollup command center: Solana lattice + zkEVM + URUU + B2B
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -7,6 +7,7 @@ import {
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
+import RollupStatusPanel from "@/components/rollup/RollupStatusPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,7 @@ import { FAIR_LATTICE_PROGRAM_ID } from "@/lib/solana/fairLatticeProgram";
 import { URUU_EXPLORER, uruuShort } from "@/lib/uruu";
 import { DEFAULT_BRIDGE_MODE, BRIDGE_PROFILES } from "@/lib/bridgeNetworks";
 import { calculatePotentialProfit, LATTICE_MOON_PRESET } from "@/lib/potentialProfit";
+import type { RollupLegStatus } from "@/lib/zkevmRollup";
 import { Connection } from "@solana/web3.js";
 import TreasureFundingPanel from "@/components/pirate/TreasureFundingPanel";
 
@@ -26,12 +28,12 @@ const MOON = calculatePotentialProfit({
 const RAILS = [
   {
     id: "solana",
-    title: "Fair lattice · Solana devnet",
+    title: "Fair lattice · Solana",
     icon: Cpu,
     href: "/token/lattice",
-    cta: "Swap wURUU on devnet",
-    detail: `Program ${FAIR_LATTICE_PROGRAM_ID.toBase58().slice(0, 8)}… · 1% two-way curve`,
-    tag: "Live",
+    cta: "Swap on lattice",
+    detail: `Program ${FAIR_LATTICE_PROGRAM_ID.toBase58().slice(0, 8)}… · devnet live · mainnet pending fund`,
+    tag: "Lattice",
   },
   {
     id: "zkevm",
@@ -39,7 +41,7 @@ const RAILS = [
     icon: Layers,
     href: `/bridge?mode=${DEFAULT_BRIDGE_MODE}`,
     cta: "Engage zkEVM",
-    detail: `${BRIDGE_PROFILES[DEFAULT_BRIDGE_MODE].title} · zkSync Era + Polygon zkEVM`,
+    detail: `${BRIDGE_PROFILES[DEFAULT_BRIDGE_MODE].title} · zkSync Era 324 + Polygon zkEVM 1101`,
     tag: "Mainnet",
   },
   {
@@ -80,27 +82,41 @@ const RAILS = [
   },
 ];
 
+async function probeSolanaProgram(rpc: string): Promise<boolean> {
+  const conn = new Connection(rpc, "confirmed");
+  const info = await conn.getAccountInfo(FAIR_LATTICE_PROGRAM_ID);
+  return info != null && info.executable;
+}
+
 export default function DevnetRollup() {
-  const [solanaLive, setSolanaLive] = useState<boolean | null>(null);
+  const [solanaMainnet, setSolanaMainnet] = useState<boolean | null>(null);
+  const [solanaDevnet, setSolanaDevnet] = useState<boolean | null>(null);
 
   useEffect(() => {
     (async () => {
       try {
-        const conn = new Connection("https://api.devnet.solana.com", "confirmed");
-        const info = await conn.getAccountInfo(FAIR_LATTICE_PROGRAM_ID);
-        setSolanaLive(info != null && info.executable);
+        const [mainnet, devnet] = await Promise.all([
+          probeSolanaProgram("https://api.mainnet-beta.solana.com").catch(() => false),
+          probeSolanaProgram("https://api.devnet.solana.com").catch(() => false),
+        ]);
+        setSolanaMainnet(mainnet);
+        setSolanaDevnet(devnet);
       } catch {
-        setSolanaLive(false);
+        setSolanaMainnet(false);
+        setSolanaDevnet(false);
       }
     })();
   }, []);
+
+  const solanaStatus: RollupLegStatus =
+    solanaMainnet ? "live" : solanaDevnet ? "pending" : "pending";
 
   return (
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
       <PageHead
-        title="Devnet Rollup — Full Stack Live | Aetherion"
-        description="Solana fair lattice, zkEVM bridge, live URUU, B2B proof-of-deliberation, and verifiable AI artifacts — one command center."
+        title="Mainnet zkEVM Rollup — Command Center | Aetherion"
+        description="SphinxOS mainnet zkEVM rollup: zkSync Era, Polygon zkEVM, Solana fair lattice, live URUU, B2B proof-of-deliberation — one command center."
         path="/rollup"
         ogType="website"
       />
@@ -109,7 +125,7 @@ export default function DevnetRollup() {
         <header className="mb-10 text-center">
           <Badge className="mb-3 gap-1 bg-gradient-to-r from-violet-600/30 to-fuchsia-600/30 text-violet-100">
             <Zap className="h-3 w-3" />
-            Full rollup · devnet communities
+            Mainnet zkEVM rollup · Solana lattice
           </Badge>
           <h1 className="font-saga text-4xl md:text-5xl">
             Everything live.{" "}
@@ -118,18 +134,23 @@ export default function DevnetRollup() {
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            Solana program · zkEVM rails · live URUU · B2B deliberation seals · verifiable tarot —
+            zkEVM mainnet rails · Solana program · live URUU · B2B deliberation seals · verifiable tarot —
             tap a rail and ship.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs font-mono">
             <Badge variant="outline">
-              Solana devnet: {solanaLive === null ? "checking…" : solanaLive ? "program live" : "deploy pending"}
+              Solana mainnet:{" "}
+              {solanaMainnet === null ? "checking…" : solanaMainnet ? "program live" : "fund wallet"}
+            </Badge>
+            <Badge variant="outline">
+              Solana devnet: {solanaDevnet === null ? "…" : solanaDevnet ? "live" : "pending"}
             </Badge>
             <Badge variant="outline">zkEVM: {DEFAULT_BRIDGE_MODE}</Badge>
             <Badge variant="outline">URUU: zkSync Era</Badge>
           </div>
         </header>
 
+        <RollupStatusPanel solanaStatus={solanaStatus} className="mb-6" />
         <TreasureFundingPanel compact className="mb-8" />
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -184,8 +205,8 @@ export default function DevnetRollup() {
         </Card>
 
         <p className="mt-8 text-center text-xs text-muted-foreground">
-          Deploy: <code className="text-[10px]">npm run deploy:mainnet</code> ·{" "}
-          <code className="text-[10px]">npm run deploy:plunder</code> ·{" "}
+          Runbook: <code className="text-[10px]">npm run deploy:runbook</code> ·{" "}
+          <code className="text-[10px]">npm run deploy:mainnet</code> ·{" "}
           <Link to="/black-pearl" className="text-primary hover:underline">
             Black Pearl booty
           </Link>

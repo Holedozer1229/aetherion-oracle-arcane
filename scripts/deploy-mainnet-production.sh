@@ -78,7 +78,7 @@ if [[ -n "${VERCEL_TOKEN:-}" ]]; then
     --yes
   echo "    ✓ Vercel production deploy submitted"
 else
-  echo "    ⊘ Skip Vercel CLI — merge PR #14 or set VERCEL_TOKEN"
+  echo "    ⊘ Skip Vercel CLI — push main or set VERCEL_TOKEN"
 fi
 
 echo "==> [7/8] HTTP smoke on $SMOKE_BASE"
@@ -111,7 +111,7 @@ echo "║  MAINNET PRODUCTION COMPLETE                                 ║"
 echo "╠══════════════════════════════════════════════════════════════╣"
 echo "║  Site:            ${SITE_URL}"
 echo "║  Booty:            ${CANONICAL_ETH} ETH → Solana mainnet"
-echo "║  Solana:           ${SOLANA_DEPLOYED:+live}${SOLANA_DEPLOYED:-pending wallet fund}"
+echo "║  Solana:           $([[ "$SOLANA_DEPLOYED" == "1" ]] && echo live || echo pending wallet fund)"
 echo "║  Captain's cut:    3.33% of ${CANONICAL_ETH} ETH (~\$119/drip avg)"
 echo "║  URUU:             0x5B6C9d85465Cc6FFe84039183872239657D90208"
 echo "╚══════════════════════════════════════════════════════════════╝"
