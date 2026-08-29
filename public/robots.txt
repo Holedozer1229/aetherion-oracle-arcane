@@ -22,4 +22,4 @@ Disallow: /checkout/
 Disallow: /d/
 Disallow: /claim/tart/
 
-Sitemap: https://aetherion-oracle.com/sitemap.xml
+Sitemap: https://www.excaliburcrypto.com/sitemap.xml

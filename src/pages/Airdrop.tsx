@@ -20,7 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AETHERION, SPHINX_OS } from "@/lib/brand";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 const FOUNDER_SEATS = 500;
 
 const STEPS = [

@@ -20,7 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 const FOUNDER_SEATS_TOTAL = 500;
 
 interface PublicHomeProps {
@@ -252,6 +252,14 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             Aetherion turns every AI output into a cryptographic artifact — bound to your wallet, sealed with a sha-256 commitment, replay-protected forever.
             <br className="hidden sm:inline" />
             <span className="text-foreground">Try it with a free tarot reading. No signup. No email.</span>
+          </p>
+          <p className="mt-3 max-w-xl text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
+            Hosted on{" "}
+            <Link to="/exs" className="text-amber-200/90 underline-offset-4 hover:underline">
+              Excalibur-EXS Tetra-PoW
+            </Link>
+            {" · "}
+            www.excaliburcrypto.com
           </p>
 
           {/* Inline cast form */}

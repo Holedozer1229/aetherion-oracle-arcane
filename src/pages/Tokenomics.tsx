@@ -30,7 +30,7 @@ import {
 import { URUU_ADDRESS, URUU_CHAIN, URUU_TICK, uruuShort } from "@/lib/uruu";
 import { AETHERION_X_SPHINX } from "@/lib/brand";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 const TOKENS = [
   {
@@ -98,6 +98,17 @@ const TOKENS = [
     color: "text-accent",
     href: "/token/wuruu",
     status: "Staged wrap",
+  },
+  {
+    tick: "EXS",
+    name: "Excalibur-EXS",
+    chain: "EXS Tetra-PoW · Proof-of-Forge",
+    supply: "21,000,000",
+    mint: "50 EXS per successful Tetra-PoW forge",
+    role: "Host-chain merge at www.excaliburcrypto.com — prophecy → Tetra-PoW → Taproot.",
+    color: "text-amber-300",
+    href: "/exs",
+    status: "Lattice host",
   },
 ];
 
@@ -383,6 +394,7 @@ const Tokenomics = () => {
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
             {[
+              { label: "EXS Tetra-PoW", href: "/exs" },
               { label: "Airdrop hub", href: "/airdrop" },
               { label: "Buy URUU (mainnet)", href: "/buy/uruu" },
               { label: "SphinxOS Mainnet bridge", href: "/bridge?mode=mainnet" },

@@ -100,7 +100,7 @@ const ClaimTart = () => {
           name="description"
           content="Convert your earned ATART tarot tokens into a real BRC-20 inscription on Bitcoin, sent to your wallet."
         />
-        <link rel="canonical" href="https://aetherion-oracle.com/claim/tart" />
+        <link rel="canonical" href="https://www.excaliburcrypto.com/claim/tart" />
       </Helmet>
 
       <header className="border-b border-border/40 bg-card/40 backdrop-blur sticky top-0 z-10">

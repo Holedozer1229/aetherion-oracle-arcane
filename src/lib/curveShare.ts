@@ -12,7 +12,7 @@ import {
 
 export { AETHERION_REF_KEY };
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 /** Capture ?ref= or ?curve_ref= into shared localStorage. */
 export function captureReferralFromSearch(search: string): string | null {

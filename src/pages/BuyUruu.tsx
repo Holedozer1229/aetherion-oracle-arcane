@@ -24,7 +24,7 @@ import {
 } from "@/lib/uruu";
 import { MAX_PROTOCOL_FEE_PERCENT } from "@/lib/fairLattice";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 const STEPS = [
   {

@@ -3,8 +3,10 @@
  * Prefer native SDK (window.ethereum) when injected; fall back to these URIs.
  */
 
+import { SITE_ORIGIN as FALLBACK_ORIGIN } from "@/lib/site";
+
 const SITE_ORIGIN =
-  typeof window !== "undefined" ? window.location.origin : "https://aetherion-oracle.com";
+  typeof window !== "undefined" ? window.location.origin : FALLBACK_ORIGIN;
 
 /** Path that opens the SphinxOS bridge console (faucet lab by default). */
 export const BRIDGE_PATH = "/bridge?mode=faucet-lab";

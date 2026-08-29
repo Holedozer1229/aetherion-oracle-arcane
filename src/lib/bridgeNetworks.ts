@@ -143,7 +143,7 @@ export const URUU_TOKEN = {
   address: URUU_ADDRESS,
   symbol: URUU_TICK,
   decimals: 18,
-  image: "https://aetherion-oracle.com/unicornos-logo-192.png",
+  image: "https://www.excaliburcrypto.com/unicornos-logo-192.png",
 };
 
 export function allFaucets(profile: BridgeProfile) {

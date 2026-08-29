@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import { DREAM_SYMBOLS } from "@/data/dreamSymbols";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 const URL = `${SITE}/dreams/symbols`;
 
 const DreamSymbolsIndex = () => {

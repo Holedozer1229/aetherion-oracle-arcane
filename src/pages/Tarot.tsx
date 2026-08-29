@@ -24,7 +24,7 @@ import { PostReadingFounderModal } from "@/components/PostReadingFounderModal";
 import SiteFooter from "@/components/SiteFooter";
 
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 // 22 Major Arcana — the spine of any cinematic reading.
 const MAJOR_ARCANA = [

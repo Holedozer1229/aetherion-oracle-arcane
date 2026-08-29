@@ -13,7 +13,7 @@ import { lazy, Suspense } from "react";
 const SolanaLiveSection = lazy(() => import("@/components/solana/SolanaLiveSection"));
 import SolanaErrorBoundary from "@/components/solana/SolanaErrorBoundary";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 const FACTS = [
   { k: "Chain", v: "Solana" },

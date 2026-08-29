@@ -19,7 +19,7 @@ const Email = ({ name, trialEndDate, priceLabel = '$9/mo · $79/yr' }: Props) =>
           Want to make sure you've explored everything before your card is charged?
         </Text>
         <Section style={{ textAlign: 'center', margin: '28px 0' }}>
-          <Button href="https://aetherion-oracle.com/chat" style={btn}>Continue exploring</Button>
+          <Button href="https://www.excaliburcrypto.com/chat" style={btn}>Continue exploring</Button>
         </Section>
         <Text style={muted}>
           Not for you? You can cancel from your account in one click — no charge if you cancel before the trial ends.

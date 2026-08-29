@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const origin = req.headers.get("origin") ?? "https://aetherion-oracle-arcane.lovable.app";
+    const origin = req.headers.get("origin") ?? "https://www.excaliburcrypto.com";
     const successUrl = body.success_url ?? `${origin}/tarot?purchase=success&pack=${pack}`;
     const cancelUrl  = body.cancel_url  ?? `${origin}/tarot?purchase=cancelled`;
 

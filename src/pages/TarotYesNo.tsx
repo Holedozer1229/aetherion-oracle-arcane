@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import GalacticBackground from "@/components/GalacticBackground";
 import { TAROT_CARDS, type TarotCard } from "@/data/tarotCards";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 const URL = `${SITE}/tarot/yes-no`;
 
 // Traditional yes/no assignments for the majors + minors.
