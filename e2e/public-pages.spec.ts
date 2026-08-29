@@ -11,6 +11,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/refund",      titleMatch: /Aetherion|Oracle/i, mustContain: /Refund/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
   { path: "/token/lattice", titleMatch: /Fair Lattice|Aetherion/i, mustContain: /1%|two-way|protocol fee|maximum/i },
+  { path: "/lattice/nh",  titleMatch: /Non-Hermitian|Aetherion/i, mustContain: /skin effect|exceptional|SSH|Hatano/i },
 ];
 
 for (const page of PUBLIC_PAGES) {
