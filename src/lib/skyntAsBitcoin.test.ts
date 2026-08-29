@@ -29,5 +29,8 @@ describe("skyntAsBitcoin", () => {
     expect(view.honesty.notAPrivateKey).toBe(true);
     expect(view.honesty.doesNotMint137Btc).toBe(true);
     expect(view.honesty.bitcoinGenesisNeverSweep).toBe(true);
+    expect(view.honesty.twentyBytesIsNotASignature).toBe(true);
+    expect(view.witness.opReturn.scriptHex.startsWith("6a14")).toBe(true);
+    expect(view.witness.signatures.bip322.containsSkynt).toBe(false);
   });
 });

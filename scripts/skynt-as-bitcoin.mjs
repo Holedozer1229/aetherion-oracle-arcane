@@ -11,13 +11,16 @@ import {
   buildSkyntAsBitcoin,
   serializeSkyntAsBitcoin,
 } from "../src/lib/skyntAsBitcoin.ts";
+import { BITCOIN_GENESIS_TXID } from "../src/lib/skyntBitcoinWitness.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public", SKYNT_AS_BITCOIN_PATH.replace(/^\//, ""));
 
+const UA = { "user-agent": "aetherion-skynt-btc/2" };
+
 async function probe(addr) {
   const url = `https://mempool.space/api/address/${addr}`;
-  const res = await fetch(url, { headers: { "user-agent": "aetherion-skynt-btc/1" } });
+  const res = await fetch(url, { headers: UA });
   if (!res.ok) return { sats: 0, tx: 0, ok: false };
   const json = await res.json();
   const chain = json.chain_stats ?? {};
@@ -25,6 +28,20 @@ async function probe(addr) {
   const funded = Number(chain.funded_txo_sum ?? 0) + Number(mem.funded_txo_sum ?? 0);
   const spent = Number(chain.spent_txo_sum ?? 0) + Number(mem.spent_txo_sum ?? 0);
   return { sats: funded - spent, tx: Number(chain.tx_count ?? 0), ok: true };
+}
+
+async function probeScriptHash(hash) {
+  const res = await fetch(`https://mempool.space/api/scripthash/${hash}`, { headers: UA });
+  if (!res.ok) return { tx: 0, ok: false };
+  const json = await res.json();
+  return { tx: Number(json.chain_stats?.tx_count ?? 0) + Number(json.mempool_stats?.tx_count ?? 0), ok: true };
+}
+
+async function probeTx(txid) {
+  const res = await fetch(`https://mempool.space/api/tx/${txid}`, { headers: UA });
+  if (!res.ok) return { found: false, text: "" };
+  const json = await res.json();
+  return { found: true, text: JSON.stringify(json).toLowerCase() };
 }
 
 async function main() {
@@ -44,6 +61,37 @@ async function main() {
   } catch {
     /* probe optional */
   }
+  try {
+    const w = view.witness;
+    const [skyntOp, postedOp, genesis, sha, dsha, padL, padR] = await Promise.all([
+      probeScriptHash(w.opReturn.scriptHash),
+      probeScriptHash(w.opReturn.postedScriptHash),
+      probeTx(BITCOIN_GENESIS_TXID),
+      probeTx(w.derivedTxids.sha256),
+      probeTx(w.derivedTxids.doubleSha256),
+      probeTx(w.derivedTxids.padLeft),
+      probeTx(w.derivedTxids.padRight),
+    ]);
+    const found = [];
+    if (sha.found) found.push("sha256");
+    if (dsha.found) found.push("doubleSha256");
+    if (padL.found) found.push("padLeft");
+    if (padR.found) found.push("padRight");
+    view.witnessLive = {
+      source: "mempool.space",
+      control: {
+        genesisTxid: BITCOIN_GENESIS_TXID,
+        found: genesis.found,
+        coinbaseHasSkynt: genesis.text.includes(w.hash160Hex),
+        coinbaseHasPostedOpReturn: genesis.text.includes(w.opReturn.postedHex),
+      },
+      opReturnSkyntTxCount: skyntOp.tx,
+      opReturnPostedTxCount: postedOp.tx,
+      derivedTxidsFound: found,
+    };
+  } catch {
+    /* live compare optional */
+  }
   writeFileSync(OUT, serializeSkyntAsBitcoin(view));
   console.log("╔══════════════════════════════════════════════════════════════╗");
   console.log("║  SKYNT LEDGER → BASE58 / BITCOIN  ·  CURIOSITY               ║");
@@ -56,6 +104,14 @@ async function main() {
   if (view.probe) {
     console.log(`Probe P2PKH:  ${view.probe.p2pkhSats} sats · ${view.probe.p2pkhTxCount} txs`);
     console.log(`Probe P2WPKH: ${view.probe.p2wpkhSats} sats · ${view.probe.p2wpkhTxCount} txs`);
+  }
+  console.log(`OP_RETURN:   ${view.witness.opReturn.scriptHex}`);
+  console.log(`BIP-322:     header ${view.witness.signatures.bip322.header} · 20B ≠ 64B sig · overlap=${view.witness.signatures.bip322.containsSkynt}`);
+  if (view.witnessLive) {
+    console.log(`Live OP_RETURN SKYNT txs: ${view.witnessLive.opReturnSkyntTxCount}`);
+    console.log(`Live OP_RETURN posted txs: ${view.witnessLive.opReturnPostedTxCount}`);
+    console.log(`Live derived txids: ${view.witnessLive.derivedTxidsFound.join(",") || "none"}`);
+    console.log(`Live genesis control: found=${view.witnessLive.control.found} · contains SKYNT=${view.witnessLive.control.coinbaseHasSkynt}`);
   }
   console.log(view.honesty.note);
   console.log(`Wrote ${OUT}`);

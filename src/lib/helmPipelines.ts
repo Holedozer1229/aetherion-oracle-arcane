@@ -221,7 +221,7 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     feed: "/treasure/skynt-as-bitcoin.json",
     script: "npm run skynt:btc",
     status: "live-read",
-    blurb: "20-byte ledger payload re-encoded as Base58 / P2PKH. Costume, not a UTXO.",
+    blurb: "20-byte ledger as Base58 / OP_RETURN / sig slices. Costume, not a UTXO.",
   },
 ];
 
@@ -286,11 +286,13 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   if (json.kind === "skynt-as-bitcoin") {
     const btc = json.bitcoin as { p2pkh?: string } | undefined;
     const probe = json.probe as { p2pkhSats?: number } | undefined;
+    const live = json.witnessLive as { opReturnSkyntTxCount?: number } | undefined;
     const addr = btc?.p2pkh ?? "base58 costume";
+    const op = typeof live?.opReturnSkyntTxCount === "number" ? ` · OP_RETURN ${live.opReturnSkyntTxCount} txs` : "";
     if (typeof probe?.p2pkhSats === "number") {
-      return { label, value: `${addr} · ${probe.p2pkhSats} sats` };
+      return { label, value: `${addr} · ${probe.p2pkhSats} sats${op}` };
     }
-    return { label, value: addr };
+    return { label, value: `${addr}${op}` };
   }
   if (json.kind === "umbrella-recovery") {
     return { label, value: `${json.broadcast ?? "FAIL_CLOSED"} · ${(json.hierarchy as string[] | undefined)?.join("→") ?? "backstop"}` };
