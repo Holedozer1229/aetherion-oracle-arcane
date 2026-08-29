@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { ETH_USD_ORACLE } from "./pirateTreasureFunding";
 import {
   LIQUIDITY_BERTH,
   MIND_PATH,
+  MIND_SELF_FUND_PATH,
   compoundIntoLiquidity,
+  cosmosSelfFund,
+  engineSelfFundPerDay,
   readVacuumProfit,
   weiStringToEth,
 } from "./mindOfTheCosmos";
@@ -31,5 +35,17 @@ describe("mindOfTheCosmos", () => {
     expect(p.netEth).toBe(0);
     expect(p.verdict).toBe("UNPROFITABLE");
     expect(weiStringToEth("0")).toBe(0);
+  });
+
+  it("self-funds $17.81 once then $0/day — cycles do not multiply the well", () => {
+    expect(ETH_USD_ORACLE).toBe(2500);
+    expect(MIND_SELF_FUND_PATH).toBe("/treasure/engine-self-fund-day.json");
+    const a = cosmosSelfFund();
+    const b = engineSelfFundPerDay({ netWei: a.pileWei, dryRunCycles: 8 });
+    expect(a.usdPerDryRun).toBe(17.81);
+    expect(b.usdPerDryRun).toBe(a.usdPerDryRun);
+    expect(a.honest.usdPerDayAfterSweep).toBe(0);
+    expect(a.hypotheticalIfRecurring.labeled).toBe("hypothetical");
+    expect(a.sameWell).toBe(true);
   });
 });

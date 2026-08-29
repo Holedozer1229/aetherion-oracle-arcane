@@ -8,11 +8,14 @@ import {
   FALLBACK_VACUUM_STATUS,
   LIQUIDITY_BERTH,
   MIND_OF_THE_COSMOS,
+  MIND_SELF_FUND_PATH,
   MIND_STATUS_PATH,
   compoundIntoLiquidity,
   cosmosCopy,
+  cosmosSelfFund,
   readVacuumProfit,
   type CosmosVacuumProfit,
+  type EngineSelfFund,
   type LiquidityCompound,
 } from "@/lib/mindOfTheCosmos";
 
@@ -20,10 +23,32 @@ export default function MindOfTheCosmosDeck() {
   const copy = cosmosCopy();
   const [profit, setProfit] = useState<CosmosVacuumProfit | null>(null);
   const [compound, setCompound] = useState<LiquidityCompound | null>(null);
+  const [selfFund, setSelfFund] = useState<EngineSelfFund | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
   const load = useCallback(async () => {
+    let recordedGas: {
+      l1WeiPerGas?: string;
+      zkWeiPerGas?: string;
+      l1BaseFeeWei?: string;
+      gasSource?: "live" | "fallback";
+    } = {};
+    try {
+      const fundRes = await fetch(`${MIND_SELF_FUND_PATH}?t=${Date.now()}`);
+      if (fundRes.ok) {
+        const recorded = (await fundRes.json()) as EngineSelfFund;
+        recordedGas = {
+          l1WeiPerGas: recorded.liveGas?.l1WeiPerGas,
+          zkWeiPerGas: recorded.liveGas?.zkWeiPerGas,
+          l1BaseFeeWei: recorded.liveGas?.l1BaseFeeWei,
+          gasSource: recorded.liveGas?.source,
+        };
+      }
+    } catch {
+      /* compute from fallback gas */
+    }
+
     try {
       const res = await fetch(`${MIND_STATUS_PATH}?t=${Date.now()}`);
       if (!res.ok) throw new Error(`status ${res.status}`);
@@ -31,11 +56,27 @@ export default function MindOfTheCosmosDeck() {
       const p = readVacuumProfit(json);
       setProfit(p);
       setCompound(compoundIntoLiquidity({ netWei: p.netWei, intervalMs: p.intervalMs }));
+      setSelfFund(
+        cosmosSelfFund({
+          netWei: p.netWei,
+          intervalMs: p.intervalMs,
+          dryRunCycles: p.cycle,
+          ...recordedGas,
+        }),
+      );
       setError(null);
     } catch (e) {
       const p = readVacuumProfit(FALLBACK_VACUUM_STATUS);
       setProfit(p);
       setCompound(compoundIntoLiquidity({ netWei: p.netWei, intervalMs: p.intervalMs }));
+      setSelfFund(
+        cosmosSelfFund({
+          netWei: p.netWei,
+          intervalMs: p.intervalMs,
+          dryRunCycles: p.cycle,
+          ...recordedGas,
+        }),
+      );
       setError(e instanceof Error ? e.message : "status unavailable");
     }
   }, []);
@@ -110,6 +151,58 @@ export default function MindOfTheCosmosDeck() {
         </Card>
       </div>
 
+      <Card data-testid="mind-self-fund-card">
+        <CardContent className="p-6 space-y-4 text-sm leading-relaxed">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Engine self-fund / day
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">$/ dry-run</p>
+              <p className="text-2xl font-display" data-testid="mind-usd-per-run">
+                ${(selfFund?.usdPerDryRun ?? 0).toFixed(2)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {(selfFund?.pileEth ?? 0).toFixed(6)} ETH × ${selfFund?.ethUsdOracle ?? 2500}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Honest / day</p>
+              <p className="text-2xl font-display" data-testid="mind-honest-per-day">
+                ${(selfFund?.honest.usdPerDayAfterSweep ?? 0).toFixed(2)}
+              </p>
+              <p className="text-xs text-muted-foreground">after one sweep — stock, not a wage</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Hypothetical if recurring
+              </p>
+              <p className="text-2xl font-display text-muted-foreground" data-testid="mind-hypothetical-per-day">
+                ${(selfFund?.hypotheticalIfRecurring.usdPerDay ?? 0).toFixed(2)}
+              </p>
+              <p className="text-xs text-muted-foreground">if the well refilled every cycle — not APY</p>
+            </div>
+          </div>
+          <div data-testid="mind-scale-ops">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mb-2">
+              Scale — ops this pile funds at {selfFund?.liveGas?.l1Gwei.toFixed(4) ?? "0.045"} gwei
+            </p>
+            <ul className="grid gap-1 sm:grid-cols-2 text-xs font-mono text-muted-foreground">
+              <li>transfers (21k) · {selfFund?.scale.transfersFunded.toLocaleString() ?? "0"}</li>
+              <li>claims (180k) · {selfFund?.scale.claimsFunded.toLocaleString() ?? "0"}</li>
+              <li>deploys (1.2M) · {selfFund?.scale.deploysFunded.toLocaleString() ?? "0"}</li>
+              <li>
+                withdraw+finalize · {selfFund?.scale.withdrawPlusFinalizeFunded.toLocaleString() ?? "0"}
+              </li>
+            </ul>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {selfFund?.honest.note} Extra dry-runs re-read the same well. Cannot fund 137 ETH or ≥5 SOL.
+            {selfFund?.spendability.note ? ` ${selfFund.spendability.note}` : ""}
+          </p>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardContent className="p-6 space-y-3 text-sm leading-relaxed">
           <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">24/7 loop</p>
@@ -120,7 +213,7 @@ export default function MindOfTheCosmosDeck() {
           </ol>
           <p className="text-xs text-muted-foreground">
             Recurring-day figure if the same leftover appeared every cycle: $
-            {(compound?.ifRecurringUsdPerDay ?? 0).toFixed(2)} — accounting fiction, not a promise.
+            {(selfFund?.hypotheticalIfRecurring.usdPerDay ?? compound?.ifRecurringUsdPerDay ?? 0).toFixed(2)} — accounting fiction, not a promise.
             {CANONICAL_NOTE}
           </p>
         </CardContent>

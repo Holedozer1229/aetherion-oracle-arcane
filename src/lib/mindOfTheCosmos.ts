@@ -4,10 +4,24 @@
  */
 
 import { CANONICAL_BOOTY_ETH, ETH_USD_ORACLE, TREASURE_VAULT } from "./pirateTreasureFunding";
+import {
+  ENGINE_SELF_FUND_PATH,
+  LAST_VACUUM_NET_WEI,
+  engineSelfFundPerDay,
+  type EngineSelfFund,
+} from "./engineSelfFund";
+
+export {
+  ENGINE_SELF_FUND_PATH,
+  LAST_VACUUM_NET_WEI,
+  engineSelfFundPerDay,
+  type EngineSelfFund,
+} from "./engineSelfFund";
 
 export const MIND_OF_THE_COSMOS = "Mind of the Cosmos";
 export const MIND_PATH = "/mind-of-the-cosmos";
 export const MIND_STATUS_PATH = "/treasure/dust-vacuum-status.json";
+export const MIND_SELF_FUND_PATH = ENGINE_SELF_FUND_PATH;
 export const MIND_MANIFEST_PATH = "/mind-of-the-cosmos/manifest.json";
 
 /** Empty CREATE2 berth — liquidity / captain's-cut destination once docked. */
@@ -30,7 +44,7 @@ export const FALLBACK_VACUUM_STATUS = {
   cycle: 1,
   mode: "dry-run",
   profit: {
-    netWei: "7123148111589634",
+    netWei: LAST_VACUUM_NET_WEI,
     netEth: 0.007123148111589634,
     verdict: "PROFITABLE",
   },
@@ -115,11 +129,31 @@ export function readVacuumProfit(raw: unknown): CosmosVacuumProfit {
   };
 }
 
+export function cosmosSelfFund(input: {
+  netWei?: string | bigint;
+  intervalMs?: number;
+  dryRunCycles?: number;
+  l1WeiPerGas?: string | bigint;
+  zkWeiPerGas?: string | bigint;
+  l1BaseFeeWei?: string | bigint | null;
+  gasSource?: "live" | "fallback";
+} = {}): EngineSelfFund {
+  return engineSelfFundPerDay({
+    netWei: input.netWei ?? FALLBACK_VACUUM_STATUS.profit.netWei,
+    intervalMs: input.intervalMs ?? FALLBACK_VACUUM_STATUS.intervalMs,
+    dryRunCycles: input.dryRunCycles ?? FALLBACK_VACUUM_STATUS.cycle,
+    l1WeiPerGas: input.l1WeiPerGas,
+    zkWeiPerGas: input.zkWeiPerGas,
+    l1BaseFeeWei: input.l1BaseFeeWei,
+    gasSource: input.gasSource,
+  });
+}
+
 export function cosmosCopy() {
   return {
     title: MIND_OF_THE_COSMOS,
     tagline: "24/7 leftover extraction, compounded into liquidity.",
-    body: `${MIND_OF_THE_COSMOS} is the live helm: vacuum own-wallet dust, reinvest 100% of net into the ${LIQUIDITY_PAIR.venue} berth, and keep the watch looping. It does not mint ${CANONICAL_BOOTY_ETH} ETH.`,
+    body: `${MIND_OF_THE_COSMOS} is the live helm: vacuum own-wallet dust, reinvest 100% of net into the ${LIQUIDITY_PAIR.venue} berth, and keep the watch looping. It does not mint ${CANONICAL_BOOTY_ETH} ETH. Last dry-run is a one-shot stock (~$17.81), not a daily wage.`,
     vault: TREASURE_VAULT,
   };
 }
