@@ -33,7 +33,9 @@ export const ENGINE_GAS = {
   l1Claim: 180_000n,
   l1Deploy: 1_200_000n,
   zkTransfer: 100_000n,
-  zkWithdraw: 250_000n,
+  zkWithdrawL2: 250_000n,
+  /** Finalize on L1 is the expensive half of a zkSync withdraw. */
+  zkWithdrawL1Finalize: 150_000n,
   solanaTxFeeLamports: 5_000n,
   solanaDeployLamports: BigInt(MAINNET_MIN_PROGRAM_SOL) * 1_000_000_000n,
   btcSweepVbytesPerInput: 68n,
@@ -199,8 +201,9 @@ export type DustVacuumStatus = {
   blockers: string[];
 };
 
+/** Exact 137.190325 ETH in wei — avoid `n * 1e18` float rounding. */
 export function canonicalBootyWei(): bigint {
-  return BigInt(Math.floor(CANONICAL_BOOTY_ETH * 1e18));
+  return 137_190_325n * 1_000_000_000_000n;
 }
 
 export function normalizeEvm(address: string): string {
@@ -698,7 +701,9 @@ export function evaluateProfitTest(input: {
   const l1TransferWei = evmTransferCostWei(input.quotes.l1WeiPerGas, ENGINE_GAS.l1Transfer);
   const l1ClaimWei = evmTransferCostWei(input.quotes.l1WeiPerGas, ENGINE_GAS.l1Claim);
   const l1DeployWei = evmTransferCostWei(input.quotes.l1WeiPerGas, ENGINE_GAS.l1Deploy);
-  const zkWithdrawWei = evmTransferCostWei(input.quotes.zkWeiPerGas, ENGINE_GAS.zkWithdraw);
+  const zkWithdrawWei =
+    evmTransferCostWei(input.quotes.zkWeiPerGas, ENGINE_GAS.zkWithdrawL2) +
+    evmTransferCostWei(input.quotes.l1WeiPerGas, ENGINE_GAS.zkWithdrawL1Finalize);
   const solDeployLamports = ENGINE_GAS.solanaDeployLamports;
   const solDeployWeiEquiv = solDeployCostWeiEquiv(solDeployLamports);
   const btcFee = btcSweepFeeSats(input.btcUtxoCount ?? 0, input.quotes.btcSatPerVbyte);
@@ -716,13 +721,17 @@ export function evaluateProfitTest(input: {
   const canFundMinimalGas = remainingWei > l1TransferWei;
   const canFundCanonicalBooty = remainingWei >= canonicalBootyWei();
 
-  let verdict = verdictFromNet(netWei, l1TransferWei);
+  let verdict: ProfitVerdict;
   if (sweepableWei === 0n && sweepableLamports === 0n && sweepableSats === 0n) {
     verdict = "UNPROFITABLE";
     blockers.push("No sweepable dust on documented vault/SKYNT/deploy addresses");
-  } else if (verdict === "PROFITABLE" && !canFundMinimalGas && !canFundEngineGas) {
-    /* dust > fee but remaining cannot even pay a transfer — treat as break-even */
-    verdict = "BREAK-EVEN";
+  } else if (netWei < 0n) {
+    verdict = "UNPROFITABLE";
+  } else {
+    verdict = verdictFromNet(netWei, l1TransferWei);
+    if (verdict === "PROFITABLE" && !canFundMinimalGas && !canFundEngineGas) {
+      verdict = "BREAK-EVEN";
+    }
   }
 
   if (!canFundCanonicalBooty) {

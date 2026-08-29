@@ -143,17 +143,17 @@ describe("dustVacuum planning", () => {
     const dust = 10_000_000_000_000n; // 0.00001 ETH
     const step = planEvmSweep({
       lot: lot({
-        id: "vault-l1",
+        id: "skynt-l1",
         chain: "ethereum",
-        address: TREASURE_VAULT,
-        role: "treasure_vault",
+        address: SKYNT_PORTFOLIO,
+        role: "skynt_portfolio",
         amountAtomic: dust,
       }),
       gasPriceWei: 50_000_000_000n,
       gasLimit: ENGINE_GAS.l1Transfer,
-      signer: TREASURE_VAULT,
+      signer: SKYNT_PORTFOLIO,
       signerOwnsSource: true,
-      destMode: "signer",
+      destMode: "vault",
     });
     expect(step.executable).toBe(false);
     expect(step.netAtomic <= 0n).toBe(true);
@@ -236,7 +236,7 @@ describe("dustVacuum planning", () => {
 });
 
 describe("dustVacuum profit test", () => {
-  it("UNPROFITABLE + cannot fund 137 ETH when inventory is ~0.00016 ETH dust", () => {
+  it("0.00016 ETH dust cannot fund 137 ETH or claim/deploy gas", () => {
     const dust = 160_000_000_000_000n;
     const lots: DustLot[] = [
       lot({
