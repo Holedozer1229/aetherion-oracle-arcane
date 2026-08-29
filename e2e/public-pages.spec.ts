@@ -20,6 +20,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%|EXS/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
   { path: "/token/lattice", titleMatch: /Fair Lattice|Bonding Curve|Aetherion/i, mustContain: /1%|two-way|bonding curve|protocol fee|maximum/i },
+  { path: "/lattice/nh",  titleMatch: /Non-Hermitian|Aetherion/i, mustContain: /skin effect|exceptional|SSH|Hatano/i },
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
   { path: "/buy/uruu", titleMatch: /Buy URUU|Aetherion/i, mustContain: /buy|URUU|zkSync|bonding curve/i },
   { path: "/embed/lattice", titleMatch: /Bonding Curve|URUU|Aetherion/i, mustContain: /custom bonding curve|calculator/i },

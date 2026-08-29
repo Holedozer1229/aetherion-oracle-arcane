@@ -76,6 +76,7 @@ const Tokenomics = lazy(() => import("./pages/Tokenomics.tsx"));
 const PuzzleSolver = lazy(() => import("./pages/PuzzleSolver.tsx"));
 const Cosmic8Ball = lazy(() => import("./pages/Cosmic8Ball.tsx"));
 const QuantumHunt = lazy(() => import("./pages/QuantumHunt.tsx"));
+const NonHermitianLattice = lazy(() => import("./pages/NonHermitianLattice.tsx"));
 const QuantumCaduceus = lazy(() => import("./pages/QuantumCaduceus.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
@@ -176,6 +177,7 @@ const App = () => (
             <Route path="/petition/:id" element={<PetitionPublic />} />
             <Route path="/status" element={<Status />} />
             <Route path="/lattice/force" element={<ForceOracle />} />
+            <Route path="/lattice/nh" element={<NonHermitianLattice />} />
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
             <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
             <Route path="/lattice/bit" element={<WheelerBit />} />
