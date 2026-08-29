@@ -64,6 +64,7 @@ test.describe("bridged ETH booty", () => {
     expect(json.treasureVault.toLowerCase()).toBe(VAULT.toLowerCase());
     expect(json.zkevm.zkSyncEra.status).toBe("live");
     expect(json.deployCommands).toContain("npm run bridge:booty");
+    expect(json.deployCommands).toContain("npm run swap:booty");
   });
 
   test("zkstarknet mainnet claim artifact is ready", async ({ request }) => {
