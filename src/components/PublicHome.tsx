@@ -274,12 +274,20 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             </p>
           )}
 
-          <Link
-            to="/lattice/force"
-            className="mt-5 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-gradient-to-r from-amber-500/15 to-rose-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-200 transition hover:border-amber-300 hover:text-amber-100"
-          >
-            <Sparkles className="h-3 w-3" /> New · Daily Force Oracle <ArrowRight className="h-3 w-3" />
-          </Link>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              to="/lattice/force"
+              className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-gradient-to-r from-amber-500/15 to-rose-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-200 transition hover:border-amber-300 hover:text-amber-100"
+            >
+              <Sparkles className="h-3 w-3" /> Daily Force Oracle <ArrowRight className="h-3 w-3" />
+            </Link>
+            <Link
+              to="/lattice/loop"
+              className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-gradient-to-r from-amber-600/15 to-violet-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-100 transition hover:border-amber-200 hover:text-amber-50"
+            >
+              <Crown className="h-3 w-3" /> Regal loop-hole <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
         </motion.div>
 
         {/* Artifact types — tarot/dreams/oracle as sibling artifact types */}

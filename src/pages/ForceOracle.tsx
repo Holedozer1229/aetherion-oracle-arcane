@@ -250,7 +250,7 @@ export default function ForceOracle() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link to="/token/aetx">Power the lattice with AETX</Link>
+            <Link to="/lattice/loop">Walk the regal loop-hole</Link>
           </Button>
         </div>
 
