@@ -282,6 +282,12 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               <Sparkles className="h-3 w-3" /> Daily Force Oracle <ArrowRight className="h-3 w-3" />
             </Link>
             <Link
+              to="/lattice/loop"
+              className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-gradient-to-r from-amber-600/15 to-violet-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-100 transition hover:border-amber-200 hover:text-amber-50"
+            >
+              <Crown className="h-3 w-3" /> Regal loop-hole <ArrowRight className="h-3 w-3" />
+            </Link>
+            <Link
               to="/lattice/caduceus"
               className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-gradient-to-r from-amber-600/15 to-violet-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-100 transition hover:border-amber-200 hover:text-amber-50"
             >

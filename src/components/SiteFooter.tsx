@@ -43,6 +43,8 @@ export default function SiteFooter({ className = "" }: Props) {
           <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
             <Link to="/tokenomics" className="text-primary/80 hover:text-primary underline underline-offset-4">Tokenomics</Link>
             <span className="text-muted-foreground/40">·</span>
+            <Link to="/token/lattice" className="text-primary/80 hover:text-primary underline underline-offset-4">Fair lattice</Link>
+            <span className="text-muted-foreground/40">·</span>
             <Link to="/legal" className="text-muted-foreground hover:text-foreground">Legal</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/verify" className="text-muted-foreground hover:text-foreground">Verify a seal</Link>
@@ -96,6 +98,8 @@ export default function SiteFooter({ className = "" }: Props) {
           <h3 className="font-display uppercase tracking-widest text-[10px] text-primary mb-3">Learn</h3>
           <ul className="space-y-1.5 text-[12px]">
             <li><Link to="/learn" className="text-foreground/90 hover:text-primary">All guides</Link></li>
+            <li><Link to="/lattice/force" className="text-foreground/90 hover:text-primary">Force Oracle</Link></li>
+            <li><Link to="/lattice/loop" className="text-foreground/90 hover:text-primary">Regal loop-hole</Link></li>
             <li><Link to="/lattice/caduceus" className="text-foreground/90 hover:text-primary">Quantum Caduceus</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
             <li><Link to="/aetherion" className="text-foreground/90 hover:text-primary">Meet Aetherion</Link></li>
