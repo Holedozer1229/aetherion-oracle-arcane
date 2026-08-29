@@ -104,7 +104,13 @@ Deno.serve(async (req) => {
   const now = new Date();
   const periodStart = utcDayStart(now);
   const dripIndex = utcDripIndex(now);
-  const vault = (Deno.env.get("CAPTAINS_CUT_VAULT") ?? "0xc5a47c9adab637d1caa791cce193079d22c8cb20").toLowerCase();
+  // Prefer the predetermined CREATE2 berth (empty SphinxBootyBridge).
+  // Never drip 137 ETH title into the EOA vault that cannot claimStarkProof.
+  const vault = (
+    Deno.env.get("CAPTAINS_CUT_BRIDGE") ??
+    Deno.env.get("CAPTAINS_CUT_VAULT") ??
+    "0xc5a47c9adab637d1caa791cce193079d22c8cb20"
+  ).toLowerCase();
 
   const profitWeiStr = Deno.env.get("CAPTAINS_CUT_PERIOD_PROFIT_WEI") ?? "0";
   let pureProfitWei = 0n;
