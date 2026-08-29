@@ -1,5 +1,6 @@
 // /token/lattice — custom two-way bonding curve + fair wrap rules.
 // Presentational. URUU token is live. Wrap and curve are not.
+import { lazy, Suspense, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, ShieldCheck, Scale, Ban, Unlock } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
@@ -9,9 +10,9 @@ import BondingCurvePanel from "@/components/BondingCurvePanel";
 import MaxExtractionPanel from "@/components/MaxExtractionPanel";
 import VolumeMoonshotPanel from "@/components/VolumeMoonshotPanel";
 import CurveReferralHub from "@/components/CurveReferralHub";
+const SolanaLiveSection = lazy(() => import("@/components/solana/SolanaLiveSection"));
 import { useUtm } from "@/hooks/useUtm";
 import { captureReferralFromSearch } from "@/lib/curveShare";
-import { useEffect } from "react";
 import FairCurvePanel from "@/components/FairCurvePanel";
 import UruuContractCard from "@/components/UruuContractCard";
 import { Button } from "@/components/ui/button";
@@ -158,15 +159,19 @@ export default function FairLattice() {
 
         <div
           role="status"
-          className="mb-8 rounded-md border border-gold/50 bg-gold/10 px-4 py-3 text-sm"
+          className="mb-8 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm"
         >
-          <strong className="text-gold">Curve not live.</strong>{" "}
+          <strong className="text-accent">Solana program live.</strong>{" "}
           <span className="text-foreground/90">
-            URUU the token is live; this calculator is not a pool. Do not
-            send funds. Quotes use a virtual power curve so you can see the
-            fee and the round-trip cost before any market exists.
+            The fair lattice Anchor program is deployed with on-chain buy/sell and referral
+            attribute PDAs. zkSync URUU wrap is still not live — connect a Solana wallet below
+            to swap wURUU on devnet when the pool is initialized.
           </span>
         </div>
+
+        <Suspense fallback={null}>
+          <SolanaLiveSection cluster="devnet" className="mb-10" />
+        </Suspense>
 
         <Card className="mb-10 bg-card/60 backdrop-blur-sm">
           <CardContent className="p-5">
