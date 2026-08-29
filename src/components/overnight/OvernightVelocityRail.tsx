@@ -164,19 +164,25 @@ export default function OvernightVelocityRail({ className = "", compact = false 
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
               10 founders tonight
             </p>
-            <p className="font-mono text-xl text-amber-200">${mrrIfTen}/mo MRR</p>
+            <p className="font-mono text-xl text-amber-200" data-testid="profit-mrr-10">
+              ${mrrIfTen}/mo MRR
+            </p>
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
               50 founders tonight
             </p>
-            <p className="font-mono text-xl text-amber-200">${mrrIfFifty}/mo MRR</p>
+            <p className="font-mono text-xl text-amber-200" data-testid="profit-mrr-50">
+              ${mrrIfFifty}/mo MRR
+            </p>
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
               100 bounty clicks @ 8%
             </p>
-            <p className="font-mono text-xl text-amber-200">~${bountyUpside}/mo illustrative</p>
+            <p className="font-mono text-xl text-amber-200" data-testid="profit-bounty">
+              ~${bountyUpside}/mo illustrative
+            </p>
           </div>
         </CardContent>
       </Card>

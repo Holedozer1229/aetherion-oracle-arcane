@@ -22,6 +22,16 @@ if [[ "$CLUSTER" == "localnet" ]]; then
     exit 1
   fi
   anchor deploy --provider.cluster localnet
+elif [[ "$CLUSTER" == "mainnet-beta" ]]; then
+  echo "==> Deploying to mainnet-beta"
+  solana config set --url mainnet-beta
+  BAL=$(solana balance | awk '{print $1}')
+  MIN_SOL="${MIN_MAINNET_SOL:-5}"
+  if awk "BEGIN {exit !($BAL < $MIN_SOL)}"; then
+    echo "Low mainnet balance ($BAL SOL). Need ≥${MIN_SOL} SOL — run scripts/fund-mainnet.sh"
+    exit 1
+  fi
+  anchor deploy --provider.cluster mainnet
 else
   echo "==> Deploying to devnet"
   solana config set --url devnet
@@ -42,12 +52,14 @@ cat > "$DEPLOY_OUT" <<EOF
   "cluster": "$CLUSTER",
   "programId": "$PROGRAM_ID",
   "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "rpc": "$(solana config get json | jq -r '.config.rpcUrl' 2>/dev/null || solana config get | awk '/RPC URL/ {print $3}')"
+  "rpc": "$(solana config get json_rpc_url 2>/dev/null | awk '{print $3}' || solana config get | awk '/RPC URL/ {print $3}')"
 }
 EOF
 
 cp target/idl/fair_lattice.json "$ROOT/src/lib/solana/fair_lattice.json"
 cp target/types/fair_lattice.ts "$ROOT/src/lib/solana/fair_lattice.ts"
+
+bash "$ROOT/scripts/sync-solana-to-public.sh"
 
 echo "==> Program $PROGRAM_ID"
 echo "==> Wrote $DEPLOY_OUT"

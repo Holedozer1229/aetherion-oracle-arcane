@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Cloud shells often set NO_COLOR=1 and FORCE_COLOR=0 together; Node warns on the conflict.
+if (process.env.NO_COLOR) {
+  delete process.env.FORCE_COLOR;
+}
+
 // E2E smoke tests against the running preview/dev server.
 // Set PLAYWRIGHT_BASE_URL when running against a deployed environment.
 const iPhone = devices["iPhone 13"];

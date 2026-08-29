@@ -5,6 +5,7 @@
 import { PublicKey } from "@solana/web3.js";
 import localnet from "./deployments/localnet.json";
 import devnet from "./deployments/devnet.json";
+import mainnet from "./deployments/mainnet-beta.json";
 
 export const FAIR_LATTICE_PROGRAM_ID = new PublicKey(
   "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
@@ -45,10 +46,12 @@ export const DEFAULT_N_CENTIS = 250;
 export const DEFAULT_FEE_BPS = 10_000;
 export const DEFAULT_INITIAL_SUPPLY = 10_000_000_000_000_000n; // 10M tokens × 1e9
 
-export type ClusterName = "localnet" | "devnet";
+export type ClusterName = "localnet" | "devnet" | "mainnet-beta";
 
 export function deploymentFor(cluster: ClusterName) {
-  return cluster === "localnet" ? localnet : devnet;
+  if (cluster === "localnet") return localnet;
+  if (cluster === "mainnet-beta") return mainnet;
+  return devnet;
 }
 
 export function latticePda(): [PublicKey, number] {

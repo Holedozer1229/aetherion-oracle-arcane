@@ -9,15 +9,24 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "./scripts/normalize-color-env.sh vitest run",
+    "test:watch": "./scripts/normalize-color-env.sh vitest",
+    "test:e2e": "env -u NO_COLOR playwright test",
     "solana:build": "cd solana/fair_lattice && anchor build",
     "solana:test": "cd solana/fair_lattice && anchor test --skip-local-validator --provider.cluster localnet",
     "solana:deploy": "CLUSTER=${CLUSTER:-devnet} ./scripts/deploy-solana.sh",
+    "solana:host": "bash ./scripts/sync-solana-to-public.sh",
+    "prebuild": "bash ./scripts/sync-solana-to-public.sh",
     "stack:start": "bash ./scripts/start-local-stack.sh",
     "stack:postgres": "bash ./scripts/start-local-stack.sh postgres",
     "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh",
-    "deploy:runbook": "bash ./scripts/deploy-runbook.sh"
+    "deploy:runbook": "bash ./scripts/deploy-runbook.sh",
+    "deploy:lattice-moon": "bash ./scripts/deploy-lattice-moon.sh",
+    "deploy:rollup": "bash ./scripts/deploy-full-rollup.sh",
+    "deploy:plunder": "bash ./scripts/plunder-fund-rollup.sh",
+    "deploy:mainnet": "bash ./scripts/deploy-mainnet-production.sh",
+    "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh",
+    "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
@@ -134,6 +143,7 @@
     },
     "valibot": "^1.2.0",
     "axios": "^1.18.0",
-    "uuid": "^14.0.0"
+    "uuid": "^14.0.0",
+    "esbuild": "^0.25.0"
   }
 }

@@ -2223,6 +2223,10 @@ export type Database = {
         Args: { _commitment_hash: string; _nonce: string }
         Returns: Json
       }
+      verify_deliberation_receipt: {
+        Args: { _commitment_hash: string; _nonce: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"

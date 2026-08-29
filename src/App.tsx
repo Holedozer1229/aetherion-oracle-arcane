@@ -58,6 +58,9 @@ const TarotGuide = lazy(() => import("./pages/TarotGuide.tsx"));
 const TarotCardMeaning = lazy(() => import("./pages/TarotCardMeaning.tsx"));
 const TarotYesNo = lazy(() => import("./pages/TarotYesNo.tsx"));
 const VerifyDivination = lazy(() => import("./pages/VerifyDivination.tsx"));
+const VerifyDeliberation = lazy(() => import("./pages/VerifyDeliberation.tsx"));
+const EnterpriseDeliberation = lazy(() => import("./pages/EnterpriseDeliberation.tsx"));
+const DevnetRollup = lazy(() => import("./pages/DevnetRollup.tsx"));
 const Lp = lazy(() => import("./pages/Lp.tsx"));
 const FunnelDashboard = lazy(() => import("./pages/admin/FunnelDashboard.tsx"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings.tsx"));
@@ -140,6 +143,9 @@ const App = () => (
             <Route path="/oracle-card" element={<OracleCard />} />
             <Route path="/emf" element={<Emf />} />
             <Route path="/verify" element={<VerifyDivination />} />
+            <Route path="/verify/deliberation" element={<VerifyDeliberation />} />
+            <Route path="/enterprise/deliberation" element={<EnterpriseDeliberation />} />
+            <Route path="/rollup" element={<DevnetRollup />} />
             <Route path="/d/:token" element={<SharedDream />} />
             <Route path="/debug" element={<Debug />} />
             <Route path="/admin/audit" element={<AdminAudit />} />

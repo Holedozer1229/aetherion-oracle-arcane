@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
+import DevnetRollupStrip from "@/components/DevnetRollupStrip";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import SphinxOSBridgePanel from "@/components/SphinxOSBridgePanel";
@@ -32,6 +33,7 @@ const jsonLd = [
 export default function SphinxOSBridge() {
   return (
     <div className="relative min-h-screen text-foreground">
+      <DevnetRollupStrip />
       <GalacticBackground />
       <PageHead
         title={`${SPHINX_OS} Bridge — Faucet lab · ${AETHERION_X_SPHINX}`}

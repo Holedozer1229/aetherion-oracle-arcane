@@ -13,6 +13,11 @@ fi
 export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
+# Node warns when NO_COLOR and FORCE_COLOR are both set — prefer NO_COLOR in CI shells.
+if [[ -n "${NO_COLOR:-}" ]]; then
+  unset FORCE_COLOR
+fi
+
 # Expose bun on the global PATH so start/terminals commands find it too.
 if command -v sudo >/dev/null 2>&1; then
   sudo ln -sf "$BUN_INSTALL/bin/bun" /usr/local/bin/bun 2>/dev/null || true

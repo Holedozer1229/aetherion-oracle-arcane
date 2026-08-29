@@ -4,7 +4,7 @@
 import { test, expect } from "@playwright/test";
 
 const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegExp }> = [
-  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /Word of Power|Aetherion|Oracle/i },
+  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle/i },
   { path: "/auth",        titleMatch: /Aetherion|Oracle/i, mustContain: /Sign in|sign up|email/i },
   { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
@@ -26,6 +26,8 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
   { path: "/buy/uruu", titleMatch: /Buy URUU|Aetherion/i, mustContain: /buy|URUU|zkSync|bonding curve/i },
   { path: "/embed/lattice", titleMatch: /Bonding Curve|URUU|Aetherion/i, mustContain: /custom bonding curve|calculator/i },
+  { path: "/rollup", titleMatch: /Rollup|Devnet|Aetherion/i, mustContain: /rollup|Solana|zkEVM|deliberation/i },
+  { path: "/enterprise/deliberation", titleMatch: /Deliberation|Aetherion/i, mustContain: /Proof-of-Deliberation|dwell|scroll/i },
   { path: "/lattice/caduceus", titleMatch: /Caduceus|Aetherion/i, mustContain: /octonion|Sphinx|Anubis|reflect/i },
 ];
 
@@ -48,11 +50,20 @@ for (const page of PUBLIC_PAGES) {
     // React DOM-prop warnings, unauthenticated 401s from resource loads, and transient
     // Vite HMR/chunk resolution glitches during parallel suite runs.
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout|Cannot find module .*vite\/dist\/node\/chunks/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout|Cannot find module .*vite\/dist\/node\/chunks|NO_COLOR.*FORCE_COLOR/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
 }
+
+test("/solana manifest is hosted by React server", async ({ request }) => {
+  const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:8080";
+  const res = await request.get(`${base}/solana/manifest.json`);
+  expect(res.ok()).toBeTruthy();
+  const json = await res.json();
+  expect(json.name).toBe("fair_lattice");
+  expect(json.idl).toBe("/solana/fair_lattice.json");
+});
 
 test("404 page renders on unknown route", async ({ page }) => {
   const response = await page.goto("/this-route-does-not-exist", { waitUntil: "domcontentloaded" });

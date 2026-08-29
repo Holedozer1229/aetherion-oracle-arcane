@@ -72,12 +72,12 @@ export default function MainnetTwinPillars({
       data-testid="mainnet-twin-pillars"
     >
       {showFounder && (
-        <Card className="border-amber-500/40 bg-gradient-to-br from-amber-500/15 via-card/80 to-rose-500/5">
+        <Card className="border-violet-500/40 bg-gradient-to-br from-violet-600/15 via-card/80 to-fuchsia-600/5">
           <CardContent className="flex h-full flex-col p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Crown className="h-4 w-4 text-amber-300" />
-                <h2 className="font-display text-sm uppercase tracking-widest text-amber-100">
+                <Crown className="h-4 w-4 text-violet-300" />
+                <h2 className="font-display text-sm uppercase tracking-widest text-violet-100">
                   Revenue · Founder
                 </h2>
               </div>
@@ -90,7 +90,7 @@ export default function MainnetTwinPillars({
               eligibility, Oracle Pro — recurring revenue rail #1.
             </p>
             {seatsLeft !== null && seatsLeft > 0 && (
-              <p className="mb-3 flex items-center gap-1.5 text-xs text-amber-200/90">
+              <p className="mb-3 flex items-center gap-1.5 text-xs text-violet-200/90">
                 <Flame className="h-3 w-3" />
                 {seatsLeft} of {FOUNDER_SEATS} seats left
               </p>

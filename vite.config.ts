@@ -11,6 +11,14 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    proxy: {
+      "/solana-rpc": {
+        target: "https://api.devnet.solana.com",
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/solana-rpc/, ""),
+      },
+    },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   define: {
