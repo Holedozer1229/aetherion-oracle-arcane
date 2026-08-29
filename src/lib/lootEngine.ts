@@ -73,10 +73,16 @@ export const SHARE_RAILS: ShareRail[] = [
     hook: "Founder AETX eligibility + ATART practice receipts on Bitcoin.",
   },
   {
-    id: "lattice",
-    label: "Fair Lattice",
-    path: "/token/lattice",
-    hook: "Two-way bonding curve with a disclosed 1% cap — dry-run or mainnet.",
+    id: "overnight",
+    label: "Overnight velocity",
+    path: "/overnight",
+    hook: "Stack founder MRR + zkEVM + bounty before UTC midnight — www.excaliburcrypto.com/overnight",
+  },
+  {
+    id: "buy_uruu",
+    label: "Buy URUU",
+    path: "/buy/uruu",
+    hook: "Live URUU on zkSync Era — buy path + bonding curve calculator.",
   },
 ];
 

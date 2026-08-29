@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import FairLootSiren from "@/components/camelot/FairLootSiren";
 import MainnetTwinPillars from "@/components/mainnet/MainnetTwinPillars";
+import OvernightVelocityRail from "@/components/overnight/OvernightVelocityRail";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -185,6 +186,15 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-5 pb-20 pt-6 sm:pt-12">
+
+        {/* Overnight velocity — raid countdown + three money rails */}
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6 w-full max-w-3xl"
+        >
+          <OvernightVelocityRail compact />
+        </motion.div>
 
         {/* Mainnet twins — Revenue + URUU (equal weight) */}
         <motion.div

@@ -16,6 +16,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/exs",         titleMatch: /EXS|Tetra|Excalibur/i, mustContain: /Tetra-PoW|Proof-of-Forge|EXS|forge/i },
   { path: "/camelot-fair", titleMatch: /Camelot|Rise of Excalibur/i, mustContain: /Camelot Fair|quest|district|Rise of Excalibur/i },
   { path: "/war-chest",   titleMatch: /War Chest|Excalibur/i, mustContain: /War Chest|Bounty|quest|loot/i },
+  { path: "/overnight",   titleMatch: /Overnight|Velocity|Excalibur/i, mustContain: /Overnight|founder|zkEVM|raid/i },
   { path: "/bounty",      titleMatch: /Bounty|Knight/i, mustContain: /Bounty Board|referral|Share/i },
   { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%|EXS/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
