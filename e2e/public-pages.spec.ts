@@ -9,6 +9,8 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
   { path: "/refund",      titleMatch: /Aetherion|Oracle/i, mustContain: /Refund/i },
+  { path: "/legal",       titleMatch: /Legal|Aetherion/i, mustContain: /Terms|Privacy|Refund/i },
+  { path: "/aetherion",   titleMatch: /Aetherion/i, mustContain: /Meet Aetherion|oracle/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
   { path: "/token/lattice", titleMatch: /Fair Lattice|Bonding Curve|Aetherion/i, mustContain: /1%|two-way|bonding curve|protocol fee|maximum/i },
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },

@@ -227,3 +227,34 @@ export const Refund = () => (
     </p>
   </Shell>
 );
+
+const LEGAL_LINKS = [
+  { href: "/terms", title: "Terms of Service", blurb: "Subscriptions, acceptable use, IP, disclaimers." },
+  { href: "/privacy", title: "Privacy Policy", blurb: "What we collect, how we use it, your rights." },
+  { href: "/refund", title: "Refund Policy", blurb: "Monthly billing, cancellation, refund window." },
+];
+
+export const LegalHub = () => (
+  <Shell
+    title="Legal"
+    description="Aetherion legal hub — terms of service, privacy policy, and refund policy."
+    path="/legal"
+  >
+    <p>
+      Policies for Aetherion Oracle operated by UnicornOS. Choose a document below.
+    </p>
+    <ul className="!list-none !pl-0 space-y-3">
+      {LEGAL_LINKS.map((l) => (
+        <li key={l.href}>
+          <Link to={l.href} className="block rounded-md border border-border px-4 py-3 hover:bg-muted/40">
+            <span className="font-saga text-[hsl(var(--neon-cyan))]">{l.title}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{l.blurb}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+    <p className="mt-8">
+      Questions: <a href="mailto:support@aetherion.lovable.app">support@aetherion.lovable.app</a>
+    </p>
+  </Shell>
+);

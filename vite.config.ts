@@ -38,6 +38,10 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@solana-mobile/wallet-adapter-mobile": path.resolve(
+        __dirname,
+        "vendor/solana-mobile-wallet-stub/index.js",
+      ),
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
   },

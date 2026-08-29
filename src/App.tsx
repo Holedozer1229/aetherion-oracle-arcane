@@ -32,6 +32,8 @@ const Wallet = lazy(() => import("./pages/Wallet.tsx"));
 const Terms = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Terms })));
 const Privacy = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Privacy })));
 const Refund = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Refund })));
+const LegalHub = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.LegalHub })));
+const MeetAetherion = lazy(() => import("./pages/MeetAetherion.tsx"));
 const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
 const AetherionOracle = lazy(() => import("./pages/AetherionOracle.tsx"));
 const OracleDashboard = lazy(() => import("./pages/OracleDashboard.tsx"));
@@ -144,6 +146,8 @@ const App = () => (
             <Route path="/embed/lattice" element={<EmbedLattice />} />
             <Route path="/tokenomics" element={<Tokenomics />} />
             <Route path="/wallet" element={<Wallet />} />
+            <Route path="/legal" element={<LegalHub />} />
+            <Route path="/aetherion" element={<MeetAetherion />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/refund" element={<Refund />} />

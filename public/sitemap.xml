@@ -71,6 +71,8 @@
   <url><loc>https://aetherion-oracle.com/wallet</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://aetherion-oracle.com/welcome</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://aetherion-oracle.com/auth</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://aetherion-oracle.com/legal</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://aetherion-oracle.com/aetherion</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://aetherion-oracle.com/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://aetherion-oracle.com/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://aetherion-oracle.com/refund</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
