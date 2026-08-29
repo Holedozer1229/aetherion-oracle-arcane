@@ -17,7 +17,8 @@
     "stack:start": "bash ./scripts/start-local-stack.sh",
     "stack:postgres": "bash ./scripts/start-local-stack.sh postgres",
     "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh",
-    "deploy:runbook": "bash ./scripts/deploy-runbook.sh"
+    "deploy:runbook": "bash ./scripts/deploy-runbook.sh",
+    "deploy:lattice-moon": "bash ./scripts/deploy-lattice-moon.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
@@ -134,6 +135,7 @@
     },
     "valibot": "^1.2.0",
     "axios": "^1.18.0",
-    "uuid": "^14.0.0"
+    "uuid": "^14.0.0",
+    "esbuild": "^0.25.0"
   }
 }

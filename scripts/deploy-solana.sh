@@ -42,7 +42,7 @@ cat > "$DEPLOY_OUT" <<EOF
   "cluster": "$CLUSTER",
   "programId": "$PROGRAM_ID",
   "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "rpc": "$(solana config get json | jq -r '.config.rpcUrl' 2>/dev/null || solana config get | awk '/RPC URL/ {print $3}')"
+  "rpc": "$(solana config get json_rpc_url 2>/dev/null | awk '{print $3}' || solana config get | awk '/RPC URL/ {print $3}')"
 }
 EOF
 

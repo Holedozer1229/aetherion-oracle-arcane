@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLACK_PEARL, PLUNDER_RAILS, randomPirateGreeting } from "./blackPearl";
+import { BLACK_PEARL, PIRATE_GREETINGS, PLUNDER_RAILS, randomPirateGreeting } from "./blackPearl";
 
 describe("blackPearl", () => {
   it("has four plunder rails", () => {
@@ -9,6 +9,6 @@ describe("blackPearl", () => {
   });
 
   it("returns a pirate greeting", () => {
-    expect(randomPirateGreeting()).toContain(BLACK_PEARL.split(" ").pop());
+    expect(PIRATE_GREETINGS).toContain(randomPirateGreeting());
   });
 });
