@@ -21,7 +21,8 @@ export type PipelineId =
   | "bootstrap"
   | "eip"
   | "commitment"
-  | "eip-claim";
+  | "eip-claim"
+  | "umbrella";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -203,6 +204,15 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "fail-closed",
     blurb: "EIP-2/6/3326/7949 gated WETH deposit + zkSync requestL2Transaction. Wrap not live.",
   },
+  {
+    id: "umbrella",
+    label: "Umbrella backstop",
+    path: "/live-ledger",
+    feed: "/treasure/umbrella-recovery.json",
+    script: "npm run umbrella:deploy",
+    status: "predicted",
+    blurb: "Own recovery: native zkSync finalize → funded backstop → reserve → socialize. No stranger VAAs.",
+  },
 ];
 
 export const HELM_REQUIRED_SCRIPTS = [
@@ -223,6 +233,7 @@ export const HELM_REQUIRED_SCRIPTS = [
   "bootstrap:auto",
   "eip:console",
   "claim:eip-uruu",
+  "umbrella:deploy",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -260,6 +271,9 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   if (json.kind === "commitment-chain") {
     const air = json.air as { satisfied?: string } | undefined;
     return { label, value: `AIR ${air?.satisfied ?? "12/12"} · ledger solvency` };
+  }
+  if (json.kind === "umbrella-recovery") {
+    return { label, value: `${json.broadcast ?? "FAIL_CLOSED"} · ${(json.hierarchy as string[] | undefined)?.join("→") ?? "backstop"}` };
   }
   if (json.kind === "eip-uruu-bridge-claim") {
     const gates = Array.isArray(json.gates)

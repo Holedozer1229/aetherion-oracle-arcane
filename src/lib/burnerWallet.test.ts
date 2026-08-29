@@ -64,6 +64,7 @@ describe("helmPipelines", () => {
         "eip",
         "commitment",
         "eip-claim",
+        "umbrella",
       ]),
     );
     expect(helmPipelineById("ledger")?.path).toBe("/live-ledger");

@@ -13,6 +13,7 @@ import { BITCOIN_GENESIS_ADDRESS, CREATE2_FACTORY, CREATE2_SALT_SHORT, EXCAL_PAS
 import { EIP7949_GENESIS_DOWNLOAD } from "@/lib/eip7949Genesis";
 import { EIP_CONFORMANCE_PATH, type EipConformance } from "@/lib/eipConformance";
 import { COMMITMENT_CHAIN_PATH, type CommitmentChain } from "@/lib/commitmentChain";
+import { UMBRELLA_STATUS_PATH, type UmbrellaRecovery } from "@/lib/umbrellaBackstop";
 
 export default function LiveMainnetLedgerPage() {
   const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
@@ -20,23 +21,26 @@ export default function LiveMainnetLedgerPage() {
   const [excal, setExcal] = useState<ExcalCreate2Status | null>(null);
   const [eip, setEip] = useState<EipConformance | null>(null);
   const [chain, setChain] = useState<CommitmentChain | null>(null);
+  const [umbrella, setUmbrella] = useState<UmbrellaRecovery | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
       try {
-        const [l, a, e, ei, c] = await Promise.all([
+        const [l, a, e, ei, c, u] = await Promise.all([
           fetch(`${LIVE_LEDGER_PATH}?t=${Date.now()}`),
           fetch(`${ATLAS_PATH}?t=${Date.now()}`),
           fetch(`${EXCAL_STATUS_PATH}?t=${Date.now()}`),
           fetch(`${EIP_CONFORMANCE_PATH}?t=${Date.now()}`),
           fetch(`${COMMITMENT_CHAIN_PATH}?t=${Date.now()}`),
+          fetch(`${UMBRELLA_STATUS_PATH}?t=${Date.now()}`),
         ]);
         if (l.ok) setLedger((await l.json()) as LiveMainnetLedger);
         if (a.ok) setAtlas((await a.json()) as ContractAtlas);
         if (e.ok) setExcal((await e.json()) as ExcalCreate2Status);
         if (ei.ok) setEip((await ei.json()) as EipConformance);
         if (c.ok) setChain((await c.json()) as CommitmentChain);
+        if (u.ok) setUmbrella((await u.json()) as UmbrellaRecovery);
         if (!l.ok) setError(`ledger ${l.status}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "unavailable");
@@ -154,6 +158,22 @@ export default function LiveMainnetLedgerPage() {
             </CardContent>
           </Card>
         </div>
+
+        <Card data-testid="live-umbrella-backstop">
+          <CardContent className="p-6 space-y-2">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Umbrella backstop · official recovery
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Hierarchy {umbrella?.hierarchy.join(" → ") ?? "backstop → reserve → socialize"}. Official rail is zkSync
+              native finalize of own leftover. Merkle claims only the vacuum stock leaf. Mettalex P2P is plan-only.
+              Broadcast {umbrella?.broadcast ?? "FAIL_CLOSED"}.
+            </p>
+            <p className="font-mono text-[10px] break-all">
+              predicted {umbrella?.predicted ?? "compile pending"} · salt {umbrella?.salt ?? "0x756d6272"}
+            </p>
+          </CardContent>
+        </Card>
 
         <Card data-testid="live-eip-uruu-claim">
           <CardContent className="p-6 space-y-2">

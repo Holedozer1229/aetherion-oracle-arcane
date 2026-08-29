@@ -88,7 +88,7 @@ export default async function handler(req, res) {
         : "Same well — stay at 1 replica. N cycles ≠ N × $17.81.",
     },
     steps: [
-      { id: "pipelines", ok: true, detail: "19 rails hooked" },
+      { id: "pipelines", ok: true, detail: "20 rails hooked" },
       { id: "operator", ok: !empty, detail: `L1 ${operatorWei} wei` },
       { id: "excal", ok: true, detail: "CREATE2 predicted — bytecode pending gas" },
       { id: "eip-7949", ok: true, detail: "posted genesis-mainnet.json" },

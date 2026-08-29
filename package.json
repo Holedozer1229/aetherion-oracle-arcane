@@ -45,7 +45,8 @@
     "excal:create2": "npx --yes tsx ./scripts/deploy-excal-create2.mjs",
     "bootstrap:auto": "npx --yes tsx ./scripts/auto-bootstrap.mjs",
     "eip:console": "npx --yes tsx ./scripts/eip-conformance.mjs",
-    "claim:eip-uruu": "npx --yes tsx ./scripts/eip-uruu-claim.mjs"
+    "claim:eip-uruu": "npx --yes tsx ./scripts/eip-uruu-claim.mjs",
+    "umbrella:deploy": "npx --yes tsx ./scripts/deploy-umbrella.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
