@@ -1,0 +1,273 @@
+{
+  "kind": "tetra-pow",
+  "version": "1.0.0",
+  "chain": "EXCAL Tetra-PoW",
+  "tick": "EXCAL",
+  "bits": 12,
+  "reward": 50,
+  "predictedL1": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+  "genesis": {
+    "height": 0,
+    "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "timestamp": 1725000000000,
+    "bits": 12,
+    "miner": "aetherion-genesis",
+    "reward": 50,
+    "tick": "EXCAL",
+    "quantumRoot": "361291864d8dd43b5437085f0dfc93c1225207674761640e0401be80023e86c1",
+    "nodes": [
+      {
+        "id": "satoshi",
+        "chain": "bitcoin-genesis",
+        "chainId": "btc-0",
+        "anchor": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        "state": "ECHO",
+        "hexagram": "Gathering Together",
+        "harmony": 0.53
+      },
+      {
+        "id": "eth",
+        "chain": "ethereum",
+        "chainId": 1,
+        "anchor": "0x262067626B978D9aE83188315005847B6B8546b6",
+        "state": "SILENCE",
+        "hexagram": "Preponderance of the Small",
+        "harmony": 0.53
+      },
+      {
+        "id": "zksync",
+        "chain": "zksync",
+        "chainId": 324,
+        "anchor": "0x5B6C9d85465Cc6FFe84039183872239657D90208",
+        "state": "ECHO",
+        "hexagram": "Abundance",
+        "harmony": 0.5
+      },
+      {
+        "id": "base",
+        "chain": "base",
+        "chainId": 8453,
+        "anchor": "0x4200000000000000000000000000000000000006",
+        "state": "SILENCE",
+        "hexagram": "The Marrying Maiden",
+        "harmony": 0.53
+      },
+      {
+        "id": "skynt-btc",
+        "chain": "bitcoin-skynt-costume",
+        "chainId": "btc",
+        "anchor": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+        "state": "SILENCE",
+        "hexagram": "Duration",
+        "harmony": 0.53
+      },
+      {
+        "id": "ltc",
+        "chain": "litecoin",
+        "chainId": "ltc",
+        "anchor": "LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET",
+        "state": "SILENCE",
+        "hexagram": "Deliverance",
+        "harmony": 0.5
+      },
+      {
+        "id": "bch",
+        "chain": "bitcoincash",
+        "chainId": "bch",
+        "anchor": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+        "state": "ECHO",
+        "hexagram": "Gathering Together",
+        "harmony": 0.5
+      },
+      {
+        "id": "excal",
+        "chain": "excal-tetra",
+        "chainId": "tetra",
+        "anchor": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+        "state": "ECHO",
+        "hexagram": "Gathering Together",
+        "harmony": 0.53
+      }
+    ],
+    "nonce": 3427,
+    "hash": "000f81852b90ecba3487912b9bbcd87d2fd0ca90939681835944f9fd6ccd1815"
+  },
+  "tip": {
+    "height": 1,
+    "prevHash": "000f81852b90ecba3487912b9bbcd87d2fd0ca90939681835944f9fd6ccd1815",
+    "timestamp": 1788047086556,
+    "bits": 12,
+    "miner": "origin-cpu",
+    "reward": 50,
+    "tick": "EXCAL",
+    "quantumRoot": "0067b7b7205f7493022415ecf319a73ff8fd08aabb7936b894b434b7d4e52fb3",
+    "nodes": [
+      {
+        "id": "satoshi",
+        "chain": "bitcoin-genesis",
+        "chainId": "btc-0",
+        "anchor": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        "state": "ECHO",
+        "hexagram": "Gathering Together",
+        "harmony": 0.53
+      },
+      {
+        "id": "eth",
+        "chain": "ethereum",
+        "chainId": 1,
+        "anchor": "0x262067626B978D9aE83188315005847B6B8546b6",
+        "state": "ECHO",
+        "hexagram": "The Family",
+        "harmony": 0.53
+      },
+      {
+        "id": "zksync",
+        "chain": "zksync",
+        "chainId": 324,
+        "anchor": "0x5B6C9d85465Cc6FFe84039183872239657D90208",
+        "state": "ECHO",
+        "hexagram": "Following",
+        "harmony": 0.53
+      },
+      {
+        "id": "base",
+        "chain": "base",
+        "chainId": 8453,
+        "anchor": "0x4200000000000000000000000000000000000006",
+        "state": "ECHO",
+        "hexagram": "The Corners of the Mouth",
+        "harmony": 0.53
+      },
+      {
+        "id": "skynt-btc",
+        "chain": "bitcoin-skynt-costume",
+        "chainId": "btc",
+        "anchor": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+        "state": "ECHO",
+        "hexagram": "Break-through",
+        "harmony": 0.5
+      },
+      {
+        "id": "ltc",
+        "chain": "litecoin",
+        "chainId": "ltc",
+        "anchor": "LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET",
+        "state": "ECHO",
+        "hexagram": "Following",
+        "harmony": 0.53
+      },
+      {
+        "id": "bch",
+        "chain": "bitcoincash",
+        "chainId": "bch",
+        "anchor": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+        "state": "ECHO",
+        "hexagram": "Dispersion",
+        "harmony": 0.5
+      },
+      {
+        "id": "excal",
+        "chain": "excal-tetra",
+        "chainId": "tetra",
+        "anchor": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+        "state": "SILENCE",
+        "hexagram": "Possession in Great Measure",
+        "harmony": 0.53
+      }
+    ],
+    "nonce": 4136,
+    "hash": "000755b6acda707f22bfa812bb1b801ef83e28c54d6044e15753ed36372d1851"
+  },
+  "height": 1,
+  "supply": 100,
+  "nodes": [
+    {
+      "id": "satoshi",
+      "chain": "bitcoin-genesis",
+      "chainId": "btc-0",
+      "anchor": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+      "state": "ECHO",
+      "hexagram": "Gathering Together",
+      "harmony": 0.53
+    },
+    {
+      "id": "eth",
+      "chain": "ethereum",
+      "chainId": 1,
+      "anchor": "0x262067626B978D9aE83188315005847B6B8546b6",
+      "state": "ECHO",
+      "hexagram": "The Family",
+      "harmony": 0.53
+    },
+    {
+      "id": "zksync",
+      "chain": "zksync",
+      "chainId": 324,
+      "anchor": "0x5B6C9d85465Cc6FFe84039183872239657D90208",
+      "state": "ECHO",
+      "hexagram": "Following",
+      "harmony": 0.53
+    },
+    {
+      "id": "base",
+      "chain": "base",
+      "chainId": 8453,
+      "anchor": "0x4200000000000000000000000000000000000006",
+      "state": "ECHO",
+      "hexagram": "The Corners of the Mouth",
+      "harmony": 0.53
+    },
+    {
+      "id": "skynt-btc",
+      "chain": "bitcoin-skynt-costume",
+      "chainId": "btc",
+      "anchor": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+      "state": "ECHO",
+      "hexagram": "Break-through",
+      "harmony": 0.5
+    },
+    {
+      "id": "ltc",
+      "chain": "litecoin",
+      "chainId": "ltc",
+      "anchor": "LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET",
+      "state": "ECHO",
+      "hexagram": "Following",
+      "harmony": 0.53
+    },
+    {
+      "id": "bch",
+      "chain": "bitcoincash",
+      "chainId": "bch",
+      "anchor": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+      "state": "ECHO",
+      "hexagram": "Dispersion",
+      "harmony": 0.5
+    },
+    {
+      "id": "excal",
+      "chain": "excal-tetra",
+      "chainId": "tetra",
+      "anchor": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+      "state": "SILENCE",
+      "hexagram": "Possession in Great Measure",
+      "harmony": 0.53
+    }
+  ],
+  "satoshi": {
+    "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+    "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+    "times": "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks",
+    "neverSweep": true,
+    "caduceusState": "ECHO",
+    "caduceusHexagram": "Gathering Together",
+    "note": "Bitcoin genesis is quantum node 0. Attestation only. Keys are not ours. Never sweep."
+  },
+  "honesty": {
+    "cpuMineable": true,
+    "ledgerExcalNotL1": true,
+    "p2pIsOriginGossip": true,
+    "doesNotMint137Eth": true,
+    "note": "Tetra-PoW mints ledger EXCAL on this origin. It is not the L1 ERC-20 until CREATE2 is funded. P2P is tab mesh + /api/tetra-pow gossip, not a global miner WAN."
+  }
+}

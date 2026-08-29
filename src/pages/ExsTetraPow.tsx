@@ -35,6 +35,8 @@ import {
 } from "@/lib/exs";
 import { AETHERION, EXCALIBUR_EXS, LATTICE_HOST_TAGLINE } from "@/lib/brand";
 import { SITE_ORIGIN, siteUrl } from "@/lib/site";
+import TetraPowMiner from "@/components/TetraPowMiner";
+import { SATOSHI_GENESIS_ADDRESS, SATOSHI_NEVER_SWEEP, TETRA_TICK } from "@/lib/tetraPow";
 
 const jsonLd = [
   {
@@ -112,6 +114,15 @@ export default function ExsTetraPow() {
             </a>
             . Aetherion readings still seal ATART/AETX on Bitcoin; EXS forges mint via Tetra-PoW.
           </span>
+        </div>
+
+        <div className="mb-10">
+          <TetraPowMiner />
+          <p className="mt-3 text-xs text-muted-foreground">
+            This miner mints ledger {TETRA_TICK} on this origin. It is not the funded L1 ERC-20 until
+            CREATE2 is gas-paid. Satoshi guest {SATOSHI_GENESIS_ADDRESS} is attested only.{" "}
+            {SATOSHI_NEVER_SWEEP}
+          </p>
         </div>
 
         <section className="mb-10 grid gap-3 sm:grid-cols-2">

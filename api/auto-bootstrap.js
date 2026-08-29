@@ -88,7 +88,7 @@ export default async function handler(req, res) {
         : "Same well — stay at 1 replica. N cycles ≠ N × $17.81.",
     },
     steps: [
-      { id: "pipelines", ok: true, detail: "21 rails hooked" },
+      { id: "pipelines", ok: true, detail: "22 rails hooked" },
       { id: "operator", ok: !empty, detail: `L1 ${operatorWei} wei` },
       { id: "excal", ok: true, detail: "CREATE2 predicted — bytecode pending gas" },
       { id: "eip-7949", ok: true, detail: "posted genesis-mainnet.json" },
@@ -116,6 +116,7 @@ export default async function handler(req, res) {
       "eip-claim",
       "umbrella",
       "skynt-btc",
+      "tetra",
     ],
     excalPredicted: PREDICTED,
     broadcast: "FAIL_CLOSED",

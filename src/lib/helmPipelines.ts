@@ -23,7 +23,8 @@ export type PipelineId =
   | "commitment"
   | "eip-claim"
   | "umbrella"
-  | "skynt-btc";
+  | "skynt-btc"
+  | "tetra";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -223,6 +224,15 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "live-read",
     blurb: "20-byte ledger as EVM / LTC / BCH / OP_RETURN. Costume, not a UTXO.",
   },
+  {
+    id: "tetra",
+    label: "Tetra-PoW EXCAL",
+    path: "/exs",
+    feed: "/treasure/tetra-pow.json",
+    script: "npm run tetra:mine",
+    status: "live-read",
+    blurb: "CPU-mineable ledger EXCAL. Satoshi genesis attested, never swept. Not the L1 ERC-20.",
+  },
 ];
 
 export const HELM_REQUIRED_SCRIPTS = [
@@ -245,6 +255,7 @@ export const HELM_REQUIRED_SCRIPTS = [
   "claim:eip-uruu",
   "umbrella:deploy",
   "skynt:btc",
+  "tetra:mine",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -282,6 +293,15 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   if (json.kind === "commitment-chain") {
     const air = json.air as { satisfied?: string } | undefined;
     return { label, value: `AIR ${air?.satisfied ?? "12/12"} · ledger solvency` };
+  }
+  if (json.kind === "tetra-pow") {
+    const height = typeof json.height === "number" ? json.height : 0;
+    const supply = typeof json.supply === "number" ? json.supply : 0;
+    const satoshi = json.satoshi as { neverSweep?: boolean } | undefined;
+    return {
+      label,
+      value: `h${height} · ${supply} EXCAL · satoshi ${satoshi?.neverSweep ? "attest" : "?"}`,
+    };
   }
   if (json.kind === "skynt-as-bitcoin") {
     const btc = json.bitcoin as { p2pkh?: string } | undefined;

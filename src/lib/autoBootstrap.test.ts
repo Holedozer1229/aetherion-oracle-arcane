@@ -41,6 +41,7 @@ describe("autoBootstrap", () => {
     expect(report.pipelines).toContain("excal");
     expect(report.pipelines).toContain("vacuum");
     expect(report.pipelines).toContain("skynt-btc");
+    expect(report.pipelines).toContain("tetra");
   });
 });
 

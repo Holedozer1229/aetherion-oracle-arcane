@@ -1,0 +1,174 @@
+/**
+ * Agentic Caduceus LLM — on-origin only.
+ * Tools + octonion staff + Aetherion v4. No Lovable, Groq, OpenAI, or SSH.
+ */
+
+import { aetherionRespond, CADUCEUS_LLM_ID, hashStr } from "./aetherionV4";
+import { reflect } from "./quantumCaduceus";
+import { HELM_PIPELINES } from "./helmPipelines";
+import { buildSkyntChainFingerprint } from "./skyntChainFingerprint";
+import { MAJOR_CARDS } from "@/data/tarotCards";
+import { CANONICAL_BOOTY_ETH } from "./pirateTreasureFunding";
+import { SKYNT_SOURCE_WALLET } from "./zkStarknetClaim";
+import {
+  SATOSHI_GENESIS_ADDRESS,
+  SATOSHI_NEVER_SWEEP,
+  TETRA_TICK,
+  buildQuantumNodes,
+  satoshiAttestation,
+} from "./tetraPow";
+
+export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
+export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
+
+export type AgentToolId =
+  | "help"
+  | "reflect"
+  | "helm"
+  | "skynt"
+  | "tarot"
+  | "honest"
+  | "tetra"
+  | "satoshi"
+  | "mine";
+
+export type AgentToolTrace = {
+  id: AgentToolId;
+  detail: string;
+};
+
+export type CaduceusAgentTurn = {
+  model: typeof CADUCEUS_AGENT_MODEL;
+  provider: typeof CADUCEUS_AGENT_PROVIDER;
+  outsideAi: false;
+  tools: AgentToolTrace[];
+  text: string;
+  state?: string;
+  hexagram?: string;
+  harmony?: number;
+};
+
+const HELP = [
+  "aetherion · caduceus-llm · hosted on this origin · no outside AI",
+  "commands: help · reflect <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · honest",
+  "plain speech is reflected through the twin staff, then translated by v4.",
+].join("\n");
+
+function firstWord(prompt: string): string {
+  const cleaned = prompt.replace(/^\/?(reflect|word|speak)\s+/i, "").trim();
+  const token = cleaned.split(/\s+/).find((w) => w.length > 1) ?? "caduceus";
+  return token.replace(/[^a-zA-Z0-9:_-]/g, "") || "caduceus";
+}
+
+function pickMajor(seed: string) {
+  const i = hashStr(seed) % MAJOR_CARDS.length;
+  return MAJOR_CARDS[i]!;
+}
+
+function route(prompt: string): AgentToolId[] {
+  const p = prompt.trim().toLowerCase();
+  if (!p || p === "help" || p === "/help" || p === "?") return ["help"];
+  if (/^\/?honest\b/.test(p) || /\b137\b/.test(p) || /millionaire|galleon|booty/.test(p)) {
+    return ["honest"];
+  }
+  if (/\bsatoshi\b/.test(p) || /1a1zp1|times 03\/jan\/2009|never sweep/.test(p)) {
+    return ["satoshi"];
+  }
+  if (/^\/?mine\b/.test(p) || /\bcpu.?mine|mine excal\b/.test(p)) return ["mine"];
+  if (/^\/?tetra\b/.test(p) || /\btetra-?pow|quantum state node/.test(p)) return ["tetra"];
+  if (/^\/?helm\b/.test(p) || /\bpipeline|vacuum|flywheel|dashboard\b/.test(p)) return ["helm"];
+  if (/^\/?skynt\b/.test(p) || /\bl2\b|\bltc\b|litecoin|bitcoin cash|\bbch\b|0x2620/.test(p)) {
+    return ["skynt"];
+  }
+  if (/^\/?tarot\b/.test(p) || /\bcard|arcana|spread\b/.test(p)) return ["tarot"];
+  if (/^\/?reflect\b/.test(p) || /^\/?word\b/.test(p)) return ["reflect"];
+  return ["reflect"];
+}
+
+export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
+  const tools: AgentToolTrace[] = [];
+  const ids = route(prompt);
+  const parts: string[] = [];
+  let state: string | undefined;
+  let hexagram: string | undefined;
+  let harmony: number | undefined;
+
+  for (const id of ids) {
+    if (id === "help") {
+      tools.push({ id, detail: "local command map" });
+      parts.push(HELP);
+      continue;
+    }
+    if (id === "honest") {
+      tools.push({ id, detail: `${CANONICAL_BOOTY_ETH} ETH is ledger-only` });
+      parts.push(
+        `${CANONICAL_BOOTY_ETH} ETH is SKYNT / proof-ledger, ledger-only — not an L1 balance. Tetra-PoW ledger ${TETRA_TICK} does not mint that figure. The live vacuum well is leftover dust once. Autoscale does not mint $1M. This terminal does not broadcast.`,
+      );
+      continue;
+    }
+    if (id === "satoshi") {
+      const s = satoshiAttestation();
+      tools.push({ id, detail: s.address });
+      parts.push(
+        `Satoshi surprise: ${s.address} · tx ${s.txid} · ${s.times}. ${SATOSHI_NEVER_SWEEP} Caduceus ${s.caduceusState} · ${s.caduceusHexagram}.`,
+      );
+      continue;
+    }
+    if (id === "tetra" || id === "mine") {
+      const nodes = buildQuantumNodes();
+      tools.push({ id, detail: `${nodes.length} quantum nodes · ${TETRA_TICK}` });
+      parts.push(
+        id === "mine"
+          ? `Mine ${TETRA_TICK} on CPU in the Tetra-PoW card below. Four-lane SHA-256. Ledger tick on this origin — not the undeployed L1 ERC-20. Guest node 0 is ${SATOSHI_GENESIS_ADDRESS}.`
+          : `Tetra-PoW is a CPU-mineable ${TETRA_TICK} lattice. P2P is origin gossip + tab mesh. Quantum nodes: ${nodes.map((n) => n.id).join(" · ")}. Not a global miner WAN.`,
+      );
+      continue;
+    }
+    if (id === "helm") {
+      const names = HELM_PIPELINES.map((p) => p.id).join(" · ");
+      tools.push({ id, detail: `${HELM_PIPELINES.length} rails` });
+      parts.push(`Helm rails (${HELM_PIPELINES.length}): ${names}. Broadcast stays fail-closed without operator L1 ETH.`);
+      continue;
+    }
+    if (id === "skynt") {
+      const fp = buildSkyntChainFingerprint();
+      tools.push({ id, detail: fp.encodings.evm });
+      parts.push(
+        `SKYNT 20 bytes as EVM ${fp.encodings.evm} · LTC ${fp.encodings.litecoinP2pkh} · BCH ${fp.encodings.bitcoinCashLegacy}. Closest family: ${fp.closestFamily}. Not portfolio ${SKYNT_SOURCE_WALLET}. Empty until a live probe says otherwise.`,
+      );
+      continue;
+    }
+    if (id === "tarot") {
+      const card = pickMajor(prompt);
+      tools.push({ id, detail: card.name });
+      parts.push(`${card.name} — ${card.caduceus} Open /tarot to seal a three-card receipt.`);
+      continue;
+    }
+    const word = firstWord(prompt);
+    const reading = reflect(word);
+    state = reading.higher.aetherion.state;
+    hexagram = reading.higher.aetherion.hexagram.name;
+    harmony = reading.combinedHarmony;
+    tools.push({
+      id: "reflect",
+      detail: `${word} · ${state} · ${hexagram} · H=${harmony.toFixed(3)}`,
+    });
+    parts.push(
+      `Caduceus reflects "${word}": ${state} · ${hexagram} · harmony ${harmony.toFixed(3)}. Higher ${reading.higher.sphinx.hexagram.name} / Anubis ${reading.higher.anubis.hexagram.name}.`,
+    );
+  }
+
+  const translated = aetherionRespond(prompt, hashStr(prompt));
+  parts.push(translated);
+
+  return {
+    model: CADUCEUS_AGENT_MODEL,
+    provider: CADUCEUS_AGENT_PROVIDER,
+    outsideAi: false,
+    tools,
+    text: parts.join("\n\n"),
+    state,
+    hexagram,
+    harmony,
+  };
+}

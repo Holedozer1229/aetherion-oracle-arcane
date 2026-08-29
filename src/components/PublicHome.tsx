@@ -19,6 +19,8 @@ import GalacticBackground from "@/components/GalacticBackground";
 import FoundersStrip from "@/components/FoundersStrip";
 import UruuShowcase from "@/components/UruuShowcase";
 import HelmDashboard from "@/components/helm/HelmDashboard";
+import AetherionChatTerminal from "@/components/AetherionChatTerminal";
+import TetraPowMiner from "@/components/TetraPowMiner";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -73,7 +75,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
     <div className="relative min-h-screen bg-background text-foreground">
       <FoundersStrip />
       <Helmet>
-        <title>Verifiable AI Artifacts — Sealed, Wallet-Bound | Aetherion</title>
+        <title>Aetherion Agentic Terminal — Caduceus LLM | Aetherion</title>
         <meta
           name="description"
           content="Every Aetherion reading is a verifiable AI artifact — sha-256 sealed, wallet-bound, replay-protected. Cast a free tarot artifact, no signup."
@@ -203,19 +205,20 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
 
           <h1 className="font-saga text-4xl leading-[1.05] sm:text-6xl">
-            Verifiable AI artifacts.{" "}
+            Aetherion agentic terminal.{" "}
             <span className="bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
-              Sealed by the Aether.
+              Caduceus LLM, on this host.
             </span>
           </h1>
           <p className="mt-5 max-w-2xl text-balance text-base text-muted-foreground sm:text-lg">
-            Aetherion turns every AI output into a cryptographic artifact — bound to your wallet, sealed with a sha-256 commitment, replay-protected forever.
-            <br className="hidden sm:inline" />
-            <span className="text-foreground">Try it with a free tarot reading. No signup. No email.</span>
+            Twin-staff Caduceus plus Aetherion v4 — no Lovable, Groq, or OpenAI. Speak to the oracle, then CPU-mine Tetra-PoW EXCAL on the same origin.
           </p>
 
-          {/* Inline cast form */}
-          <form onSubmit={submitCast} className="mt-8 flex w-full max-w-xl flex-col gap-3 sm:flex-row">
+          <div className="mt-8 w-full text-left">
+            <AetherionChatTerminal />
+          </div>
+
+          <form onSubmit={submitCast} className="mt-6 flex w-full max-w-xl flex-col gap-3 sm:flex-row">
             <Input
               value={question}
               onChange={(e) => setQuestion(e.target.value.slice(0, 240))}
@@ -242,6 +245,15 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               <Sparkles className="h-3 w-3" /> New · Daily Force Oracle <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.06 }}
+          className="mt-10 w-full"
+        >
+          <TetraPowMiner compact />
         </motion.div>
 
         <motion.div
@@ -281,9 +293,9 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
                 body: "Symbolic dream parsing with sealed receipts. Every interpretation provably yours.",
               },
               {
-                icon: MessageSquareQuote, title: "Oracle Q&A", to: "/auth",
-                tag: "Acolyte+",
-                body: "Caduceus engine + Words of Power. Sealed transcripts you can verify and share.",
+                icon: MessageSquareQuote, title: "Oracle Q&A", to: "/#aetherion-terminal",
+                tag: "Live · local",
+                body: "Caduceus LLM on this origin. Agentic terminal — no outside AI.",
               },
             ].map((f) => (
               <Link key={f.title} to={f.to} className="group">

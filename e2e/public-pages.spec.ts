@@ -4,7 +4,7 @@
 import { test, expect } from "@playwright/test";
 
 const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegExp }> = [
-  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle|Helm|Rainbow|burner|pipeline/i },
+  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle|Helm|Caduceus|Tetra-PoW|terminal/i },
   { path: "/auth",        titleMatch: /Aetherion|Oracle/i, mustContain: /Sign in|sign up|email/i },
   { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
@@ -13,7 +13,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/aetherion",   titleMatch: /Aetherion/i, mustContain: /Meet Aetherion|oracle/i },
   { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Faucet|Aetherion/i, mustContain: /Mainnet lattice|zkSync Era|Polygon zkEVM|MetaMask|Rainbow/i },
   { path: "/airdrop",     titleMatch: /Airdrop|AETX|Aetherion/i, mustContain: /founder|AETX|ATART|claim/i },
-  { path: "/exs",         titleMatch: /EXS|Tetra|Excalibur/i, mustContain: /Tetra-PoW|Proof-of-Forge|EXS|forge/i },
+  { path: "/exs",         titleMatch: /EXS|Tetra|Excalibur/i, mustContain: /Tetra-PoW|Proof-of-Forge|EXS|forge|Satoshi|1A1zP1/i },
   { path: "/camelot-fair", titleMatch: /Camelot|Rise of Excalibur/i, mustContain: /Camelot Fair|quest|district|Rise of Excalibur/i },
   { path: "/war-chest",   titleMatch: /War Chest|Excalibur/i, mustContain: /War Chest|Bounty|quest|loot/i },
   { path: "/overnight",   titleMatch: /Overnight|Velocity|Excalibur/i, mustContain: /Overnight|founder|zkEVM|raid/i },
@@ -58,6 +58,21 @@ for (const page of PUBLIC_PAGES) {
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
 }
+
+test("landing hero is Caduceus terminal plus Tetra-PoW with Satoshi attest", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("aetherion-chat-terminal")).toBeVisible();
+  await expect(page.getByTestId("tetra-pow-miner")).toBeVisible();
+  await expect(page.locator("body")).toContainText("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
+  await expect(page.locator("body")).toContainText(/never sweep/i);
+});
+
+test("/exs hosts the live Tetra-PoW miner", async ({ page }) => {
+  await page.goto("/exs", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("tetra-pow-miner")).toBeVisible();
+  await expect(page.getByTestId("tetra-mine-button")).toBeVisible();
+  await expect(page.locator("body")).toContainText("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
+});
 
 test("/solana manifest is hosted by React server", async ({ request }) => {
   const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:8080";

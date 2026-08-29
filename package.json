@@ -49,7 +49,8 @@
     "claim:eip-uruu": "npx --yes tsx ./scripts/eip-uruu-claim.mjs",
     "umbrella:deploy": "npx --yes tsx ./scripts/deploy-umbrella.mjs",
     "skynt:btc": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
-    "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs"
+    "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
+    "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

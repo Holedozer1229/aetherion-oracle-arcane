@@ -66,6 +66,7 @@ describe("helmPipelines", () => {
         "eip-claim",
         "umbrella",
         "skynt-btc",
+        "tetra",
       ]),
     );
     expect(helmPipelineById("ledger")?.path).toBe("/live-ledger");
@@ -91,5 +92,13 @@ describe("helmPipelines", () => {
         chains: { closestFamily: "evm-address-shape", liveHits: 0 },
       }).value,
     ).toBe("14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7 · 0 sats · OP_RETURN 0 txs · evm-address-shape · 0 live");
+    expect(
+      parseFeedHint("tetra", "live-read", {
+        kind: "tetra-pow",
+        height: 1,
+        supply: 100,
+        satoshi: { neverSweep: true },
+      }).value,
+    ).toBe("h1 · 100 EXCAL · satoshi attest");
   });
 });
