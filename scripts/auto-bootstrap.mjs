@@ -15,6 +15,8 @@ import {
   serializeAutoBootstrap,
 } from "../src/lib/autoBootstrap.ts";
 import { HELM_PIPELINES } from "../src/lib/helmPipelines.ts";
+import { eip7949Conformant } from "../src/lib/eip7949Genesis.ts";
+import { parseBip322Eip2 } from "../src/lib/eipConformance.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public", AUTO_BOOTSTRAP_PATH.replace(/^\//, ""));
@@ -42,6 +44,8 @@ async function main() {
       { id: "pipelines", ok: true, detail: `${HELM_PIPELINES.length} rails hooked` },
       { id: "operator", ok: operatorWei > 0n, detail: `L1 ${operatorWei.toString()} wei` },
       { id: "excal", ok: true, detail: "CREATE2 predicted — bytecode pending gas" },
+      { id: "eip-7949", ok: eip7949Conformant(), detail: "posted genesis-mainnet.json" },
+      { id: "eip-2", ok: parseBip322Eip2().conformant, detail: "BIP-322 low-s" },
       { id: "millionaire", ok: false, detail: "$1M in 72h is not reachable from this stock" },
     ],
   });

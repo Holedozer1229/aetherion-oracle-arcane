@@ -1,7 +1,7 @@
 {
   "kind": "auto-bootstrap",
-  "version": "1.0.0",
-  "updatedAt": "2026-08-29T21:23:00.220Z",
+  "version": "1.1.0",
+  "updatedAt": "2026-08-29T21:30:58.496Z",
   "mode": "dry-run",
   "stockUsd": 17.81,
   "stockEth": 0.007123148111589634,
@@ -13,6 +13,14 @@
     "usdPerHourHonest": 0,
     "multipleNeeded": 56149,
     "reachableIn72h": false,
+    "window": {
+      "anchorAt": "2026-08-29T21:00:00.000Z",
+      "endsAt": "2026-09-01T21:00:00.000Z",
+      "remainingMs": 257341504,
+      "remainingHours": 71.4837511111111,
+      "remainingLabel": "2d 23h 29m",
+      "expired": false
+    },
     "note": "$17.81 leftover is a one-shot stock. Need ~$13888.89/hr of NEW leftover to hit $1M in 72h. Extra workers re-read the same well."
   },
   "autoscale": {
@@ -26,7 +34,7 @@
     {
       "id": "pipelines",
       "ok": true,
-      "detail": "16 rails hooked"
+      "detail": "19 rails hooked"
     },
     {
       "id": "operator",
@@ -37,6 +45,16 @@
       "id": "excal",
       "ok": true,
       "detail": "CREATE2 predicted — bytecode pending gas"
+    },
+    {
+      "id": "eip-7949",
+      "ok": true,
+      "detail": "posted genesis-mainnet.json"
+    },
+    {
+      "id": "eip-2",
+      "ok": true,
+      "detail": "BIP-322 low-s"
     },
     {
       "id": "millionaire",
@@ -60,7 +78,10 @@
     "claim",
     "skynt",
     "excal",
-    "bootstrap"
+    "bootstrap",
+    "eip",
+    "commitment",
+    "eip-claim"
   ],
   "excalPredicted": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
   "broadcast": "FAIL_CLOSED",
@@ -68,6 +89,12 @@
     "operator_l1_empty",
     "dry_run_default"
   ],
+  "deploy": {
+    "production": "https://www.excaliburcrypto.com",
+    "api": "/api/auto-bootstrap",
+    "cron": "17 */6 * * *",
+    "scalesYield": false
+  },
   "honesty": {
     "doesNotMintMillion": true,
     "doesNotMultiplySameWell": true,

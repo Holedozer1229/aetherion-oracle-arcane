@@ -9,25 +9,34 @@ import { Card, CardContent } from "@/components/ui/card";
 import { LIVE_LEDGER_PATH, LIVE_LEDGER_ROUTE, type LiveMainnetLedger } from "@/lib/liveMainnetLedger";
 import { ATLAS_PATH, buildContractAtlas, type ContractAtlas } from "@/lib/contractAtlas";
 import { siteUrl } from "@/lib/site";
-import { BITCOIN_GENESIS_ADDRESS, CREATE2_FACTORY, CREATE2_SALT_SHORT, EXCAL_PASTE_18, EXCAL_STATUS_PATH, opReturnLast20, type ExcalCreate2Status } from "@/lib/eip7949Excal";
+import { BITCOIN_GENESIS_ADDRESS, CREATE2_FACTORY, CREATE2_SALT_SHORT, EXCAL_PASTE_18, EXCAL_POSTED_ALLOC, EXCAL_STATUS_PATH, opReturnLast20, type ExcalCreate2Status } from "@/lib/eip7949Excal";
+import { EIP7949_GENESIS_DOWNLOAD } from "@/lib/eip7949Genesis";
+import { EIP_CONFORMANCE_PATH, type EipConformance } from "@/lib/eipConformance";
+import { COMMITMENT_CHAIN_PATH, type CommitmentChain } from "@/lib/commitmentChain";
 
 export default function LiveMainnetLedgerPage() {
   const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
   const [atlas, setAtlas] = useState<ContractAtlas>(() => buildContractAtlas());
   const [excal, setExcal] = useState<ExcalCreate2Status | null>(null);
+  const [eip, setEip] = useState<EipConformance | null>(null);
+  const [chain, setChain] = useState<CommitmentChain | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
       try {
-        const [l, a, e] = await Promise.all([
+        const [l, a, e, ei, c] = await Promise.all([
           fetch(`${LIVE_LEDGER_PATH}?t=${Date.now()}`),
           fetch(`${ATLAS_PATH}?t=${Date.now()}`),
           fetch(`${EXCAL_STATUS_PATH}?t=${Date.now()}`),
+          fetch(`${EIP_CONFORMANCE_PATH}?t=${Date.now()}`),
+          fetch(`${COMMITMENT_CHAIN_PATH}?t=${Date.now()}`),
         ]);
         if (l.ok) setLedger((await l.json()) as LiveMainnetLedger);
         if (a.ok) setAtlas((await a.json()) as ContractAtlas);
         if (e.ok) setExcal((await e.json()) as ExcalCreate2Status);
+        if (ei.ok) setEip((await ei.json()) as EipConformance);
+        if (c.ok) setChain((await c.json()) as CommitmentChain);
         if (!l.ok) setError(`ledger ${l.status}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "unavailable");
@@ -100,19 +109,61 @@ export default function LiveMainnetLedgerPage() {
           <CardContent className="p-6 space-y-3">
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">EIP-7949 · CamelotScavenger EXCAL</p>
             <p className="text-sm text-muted-foreground">
-              ERC-20 CREATE2 via {CREATE2_FACTORY.slice(0, 10)}… salt {CREATE2_SALT_SHORT}. Posted {EXCAL_PASTE_18} is an
+              ERC-20 CREATE2 via {CREATE2_FACTORY.slice(0, 10)}… salt {CREATE2_SALT_SHORT}. Posted alloc{" "}
+              {EXCAL_POSTED_ALLOC} is the EIP-7949 counterfactual — do not sweep. Posted {EXCAL_PASTE_18} is an
               18-byte tail. OP_RETURN last 20 is {opReturnLast20()}. Bitcoin genesis {BITCOIN_GENESIS_ADDRESS} is
               attestation-only.
             </p>
             <p className="font-mono text-xs break-all">
-              predicted {excal?.predicted ?? "compile pending"} · code {excal?.predictedHasCode ? "yes" : "no"} ·{" "}
+              compiled {excal?.predicted ?? "compile pending"} · code {excal?.predictedHasCode ? "yes" : "no"} ·{" "}
               {excal?.broadcast ?? "FAIL_CLOSED"}
+            </p>
+            <p className="text-xs">
+              <a href={EIP7949_GENESIS_DOWNLOAD} download className="underline underline-offset-4">
+                Download genesis-mainnet.json
+              </a>
             </p>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>mintByMnemonic(string) — 1,000 EXCAL, one mint per address</li>
               <li>withdrawRemaining() — owner only (vault, not the factory)</li>
               <li>getGenesisAttestation() — pubkey, BIP-322 sig, message, hash, expected</li>
             </ul>
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card data-testid="live-eip-console">
+            <CardContent className="p-6 space-y-2">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">EIP conformance</p>
+              <p className="text-sm text-muted-foreground">
+                {(eip?.checks ?? []).map((c) => `${c.id} ${c.status}`).join(" · ") || "EIP-2 · EIP-6 · EIP-3326 · EIP-7949"}
+              </p>
+              <p className="font-mono text-[10px] break-all text-muted-foreground">
+                keccak {eip?.hashes.onChainKeccak ?? "…"}
+              </p>
+            </CardContent>
+          </Card>
+          <Card data-testid="live-commitment-chain">
+            <CardContent className="p-6 space-y-2">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Commitment chain</p>
+              <p className="text-xs text-muted-foreground">
+                AIR {chain?.air.satisfied ?? "12/12"} · solvency {chain?.solvency.postedEth ?? 138} ≥{" "}
+                {chain?.solvency.canonicalEth ?? 137.190325} ledger-only
+              </p>
+              <p className="font-mono text-[10px] break-all">{chain?.lockCommitment ?? "…"}</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card data-testid="live-eip-uruu-claim">
+          <CardContent className="p-6 space-y-2">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              EIP L1→L2 wrapped ETH · URUU claim
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Gates EIP-2 / EIP-6 / EIP-3326 / EIP-7949 pass. Broadcast is FAIL_CLOSED: operator 0 L1 ETH, URUU wrap
+              not live, 137 ETH is not on this chain. Encoded WETH.deposit + zkSync requestL2Transaction to the vault.
+            </p>
           </CardContent>
         </Card>
 

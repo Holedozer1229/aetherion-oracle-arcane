@@ -31,15 +31,52 @@ export type InjectedEthereum = {
   isRainbow?: boolean;
 };
 
+export const EIP3326_MAINNET = {
+  chainId: "0x1",
+  chainName: "Ethereum Mainnet",
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: ["https://ethereum.publicnode.com"],
+  blockExplorerUrls: ["https://etherscan.io"],
+} as const;
+
+/** EIP-3326 — switch to Ethereum mainnet; 4902 → wallet_addEthereumChain. */
+export async function switchEthereumMainnet(ethereum: InjectedEthereum): Promise<"0x1"> {
+  try {
+    await ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: EIP3326_MAINNET.chainId }],
+    });
+  } catch (err) {
+    const code = (err as { code?: number })?.code;
+    if (code === 4902 || code === -32603) {
+      await ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [EIP3326_MAINNET],
+      });
+    } else {
+      throw err;
+    }
+  }
+  return "0x1";
+}
+
 export async function connectInjectedWallet(
   ethereum: InjectedEthereum | undefined,
-): Promise<{ address: `0x${string}`; injected: "rainbow" | "injected" } | null> {
+): Promise<{ address: `0x${string}`; injected: "rainbow" | "injected"; chainId: "0x1" | string } | null> {
   if (!ethereum?.request) return null;
   const accounts = (await ethereum.request({ method: "eth_requestAccounts" })) as string[];
   const address = accounts?.[0];
   if (!address || !/^0x[a-fA-F0-9]{40}$/.test(address)) return null;
+  let chainId: "0x1" | string = "0x1";
+  try {
+    chainId = await switchEthereumMainnet(ethereum);
+  } catch {
+    const hex = (await ethereum.request({ method: "eth_chainId" }).catch(() => "0x0")) as string;
+    chainId = hex || "0x0";
+  }
   return {
     address: address as `0x${string}`,
     injected: ethereum.isRainbow ? "rainbow" : "injected",
+    chainId,
   };
 }

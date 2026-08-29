@@ -140,13 +140,13 @@ export function atlasNodes(): AtlasNode[] {
     },
     {
       id: "remix-shaped",
-      label: "Remix-shaped 0xd8b934… (not EXCAL)",
+      label: "Posted EIP-7949 alloc 0xd8b934…",
       address: CAMELOT_SCAVENGER,
       chain: "ethereum",
       chainId: 1,
       kind: "ledger_only",
       deployed: false,
-      role: "Well-known empty Remix address — not our CREATE2. Do not sweep.",
+      role: "Posted CREATE2 counterfactual in genesis-mainnet.json. Live: no code, ~5.94 ETH. Not compiled CamelotScavenger. Do not sweep.",
       explorer: etherscan(CAMELOT_SCAVENGER, "eth"),
     },
     {

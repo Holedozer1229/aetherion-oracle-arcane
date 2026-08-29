@@ -37,6 +37,20 @@ export const EXCAL_CREATE2_PREDICTED = "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77
 export const ARTHURIAN_MNEMONIC =
   "sword legend pull magic king arthur stone destiny forge fire steel honor quest";
 
+/** BIP-322 genesis message — must match CamelotScavenger.GENESIS_MESSAGE byte-for-byte. */
+export const GENESIS_MESSAGE =
+  "Address: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\n" +
+  "Statement: I assert control of Bitcoin address 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa.\n" +
+  "Date (UTC): 2025-08-26T00:00:00Z\n" +
+  "Nonce: 7c2bac1d\n" +
+  "\n" +
+  "Message:\n" +
+  "Aiamsatoshi20250826\n" +
+  "Abcdeghijklmnopqrstuvwxyz0123456789\n";
+
+/** Posted EIP-7949 alloc label. Not the compiled CREATE2. Do not sweep. */
+export const EXCAL_POSTED_ALLOC = "0xd8b934580fcE35a11B58C6D73aDee468a2833fa8" as const;
+
 export const EXCAL_NAME = "Camelot Excalibur";
 export const EXCAL_SYMBOL = "EXCAL";
 export const EXCAL_STANDARD = "ERC-20";

@@ -16,6 +16,8 @@ describe("autoBootstrap", () => {
     expect(gap.windowHours).toBe(WINDOW_HOURS);
     expect(gap.multipleNeeded).toBeGreaterThan(50_000);
     expect(gap.usdPerHourNeeded).toBe(roundish(1_000_000 / 72));
+    expect(gap.window.remainingMs).toBeGreaterThanOrEqual(0);
+    expect(gap.reachableIn72h).toBe(false);
   });
 
   it("keeps one replica when the operator is empty or the well is the same", () => {

@@ -28,11 +28,17 @@ describe("rainbowDeepLink", () => {
 
   it("connects an injected provider and refuses junk", async () => {
     const ok = await connectInjectedWallet({
-      request: async () => ["0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A"],
+      request: async ({ method }) => {
+        if (method === "eth_requestAccounts") return ["0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A"];
+        if (method === "wallet_switchEthereumChain") return null;
+        if (method === "eth_chainId") return "0x1";
+        return null;
+      },
       isRainbow: true,
     });
     expect(ok?.injected).toBe("rainbow");
     expect(ok?.address).toMatch(/^0x5592/);
+    expect(ok?.chainId).toBe("0x1");
     expect(await connectInjectedWallet(undefined)).toBeNull();
   });
 });
@@ -55,6 +61,9 @@ describe("helmPipelines", () => {
         "horizon",
         "excal",
         "bootstrap",
+        "eip",
+        "commitment",
+        "eip-claim",
       ]),
     );
     expect(helmPipelineById("ledger")?.path).toBe("/live-ledger");

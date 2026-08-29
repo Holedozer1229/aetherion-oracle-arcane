@@ -43,7 +43,9 @@
     "wormhole:horizon": "node ./scripts/wormhole-event-horizon.mjs",
     "buy:uruu": "node ./scripts/buy-uruu.mjs",
     "excal:create2": "npx --yes tsx ./scripts/deploy-excal-create2.mjs",
-    "bootstrap:auto": "npx --yes tsx ./scripts/auto-bootstrap.mjs"
+    "bootstrap:auto": "npx --yes tsx ./scripts/auto-bootstrap.mjs",
+    "eip:console": "npx --yes tsx ./scripts/eip-conformance.mjs",
+    "claim:eip-uruu": "npx --yes tsx ./scripts/eip-uruu-claim.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

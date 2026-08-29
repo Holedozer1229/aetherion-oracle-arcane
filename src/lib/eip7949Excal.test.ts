@@ -7,6 +7,8 @@ import {
   CREATE2_SALT_SHORT,
   EXCAL_CREATE2_PREDICTED,
   EXCAL_PASTE_18,
+  EXCAL_POSTED_ALLOC,
+  GENESIS_MESSAGE,
   OP_RETURN_HEX,
   buildExcalCreate2Status,
   encodeExcalInitCode,
@@ -40,6 +42,9 @@ describe("eip7949Excal", () => {
     expect(factoryCalldata(init).startsWith(CREATE2_SALT32)).toBe(true);
     expect(CREATE2_FACTORY).toBe("0x4e59b44847b379578588920cA78FbF26c0B4956C");
     expect(EXCAL_CREATE2_PREDICTED).toBe("0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2");
+    expect(EXCAL_CREATE2_PREDICTED.toLowerCase()).not.toBe(
+      "0xd8b934580fce35a11b58c6d73adee468a2833fa8",
+    );
   });
 
   it("keeps Bitcoin genesis attestation-only and fail-closes without gas", () => {
@@ -55,6 +60,8 @@ describe("eip7949Excal", () => {
     expect(status.honesty.doesNotMint137Eth).toBe(true);
     expect(status.honesty.factoryMustNotBeOwner).toBe(true);
     expect(ARTHURIAN_MNEMONIC.split(" ")).toHaveLength(13);
+    expect(GENESIS_MESSAGE).toContain("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
+    expect(EXCAL_POSTED_ALLOC.toLowerCase()).toBe("0xd8b934580fce35a11b58c6d73adee468a2833fa8");
     expect(expectedAddressFromPubkey()).toMatch(/^0x[a-fA-F0-9]{40}$/);
   });
 });

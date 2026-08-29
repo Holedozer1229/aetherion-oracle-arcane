@@ -24,3 +24,19 @@ jobs:
         env:
           BOOTSTRAP_LIVE: ""
           ETHEREUM_RPC: https://ethereum.publicnode.com
+      - name: EIP console + L1→L2 URUU claim (dry-run)
+        run: |
+          npm run eip:console
+          npm run claim:eip-uruu
+        env:
+          CLAIM_LIVE: ""
+          ETHEREUM_RPC: https://ethereum.publicnode.com
+          ZKSYNC_RPC: https://mainnet.era.zksync.io
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auto-bootstrap
+          path: |
+            public/treasure/auto-bootstrap.json
+            public/treasure/eip-conformance.json
+            public/treasure/commitment-chain.json
+            public/treasure/eip-uruu-bridge-claim.json

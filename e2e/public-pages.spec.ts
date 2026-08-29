@@ -19,7 +19,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/overnight",   titleMatch: /Overnight|Velocity|Excalibur/i, mustContain: /Overnight|founder|zkEVM|raid/i },
   { path: "/black-pearl", titleMatch: /Black Pearl|Arrr|Excalibur/i, mustContain: /Black Pearl|scallywag|plunder|zkEVM/i },
   { path: "/mind-of-the-cosmos", titleMatch: /Mind of the Cosmos/i, mustContain: /liquidity|24\/7|compound|self-fund|flywheel|gas tank|uncharted|artificial/i },
-  { path: "/live-ledger", titleMatch: /Live mainnet ledger/i, mustContain: /atlas|optimize|URUU|berth|operator|EXCAL|CREATE2/i },
+  { path: "/live-ledger", titleMatch: /Live mainnet ledger/i, mustContain: /atlas|optimize|URUU|berth|operator|EXCAL|CREATE2|EIP-7949|commitment/i },
   { path: "/bounty",      titleMatch: /Bounty|Knight/i, mustContain: /Bounty Board|referral|Share/i },
   { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%|EXS/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },

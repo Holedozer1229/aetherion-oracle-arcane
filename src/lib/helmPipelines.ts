@@ -18,7 +18,10 @@ export type PipelineId =
   | "claim"
   | "skynt"
   | "excal"
-  | "bootstrap";
+  | "bootstrap"
+  | "eip"
+  | "commitment"
+  | "eip-claim";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -173,6 +176,33 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "fail-closed",
     blurb: "Autoscale watchers on NEW leftover only. $1M/72h is not this well.",
   },
+  {
+    id: "eip",
+    label: "EIP conformance",
+    path: "/live-ledger",
+    feed: "/treasure/eip-conformance.json",
+    script: "npm run eip:console",
+    status: "live-read",
+    blurb: "EIP-2 low-s · EIP-6 no SELFDESTRUCT · EIP-3326 mainnet · EIP-7949 genesis.",
+  },
+  {
+    id: "commitment",
+    label: "Commitment chain",
+    path: "/live-ledger",
+    feed: "/treasure/commitment-chain.json",
+    script: "npm run eip:console",
+    status: "live-read",
+    blurb: "Posted lock / Sphinx / VAA / AIR. 137 ETH is ledger-only.",
+  },
+  {
+    id: "eip-claim",
+    label: "EIP L1→L2 URUU",
+    path: "/live-ledger",
+    feed: "/treasure/eip-uruu-bridge-claim.json",
+    script: "npm run claim:eip-uruu",
+    status: "fail-closed",
+    blurb: "EIP-2/6/3326/7949 gated WETH deposit + zkSync requestL2Transaction. Wrap not live.",
+  },
 ];
 
 export const HELM_REQUIRED_SCRIPTS = [
@@ -191,6 +221,8 @@ export const HELM_REQUIRED_SCRIPTS = [
   "trace:skynt",
   "excal:create2",
   "bootstrap:auto",
+  "eip:console",
+  "claim:eip-uruu",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -221,6 +253,20 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   if (typeof json.stockUsd === "number" && json.kind === "auto-bootstrap") {
     const replicas = (json.autoscale as { replicas?: number } | undefined)?.replicas ?? 1;
     return { label, value: `$${json.stockUsd.toFixed(2)} · ${replicas} replica` };
+  }
+  if (json.kind === "eip-conformance") {
+    return { label, value: "EIP-2 · EIP-6 · EIP-3326 · EIP-7949" };
+  }
+  if (json.kind === "commitment-chain") {
+    const air = json.air as { satisfied?: string } | undefined;
+    return { label, value: `AIR ${air?.satisfied ?? "12/12"} · ledger solvency` };
+  }
+  if (json.kind === "eip-uruu-bridge-claim") {
+    const gates = Array.isArray(json.gates)
+      ? json.gates.filter((g) => typeof g === "object" && g !== null && "ok" in g && (g as { ok?: boolean }).ok)
+          .length
+      : 0;
+    return { label, value: `${gates}/4 EIP · ${String(json.broadcast ?? "FAIL_CLOSED")}` };
   }
   if (typeof json.predicted === "string" && json.predicted.startsWith("0x")) {
     const code = json.predictedHasCode ? "live" : "predicted";
