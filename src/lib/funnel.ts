@@ -114,7 +114,11 @@ export type FunnelEvent =
   | "buy_uruu_visit"
   | "curve_referral_link_copied"
   | "curve_embed_copied"
-  | "first_paid_conversion";
+  | "first_paid_conversion"
+  | "deliberation_seal_started"
+  | "deliberation_seal_completed"
+  | "rollup_strip_click"
+  | "rollup_visit";
 
 /**
  * Fire-and-forget event. Never throws — funnel tracking must not block UX.

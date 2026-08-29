@@ -1115,13 +1115,48 @@ export type FairLattice = {
   "errors": [
     {
       "code": 6000,
-      "name": "mathOverflow",
-      "msg": "Math overflow"
+      "name": "feeAboveCap",
+      "msg": "Fee above 1% cap"
     },
     {
       "code": 6001,
       "name": "invalidParams",
-      "msg": "Invalid curve parameters"
+      "msg": "Invalid parameters"
+    },
+    {
+      "code": 6002,
+      "name": "mathOverflow",
+      "msg": "Math overflow"
+    },
+    {
+      "code": 6003,
+      "name": "zeroAmount",
+      "msg": "Zero amount"
+    },
+    {
+      "code": 6004,
+      "name": "zeroOutput",
+      "msg": "Zero output"
+    },
+    {
+      "code": 6005,
+      "name": "insufficientVault",
+      "msg": "Insufficient SOL in vault"
+    },
+    {
+      "code": 6006,
+      "name": "invalidRefCode",
+      "msg": "Invalid referral code"
+    },
+    {
+      "code": 6007,
+      "name": "invalidRefPda",
+      "msg": "Invalid referral PDA"
+    },
+    {
+      "code": 6008,
+      "name": "unauthorized",
+      "msg": "unauthorized"
     }
   ],
   "types": [

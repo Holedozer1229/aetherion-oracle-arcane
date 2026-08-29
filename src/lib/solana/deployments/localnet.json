@@ -1,9 +1,6 @@
 {
   "cluster": "localnet",
   "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
-  "deployedAt": "2026-08-29T17:58:36Z",
-  "rpc": "http://127.0.0.1:8899",
-  "lattice": "3mdkuHVjFoPuFoQPSpHUKb5dtycvWKeQj9Evo1ohQra8",
-  "mint": "VwU9SUPqjxVoJjCX4L3wQZr2yRKBmaMh9AgcKnHWY64",
-  "initializedAt": "2026-08-29T17:58:37.169Z"
+  "deployedAt": "2026-08-29T18:05:15Z",
+  "rpc": "http://localhost:8899"
 }

@@ -26,6 +26,8 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
   { path: "/buy/uruu", titleMatch: /Buy URUU|Aetherion/i, mustContain: /buy|URUU|zkSync|bonding curve/i },
   { path: "/embed/lattice", titleMatch: /Bonding Curve|URUU|Aetherion/i, mustContain: /custom bonding curve|calculator/i },
+  { path: "/rollup", titleMatch: /Rollup|Devnet|Aetherion/i, mustContain: /rollup|Solana|zkEVM|deliberation/i },
+  { path: "/enterprise/deliberation", titleMatch: /Deliberation|Aetherion/i, mustContain: /Proof-of-Deliberation|dwell|scroll/i },
   { path: "/lattice/caduceus", titleMatch: /Caduceus|Aetherion/i, mustContain: /octonion|Sphinx|Anubis|reflect/i },
 ];
 
@@ -53,6 +55,15 @@ for (const page of PUBLIC_PAGES) {
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
 }
+
+test("/solana manifest is hosted by React server", async ({ request }) => {
+  const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:8080";
+  const res = await request.get(`${base}/solana/manifest.json`);
+  expect(res.ok()).toBeTruthy();
+  const json = await res.json();
+  expect(json.name).toBe("fair_lattice");
+  expect(json.idl).toBe("/solana/fair_lattice.json");
+});
 
 test("404 page renders on unknown route", async ({ page }) => {
   const response = await page.goto("/this-route-does-not-exist", { waitUntil: "domcontentloaded" });

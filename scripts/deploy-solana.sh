@@ -49,5 +49,7 @@ EOF
 cp target/idl/fair_lattice.json "$ROOT/src/lib/solana/fair_lattice.json"
 cp target/types/fair_lattice.ts "$ROOT/src/lib/solana/fair_lattice.ts"
 
+bash "$ROOT/scripts/sync-solana-to-public.sh"
+
 echo "==> Program $PROGRAM_ID"
 echo "==> Wrote $DEPLOY_OUT"

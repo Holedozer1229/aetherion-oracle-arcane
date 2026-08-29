@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
-import FairLootSiren from "@/components/camelot/FairLootSiren";
+import DevnetRollupStrip from "@/components/DevnetRollupStrip";
+import FoundersStrip from "@/components/FoundersStrip";
 import MainnetTwinPillars from "@/components/mainnet/MainnetTwinPillars";
 import OvernightVelocityRail from "@/components/overnight/OvernightVelocityRail";
 import { supabase } from "@/integrations/supabase/client";
@@ -71,7 +72,8 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground">
-      <FairLootSiren />
+      <DevnetRollupStrip />
+      <FoundersStrip />
       <Helmet>
         <title>Verifiable AI Artifacts — Sealed, Wallet-Bound | Aetherion</title>
         <meta

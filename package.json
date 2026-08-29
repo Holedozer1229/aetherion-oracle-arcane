@@ -14,11 +14,14 @@
     "solana:build": "cd solana/fair_lattice && anchor build",
     "solana:test": "cd solana/fair_lattice && anchor test --skip-local-validator --provider.cluster localnet",
     "solana:deploy": "CLUSTER=${CLUSTER:-devnet} ./scripts/deploy-solana.sh",
+    "solana:host": "bash ./scripts/sync-solana-to-public.sh",
+    "prebuild": "bash ./scripts/sync-solana-to-public.sh",
     "stack:start": "bash ./scripts/start-local-stack.sh",
     "stack:postgres": "bash ./scripts/start-local-stack.sh postgres",
     "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh",
     "deploy:runbook": "bash ./scripts/deploy-runbook.sh",
-    "deploy:lattice-moon": "bash ./scripts/deploy-lattice-moon.sh"
+    "deploy:lattice-moon": "bash ./scripts/deploy-lattice-moon.sh",
+    "deploy:rollup": "bash ./scripts/deploy-full-rollup.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

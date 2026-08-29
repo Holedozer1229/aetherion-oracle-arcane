@@ -47,7 +47,7 @@ if command -v supabase >/dev/null 2>&1 && [[ -n "${SUPABASE_ACCESS_TOKEN:-}" ]];
   EDGE_FNS=(
     tart-claims-worker aetx-claims-worker founder-offer
     stripe-webhook stripe-checkout stripe-manage payments-webhook
-    track-funnel-event create-checkout create-portal-session
+    track-funnel-event create-checkout create-portal-session deliberation-seal
     tarot-reading chat-stream dream-weaver process-email-queue
   )
   for fn in "${EDGE_FNS[@]}"; do
@@ -93,6 +93,8 @@ ROUTES=(
   "/buy/uruu"
   "/camelot-fair"
   "/token/lattice"
+  "/rollup"
+  "/enterprise/deliberation"
   "/exs"
 )
 FAIL=0
