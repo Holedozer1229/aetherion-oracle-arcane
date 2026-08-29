@@ -36,7 +36,9 @@
     "vacuum:dust": "bash ./scripts/vacuum-dust-fees.sh",
     "profit:test": "DRY_RUN=1 bash ./scripts/vacuum-dust-fees.sh --status",
     "vacuum:watch": "VACUUM_INTERVAL_MS=60000 bash ./scripts/vacuum-dust-fees.sh --watch",
-    "dayzero": "bash ./scripts/day-zero-sail.sh"
+    "dayzero": "bash ./scripts/day-zero-sail.sh",
+    "compound": "bash ./scripts/compound-mainnet.sh",
+    "compound:live": "COMPOUND_LIVE=1 bash ./scripts/compound-mainnet.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
