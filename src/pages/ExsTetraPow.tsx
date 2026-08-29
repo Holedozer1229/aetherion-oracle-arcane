@@ -36,7 +36,7 @@ import {
 import { AETHERION, EXCALIBUR_EXS, LATTICE_HOST_TAGLINE } from "@/lib/brand";
 import { SITE_ORIGIN, siteUrl } from "@/lib/site";
 import TetraPowMiner from "@/components/TetraPowMiner";
-import { SATOSHI_GENESIS_ADDRESS, SATOSHI_NEVER_SWEEP, TETRA_TICK } from "@/lib/tetraPow";
+import { EXCAL_NOT_BTC, SATOSHI_GENESIS_ADDRESS, SATOSHI_NEVER_SWEEP, TETRA_TICK } from "@/lib/tetraPow";
 
 const jsonLd = [
   {
@@ -121,7 +121,7 @@ export default function ExsTetraPow() {
           <p className="mt-3 text-xs text-muted-foreground">
             This miner mints ledger {TETRA_TICK} on this origin. It is not the funded L1 ERC-20 until
             CREATE2 is gas-paid. Satoshi guest {SATOSHI_GENESIS_ADDRESS} is attested only.{" "}
-            {SATOSHI_NEVER_SWEEP}
+            {SATOSHI_NEVER_SWEEP} {EXCAL_NOT_BTC}
           </p>
         </div>
 

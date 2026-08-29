@@ -85,6 +85,9 @@ function genesisSeed() {
       p2pIsOriginGossip: true,
       serverlessMemoryEphemeral: true,
       doesNotMint137Eth: true,
+      excalNotBtc: true,
+      cannotSweepGenesis: true,
+      notOneToOneBtc: true,
     },
     chain: [],
   };

@@ -60,8 +60,12 @@ describe("tetraPow", () => {
     expect(s.note).toBe(SATOSHI_NEVER_SWEEP);
     const view = buildTetraView([buildGenesis(8)]);
     expect(view.satoshi.neverSweep).toBe(true);
+    expect(view.satoshi.notBtcPeg).toMatch(/not 1-to-1/i);
     expect(view.honesty.ledgerExcalNotL1).toBe(true);
     expect(view.honesty.doesNotMint137Eth).toBe(true);
+    expect(view.honesty.excalNotBtc).toBe(true);
+    expect(view.honesty.cannotSweepGenesis).toBe(true);
+    expect(view.honesty.notOneToOneBtc).toBe(true);
     expect(view.nodes[0]?.id).toBe("satoshi");
     expect(view.nodes[0]?.anchor).toBe(SATOSHI_GENESIS_ADDRESS);
   });

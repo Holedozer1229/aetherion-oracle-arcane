@@ -231,7 +231,7 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     feed: "/treasure/tetra-pow.json",
     script: "npm run tetra:mine",
     status: "live-read",
-    blurb: "CPU-mineable ledger EXCAL. Satoshi genesis attested, never swept. Not the L1 ERC-20.",
+    blurb: "CPU-mineable ledger EXCAL. Not 1-to-1 BTC. Satoshi genesis attested, never swept. Not the L1 ERC-20.",
   },
 ];
 
@@ -300,7 +300,7 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
     const satoshi = json.satoshi as { neverSweep?: boolean } | undefined;
     return {
       label,
-      value: `h${height} · ${supply} EXCAL · satoshi ${satoshi?.neverSweep ? "attest" : "?"}`,
+      value: `h${height} · ${supply} EXCAL · not BTC · satoshi ${satoshi?.neverSweep ? "attest" : "?"}`,
     };
   }
   if (json.kind === "skynt-as-bitcoin") {

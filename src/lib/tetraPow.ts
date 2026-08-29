@@ -26,7 +26,9 @@ export const TETRA_BLOCK_REWARD = TETRA_REWARD;
 export const TETRA_DIFFICULTY_BITS = 12;
 export const TETRA_CHANNEL = "aetherion-tetra-pow";
 export const SATOSHI_NEVER_SWEEP =
-  "Bitcoin genesis is quantum node 0. Attestation only. Keys are not ours. Never sweep.";
+  "Bitcoin genesis is quantum node 0. Attestation only. Keys are not ours. Never sweep. Cannot send 1A1zP1… to taproot or anywhere else.";
+export const EXCAL_NOT_BTC =
+  "Ledger EXCAL is not Bitcoin, not wrapped BTC, and not 1-to-1 with any UTXO. Quoting the same genesis is a guest memorial, not a peg.";
 
 export type QuantumNode = {
   id: string;
@@ -73,12 +75,16 @@ export type TetraChainView = {
     caduceusState: string;
     caduceusHexagram: string;
     note: typeof SATOSHI_NEVER_SWEEP;
+    notBtcPeg: typeof EXCAL_NOT_BTC;
   };
   honesty: {
     cpuMineable: true;
     ledgerExcalNotL1: true;
     p2pIsOriginGossip: true;
     doesNotMint137Eth: true;
+    excalNotBtc: true;
+    cannotSweepGenesis: true;
+    notOneToOneBtc: true;
     note: string;
   };
 };
@@ -217,6 +223,7 @@ export function satoshiAttestation() {
     caduceusState: c.state,
     caduceusHexagram: c.hexagram,
     note: SATOSHI_NEVER_SWEEP,
+    notBtcPeg: EXCAL_NOT_BTC,
   };
 }
 
@@ -274,7 +281,10 @@ export function buildTetraView(chain: TetraBlock[]): TetraChainView {
       ledgerExcalNotL1: true,
       p2pIsOriginGossip: true,
       doesNotMint137Eth: true,
-      note: "Tetra-PoW mints ledger EXCAL on this origin. It is not the L1 ERC-20 until CREATE2 is funded. P2P is tab mesh + /api/tetra-pow gossip, not a global miner WAN.",
+      excalNotBtc: true,
+      cannotSweepGenesis: true,
+      notOneToOneBtc: true,
+      note: `${EXCAL_NOT_BTC} Tetra-PoW mints ledger EXCAL on this origin. It is not the L1 ERC-20 until CREATE2 is funded. P2P is tab mesh + /api/tetra-pow gossip, not a global miner WAN.`,
     },
   };
 }

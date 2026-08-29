@@ -99,6 +99,6 @@ describe("helmPipelines", () => {
         supply: 100,
         satoshi: { neverSweep: true },
       }).value,
-    ).toBe("h1 · 100 EXCAL · satoshi attest");
+    ).toBe("h1 · 100 EXCAL · not BTC · satoshi attest");
   });
 });

@@ -65,6 +65,7 @@ test("landing hero is Caduceus terminal plus Tetra-PoW with Satoshi attest", asy
   await expect(page.getByTestId("tetra-pow-miner")).toBeVisible();
   await expect(page.locator("body")).toContainText("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
   await expect(page.locator("body")).toContainText(/never sweep/i);
+  await expect(page.locator("body")).toContainText(/not 1-to-1/i);
 });
 
 test("/exs hosts the live Tetra-PoW miner", async ({ page }) => {

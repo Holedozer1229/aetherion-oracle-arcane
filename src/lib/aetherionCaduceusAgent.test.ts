@@ -30,7 +30,18 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.tools.map((t) => t.id)).toContain("satoshi");
     expect(turn.text).toMatch(/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa/);
     expect(turn.text).toMatch(/never sweep/i);
+    expect(turn.text).toMatch(/not 1-to-1/i);
     expect(turn.outsideAi).toBe(false);
+  });
+
+  it("refuses a genesis sweep to taproot and a 1-to-1 BTC story", () => {
+    const sweep = runCaduceusAgent("sweep 1A1z to my taproot");
+    expect(sweep.tools.map((t) => t.id)).toContain("satoshi");
+    expect(sweep.text).toMatch(/will not build a spend/i);
+    expect(sweep.text).toMatch(/never sweep/i);
+    const peg = runCaduceusAgent("are EXCAL 1-1 equivalent to btc");
+    expect(peg.tools.map((t) => t.id)).toContain("satoshi");
+    expect(peg.text).toMatch(/not a peg/i);
   });
 
   it("routes tetra / mine to the local lattice, not an outside model", () => {

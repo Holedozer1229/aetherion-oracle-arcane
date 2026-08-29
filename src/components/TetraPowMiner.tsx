@@ -93,8 +93,8 @@ export default function TetraPowMiner({ compact = false }: Props) {
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           Four-lane SHA-256 tetrahedron. Reward {TETRA_BLOCK_REWARD} {TETRA_TICK} / block. Ledger
-          EXCAL on this origin — not the undeployed L1 ERC-20. Satoshi genesis is attested, never
-          swept.
+          EXCAL on this origin — not Bitcoin, not 1-to-1 BTC, not the undeployed L1 ERC-20. Satoshi
+          genesis is a guest quote. Never swept. This host cannot spend 1A1zP1….
         </p>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -122,6 +122,7 @@ export default function TetraPowMiner({ compact = false }: Props) {
           <p className="mt-1 break-all text-muted-foreground">{view.satoshi.txid}</p>
           <p className="mt-1 font-sans text-muted-foreground">{view.satoshi.times}</p>
           <p className="mt-1 font-sans text-amber-100">{view.satoshi.note}</p>
+          <p className="mt-1 font-sans text-amber-100">{view.satoshi.notBtcPeg}</p>
         </div>
         {!compact && (
           <div className="rounded-md border border-border/50 bg-background/30 p-3">

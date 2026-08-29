@@ -58,10 +58,10 @@ const THEME_RESPONSES: Record<string, string[]> = {
   ],
   helm: ["Helm rails are local. Vacuum, flywheel, ledger, sail — dry-run until L1 gas."],
   satoshi: [
-    "Bitcoin genesis 1A1zP1… is a guest node. Attested. Never swept. This host does not hold those keys.",
+    "Bitcoin genesis 1A1zP1… is a guest node. Attested. Never swept. This host does not hold those keys and will not sweep to taproot.",
   ],
   tetra: [
-    "Tetra-PoW mints ledger EXCAL on this origin. CPU work. Not the undeployed L1 ERC-20. Not 137 ETH.",
+    "Tetra-PoW mints ledger EXCAL on this origin. CPU work. Not Bitcoin, not 1-to-1 BTC, not the undeployed L1 ERC-20. Not 137 ETH.",
   ],
   default: [
     "The glyphs speak. Memory flows. Caduceus is the model. This host is the only host.",

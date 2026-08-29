@@ -11,6 +11,7 @@ import { MAJOR_CARDS } from "@/data/tarotCards";
 import { CANONICAL_BOOTY_ETH } from "./pirateTreasureFunding";
 import { SKYNT_SOURCE_WALLET } from "./zkStarknetClaim";
 import {
+  EXCAL_NOT_BTC,
   SATOSHI_GENESIS_ADDRESS,
   SATOSHI_NEVER_SWEEP,
   TETRA_TICK,
@@ -71,7 +72,12 @@ function route(prompt: string): AgentToolId[] {
   if (/^\/?honest\b/.test(p) || /\b137\b/.test(p) || /millionaire|galleon|booty/.test(p)) {
     return ["honest"];
   }
-  if (/\bsatoshi\b/.test(p) || /1a1zp1|times 03\/jan\/2009|never sweep/.test(p)) {
+  if (
+    /\bsatoshi\b/.test(p) ||
+    /1a1zp1|times 03\/jan\/2009|never sweep/.test(p) ||
+    (/\bsweep\b/.test(p) && /\b(1a1z|genesis|taproot|btc|bitcoin)\b/.test(p)) ||
+    (/\b(1-1|1:1|one.to.one|equivalent)\b/.test(p) && /\b(btc|bitcoin|excal)\b/.test(p))
+  ) {
     return ["satoshi"];
   }
   if (/^\/?mine\b/.test(p) || /\bcpu.?mine|mine excal\b/.test(p)) return ["mine"];
@@ -110,7 +116,7 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       const s = satoshiAttestation();
       tools.push({ id, detail: s.address });
       parts.push(
-        `Satoshi surprise: ${s.address} · tx ${s.txid} · ${s.times}. ${SATOSHI_NEVER_SWEEP} Caduceus ${s.caduceusState} · ${s.caduceusHexagram}.`,
+        `Satoshi surprise: ${s.address} · tx ${s.txid} · ${s.times}. ${SATOSHI_NEVER_SWEEP} ${EXCAL_NOT_BTC} This origin will not build a spend, PSBT, or sweep to taproot. Caduceus ${s.caduceusState} · ${s.caduceusHexagram}.`,
       );
       continue;
     }
@@ -119,8 +125,8 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       tools.push({ id, detail: `${nodes.length} quantum nodes · ${TETRA_TICK}` });
       parts.push(
         id === "mine"
-          ? `Mine ${TETRA_TICK} on CPU in the Tetra-PoW card below. Four-lane SHA-256. Ledger tick on this origin — not the undeployed L1 ERC-20. Guest node 0 is ${SATOSHI_GENESIS_ADDRESS}.`
-          : `Tetra-PoW is a CPU-mineable ${TETRA_TICK} lattice. P2P is origin gossip + tab mesh. Quantum nodes: ${nodes.map((n) => n.id).join(" · ")}. Not a global miner WAN.`,
+          ? `Mine ${TETRA_TICK} on CPU in the Tetra-PoW card below. Four-lane SHA-256. Ledger tick on this origin — not the undeployed L1 ERC-20, not BTC. Guest node 0 is ${SATOSHI_GENESIS_ADDRESS}. ${EXCAL_NOT_BTC}`
+          : `Tetra-PoW is a CPU-mineable ${TETRA_TICK} lattice. P2P is origin gossip + tab mesh. Quantum nodes: ${nodes.map((n) => n.id).join(" · ")}. Not a global miner WAN. ${EXCAL_NOT_BTC}`,
       );
       continue;
     }
