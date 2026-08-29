@@ -20,7 +20,10 @@ export const EXCALIBUR_CRYPTO = "Excalibur Crypto";
 export const EXCALIBUR_EXS = "Excalibur-EXS";
 export const LATTICE_HOST_TAGLINE = "Aetherion Oracle on Excalibur-EXS Tetra-PoW";
 
-/** Playable fair layer — Rise of Excalibur quest on the lattice. */
+/** The Black Pearl — pirate command deck on the lattice. */
+export const BLACK_PEARL = "The Black Pearl";
+export const BLACK_PEARL_MOTTO = "Plunder the lattice · seal the loot · sail the zkEVM";
+
 export const CAMELOT_FAIR = "Camelot Fair";
 export const CAMELOT_FAIR_RISE = "Rise of Excalibur";
 export const CAMELOT_FAIR_FULL = `${CAMELOT_FAIR}: ${CAMELOT_FAIR_RISE}`;
