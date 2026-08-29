@@ -9,6 +9,8 @@ test.describe("custom bonding curve", () => {
     await expect(page.getByRole("heading", { name: /fair lattice/i })).toBeVisible();
     await expect(page.getByText(/curve not live/i)).toBeVisible();
     await expect(page.getByText(/token live/i).first()).toBeVisible();
+    await expect(page.getByTestId("volume-moonshot-panel")).toBeVisible();
+    await expect(page.getByTestId("moonshot-yearly")).toBeVisible();
     await expect(page.getByRole("heading", { name: /custom bonding curve/i })).toBeVisible();
 
     const curve = page.getByTestId("custom-bonding-curve");

@@ -7,6 +7,7 @@ import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import BondingCurvePanel from "@/components/BondingCurvePanel";
 import MaxExtractionPanel from "@/components/MaxExtractionPanel";
+import VolumeMoonshotPanel from "@/components/VolumeMoonshotPanel";
 import FairCurvePanel from "@/components/FairCurvePanel";
 import UruuContractCard from "@/components/UruuContractCard";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,10 @@ const FAQS = [
   {
     q: "How do I maximize protocol revenue?",
     a: `Quote at the ${MAX_PROTOCOL_FEE_PERCENT}% cap each way — that is the maximum allowable extraction on this page. Two-way flow at cap yields about two fees plus impact on round-trip. The 0.3058% figure is below the cap; this calculator defaults to the maximum.`,
+  },
+  {
+    q: "What if volume actually routes here?",
+    a: "The volume moonshot panel models hypothetical daily SOL flow at the disclosed cap — not a forecast. Large upside requires large routed volume; the fee stays at 1% each way. Share the lattice link to test whether anyone shows up before a pool exists.",
   },
   {
     q: "Is this extractive?",
@@ -170,6 +175,8 @@ export default function FairLattice() {
         </Card>
 
         <MaxExtractionPanel />
+
+        <VolumeMoonshotPanel />
 
         <div className="mb-10">
           <BondingCurvePanel />
