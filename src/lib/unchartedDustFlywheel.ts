@@ -613,6 +613,27 @@ export function scanUnchartedTokens(
       const isWeth = row.symbol === "WETH";
       const surface: UnchartedSurface = isWeth ? "weth_unwrap" : "l2_stable";
 
+      if (chain.id === "ethereum") {
+        out.push(
+          finding({
+            id: `token-charted-${role}-${row.symbol}`,
+            surface,
+            chain: snap.chain,
+            from: row.address,
+            role,
+            amountAtomic: row.amount,
+            feeAtomic: 0n,
+            weiEquiv: 0n,
+            unit: "token",
+            action: row.amount > 0n ? "inventory_only" : "skip",
+            charted: true,
+            proofAvailable: false,
+            detail: `L1 ${row.symbol} already in vacuum forgotten_send — counted once via chartedVacuumNetWei, not doubled here`,
+          }),
+        );
+        continue;
+      }
+
       if (!chain.ethNative) {
         out.push(
           finding({
@@ -953,6 +974,10 @@ export function flywheelCopy() {
   };
 }
 
+export function isInterestingFinding(f: UnchartedFinding): boolean {
+  return f.action !== "skip" || !!f.blocker || f.amountAtomic > 0n || f.weiEquiv > 0n;
+}
+
 export function serializeFinding(f: UnchartedFinding): FlywheelReport["findings"][number] {
   return {
     ...f,
@@ -1034,7 +1059,7 @@ export function buildUnchartedFlywheel(input: {
       usdPerDayIf60sWatch: selfFund.hypotheticalIfRecurring.usdPerDayIf60sWatch,
       note: "HYPOTHETICAL only — if the same leftover arrived every 60s helm tick. Not a promised APY or wage.",
     },
-    findings: input.findings.map(serializeFinding),
+    findings: input.findings.filter(isInterestingFinding).map(serializeFinding),
     rpc,
     spendability: {
       operatorL1Eth: 0,

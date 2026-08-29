@@ -153,11 +153,11 @@ describe("WETH unwrap + stables", () => {
   it("unwraps own-address WETH dust when it beats unwrap gas", () => {
     const findings = scanUnchartedTokens([
       snap({
-        chain: "ethereum",
+        chain: "base",
         tokens: [
           {
             address: SKYNT_PORTFOLIO,
-            token: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            token: "0x4200000000000000000000000000000000000006",
             symbol: "WETH",
             amount: 10n ** 16n,
             decimals: 18,
@@ -169,6 +169,31 @@ describe("WETH unwrap + stables", () => {
     expect(findings[0].action).toBe("unwrap");
     expect(findings[0].extractable).toBe(true);
     expect(tokenWeiEquiv(10n ** 16n, 18, 10n ** 18n)).toBe(10n ** 16n);
+  });
+
+  it("does not double-count L1 USDC the vacuum forgotten_send already priced", () => {
+    const findings = scanUnchartedTokens([
+      snap({
+        chain: "ethereum",
+        tokens: [
+          {
+            address: SKYNT_PORTFOLIO,
+            token: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+            symbol: "USDC",
+            amount: 811_840n,
+            decimals: 6,
+          },
+        ],
+      }),
+    ]);
+    expect(findings[0].charted).toBe(true);
+    expect(findings[0].extractable).toBe(false);
+    const composed = composeExtractableNet({
+      chartedVacuumNetWei: LAST_VACUUM_NET_WEI,
+      findings,
+    });
+    expect(composed.unchartedWei).toBe(0n);
+    expect(composed.extractableWei).toBe(parseWei(LAST_VACUUM_NET_WEI));
   });
 
   it("prices Base USDC via the in-repo ETH/USD oracle", () => {

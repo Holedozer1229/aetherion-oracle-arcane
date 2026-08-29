@@ -15,11 +15,13 @@
   "flywheel": {
     "path": "/treasure/uncharted-dust-flywheel.json",
     "stock": true,
+    "usdPerDryRun": 18.09,
+    "unchartedExtractEth": 0.000112292461388795,
     "honestUsdPerDayAfterSweep": 0
   },
   "selfFund": {
     "path": "/treasure/engine-self-fund-day.json",
-    "usdPerDryRun": 17.81,
+    "usdPerDryRun": 18.09,
     "stock": true,
     "honestUsdPerDayAfterSweep": 0
   },
