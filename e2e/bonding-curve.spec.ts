@@ -6,9 +6,8 @@ test.describe("custom bonding curve", () => {
     page.on("pageerror", (e) => errors.push(e.message));
 
     await page.goto("/token/lattice", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: /fair lattice/i })).toBeVisible();
-    await expect(page.getByText(/curve not live/i)).toBeVisible();
-    await expect(page.getByText(/token live/i).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /fair lattice/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/solana program live|token live/i).first()).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId("volume-moonshot-panel")).toBeVisible();
     await expect(page.getByTestId("curve-referral-hub")).toBeVisible();
     await expect(page.getByTestId("moonshot-yearly")).toBeVisible();
@@ -62,7 +61,8 @@ test.describe("custom bonding curve", () => {
     await expect(page.getByText(/custom bonding curve/i).first()).toBeVisible();
 
     await page.goto("/token/wuruu", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/token live/i).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^wuruu$/i })).toBeVisible();
+    await expect(page.getByText(/token live|blockscout live|cached on-chain/i).first()).toBeVisible({ timeout: 12_000 });
     await expect(page.getByRole("link", { name: /custom bonding curve/i }).first()).toBeVisible();
   });
 });

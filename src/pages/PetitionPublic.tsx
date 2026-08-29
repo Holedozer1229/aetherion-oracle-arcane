@@ -18,7 +18,7 @@ type PublicPetition = {
 };
 
 const SUPA_URL = import.meta.env.VITE_SUPABASE_URL as string;
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 function statusTone(status: string): string {
   switch (status) {

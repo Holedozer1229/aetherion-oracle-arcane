@@ -12,7 +12,7 @@ import { getTarotCard, TAROT_CARDS, MAJOR_CARDS } from "@/data/tarotCards";
 import { getTarotLongform } from "@/data/tarotLongform";
 import NotFound from "./NotFound";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 // Hand-tuned meta descriptions for the highest-potential cards (Semrush volume
 // + low KDI). Each is 140–158 chars and leads with the exact-match phrase.

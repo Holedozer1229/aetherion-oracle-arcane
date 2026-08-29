@@ -27,6 +27,7 @@ const REQUIRED_BY_TYPE: Record<string, string[]> = {
   Organization:    ["name"],
   WebSite:         ["name", "url"],
   BreadcrumbList:  ["itemListElement"],
+  FAQPage:         ["mainEntity"],
 };
 
 async function readJsonLd(page: import("@playwright/test").Page): Promise<Json[]> {

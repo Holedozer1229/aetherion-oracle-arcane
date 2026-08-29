@@ -18,12 +18,12 @@ test("sitemap.xml is valid XML and contains key public routes", async ({ request
   const body = await res.text();
   expect(body).toMatch(/<\?xml/);
   expect(body).toMatch(/<urlset/);
-  for (const path of ["/", "/tarot", "/tarot/yes-no", "/token/aetx", "/ledger", "/buy/uruu"]) {
-    expect(body).toContain(`<loc>https://aetherion-oracle.com${path}</loc>`);
+  for (const path of ["/", "/tarot", "/tarot/yes-no", "/token/aetx", "/ledger", "/buy/uruu", "/exs", "/camelot-fair", "/war-chest", "/bounty"]) {
+    expect(body).toContain(`<loc>https://www.excaliburcrypto.com${path}</loc>`);
   }
   // Sensitive routes must NOT be indexed.
   for (const path of ["/admin", "/debug", "/reset-password", "/d/", "/claim/tart/"]) {
-    expect(body).not.toContain(`<loc>https://aetherion-oracle.com${path}`);
+    expect(body).not.toContain(`<loc>https://www.excaliburcrypto.com${path}`);
   }
 });
 

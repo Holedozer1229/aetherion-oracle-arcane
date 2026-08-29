@@ -24,7 +24,7 @@ import {
 } from "@/lib/uruu";
 import { MAX_PROTOCOL_FEE_PERCENT } from "@/lib/fairLattice";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 const STEPS = [
   {
@@ -120,7 +120,7 @@ export default function BuyUruu() {
 
         <header className="mb-10">
           <Badge variant="outline" className="mb-4 text-[10px] uppercase tracking-widest">
-            {URUU_CHAIN} · buy intent
+            {URUU_CHAIN} · mainnet live
           </Badge>
           <h1 className="mb-4 font-display text-4xl uppercase tracking-widest gradient-neon-text md:text-5xl">
             Buy URUU
@@ -143,6 +143,11 @@ export default function BuyUruu() {
               {URUU_ADDRESS.slice(0, 10)}…
             </a>
             . The bonding curve below is a calculator. Do not send SOL or URUU to demo addresses.
+            Connect MetaMask or Rainbow on zkSync Era via the{" "}
+            <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
+              SphinxOS Faucet lab
+            </Link>
+            .
           </span>
         </div>
 

@@ -1,0 +1,6 @@
+{
+  "cluster": "devnet",
+  "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+  "rpc": "https://api.devnet.solana.com",
+  "note": "Run: CLUSTER=devnet ./scripts/deploy-solana.sh after devnet SOL airdrop."
+}

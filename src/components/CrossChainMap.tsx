@@ -53,12 +53,22 @@ const NODES: Node[] = [
     accent: "text-gold",
     href: "/claim/tart",
   },
+  {
+    chain: "EXS Tetra-PoW",
+    tick: "EXS",
+    standard: "Proof-of-Forge",
+    venue: "www.excaliburcrypto.com",
+    note: "Tetra-PoW forges mint EXS; host lattice for Aetherion on Vercel.",
+    accent: "text-amber-300",
+    href: "/exs",
+  },
 ];
 
 const EDGES = [
   { from: "SKYNT", to: "wURUU", label: "WETH → P₀ floor" },
   { from: "URUU", to: "wURUU", label: "opt-in wrap (not live)" },
   { from: "ATART", to: "wURUU", label: "BRC-20 bonus" },
+  { from: "EXS", to: "AETX", label: "Excalibur mythos merge" },
 ];
 
 export default function CrossChainMap() {
@@ -88,7 +98,7 @@ export default function CrossChainMap() {
         for the curve.
       </p>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {NODES.map((n) => (
           <Card key={n.tick} className="bg-card/60 backdrop-blur-sm">
             <CardContent className="space-y-2 p-4">
@@ -130,6 +140,10 @@ export default function CrossChainMap() {
           {" · "}
           <Link to="/token/uruu" className="text-primary hover:underline">
             contract
+          </Link>
+          {" · "}
+          <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
+            SphinxOS Faucet lab
           </Link>
           .
         </span>

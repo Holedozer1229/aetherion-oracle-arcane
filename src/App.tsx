@@ -21,6 +21,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
 const Debug = lazy(() => import("./pages/Debug.tsx"));
 const AdminAudit = lazy(() => import("./pages/AdminAudit.tsx"));
 const AdminBrc20 = lazy(() => import("./pages/AdminBrc20.tsx"));
+const AdminBtcClaims = lazy(() => import("./pages/AdminBtcClaims.tsx"));
 const TokenAetx = lazy(() => import("./pages/TokenAetx.tsx"));
 const TokenSkynt = lazy(() => import("./pages/TokenSkynt.tsx"));
 const TokenWuruu = lazy(() => import("./pages/TokenWuruu.tsx"));
@@ -32,6 +33,14 @@ const Wallet = lazy(() => import("./pages/Wallet.tsx"));
 const Terms = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Terms })));
 const Privacy = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Privacy })));
 const Refund = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.Refund })));
+const LegalHub = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.LegalHub })));
+const MeetAetherion = lazy(() => import("./pages/MeetAetherion.tsx"));
+const SphinxOSBridge = lazy(() => import("./pages/SphinxOSBridge.tsx"));
+const Airdrop = lazy(() => import("./pages/Airdrop.tsx"));
+const ExsTetraPow = lazy(() => import("./pages/ExsTetraPow.tsx"));
+const CamelotFair = lazy(() => import("./pages/CamelotFair.tsx"));
+const WarChest = lazy(() => import("./pages/WarChest.tsx"));
+const BountyBoard = lazy(() => import("./pages/BountyBoard.tsx"));
 const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
 const AetherionOracle = lazy(() => import("./pages/AetherionOracle.tsx"));
 const OracleDashboard = lazy(() => import("./pages/OracleDashboard.tsx"));
@@ -133,6 +142,7 @@ const App = () => (
             <Route path="/admin/audit" element={<AdminAudit />} />
             <Route path="/admin/funnel" element={<FunnelDashboard />} />
             <Route path="/admin/brc20" element={<AdminBrc20 />} />
+            <Route path="/admin/btc-claims" element={<AdminBtcClaims />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/lp" element={<Lp />} />
             <Route path="/token/aetx" element={<TokenAetx />} />
@@ -144,6 +154,14 @@ const App = () => (
             <Route path="/embed/lattice" element={<EmbedLattice />} />
             <Route path="/tokenomics" element={<Tokenomics />} />
             <Route path="/wallet" element={<Wallet />} />
+            <Route path="/legal" element={<LegalHub />} />
+            <Route path="/aetherion" element={<MeetAetherion />} />
+            <Route path="/bridge" element={<SphinxOSBridge />} />
+            <Route path="/airdrop" element={<Airdrop />} />
+            <Route path="/exs" element={<ExsTetraPow />} />
+            <Route path="/camelot-fair" element={<CamelotFair />} />
+            <Route path="/war-chest" element={<WarChest />} />
+            <Route path="/bounty" element={<BountyBoard />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/refund" element={<Refund />} />

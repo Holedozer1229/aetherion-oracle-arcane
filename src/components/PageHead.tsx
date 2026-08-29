@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
+import { SITE_ORIGIN } from "@/lib/site";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = SITE_ORIGIN;
 
 type Props = {
   title: string;
