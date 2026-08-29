@@ -15,6 +15,8 @@ describe("zkevmRollup", () => {
     expect(m.zkevm.uruu.status).toBe("live");
     expect(m.bootyEth).toBeGreaterThanOrEqual(137);
     expect(m.solanaSolBudget).toBeGreaterThan(2000);
+    expect(m.deployCommands).toContain("npm run mainnet");
+    expect(m.deployCommands).toContain("npm run claim:withdrawal");
   });
 
   it("exposes command center and bridge paths", () => {
@@ -25,5 +27,6 @@ describe("zkevmRollup", () => {
   it("documents operator runbook steps", () => {
     expect(ZKEVM_ROLLUP_RUNBOOK_STEPS.length).toBeGreaterThanOrEqual(5);
     expect(ZKEVM_ROLLUP_RUNBOOK_STEPS[0].command).toMatch(/npm test/);
+    expect(ZKEVM_ROLLUP_RUNBOOK_STEPS.some((s) => s.command === "npm run mainnet")).toBe(true);
   });
 });

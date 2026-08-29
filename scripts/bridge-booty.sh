@@ -20,7 +20,7 @@ SKYNT_EXPORT_PATH="${SKYNT_EXPORT_PATH:-}" SOLANA_DEPLOY_WALLET="${SOLANA_DEPLOY
   bash "$ROOT/scripts/generate-zkstarknet-claim.sh" || true
 
 echo "==> [3/6] Attempt zkStarknet mainnet claim broadcast"
-node "$ROOT/scripts/claim-zkstarknet-mainnet.mjs" && echo "    ✓ zkStarknet claim sent" || \
+npx --yes tsx "$ROOT/scripts/claim-zkstarknet-mainnet.mjs" && echo "    ✓ zkStarknet claim sent" || \
   echo "    ⊘ Claim not broadcast — set TREASURE_BRIDGE_PRIVATE_KEY + zkSync gas"
 
 echo "==> [4/6] Wormhole micro-claim path"

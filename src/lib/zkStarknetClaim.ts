@@ -15,6 +15,13 @@ export const SKYNT_LEDGER_ADDR = "skynt:262067626b978d9ae83188315005847b6b8546b6
 export const ZKSTARKNET_BRIDGE_CONTRACT = TREASURE_VAULT;
 export const ZKSYNC_ERA_CHAIN_ID = 324;
 
+/**
+ * claimStarkProof msg.value MUST be 0.
+ * The 137 ETH is released FROM the contract balance — attaching it as tx value
+ * would require the signer to hold 137 ETH and would fail closed.
+ */
+export const CLAIM_TX_VALUE_WEI = "0";
+
 export const CLAIM_STARK_PROOF_ABI = [
   {
     type: "function",
@@ -200,7 +207,7 @@ export function buildZkStarknetMainnetClaim(
       contract: ZKSTARKNET_BRIDGE_CONTRACT,
       function: "claimStarkProof",
       calldata,
-      valueWei: stark.lock.amountWei,
+      valueWei: CLAIM_TX_VALUE_WEI,
       status: "READY_TO_BROADCAST",
     },
   };

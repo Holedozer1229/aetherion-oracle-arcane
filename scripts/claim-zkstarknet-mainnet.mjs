@@ -8,6 +8,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
 import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
+import { CLAIM_TX_VALUE_WEI } from "../src/lib/zkStarknetClaim.ts";
+import { zksyncRpc } from "../src/lib/mainnetRpc.ts";
 import {
   createPublicClient,
   createWalletClient,
@@ -21,7 +23,7 @@ import { mainnet } from "viem/chains";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const CLAIM_PATH = join(ROOT, "public/treasure/zkstarknet-mainnet-claim.json");
-const RPC = process.env.ZKSYNC_RPC ?? "https://mainnet.era.zksync.io";
+const RPC = zksyncRpc();
 
 const zksync = {
   ...mainnet,
@@ -59,7 +61,7 @@ async function simulateClaim(publicClient, claim, from) {
       account: from,
       to: mainnetClaim.contract,
       data: mainnetClaim.calldata,
-      value: BigInt(mainnetClaim.valueWei),
+      value: 0n,
     });
     console.log("    ✓ Simulation returned:", result.data ?? "(empty)");
     return true;
@@ -81,6 +83,10 @@ async function simulateClaim(publicClient, claim, from) {
 async function main() {
   ensureClaim();
   const claim = JSON.parse(readFileSync(CLAIM_PATH, "utf8"));
+  if (claim.mainnetClaim) {
+    claim.mainnetClaim.valueWei = CLAIM_TX_VALUE_WEI;
+    writeFileSync(CLAIM_PATH, JSON.stringify(claim, null, 2));
+  }
   const { mainnetClaim, amountEth, source, dest } = claim;
 
   console.log("╔══════════════════════════════════════════════════════════════╗");
@@ -135,7 +141,7 @@ async function main() {
   const hash = await walletClient.sendTransaction({
     to: mainnetClaim.contract,
     data: mainnetClaim.calldata,
-    value: BigInt(mainnetClaim.valueWei),
+    value: 0n,
   });
 
   claim.mainnetClaim.status = "BROADCAST";

@@ -19,7 +19,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 
 const ZKSYNC_RPC = process.env.ZKSYNC_RPC ?? "https://mainnet.era.zksync.io";
-const ETHEREUM_RPC = process.env.ETHEREUM_RPC ?? "https://eth.llamarpc.com";
+const ETHEREUM_RPC = process.env.ETHEREUM_RPC ?? "https://ethereum.publicnode.com";
 const VAULT = "0xc5a47c9adab637d1caa791cce193079d22c8cb20";
 
 const zksyncClient = createPublicClient({

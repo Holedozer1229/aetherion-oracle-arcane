@@ -25,6 +25,7 @@ describe("zkStarknetClaim", () => {
     expect(claim.mainnetClaim.status).toBe("READY_TO_BROADCAST");
     expect(claim.mainnetClaim.contract).toBe(ZKSTARKNET_BRIDGE_CONTRACT);
     expect(claim.mainnetClaim.calldata).toMatch(/^0x/);
+    expect(claim.mainnetClaim.valueWei).toBe("0");
     expect(claim.stark.queriesVerified).toBeGreaterThanOrEqual(5);
   });
 

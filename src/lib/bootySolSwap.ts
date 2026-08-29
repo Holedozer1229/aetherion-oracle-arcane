@@ -117,7 +117,7 @@ export function buildBootySolSwapPlan(
 
   const steps = [
     "Claim zkStarknet / Wormhole micro-claim to release ETH to vault (npm run claim:zkstarknet)",
-    "If ETH on zkSync Era: withdraw to L1 via zkSync bridge (~hours)",
+    "If ETH on zkSync Era: npm run claim:withdrawal (L2 withdraw + L1 merkle claim)",
     `Wormhole wrapAndTransferETH → Solana ${solanaRecipient}`,
     "Redeem VAA on Solana (Portal or npm run swap:booty redeem)",
     "Jupiter swap WETH → native SOL on Solana",
