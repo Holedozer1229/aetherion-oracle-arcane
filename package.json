@@ -26,7 +26,8 @@
     "deploy:plunder": "bash ./scripts/plunder-fund-rollup.sh",
     "deploy:mainnet": "bash ./scripts/deploy-mainnet-production.sh",
     "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh",
-    "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh"
+    "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh",
+    "bridge:booty": "bash ./scripts/bridge-booty.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

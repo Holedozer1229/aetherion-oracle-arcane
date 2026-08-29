@@ -111,12 +111,10 @@ fi
 
 # ── 5. Solana mainnet (optional) ────────────────────────────────────────────
 echo "==> [7/8] Solana mainnet program (137 ETH booty scale)"
-if bash "$ROOT/scripts/fund-mainnet.sh" 2>/dev/null; then
-  CLUSTER=mainnet-beta bash "$ROOT/scripts/deploy-solana.sh"
-  CLUSTER=mainnet-beta bash "$ROOT/scripts/init-lattice.sh"
-  echo "    ✓ Solana mainnet-beta live"
+if bash "$ROOT/scripts/bridge-booty.sh" 2>/dev/null; then
+  echo "    ✓ Booty bridge + Solana mainnet complete"
 else
-  echo "    ⊘ Wallet underfunded — npm run booty:mainnet when SOL ready"
+  echo "    ⊘ Booty bridge incomplete — npm run bridge:booty when vault/SOL funded"
 fi
 
 # ── 6. Smoke verify key routes ──────────────────────────────────────────────
