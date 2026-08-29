@@ -1,0 +1,13 @@
+{
+  "name": "@solana-mobile/wallet-adapter-mobile",
+  "version": "2.3.0-web-stub",
+  "description": "Web-only no-op stub — avoids react-native/metro transitive deps in browser builds",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "peerDependencies": {
+    "@solana/web3.js": "^1.98.0"
+  }
+}

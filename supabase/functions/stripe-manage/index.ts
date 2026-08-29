@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
 
     if (action === "billing_portal") {
       if (!customerId) return json({ error: "No Stripe customer on file." }, 400);
-      const origin = req.headers.get("origin") ?? "https://aetherion-oracle-arcane.lovable.app";
+      const origin = req.headers.get("origin") ?? "https://www.excaliburcrypto.com";
       const portal = await stripe.billingPortal.sessions.create({
         customer: customerId, return_url: origin,
       });

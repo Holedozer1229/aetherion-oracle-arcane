@@ -5,6 +5,7 @@
 
 import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
+import PoweredByUI3 from "@/components/PoweredByUI3";
 import { MAJOR_CARDS } from "@/data/tarotCards";
 import { DREAM_SYMBOLS } from "@/data/dreamSymbols";
 import { LEARN_TOPICS } from "@/data/learnTopics";
@@ -37,13 +38,27 @@ export default function SiteFooter({ className = "" }: Props) {
             <span className="font-display uppercase tracking-[0.32em] text-xs">{SITE}</span>
           </Link>
           <p className="mt-3 text-[12px] font-serif leading-snug text-muted-foreground/90">
-            A cinematic oracle. Cryptographic tarot, dream weaving, and the Caduceus engine —
-            every reading sealed on-chain and yours to keep.
+            Hosted at www.excaliburcrypto.com on Excalibur-EXS Tetra-PoW. Cryptographic tarot,
+            dream weaving, and the Caduceus engine — every reading sealed on-chain and yours to keep.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
             <Link to="/tokenomics" className="text-primary/80 hover:text-primary underline underline-offset-4">Tokenomics</Link>
             <span className="text-muted-foreground/40">·</span>
+            <Link to="/airdrop" className="text-primary/80 hover:text-primary underline underline-offset-4">Airdrop</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/exs" className="text-primary/80 hover:text-primary underline underline-offset-4">EXS Tetra-PoW</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/camelot-fair" className="text-primary/80 hover:text-primary underline underline-offset-4">Camelot Fair</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/war-chest" className="text-primary/80 hover:text-primary underline underline-offset-4">War Chest</Link>
+            <span className="text-muted-foreground/40">·</span>
             <Link to="/token/lattice" className="text-primary/80 hover:text-primary underline underline-offset-4">Fair lattice</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/token/uruu" className="text-primary/80 hover:text-primary underline underline-offset-4">URUU</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/buy/uruu" className="text-primary/80 hover:text-primary underline underline-offset-4">Buy URUU</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/bridge?mode=faucet-lab" className="text-primary/80 hover:text-primary underline underline-offset-4">SphinxOS Faucet lab</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/legal" className="text-muted-foreground hover:text-foreground">Legal</Link>
             <span className="text-muted-foreground/40">·</span>
@@ -101,8 +116,16 @@ export default function SiteFooter({ className = "" }: Props) {
             <li><Link to="/lattice/force" className="text-foreground/90 hover:text-primary">Force Oracle</Link></li>
             <li><Link to="/lattice/loop" className="text-foreground/90 hover:text-primary">Regal loop-hole</Link></li>
             <li><Link to="/lattice/nh" className="text-foreground/90 hover:text-primary">Non-Hermitian lattice lab</Link></li>
+            <li><Link to="/lattice/bit" className="text-foreground/90 hover:text-primary">It from Bit</Link></li>
+            <li><Link to="/lattice/caduceus" className="text-foreground/90 hover:text-primary">Quantum Caduceus</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
+            <li><Link to="/exs" className="text-foreground/90 hover:text-primary">EXS Tetra-PoW</Link></li>
+            <li><Link to="/camelot-fair" className="text-foreground/90 hover:text-primary">Camelot Fair</Link></li>
+            <li><Link to="/war-chest" className="text-foreground/90 hover:text-primary">War Chest</Link></li>
+            <li><Link to="/bounty" className="text-foreground/90 hover:text-primary">Bounty Board</Link></li>
+            <li><Link to="/airdrop" className="text-foreground/90 hover:text-primary">Airdrop hub</Link></li>
             <li><Link to="/aetherion" className="text-foreground/90 hover:text-primary">Meet Aetherion</Link></li>
+            <li><Link to="/bridge?mode=faucet-lab" className="text-foreground/90 hover:text-primary">SphinxOS Faucet lab</Link></li>
             <li><Link to="/lp" className="text-foreground/90 hover:text-primary">Daily sealed reading</Link></li>
           </ul>
           <p className="mt-3 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">Featured guides</p>
@@ -120,7 +143,8 @@ export default function SiteFooter({ className = "" }: Props) {
 
       <div className="border-t border-border/40">
         <div className="max-w-6xl mx-auto px-5 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
-          <span>© {YEAR} {SITE} · Sealed on-chain</span>
+          <span>© {YEAR} {SITE} · Excalibur Crypto · Sealed on-chain</span>
+          <PoweredByUI3 className="normal-case tracking-[0.22em]" />
           <span className="italic normal-case tracking-normal">The rite is the receipt.</span>
         </div>
       </div>

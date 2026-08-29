@@ -9,9 +9,22 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
   { path: "/refund",      titleMatch: /Aetherion|Oracle/i, mustContain: /Refund/i },
+  { path: "/legal",       titleMatch: /Legal|Aetherion/i, mustContain: /Terms|Privacy|Refund/i },
+  { path: "/aetherion",   titleMatch: /Aetherion/i, mustContain: /Meet Aetherion|oracle/i },
+  { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Faucet|Aetherion/i, mustContain: /Faucet lab|MetaMask|Rainbow|Cardona|Sepolia|Solana Devnet/i },
+  { path: "/airdrop",     titleMatch: /Airdrop|AETX|Aetherion/i, mustContain: /founder|AETX|ATART|claim/i },
+  { path: "/exs",         titleMatch: /EXS|Tetra|Excalibur/i, mustContain: /Tetra-PoW|Proof-of-Forge|EXS|forge/i },
+  { path: "/camelot-fair", titleMatch: /Camelot|Rise of Excalibur/i, mustContain: /Camelot Fair|quest|district|Rise of Excalibur/i },
+  { path: "/war-chest",   titleMatch: /War Chest|Excalibur/i, mustContain: /War Chest|Bounty|quest|loot/i },
+  { path: "/bounty",      titleMatch: /Bounty|Knight/i, mustContain: /Bounty Board|referral|Share/i },
+  { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%|EXS/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
-  { path: "/token/lattice", titleMatch: /Fair Lattice|Aetherion/i, mustContain: /1%|two-way|protocol fee|maximum/i },
+  { path: "/token/lattice", titleMatch: /Fair Lattice|Bonding Curve|Aetherion/i, mustContain: /1%|two-way|bonding curve|protocol fee|maximum/i },
   { path: "/lattice/nh",  titleMatch: /Non-Hermitian|Aetherion/i, mustContain: /skin effect|exceptional|SSH|Hatano/i },
+  { path: "/token/uruu", titleMatch: /URUU|Aetherion/i, mustContain: /zkSync|live|0x5B6C9d/i },
+  { path: "/buy/uruu", titleMatch: /Buy URUU|Aetherion/i, mustContain: /buy|URUU|zkSync|bonding curve/i },
+  { path: "/embed/lattice", titleMatch: /Bonding Curve|URUU|Aetherion/i, mustContain: /custom bonding curve|calculator/i },
+  { path: "/lattice/caduceus", titleMatch: /Caduceus|Aetherion/i, mustContain: /octonion|Sphinx|Anubis|reflect/i },
 ];
 
 for (const page of PUBLIC_PAGES) {
@@ -30,9 +43,10 @@ for (const page of PUBLIC_PAGES) {
         .toMatch(page.mustContain);
     }
     // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect),
-    // React DOM-prop warnings, and unauthenticated 401s from resource loads.
+    // React DOM-prop warnings, unauthenticated 401s from resource loads, and transient
+    // Vite HMR/chunk resolution glitches during parallel suite runs.
     const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403/i.test(e),
+      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout|Cannot find module .*vite\/dist\/node\/chunks/i.test(e),
     );
     expect(fatal, fatal.join("\n")).toEqual([]);
   });

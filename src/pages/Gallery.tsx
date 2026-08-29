@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import PaywallCTA from "@/components/PaywallCTA";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 type Kind = "image" | "video";
 type Status = "pending" | "completed" | "failed";

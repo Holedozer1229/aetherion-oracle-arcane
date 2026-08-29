@@ -76,7 +76,7 @@ export default function TokenAetx() {
     <div className="container mx-auto max-w-2xl space-y-6 p-6">
       <PageHead
         title="AETX — Aetherion Excalibur BRC-20 on Bitcoin"
-        description="AETX is the Aetherion Excalibur BRC-20 token inscribed on Bitcoin mainnet — max supply 21,000,000, mint limit 1,000 per op. On-chain attestation of EXCALIBUR mining rounds."
+        description="AETX is the Aetherion Excalibur BRC-20 on Bitcoin — max supply 21M, mint limit 1,000. On-chain attestation of EXCALIBUR mining rounds."
         path="/token/aetx"
         ogType="article"
         image={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-aetx`}
@@ -86,9 +86,9 @@ export default function TokenAetx() {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: "https://aetherion-oracle.com/" },
-              { "@type": "ListItem", position: 2, name: "Tokenomics", item: "https://aetherion-oracle.com/tokenomics" },
-              { "@type": "ListItem", position: 3, name: "AETX", item: "https://aetherion-oracle.com/token/aetx" },
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://www.excaliburcrypto.com/" },
+              { "@type": "ListItem", position: 2, name: "Tokenomics", item: "https://www.excaliburcrypto.com/tokenomics" },
+              { "@type": "ListItem", position: 3, name: "AETX", item: "https://www.excaliburcrypto.com/token/aetx" },
             ],
           },
           {
@@ -100,7 +100,7 @@ export default function TokenAetx() {
             brand: { "@type": "Brand", name: "Aetherion" },
             identifier: "81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0",
             image: "https://static.unisat.space/preview/81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0",
-            url: "https://aetherion-oracle.com/token/aetx",
+            url: "https://www.excaliburcrypto.com/token/aetx",
             sameAs: [
               "https://ordinals.com/inscription/81231a6098679a4b8183c6d4695b46666772ee7b09d30b6b1636f8e78be89dfbi0",
               "https://unisat.io/brc20/AETX",

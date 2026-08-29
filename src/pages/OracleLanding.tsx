@@ -11,7 +11,7 @@ import { getLandingPage } from "@/data/landingPages";
 import SocialProofBar from "@/components/SocialProofBar";
 import PaywallCTA from "@/components/PaywallCTA";
 
-const SITE = "https://aetherion-oracle.com";
+const SITE = "https://www.excaliburcrypto.com";
 
 const OracleLanding = () => {
   const { slug = "" } = useParams<{ slug: string }>();

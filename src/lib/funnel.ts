@@ -8,7 +8,9 @@ import { pixelTrack } from "./pixels";
 
 const SESSION_KEY = "ae_funnel_session";
 const UTM_KEY = "ae_funnel_utm";
-const REF_KEY = "aetherion_ref"; // shared with Auth.tsx
+/** Shared with Auth.tsx, UpgradeModal, and curve referral links. */
+export const AETHERION_REF_KEY = "aetherion_ref";
+const REF_KEY = AETHERION_REF_KEY;
 
 export interface UtmContext {
   utm_source?: string | null;
@@ -55,7 +57,10 @@ export function captureUtmFromUrl(): UtmContext {
     utm_campaign: url.searchParams.get("utm_campaign"),
     utm_term:     url.searchParams.get("utm_term"),
     utm_content:  url.searchParams.get("utm_content"),
-    ref_code:     url.searchParams.get("ref")?.toUpperCase() ?? null,
+    ref_code:
+      url.searchParams.get("ref")?.toUpperCase()
+      ?? url.searchParams.get("curve_ref")?.toUpperCase()
+      ?? null,
     referrer:     document.referrer || null,
   };
 
@@ -104,6 +109,11 @@ export type FunnelEvent =
   | "premium_seal_burned"
   | "referral_link_copied"
   | "referral_signup_attributed"
+  | "curve_visit"
+  | "curve_embed_view"
+  | "buy_uruu_visit"
+  | "curve_referral_link_copied"
+  | "curve_embed_copied"
   | "first_paid_conversion";
 
 /**
@@ -136,4 +146,23 @@ export async function trackEvent(
 
 export function getSessionId(): string {
   return sessionId();
+}
+
+/** Persist a referral code (first-touch wins unless forced). */
+export function storeReferralCode(code: string, force = false): void {
+  const normalized = code.trim().toUpperCase();
+  if (!normalized || normalized.length > 32) return;
+  try {
+    if (force || !localStorage.getItem(REF_KEY)) {
+      localStorage.setItem(REF_KEY, normalized);
+    }
+  } catch { /* noop */ }
+}
+
+export function getStoredReferralCode(): string | null {
+  try {
+    return localStorage.getItem(REF_KEY);
+  } catch {
+    return null;
+  }
 }
