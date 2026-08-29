@@ -8,6 +8,7 @@ import { CANONICAL_BOOTY_ETH, ETH_USD_ORACLE, TREASURE_VAULT } from "./pirateTre
 import { SKYNT_SOURCE_WALLET as SKYNT_PORTFOLIO_EVM } from "./zkStarknetClaim";
 import { LAST_VACUUM_NET_WEI, ethToUsd, parseWei, roundUsd, weiToEth } from "./engineSelfFund";
 import { FLYWHEEL_BERTH } from "./unchartedDustFlywheel";
+import { EXCAL_CREATE2_PREDICTED, opReturnLast20 } from "./eip7949Excal";
 
 export const LIVE_LEDGER_PATH = "/treasure/live-mainnet-ledger.json";
 export const LIVE_LEDGER_ROUTE = "/live-ledger";
@@ -276,6 +277,8 @@ export function documentedLiveSubjects(): Array<{ address: string; role: string;
     { address: SKYNT_PORTFOLIO_EVM, role: "skynt_portfolio", chain: "ethereum", chainId: 1 },
     { address: SOLANA_DERIVED_EVM, role: "operator", chain: "ethereum", chainId: 1 },
     { address: FLYWHEEL_BERTH, role: "create2_berth", chain: "ethereum", chainId: 1 },
+    { address: opReturnLast20(), role: "excal_opreturn", chain: "ethereum", chainId: 1 },
+    { address: EXCAL_CREATE2_PREDICTED, role: "excal_create2", chain: "ethereum", chainId: 1 },
     { address: TREASURE_VAULT, role: "treasure_vault", chain: "zksync", chainId: 324 },
     { address: SKYNT_PORTFOLIO_EVM, role: "skynt_portfolio", chain: "zksync", chainId: 324 },
     { address: SOLANA_DERIVED_EVM, role: "operator", chain: "zksync", chainId: 324 },

@@ -11,6 +11,16 @@ import { LAST_VACUUM_NET_WEI } from "@/lib/engineSelfFund";
 import { ETH_USD_ORACLE } from "@/lib/pirateTreasureFunding";
 import { buildContractAtlas, type OptimizeStep } from "@/lib/contractAtlas";
 import type { LiveMainnetLedger } from "@/lib/liveMainnetLedger";
+import {
+  BITCOIN_GENESIS_ADDRESS,
+  CREATE2_FACTORY,
+  CREATE2_SALT_SHORT,
+  EXCAL_CREATE2_PREDICTED,
+  EXCAL_PASTE_18,
+  EXCAL_STATUS_PATH,
+  opReturnLast20,
+  type ExcalCreate2Status,
+} from "@/lib/eip7949Excal";
 
 function shortAddr(a: string) {
   return `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -38,6 +48,7 @@ export default function HelmDashboard() {
   const [feeds, setFeeds] = useState<Record<string, FeedHint>>({});
   const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
   const [optimize, setOptimize] = useState<OptimizeStep[]>(() => buildContractAtlas().optimize);
+  const [excal, setExcal] = useState<ExcalCreate2Status | null>(null);
 
   const rainbowWeb = useMemo(() => rainbowDeepLink("/", "web"), []);
   const rainbowApp = useMemo(() => rainbowDeepLink("/", "app"), []);
@@ -68,11 +79,15 @@ export default function HelmDashboard() {
       );
       setFeeds(next);
       try {
-        const atlas = await fetch(`/treasure/contract-atlas.json?t=${Date.now()}`);
+        const [atlas, ex] = await Promise.all([
+          fetch(`/treasure/contract-atlas.json?t=${Date.now()}`),
+          fetch(`${EXCAL_STATUS_PATH}?t=${Date.now()}`),
+        ]);
         if (atlas.ok) {
           const json = (await atlas.json()) as { optimize?: OptimizeStep[] };
           if (json.optimize?.length) setOptimize(json.optimize);
         }
+        if (ex.ok) setExcal((await ex.json()) as ExcalCreate2Status);
       } catch {
         /* static atlas already loaded */
       }
@@ -141,9 +156,11 @@ export default function HelmDashboard() {
         </Card>
         <Card className="border-cyan-500/25 bg-card/40">
           <CardContent className="space-y-1 p-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">CREATE2 berth</p>
-            <p className="font-saga text-2xl">{ledger?.berth.empty === false ? "docked" : "empty"}</p>
-            <p className="font-mono text-[10px] text-muted-foreground">0xc1FDAd…dD04</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">EXCAL CREATE2</p>
+            <p className="font-saga text-2xl">{excal?.predictedHasCode ? "live" : "predicted"}</p>
+            <p className="font-mono text-[10px] text-muted-foreground">
+              {`${(excal?.predicted ?? EXCAL_CREATE2_PREDICTED).slice(0, 8)}…`}
+            </p>
           </CardContent>
         </Card>
         <Card className="border-amber-500/25 bg-card/40">
@@ -233,6 +250,46 @@ export default function HelmDashboard() {
           {injected ? " · Rainbow" : " · burner"}
         </p>
       )}
+
+      <Card className="mt-6 border-amber-500/30 bg-card/40" data-testid="helm-excal-attestation">
+        <CardContent className="space-y-3 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              EIP-7949 · Camelot Excalibur · genesis attestation
+            </p>
+            <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
+              {excal?.predictedHasCode ? "token-live" : "CREATE2 pending"}
+            </Badge>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Factory live. Salt {CREATE2_SALT_SHORT}. Posted {EXCAL_PASTE_18} is the 18-byte OP_RETURN tail — not a 20-byte
+            address. Last 20 bytes {shortAddr(opReturnLast20())}. Bitcoin genesis is attestation-only.
+          </p>
+          <dl className="grid gap-2 text-[11px] font-mono sm:grid-cols-2">
+            <div>
+              <dt className="text-muted-foreground">Factory</dt>
+              <dd className="break-all">{CREATE2_FACTORY}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Predicted CREATE2</dt>
+              <dd className="break-all">{excal?.predicted ?? EXCAL_CREATE2_PREDICTED}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Genesis (never sweep)</dt>
+              <dd className="break-all">{BITCOIN_GENESIS_ADDRESS}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Broadcast</dt>
+              <dd>{excal?.blockers.join(", ") ?? "operator_l1_empty"}</dd>
+            </div>
+          </dl>
+          <p className="text-xs">
+            <Link to="/live-ledger" className="text-amber-200 underline underline-offset-4 hover:text-amber-100">
+              mintByMnemonic · getGenesisAttestation · live ledger →
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="helm-pipeline-grid">
         {HELM_PIPELINES.map((p) => (

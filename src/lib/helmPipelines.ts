@@ -16,7 +16,8 @@ export type PipelineId =
   | "inject"
   | "swap"
   | "claim"
-  | "skynt";
+  | "skynt"
+  | "excal";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -153,6 +154,15 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "live-read",
     blurb: "Portfolio 0x5592… has bytecode. Controlling key required.",
   },
+  {
+    id: "excal",
+    label: "EXCAL CREATE2",
+    path: "/live-ledger",
+    feed: "/treasure/eip7949-excal.json",
+    script: "npm run excal:create2",
+    status: "predicted",
+    blurb: "CamelotScavenger · EIP-7949 · salt 0x7c2bac1d. Factory live. Bytecode pending gas.",
+  },
 ];
 
 export const HELM_REQUIRED_SCRIPTS = [
@@ -169,6 +179,7 @@ export const HELM_REQUIRED_SCRIPTS = [
   "swap:booty",
   "claim:zkstarknet",
   "trace:skynt",
+  "excal:create2",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -195,6 +206,10 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   }
   if (honesty?.ownUnredeemedFound === false) {
     return { label, value: "0 own VAAs" };
+  }
+  if (typeof json.predicted === "string" && json.predicted.startsWith("0x")) {
+    const code = json.predictedHasCode ? "live" : "predicted";
+    return { label, value: `${code} ${json.predicted.slice(0, 8)}…` };
   }
   const note = typeof json.note === "string" ? json.note : fallback;
   return { label, value: note.slice(0, 72) };

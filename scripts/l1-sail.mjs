@@ -45,6 +45,7 @@ async function main() {
     network: "ethereum-mainnet",
     factory: CREATE2_FACTORY,
     berth: FLYWHEEL_BERTH,
+    excalNote: "CamelotScavenger EXCAL uses the same factory + salt 0x7c2bac1d — npm run excal:create2",
     berthEmpty: empty,
     operator: SOLANA_DERIVED_EVM,
     operatorEth: Number(formatEther(opWei)),

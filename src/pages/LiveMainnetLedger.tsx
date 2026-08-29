@@ -9,21 +9,25 @@ import { Card, CardContent } from "@/components/ui/card";
 import { LIVE_LEDGER_PATH, LIVE_LEDGER_ROUTE, type LiveMainnetLedger } from "@/lib/liveMainnetLedger";
 import { ATLAS_PATH, buildContractAtlas, type ContractAtlas } from "@/lib/contractAtlas";
 import { siteUrl } from "@/lib/site";
+import { BITCOIN_GENESIS_ADDRESS, CREATE2_FACTORY, CREATE2_SALT_SHORT, EXCAL_PASTE_18, EXCAL_STATUS_PATH, opReturnLast20, type ExcalCreate2Status } from "@/lib/eip7949Excal";
 
 export default function LiveMainnetLedgerPage() {
   const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
   const [atlas, setAtlas] = useState<ContractAtlas>(() => buildContractAtlas());
+  const [excal, setExcal] = useState<ExcalCreate2Status | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
       try {
-        const [l, a] = await Promise.all([
+        const [l, a, e] = await Promise.all([
           fetch(`${LIVE_LEDGER_PATH}?t=${Date.now()}`),
           fetch(`${ATLAS_PATH}?t=${Date.now()}`),
+          fetch(`${EXCAL_STATUS_PATH}?t=${Date.now()}`),
         ]);
         if (l.ok) setLedger((await l.json()) as LiveMainnetLedger);
         if (a.ok) setAtlas((await a.json()) as ContractAtlas);
+        if (e.ok) setExcal((await e.json()) as ExcalCreate2Status);
         if (!l.ok) setError(`ledger ${l.status}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "unavailable");
@@ -91,6 +95,26 @@ export default function LiveMainnetLedgerPage() {
             </CardContent>
           </Card>
         </div>
+
+        <Card data-testid="live-excal-attestation">
+          <CardContent className="p-6 space-y-3">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">EIP-7949 · CamelotScavenger EXCAL</p>
+            <p className="text-sm text-muted-foreground">
+              ERC-20 CREATE2 via {CREATE2_FACTORY.slice(0, 10)}… salt {CREATE2_SALT_SHORT}. Posted {EXCAL_PASTE_18} is an
+              18-byte tail. OP_RETURN last 20 is {opReturnLast20()}. Bitcoin genesis {BITCOIN_GENESIS_ADDRESS} is
+              attestation-only.
+            </p>
+            <p className="font-mono text-xs break-all">
+              predicted {excal?.predicted ?? "compile pending"} · code {excal?.predictedHasCode ? "yes" : "no"} ·{" "}
+              {excal?.broadcast ?? "FAIL_CLOSED"}
+            </p>
+            <ul className="text-xs text-muted-foreground space-y-1">
+              <li>mintByMnemonic(string) — 1,000 EXCAL, one mint per address</li>
+              <li>withdrawRemaining() — owner only (vault, not the factory)</li>
+              <li>getGenesisAttestation() — pubkey, BIP-322 sig, message, hash, expected</li>
+            </ul>
+          </CardContent>
+        </Card>
 
         <Card data-testid="live-atlas-optimize">
           <CardContent className="p-6 space-y-4">

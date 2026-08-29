@@ -53,6 +53,7 @@ describe("helmPipelines", () => {
         "claim",
         "skynt",
         "horizon",
+        "excal",
       ]),
     );
     expect(helmPipelineById("ledger")?.path).toBe("/live-ledger");

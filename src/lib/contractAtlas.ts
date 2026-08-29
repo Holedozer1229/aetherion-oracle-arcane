@@ -14,6 +14,7 @@ import {
 } from "./liveMainnetLedger";
 import { WORMHOLE_TOKEN_BRIDGE_ETH } from "./bootySolSwap";
 import { ZKSYNC_L1_DIAMOND } from "./vacuumWatch";
+import { CREATE2_FACTORY as EXCAL_FACTORY, EXCAL_CREATE2_PREDICTED, EXCAL_PASTE_18, opReturnLast20 } from "./eip7949Excal";
 
 export const ATLAS_PATH = "/treasure/contract-atlas.json";
 export const CAMELOT_SCAVENGER = "0xd8b934580fcE35a11B58C6D73aDee468a2833fa8";
@@ -128,13 +129,24 @@ export function atlasNodes(): AtlasNode[] {
     },
     {
       id: "scavenger",
-      label: "CamelotScavenger (EXCAL) counterfactual",
-      address: CAMELOT_SCAVENGER,
+      label: "CamelotScavenger (EXCAL) CREATE2",
+      address: EXCAL_CREATE2_PREDICTED,
       chain: "ethereum",
       chainId: 1,
       kind: "own_predicted",
       deployed: false,
-      role: "Genesis alloc comment — verify code before treating as live",
+      role: `CREATE2 ${EXCAL_FACTORY.slice(0, 8)}… salt 0x7c2bac1d · paste ${EXCAL_PASTE_18} is 18-byte tail · OP_RETURN ${opReturnLast20().slice(0, 10)}…`,
+      explorer: etherscan(EXCAL_CREATE2_PREDICTED, "eth"),
+    },
+    {
+      id: "remix-shaped",
+      label: "Remix-shaped 0xd8b934… (not EXCAL)",
+      address: CAMELOT_SCAVENGER,
+      chain: "ethereum",
+      chainId: 1,
+      kind: "ledger_only",
+      deployed: false,
+      role: "Well-known empty Remix address — not our CREATE2. Do not sweep.",
       explorer: etherscan(CAMELOT_SCAVENGER, "eth"),
     },
     {
@@ -234,7 +246,8 @@ export function profitFlow(): ProfitEdge[] {
     { from: "skynt", to: "operator", action: "Sweep L1 native + USDC", gatedBy: "key that controls 0x5592…", live: false },
     { from: "vault", to: "operator", action: "Sweep L1 dust", gatedBy: "vault key", live: false },
     { from: "operator", to: "operator", action: "Keep 15% gas tank", gatedBy: "something to sweep", live: false },
-    { from: "operator", to: "berth", action: "Wrap 85% to WETH and dock", gatedBy: "CREATE2 deploy + L1 gas", live: false },
+    { from: "operator", to: "scavenger", action: "CREATE2-dock CamelotScavenger EXCAL", gatedBy: "operator L1 gas + EXCAL_LIVE", live: false },
+    { from: "operator", to: "berth", action: "Wrap 85% to WETH and dock empty berth", gatedBy: "CREATE2 deploy + L1 gas — after EXCAL", live: false },
     { from: "berth", to: "berth", action: "Compound documented liquidity", gatedBy: "berth must have code", live: false },
     { from: "ghost", to: "sol-program", action: "Bridge 137 ETH → SOL deploy", gatedBy: "137 ETH is not on L1", live: false },
     { from: "wormhole-bridge", to: "operator", action: "Redeem own VAAs", gatedBy: "own unredeemed (none)", live: false },
@@ -273,13 +286,20 @@ export function optimizeSteps(): OptimizeStep[] {
     },
     {
       rank: 5,
+      id: "dock-excal",
+      title: "CREATE2-dock CamelotScavenger EXCAL before the empty berth",
+      why: "Arachnid factory is live. Salt 0x7c2bac1d. Posted 0xd08b80… is an 18-byte OP_RETURN tail, not the CREATE2 result. Need operator gas.",
+      unlocks: "Live ERC-20 EXCAL + genesis attestation views.",
+    },
+    {
+      rank: 6,
       id: "dock-berth",
-      title: "CREATE2-dock the berth only after the tank is filled",
+      title: "CREATE2-dock the empty WETH berth only after the tank is filled",
       why: "0xc1FDAd… is empty and has no code. Deploying first burns the pile.",
       unlocks: "Documented WETH sink for the 85% compound cut.",
     },
     {
-      rank: 6,
+      rank: 7,
       id: "skip-empty-rails",
       title: "Do not chase empty rails",
       why: "Wormhole own ops = 0. Solana program not deployed. 137 ETH is ledger-only. Phantom dust is not profit.",

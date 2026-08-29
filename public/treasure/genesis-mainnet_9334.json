@@ -29,9 +29,17 @@
       "balance": "0x0",
       "comment": "Canonical deterministic-deployment proxy (Arachnid factory)"
     },
+    "0x1e4529cf826a79fd3b0e033ff00dcdb3091c77b2": {
+      "balance": "0x0",
+      "comment": "CamelotScavenger EXCAL — CREATE2 predicted (factory 0x4e59… salt 0x7c2bac1d, owner vault)"
+    },
+    "0xec82d08b808082feeba68090b2d4a601ff7ff909": {
+      "balance": "0x0",
+      "comment": "EIP-7949 OP_RETURN last 20 bytes — attestation embed, not the CREATE2 result"
+    },
     "0xd8b934580fce35a11b58c6d73adee468a2833fa8": {
       "balance": "0x0",
-      "comment": "CamelotScavenger (EXCAL) — CREATE2 counterfactual"
+      "comment": "Remix-shaped address from older alloc — not CamelotScavenger. Do not sweep."
     }
   },
   "attestation": {
@@ -41,6 +49,10 @@
     "opReturn": "ff7f8192ec82d08b808082feeba68090b2d4a601ff7ff909",
     "taproot": "bc1pql83shz0m4znewzk82u2k5mdgeh94r3c8ks9ws00m4dm26qnjvyq0prk4n",
     "create2Salt": "0x7c2bac1d",
-    "create2Factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C"
+    "create2Factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+    "create2ContractPasted18": "0xd08b808082feeba68090b2d4a601ff7ff909",
+    "opReturnLast20": "0xec82d08b808082feeba68090b2d4a601ff7ff909",
+    "token": "EXCAL",
+    "contractName": "CamelotScavenger"
   }
 }
