@@ -7,6 +7,7 @@ PUBLIC_SOL="$ROOT/public/solana"
 DEPLOYMENTS_SRC="$ROOT/src/lib/solana/deployments"
 IDL_SRC="$ROOT/src/lib/solana/fair_lattice.json"
 PROGRAM_SO="$ROOT/solana/fair_lattice/target/deploy/fair_lattice.so"
+DEFAULT_CLUSTER="${SOLANA_DEFAULT_CLUSTER:-mainnet-beta}"
 
 mkdir -p "$PUBLIC_SOL/deployments"
 
@@ -30,25 +31,38 @@ else
   SO_HASH=""
 fi
 
-DEVNET_ID="6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+PROGRAM_ID="6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+ACTIVE_CLUSTER="$DEFAULT_CLUSTER"
 LATTICE=""
 MINT=""
-RPC="https://api.devnet.solana.com"
-CLUSTER="devnet"
+RPC="https://api.mainnet-beta.solana.com"
 
-if [[ -f "$DEPLOYMENTS_SRC/devnet.json" ]]; then
-  CLUSTER=$(jq -r '.cluster // "devnet"' "$DEPLOYMENTS_SRC/devnet.json" 2>/dev/null || echo devnet)
-  DEVNET_ID=$(jq -r '.programId // empty' "$DEPLOYMENTS_SRC/devnet.json" 2>/dev/null || echo "$DEVNET_ID")
-  LATTICE=$(jq -r '.lattice // empty' "$DEPLOYMENTS_SRC/devnet.json" 2>/dev/null || true)
-  MINT=$(jq -r '.mint // empty' "$DEPLOYMENTS_SRC/devnet.json" 2>/dev/null || true)
-  RPC=$(jq -r '.rpc // empty' "$DEPLOYMENTS_SRC/devnet.json" 2>/dev/null || echo "$RPC")
+read_deploy() {
+  local file="$1"
+  local cluster="$2"
+  if [[ -f "$file" ]]; then
+  ACTIVE_CLUSTER=$(jq -r '.cluster // "'"$cluster"'"' "$file" 2>/dev/null || echo "$cluster")
+  PROGRAM_ID=$(jq -r '.programId // empty' "$file" 2>/dev/null || echo "$PROGRAM_ID")
+  LATTICE=$(jq -r '.lattice // empty' "$file" 2>/dev/null || true)
+  MINT=$(jq -r '.mint // empty' "$file" 2>/dev/null || true)
+  RPC=$(jq -r '.rpc // empty' "$file" 2>/dev/null || echo "$RPC")
+  fi
+}
+
+# Prefer mainnet-beta when initialized, else devnet, else localnet
+if [[ -f "$DEPLOYMENTS_SRC/mainnet-beta.json" ]] && [[ -n "$(jq -r '.lattice // empty' "$DEPLOYMENTS_SRC/mainnet-beta.json" 2>/dev/null)" ]]; then
+  read_deploy "$DEPLOYMENTS_SRC/mainnet-beta.json" "mainnet-beta"
+elif [[ -f "$DEPLOYMENTS_SRC/devnet.json" ]]; then
+  read_deploy "$DEPLOYMENTS_SRC/devnet.json" "devnet"
+  RPC="https://api.devnet.solana.com"
 elif [[ -f "$DEPLOYMENTS_SRC/localnet.json" ]]; then
-  CLUSTER=$(jq -r '.cluster // "localnet"' "$DEPLOYMENTS_SRC/localnet.json")
-  DEVNET_ID=$(jq -r '.programId // empty' "$DEPLOYMENTS_SRC/localnet.json")
-  LATTICE=$(jq -r '.lattice // empty' "$DEPLOYMENTS_SRC/localnet.json" 2>/dev/null || true)
-  MINT=$(jq -r '.mint // empty' "$DEPLOYMENTS_SRC/localnet.json" 2>/dev/null || true)
-  RPC=$(jq -r '.rpc // empty' "$DEPLOYMENTS_SRC/localnet.json" 2>/dev/null || echo "http://127.0.0.1:8899")
+  read_deploy "$DEPLOYMENTS_SRC/localnet.json" "localnet"
+  RPC="http://127.0.0.1:8899"
 fi
+
+MAINNET_ID=$(jq -r '.programId // "'"$PROGRAM_ID"'"' "$DEPLOYMENTS_SRC/mainnet-beta.json" 2>/dev/null || echo "$PROGRAM_ID")
+DEVNET_ID=$(jq -r '.programId // "'"$PROGRAM_ID"'"' "$DEPLOYMENTS_SRC/devnet.json" 2>/dev/null || echo "$PROGRAM_ID")
+LOCAL_ID=$(jq -r '.programId // "'"$PROGRAM_ID"'"' "$DEPLOYMENTS_SRC/localnet.json" 2>/dev/null || echo "$PROGRAM_ID")
 
 cat > "$PUBLIC_SOL/manifest.json" <<EOF
 {
@@ -60,22 +74,27 @@ cat > "$PUBLIC_SOL/manifest.json" <<EOF
   "idl": "/solana/fair_lattice.json",
   "programBinary": "/solana/fair_lattice.so",
   "programBinarySha256": "${SO_HASH}",
-  "defaultCluster": "${CLUSTER}",
+  "defaultCluster": "${DEFAULT_CLUSTER}",
   "clusters": {
+    "mainnet-beta": {
+      "programId": "${MAINNET_ID}",
+      "rpc": "https://api.mainnet-beta.solana.com",
+      "deployment": "/solana/deployments/mainnet-beta.json"
+    },
     "devnet": {
       "programId": "${DEVNET_ID}",
       "rpc": "https://api.devnet.solana.com",
       "deployment": "/solana/deployments/devnet.json"
     },
     "localnet": {
-      "programId": "${DEVNET_ID}",
+      "programId": "${LOCAL_ID}",
       "rpc": "http://127.0.0.1:8899",
       "deployment": "/solana/deployments/localnet.json"
     }
   },
   "active": {
-    "cluster": "${CLUSTER}",
-    "programId": "${DEVNET_ID}",
+    "cluster": "${ACTIVE_CLUSTER}",
+    "programId": "${PROGRAM_ID}",
     "rpc": "${RPC}",
     "lattice": "${LATTICE}",
     "mint": "${MINT}"
@@ -83,5 +102,5 @@ cat > "$PUBLIC_SOL/manifest.json" <<EOF
 }
 EOF
 
-echo "==> manifest → public/solana/manifest.json"
+echo "==> manifest → public/solana/manifest.json (default: ${DEFAULT_CLUSTER}, active: ${ACTIVE_CLUSTER})"
 echo "    Hosted at /solana/* when React server runs (vite preview / Vercel)"

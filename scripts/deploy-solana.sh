@@ -22,6 +22,16 @@ if [[ "$CLUSTER" == "localnet" ]]; then
     exit 1
   fi
   anchor deploy --provider.cluster localnet
+elif [[ "$CLUSTER" == "mainnet-beta" ]]; then
+  echo "==> Deploying to mainnet-beta"
+  solana config set --url mainnet-beta
+  BAL=$(solana balance | awk '{print $1}')
+  MIN_SOL="${MIN_MAINNET_SOL:-5}"
+  if awk "BEGIN {exit !($BAL < $MIN_SOL)}"; then
+    echo "Low mainnet balance ($BAL SOL). Need ≥${MIN_SOL} SOL — run scripts/fund-mainnet.sh"
+    exit 1
+  fi
+  anchor deploy --provider.cluster mainnet
 else
   echo "==> Deploying to devnet"
   solana config set --url devnet

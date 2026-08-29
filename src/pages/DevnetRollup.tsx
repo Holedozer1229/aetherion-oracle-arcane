@@ -184,7 +184,8 @@ export default function DevnetRollup() {
         </Card>
 
         <p className="mt-8 text-center text-xs text-muted-foreground">
-          Deploy: <code className="text-[10px]">npm run deploy:plunder</code> ·{" "}
+          Deploy: <code className="text-[10px]">npm run deploy:mainnet</code> ·{" "}
+          <code className="text-[10px]">npm run deploy:plunder</code> ·{" "}
           <Link to="/black-pearl" className="text-primary hover:underline">
             Black Pearl booty
           </Link>

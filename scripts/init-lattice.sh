@@ -9,7 +9,10 @@ PROGRAM_DIR="$ROOT/solana/fair_lattice"
 . /usr/local/cargo/env 2>/dev/null || true
 export PATH="/home/ubuntu/.local/share/solana/install/active_release/bin:/usr/local/cargo/bin:$PATH"
 
-if [[ "$CLUSTER" == "devnet" ]]; then
+if [[ "$CLUSTER" == "mainnet-beta" ]]; then
+  solana config set --url mainnet-beta
+  export ANCHOR_PROVIDER_URL="${SOLANA_MAINNET_RPC:-https://api.mainnet-beta.solana.com}"
+elif [[ "$CLUSTER" == "devnet" ]]; then
   solana config set --url devnet
   export ANCHOR_PROVIDER_URL="https://api.devnet.solana.com"
 else

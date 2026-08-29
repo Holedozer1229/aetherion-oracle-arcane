@@ -24,7 +24,9 @@
     "deploy:lattice-moon": "bash ./scripts/deploy-lattice-moon.sh",
     "deploy:rollup": "bash ./scripts/deploy-full-rollup.sh",
     "deploy:plunder": "bash ./scripts/plunder-fund-rollup.sh",
-    "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh"
+    "deploy:mainnet": "bash ./scripts/deploy-mainnet-production.sh",
+    "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh",
+    "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

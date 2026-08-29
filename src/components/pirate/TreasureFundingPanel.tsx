@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   computeRollupFundingFromTreasure,
+  MAINNET_SOL_BUDGET,
   TREASURE_PROOFS,
   TREASURE_VAULT,
 } from "@/lib/pirateTreasureFunding";
@@ -47,7 +48,7 @@ export default function TreasureFundingPanel({ compact = false, className = "" }
         <div className="grid gap-2 sm:grid-cols-3">
           <Stat label="Canonical ETH" value={`${ledger.canonicalEthBooty.toFixed(2)}`} />
           <Stat label="Deploy budget" value={`${ledger.solBudgetNeeded} SOL`} />
-          <Stat label="Verified proofs" value={`${ledger.verifiedCount}`} />
+          <Stat label="Mainnet scale" value={`${MAINNET_SOL_BUDGET.toLocaleString()} SOL`} />
         </div>
 
         {!compact && (

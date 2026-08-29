@@ -5,8 +5,24 @@
 
 export const TREASURE_VAULT = "0xc5a47c9adab637d1caa791cce193079d22c8cb20";
 export const ROLLUP_SOL_BUDGET = 3;
+export const MAINNET_MIN_PROGRAM_SOL = 5;
 export const ETH_USD_ORACLE = 2500;
 export const SOL_USD_ORACLE = 150;
+
+/** Canonical Davy Jones booty in wei — captain's cut + mainnet funding reference. */
+export const CANONICAL_BOOTY_ETH = 137.190325;
+export const CAPTAINS_CUT_PROFIT_WEI = BigInt(Math.floor(CANONICAL_BOOTY_ETH * 1e18));
+
+/** SOL budget when converting full canonical booty at oracle rates (~2,286 SOL). */
+export function solBudgetFromEthBooty(
+  ethBooty = CANONICAL_BOOTY_ETH,
+  ethUsd = ETH_USD_ORACLE,
+  solUsd = SOL_USD_ORACLE,
+): number {
+  return Math.floor((ethBooty * ethUsd) / solUsd);
+}
+
+export const MAINNET_SOL_BUDGET = solBudgetFromEthBooty();
 
 export type TreasureProofKind =
   | "davy_jones_receipt"
@@ -176,8 +192,14 @@ export function computeRollupFundingFromTreasure(
   };
 }
 
-export function targetSolFromTreasure(ledger?: RollupFundingLedger): number {
+export function targetSolFromTreasure(
+  ledger?: RollupFundingLedger,
+  cluster: "devnet" | "mainnet-beta" = "devnet",
+): number {
   const l = ledger ?? computeRollupFundingFromTreasure();
+  if (cluster === "mainnet-beta") {
+    return l.fullyFunded ? solBudgetFromEthBooty(l.canonicalEthBooty) : MAINNET_MIN_PROGRAM_SOL;
+  }
   if (!l.fullyFunded) return ROLLUP_SOL_BUDGET;
   return Math.min(l.solBudgetNeeded, Math.ceil(l.solAffordable));
 }

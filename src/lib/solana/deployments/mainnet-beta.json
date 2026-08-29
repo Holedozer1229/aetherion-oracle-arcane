@@ -1,0 +1,10 @@
+{
+  "cluster": "mainnet-beta",
+  "programId": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+  "rpc": "https://api.mainnet-beta.solana.com",
+  "bootyEth": 137.190325,
+  "solBudgetOracle": 2286,
+  "status": "pending_wallet_fund",
+  "deployedAt": null,
+  "note": "Run npm run deploy:mainnet after bridging 137 ETH booty to deploy wallet SOL"
+}

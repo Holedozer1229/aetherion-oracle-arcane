@@ -83,7 +83,9 @@ export async function resolveSolanaRpc(cluster: ClusterName): Promise<string> {
 
   return cluster === "localnet"
     ? "http://127.0.0.1:8899"
-    : fromManifest ?? "https://api.devnet.solana.com";
+    : cluster === "mainnet-beta"
+      ? "https://api.mainnet-beta.solana.com"
+      : fromManifest ?? "https://api.devnet.solana.com";
 }
 
 export function hostedProgramUrls(origin = "") {

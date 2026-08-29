@@ -5,6 +5,7 @@
   "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
   "generatedAt": "2026-08-29T18:20:00.000Z",
   "rollupSolBudget": 3,
+  "mainnetSolBudget": 2286,
   "ethUsdOracle": 2500,
   "solUsdOracle": 150,
   "canonicalEthBooty": 137.190325,

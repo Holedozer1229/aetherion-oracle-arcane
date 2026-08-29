@@ -24,7 +24,12 @@ describe("pirateTreasureFunding", () => {
     expect(ledger.captainGreeting).toMatch(/Arrr/);
   });
 
-  it("targets deploy budget capped by affordable SOL", () => {
+  it("targets mainnet SOL budget from full canonical booty", () => {
+    const ledger = computeRollupFundingFromTreasure();
+    expect(targetSolFromTreasure(ledger, "mainnet-beta")).toBeGreaterThan(2000);
+  });
+
+  it("targets deploy budget capped by affordable SOL on devnet", () => {
     expect(targetSolFromTreasure()).toBe(ROLLUP_SOL_BUDGET);
   });
 
