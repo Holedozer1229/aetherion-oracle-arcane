@@ -1,7 +1,7 @@
 {
   "kind": "wormhole-event-horizon",
   "version": "1.0.0",
-  "updatedAt": "2026-08-29T20:52:00.563Z",
+  "updatedAt": "2026-08-29T20:53:21.853Z",
   "mode": "dry-run",
   "heuristic": {
     "eventHorizon": "redeem gas ≈ transfer value — leftovers just above that line are the edge cases",
@@ -47,9 +47,9 @@
     }
   ],
   "liveGas": {
-    "l1WeiPerGas": "48048068",
+    "l1WeiPerGas": "39844949",
     "redeemGas": "180000",
-    "redeemCostWei": "8648652240000",
+    "redeemCostWei": "7172090820000",
     "source": "live"
   },
   "ownHarvestable": [],
