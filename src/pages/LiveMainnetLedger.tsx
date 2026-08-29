@@ -14,6 +14,7 @@ import { EIP7949_GENESIS_DOWNLOAD } from "@/lib/eip7949Genesis";
 import { EIP_CONFORMANCE_PATH, type EipConformance } from "@/lib/eipConformance";
 import { COMMITMENT_CHAIN_PATH, type CommitmentChain } from "@/lib/commitmentChain";
 import { UMBRELLA_STATUS_PATH, type UmbrellaRecovery } from "@/lib/umbrellaBackstop";
+import { SKYNT_AS_BITCOIN_PATH, buildSkyntAsBitcoin, type SkyntBitcoinView } from "@/lib/skyntAsBitcoin";
 
 export default function LiveMainnetLedgerPage() {
   const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
@@ -22,18 +23,20 @@ export default function LiveMainnetLedgerPage() {
   const [eip, setEip] = useState<EipConformance | null>(null);
   const [chain, setChain] = useState<CommitmentChain | null>(null);
   const [umbrella, setUmbrella] = useState<UmbrellaRecovery | null>(null);
+  const [skyntBtc, setSkyntBtc] = useState<SkyntBitcoinView>(() => buildSkyntAsBitcoin());
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
       try {
-        const [l, a, e, ei, c, u] = await Promise.all([
+        const [l, a, e, ei, c, u, sb] = await Promise.all([
           fetch(`${LIVE_LEDGER_PATH}?t=${Date.now()}`),
           fetch(`${ATLAS_PATH}?t=${Date.now()}`),
           fetch(`${EXCAL_STATUS_PATH}?t=${Date.now()}`),
           fetch(`${EIP_CONFORMANCE_PATH}?t=${Date.now()}`),
           fetch(`${COMMITMENT_CHAIN_PATH}?t=${Date.now()}`),
           fetch(`${UMBRELLA_STATUS_PATH}?t=${Date.now()}`),
+          fetch(`${SKYNT_AS_BITCOIN_PATH}?t=${Date.now()}`),
         ]);
         if (l.ok) setLedger((await l.json()) as LiveMainnetLedger);
         if (a.ok) setAtlas((await a.json()) as ContractAtlas);
@@ -41,6 +44,10 @@ export default function LiveMainnetLedgerPage() {
         if (ei.ok) setEip((await ei.json()) as EipConformance);
         if (c.ok) setChain((await c.json()) as CommitmentChain);
         if (u.ok) setUmbrella((await u.json()) as UmbrellaRecovery);
+        if (sb.ok) {
+          const j = (await sb.json()) as SkyntBitcoinView;
+          if (j?.kind === "skynt-as-bitcoin") setSkyntBtc(j);
+        }
         if (!l.ok) setError(`ledger ${l.status}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "unavailable");
@@ -171,6 +178,30 @@ export default function LiveMainnetLedgerPage() {
             </p>
             <p className="font-mono text-[10px] break-all">
               predicted {umbrella?.predicted ?? "compile pending"} · salt {umbrella?.salt ?? "0x756d6272"}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="live-skynt-as-bitcoin">
+          <CardContent className="p-6 space-y-2">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              SKYNT ledger → Base58 / Bitcoin
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {skyntBtc.skyntLedger} is 20 bytes — spoken as P2PKH {skyntBtc.bitcoin.p2pkh} and{" "}
+              {skyntBtc.bitcoin.p2wpkh}. Costume only: not a key, not a UTXO proof, not 137 BTC. Genesis{" "}
+              {BITCOIN_GENESIS_ADDRESS} stays attestation-only.
+            </p>
+            {skyntBtc.probe && (
+              <p className="text-xs text-muted-foreground">
+                mempool.space · P2PKH {skyntBtc.probe.p2pkhSats} sats / {skyntBtc.probe.p2pkhTxCount} txs · P2WPKH{" "}
+                {skyntBtc.probe.p2wpkhSats} sats / {skyntBtc.probe.p2wpkhTxCount} txs
+              </p>
+            )}
+            <p className="text-xs">
+              <Link to="/token/skynt" className="underline underline-offset-4">
+                SKYNT token page →
+              </Link>
             </p>
           </CardContent>
         </Card>

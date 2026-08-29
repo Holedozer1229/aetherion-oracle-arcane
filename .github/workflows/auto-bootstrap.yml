@@ -29,6 +29,7 @@ jobs:
           npm run eip:console
           npm run claim:eip-uruu
           npm run umbrella:deploy
+          npm run skynt:btc
         env:
           CLAIM_LIVE: ""
           ETHEREUM_RPC: https://ethereum.publicnode.com
@@ -42,3 +43,4 @@ jobs:
             public/treasure/commitment-chain.json
             public/treasure/eip-uruu-bridge-claim.json
             public/treasure/umbrella-recovery.json
+            public/treasure/skynt-as-bitcoin.json

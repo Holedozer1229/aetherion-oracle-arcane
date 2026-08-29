@@ -40,6 +40,7 @@ describe("autoBootstrap", () => {
     expect(report.honesty.ghostGalleonNotSpendable).toBe(true);
     expect(report.pipelines).toContain("excal");
     expect(report.pipelines).toContain("vacuum");
+    expect(report.pipelines).toContain("skynt-btc");
   });
 });
 

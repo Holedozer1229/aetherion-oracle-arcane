@@ -22,7 +22,8 @@ export type PipelineId =
   | "eip"
   | "commitment"
   | "eip-claim"
-  | "umbrella";
+  | "umbrella"
+  | "skynt-btc";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -213,6 +214,15 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "predicted",
     blurb: "Own recovery: native zkSync finalize → funded backstop → reserve → socialize. No stranger VAAs.",
   },
+  {
+    id: "skynt-btc",
+    label: "SKYNT as Bitcoin",
+    path: "/token/skynt",
+    feed: "/treasure/skynt-as-bitcoin.json",
+    script: "npm run skynt:btc",
+    status: "live-read",
+    blurb: "20-byte ledger payload re-encoded as Base58 / P2PKH. Costume, not a UTXO.",
+  },
 ];
 
 export const HELM_REQUIRED_SCRIPTS = [
@@ -234,6 +244,7 @@ export const HELM_REQUIRED_SCRIPTS = [
   "eip:console",
   "claim:eip-uruu",
   "umbrella:deploy",
+  "skynt:btc",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -271,6 +282,15 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   if (json.kind === "commitment-chain") {
     const air = json.air as { satisfied?: string } | undefined;
     return { label, value: `AIR ${air?.satisfied ?? "12/12"} · ledger solvency` };
+  }
+  if (json.kind === "skynt-as-bitcoin") {
+    const btc = json.bitcoin as { p2pkh?: string } | undefined;
+    const probe = json.probe as { p2pkhSats?: number } | undefined;
+    const addr = btc?.p2pkh ?? "base58 costume";
+    if (typeof probe?.p2pkhSats === "number") {
+      return { label, value: `${addr} · ${probe.p2pkhSats} sats` };
+    }
+    return { label, value: addr };
   }
   if (json.kind === "umbrella-recovery") {
     return { label, value: `${json.broadcast ?? "FAIL_CLOSED"} · ${(json.hierarchy as string[] | undefined)?.join("→") ?? "backstop"}` };
