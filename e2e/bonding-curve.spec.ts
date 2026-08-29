@@ -25,9 +25,6 @@ test.describe("custom bonding curve", () => {
     await curve.getByRole("button", { name: /steep/i }).click();
     await expect(curve.getByText(/n = 2\.50/i)).toBeVisible();
 
-    await curve.getByRole("button", { name: /0\.3058% intended/i }).click();
-    await expect(curve.getByText(/fee 0\.3058% intended/i)).toBeVisible();
-
     await page.getByText(/compare: constant-product amm/i).click();
     await expect(page.getByRole("heading", { name: /two-way quote/i })).toBeVisible();
 

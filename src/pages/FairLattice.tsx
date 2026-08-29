@@ -6,6 +6,7 @@ import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import BondingCurvePanel from "@/components/BondingCurvePanel";
+import MaxExtractionPanel from "@/components/MaxExtractionPanel";
 import FairCurvePanel from "@/components/FairCurvePanel";
 import UruuContractCard from "@/components/UruuContractCard";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,10 @@ const FORBIDDEN = [
 ];
 
 const FAQS = [
+  {
+    q: "How do I maximize protocol revenue?",
+    a: `Quote at the ${MAX_PROTOCOL_FEE_PERCENT}% cap each way — that is the maximum allowable extraction on this page. Two-way flow at cap yields about two fees plus impact on round-trip. The 0.3058% figure is below the cap; this calculator defaults to the maximum.`,
+  },
   {
     q: "Is this extractive?",
     a: `Yes, at the maximum this page will quote: ${PROTOCOL_FEE_PERCENT}% each way. Round-trip is about 2% plus impact. That pays for a two-way market. It is not a lock, freeze, or one-way vacuum for SOL.`,
@@ -117,7 +122,7 @@ export default function FairLattice() {
 
         <header className="mb-10">
           <Badge variant="outline" className="mb-4 text-[10px] uppercase tracking-widest">
-            Custom curve · 1% each way
+            Max extraction · {MAX_PROTOCOL_FEE_PERCENT}% each way
           </Badge>
           <h1 className="mb-4 font-display text-4xl uppercase tracking-widest gradient-neon-text md:text-5xl">
             Fair lattice
@@ -163,6 +168,8 @@ export default function FairLattice() {
             </dl>
           </CardContent>
         </Card>
+
+        <MaxExtractionPanel />
 
         <div className="mb-10">
           <BondingCurvePanel />

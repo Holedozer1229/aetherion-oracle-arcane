@@ -11,8 +11,6 @@ import {
   MAX_N,
   PROTOCOL_FEE_BPS,
   PROTOCOL_FEE_PERCENT,
-  INTENDED_FEE_BPS,
-  INTENDED_FEE_PERCENT,
   CURVE_PRESETS,
   quoteBuy,
   quoteSell,
@@ -28,18 +26,16 @@ import {
 import { quoteBuy as quoteBuyCp, midPrice, DEFAULT_SOL_RESERVE, DEFAULT_WURUU_RESERVE } from "@/lib/fairLattice";
 
 type Side = "buy" | "sell";
-type FeeMode = "cap" | "intended";
 
 export default function BondingCurvePanel() {
   const [side, setSide] = useState<Side>("buy");
   const [amount, setAmount] = useState("1");
-  const [n, setN] = useState(DEFAULT_CURVE.n);
+  const [n, setN] = useState(CURVE_PRESETS[2].n);
   const [sold, setSold] = useState(DEFAULT_CURVE.sold);
-  const [feeMode, setFeeMode] = useState<FeeMode>("cap");
   const plotId = useId();
 
-  const feeBps = feeMode === "cap" ? PROTOCOL_FEE_BPS : INTENDED_FEE_BPS;
-  const feeLabel = feeMode === "cap" ? `${PROTOCOL_FEE_PERCENT}% cap` : `${INTENDED_FEE_PERCENT}% intended`;
+  const feeBps = PROTOCOL_FEE_BPS;
+  const feeLabel = `${PROTOCOL_FEE_PERCENT}% max`;
 
   const curve: Curve = useMemo(
     () => ({ ...DEFAULT_CURVE, n, sold }),
@@ -142,25 +138,6 @@ export default function BondingCurvePanel() {
               aria-label="Tokens currently sold onto the curve"
             />
           </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Fee mode">
-          <Button
-            type="button"
-            size="sm"
-            variant={feeMode === "cap" ? "default" : "outline"}
-            onClick={() => setFeeMode("cap")}
-          >
-            {PROTOCOL_FEE_PERCENT}% cap
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={feeMode === "intended" ? "default" : "outline"}
-            onClick={() => setFeeMode("intended")}
-          >
-            {INTENDED_FEE_PERCENT}% intended
-          </Button>
         </div>
 
         <div className="flex gap-2" role="group" aria-label="Swap side">
