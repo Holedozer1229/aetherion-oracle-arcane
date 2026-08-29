@@ -69,6 +69,8 @@ export type EngineSelfFund = {
     watchIntervalMs: number;
     cyclesPerDay: number;
     usdPerDay: number;
+    /** Always the 60s helm watch — independent of daemon interval. */
+    usdPerDayIf60sWatch: number;
     note: string;
   };
   liveGas: {
@@ -235,6 +237,7 @@ export function engineSelfFundPerDay(input: {
       watchIntervalMs: intervalMs,
       cyclesPerDay,
       usdPerDay: roundUsd(usdPerDryRun * cyclesPerDay),
+      usdPerDayIf60sWatch: roundUsd(usdPerDryRun * 1_440),
       note: "HYPOTHETICAL only — if the same leftover arrived every watch cycle. Not a promised APY or wage.",
     },
     liveGas: {

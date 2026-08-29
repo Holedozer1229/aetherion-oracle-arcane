@@ -178,9 +178,14 @@ export default function MindOfTheCosmosDeck() {
                 Hypothetical if recurring
               </p>
               <p className="text-2xl font-display text-muted-foreground" data-testid="mind-hypothetical-per-day">
-                ${(selfFund?.hypotheticalIfRecurring.usdPerDay ?? 0).toFixed(2)}
+                $
+                {(
+                  selfFund?.hypotheticalIfRecurring.usdPerDayIf60sWatch ??
+                  selfFund?.hypotheticalIfRecurring.usdPerDay ??
+                  0
+                ).toFixed(2)}
               </p>
-              <p className="text-xs text-muted-foreground">if the well refilled every cycle — not APY</p>
+              <p className="text-xs text-muted-foreground">if the well refilled every 60s — not APY</p>
             </div>
           </div>
           <div data-testid="mind-scale-ops">
@@ -212,8 +217,8 @@ export default function MindOfTheCosmosDeck() {
             <li>Watch again in 60s. No new dust → no new profit.</li>
           </ol>
           <p className="text-xs text-muted-foreground">
-            Recurring-day figure if the same leftover appeared every cycle: $
-            {(selfFund?.hypotheticalIfRecurring.usdPerDay ?? compound?.ifRecurringUsdPerDay ?? 0).toFixed(2)} — accounting fiction, not a promise.
+            Recurring-day figure if the same leftover appeared every 60s: $
+            {(selfFund?.hypotheticalIfRecurring.usdPerDayIf60sWatch ?? compound?.ifRecurringUsdPerDay ?? 0).toFixed(2)} — accounting fiction, not a promise.
             {CANONICAL_NOTE}
           </p>
         </CardContent>

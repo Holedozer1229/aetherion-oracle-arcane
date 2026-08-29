@@ -25,6 +25,9 @@ const OUT_PATH = join(ROOT, "public/treasure/engine-self-fund-day.json");
 const ETHEREUM_RPC = process.env.ETHEREUM_RPC ?? ETHEREUM_RPC_DEFAULT;
 const ZKSYNC_RPC = process.env.ZKSYNC_RPC ?? ZKSYNC_RPC_DEFAULT;
 const FETCH_MS = 12_000;
+const argv = process.argv.slice(2);
+const cyclesFlag = argv.find((a) => a.startsWith("--cycles="));
+const cyclesArg = argv.includes("--cycles") ? argv[argv.indexOf("--cycles") + 1] : cyclesFlag?.split("=")[1];
 
 async function fetchJson(url, init = {}) {
   const ctrl = new AbortController();
@@ -88,7 +91,7 @@ async function main() {
   const status = readVacuumStatus();
   const netWei = status?.profit?.netWei ?? LAST_VACUUM_NET_WEI;
   const intervalMs = Number(status?.intervalMs) || 60_000;
-  const dryRunCycles = Number(status?.cycle) || 1;
+  const dryRunCycles = Number(process.env.SELF_FUND_CYCLES ?? cyclesArg ?? status?.cycle) || 1;
 
   let gas = { source: "fallback", l1WeiPerGas: undefined, zkWeiPerGas: undefined, l1BaseFeeWei: undefined };
   try {
@@ -116,6 +119,7 @@ async function main() {
   console.log(`$/ dry-run          $${report.usdPerDryRun.toFixed(2)}  (${report.pileEth} ETH × $${report.ethUsdOracle})`);
   console.log(`Honest / day        $${report.honest.usdPerDayAfterSweep.toFixed(2)}  (after one real sweep)`);
   console.log(`Hypothetical / day  $${report.hypotheticalIfRecurring.usdPerDay.toFixed(2)}  (IF well refilled every ${report.hypotheticalIfRecurring.watchIntervalMs}ms — NOT APY)`);
+  console.log(`Hypothetical 60s    $${report.hypotheticalIfRecurring.usdPerDayIf60sWatch.toFixed(2)}  (IF well refilled every 60s helm tick — NOT APY)`);
   console.log(`Cycles observed     ${report.dryRunCyclesObserved}  (same well: ${report.sameWell})`);
   console.log(`L1 gas              ${report.liveGas.l1Gwei} gwei  (${report.liveGas.source})`);
   if (report.liveGas.l1BaseFeeWei) console.log(`L1 baseFee          ${report.liveGas.l1BaseFeeWei} wei`);

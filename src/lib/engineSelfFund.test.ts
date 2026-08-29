@@ -56,8 +56,13 @@ describe("engineSelfFundPerDay honest vs hypothetical", () => {
     expect(r.hypotheticalIfRecurring.labeled).toBe("hypothetical");
     expect(r.hypotheticalIfRecurring.cyclesPerDay).toBe(1440);
     expect(r.hypotheticalIfRecurring.usdPerDay).toBe(roundUsd(17.807870278974085 * 1440));
+    expect(r.hypotheticalIfRecurring.usdPerDayIf60sWatch).toBe(r.hypotheticalIfRecurring.usdPerDay);
     expect(r.hypotheticalIfRecurring.note).toMatch(/hypothetical/i);
     expect(r.hypotheticalIfRecurring.note).toMatch(/not a promised APY/i);
+    const fiveMin = engineSelfFundPerDay({ netWei: PILE, intervalMs: 300_000 });
+    expect(fiveMin.hypotheticalIfRecurring.cyclesPerDay).toBe(288);
+    expect(fiveMin.hypotheticalIfRecurring.usdPerDayIf60sWatch).toBe(r.hypotheticalIfRecurring.usdPerDay);
+    expect(fiveMin.hypotheticalIfRecurring.usdPerDay).toBeLessThan(fiveMin.hypotheticalIfRecurring.usdPerDayIf60sWatch);
   });
 
   it("zero or invalid pile funds nothing", () => {

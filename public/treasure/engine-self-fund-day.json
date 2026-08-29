@@ -2,12 +2,12 @@
   "kind": "engine-self-fund-day",
   "version": "1.0.0",
   "stock": true,
-  "updatedAt": "2026-08-29T20:24:20.412Z",
+  "updatedAt": "2026-08-29T20:42:28.513Z",
   "ethUsdOracle": 2500,
-  "pileWei": "7123148111589634",
-  "pileEth": 0.007123148111589634,
+  "pileWei": "7122986964889634",
+  "pileEth": 0.007122986964889634,
   "usdPerDryRun": 17.81,
-  "dryRunCyclesObserved": 1,
+  "dryRunCyclesObserved": 3,
   "sameWell": true,
   "honest": {
     "nature": "one-shot-stock",
@@ -19,55 +19,57 @@
   },
   "hypotheticalIfRecurring": {
     "labeled": "hypothetical",
-    "watchIntervalMs": 60000,
-    "cyclesPerDay": 1440,
-    "usdPerDay": 25643.33,
+    "watchIntervalMs": 300000,
+    "cyclesPerDay": 288,
+    "usdPerDay": 5128.55,
+    "usdPerDayIf60sWatch": 25642.75,
     "note": "HYPOTHETICAL only — if the same leftover arrived every watch cycle. Not a promised APY or wage."
   },
   "liveGas": {
-    "source": "fallback",
-    "l1WeiPerGas": "45183004",
-    "l1Gwei": 0.045183004,
+    "source": "live",
+    "l1WeiPerGas": "46065238",
+    "l1Gwei": 0.046065238,
     "zkWeiPerGas": "45250000",
-    "zkGwei": 0.04525
+    "zkGwei": 0.04525,
+    "l1BaseFeeWei": "45984587"
   },
   "scale": {
-    "transfersFunded": 7505,
-    "claimsFunded": 875,
-    "deploysFunded": 131,
-    "withdrawPlusFinalizeFunded": 393,
+    "transfersFunded": 7363,
+    "claimsFunded": 859,
+    "deploysFunded": 128,
+    "withdrawPlusFinalizeFunded": 390,
     "ops": [
       {
         "kind": "transfer",
         "gasUnits": 21000,
-        "costWei": "948843084000",
-        "costEth": 9.48843084e-7,
-        "costUsd": 0.00237210771,
-        "funded": 7505
+        "costWei": "967369998000",
+        "costEth": 9.67369998e-7,
+        "costUsd": 0.002418424995,
+        "funded": 7363
       },
       {
         "kind": "claim",
         "gasUnits": 180000,
-        "costWei": "8132940720000",
-        "costEth": 0.00000813294072,
-        "costUsd": 0.0203323518,
-        "funded": 875
+        "costWei": "8291742840000",
+        "costEth": 0.00000829174284,
+        "costUsd": 0.020729357099999998,
+        "funded": 859
       },
       {
         "kind": "deploy",
         "gasUnits": 1200000,
-        "costWei": "54219604800000",
-        "costEth": 0.0000542196048,
-        "costUsd": 0.135549012,
-        "funded": 131
+        "costWei": "55278285600000",
+        "costEth": 0.0000552782856,
+        "costUsd": 0.138195714,
+        "funded": 128
       },
       {
         "kind": "withdrawPlusFinalize",
         "gasUnits": 400000,
-        "costWei": "18089950600000",
-        "costEth": 0.0000180899506,
-        "costUsd": 0.0452248765,
-        "funded": 393
+        "costWei": "18222285700000",
+        "costEth": 0.0000182222857,
+        "costUsd": 0.045555714250000004,
+        "funded": 390
       }
     ]
   },
