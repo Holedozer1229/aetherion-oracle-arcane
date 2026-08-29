@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
 import {
   createPublicClient,
   createWalletClient,
@@ -98,25 +99,23 @@ async function main() {
   const code = await publicClient.getBytecode({ address: mainnetClaim.contract });
   console.log(`Contract code: ${code && code !== "0x" ? `${(code.length - 2) / 2} bytes` : "EOA / no code"}`);
 
-  const pk =
-    process.env.TREASURE_BRIDGE_PRIVATE_KEY ??
-    process.env.PRIVATE_KEY ??
-    null;
+  const resolved = resolveBridgeKey();
+  const pk = resolved?.privateKey ?? null;
   const fromAddr = pk
-    ? privateKeyToAccount(pk.startsWith("0x") ? pk : `0x${pk}`).address
-    : (source.evmSource);
+    ? privateKeyToAccount(pk).address
+    : source.evmSource;
 
   await simulateClaim(publicClient, claim, fromAddr);
 
   if (!pk) {
     console.log("");
-    console.log("⊘ No TREASURE_BRIDGE_PRIVATE_KEY — cannot broadcast.");
+    console.log("⊘ No signing key — load Solana keypair or set TREASURE_BRIDGE_PRIVATE_KEY.");
     console.log("  Claim artifact ready at public/treasure/zkstarknet-mainnet-claim.json");
     console.log("  Import MetaMask key for 0x5592…Db2A and re-run: npm run claim:zkstarknet");
     process.exit(1);
   }
 
-  const account = privateKeyToAccount(pk.startsWith("0x") ? pk : `0x${pk}`);
+  const account = privateKeyToAccount(pk);
   const gasBal = await publicClient.getBalance({ address: account.address });
   console.log(`Signer:     ${account.address}`);
   console.log(`Gas:        ${formatEther(gasBal)} ETH on zkSync Era`);
