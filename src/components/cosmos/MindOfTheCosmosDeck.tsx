@@ -6,16 +6,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   FALLBACK_VACUUM_STATUS,
+  GAS_TANK_BPS,
   LIQUIDITY_BERTH,
+  MIND_FLYWHEEL_PATH,
   MIND_OF_THE_COSMOS,
   MIND_SELF_FUND_PATH,
   MIND_STATUS_PATH,
   compoundIntoLiquidity,
   cosmosCopy,
+  cosmosFlywheel,
   cosmosSelfFund,
   readVacuumProfit,
   type CosmosVacuumProfit,
   type EngineSelfFund,
+  type FlywheelReport,
   type LiquidityCompound,
 } from "@/lib/mindOfTheCosmos";
 
@@ -24,6 +28,7 @@ export default function MindOfTheCosmosDeck() {
   const [profit, setProfit] = useState<CosmosVacuumProfit | null>(null);
   const [compound, setCompound] = useState<LiquidityCompound | null>(null);
   const [selfFund, setSelfFund] = useState<EngineSelfFund | null>(null);
+  const [flywheel, setFlywheel] = useState<FlywheelReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
@@ -34,6 +39,7 @@ export default function MindOfTheCosmosDeck() {
       l1BaseFeeWei?: string;
       gasSource?: "live" | "fallback";
     } = {};
+    let recordedFlywheel: FlywheelReport | null = null;
     try {
       const fundRes = await fetch(`${MIND_SELF_FUND_PATH}?t=${Date.now()}`);
       if (fundRes.ok) {
@@ -47,6 +53,12 @@ export default function MindOfTheCosmosDeck() {
       }
     } catch {
       /* compute from fallback gas */
+    }
+    try {
+      const flyRes = await fetch(`${MIND_FLYWHEEL_PATH}?t=${Date.now()}`);
+      if (flyRes.ok) recordedFlywheel = (await flyRes.json()) as FlywheelReport;
+    } catch {
+      /* compute from leftover stock */
     }
 
     try {
@@ -64,6 +76,15 @@ export default function MindOfTheCosmosDeck() {
           ...recordedGas,
         }),
       );
+      setFlywheel(
+        recordedFlywheel ??
+          cosmosFlywheel({
+            netWei: p.netWei,
+            intervalMs: p.intervalMs,
+            dryRunCycles: p.cycle,
+            ...recordedGas,
+          }),
+      );
       setError(null);
     } catch (e) {
       const p = readVacuumProfit(FALLBACK_VACUUM_STATUS);
@@ -76,6 +97,15 @@ export default function MindOfTheCosmosDeck() {
           dryRunCycles: p.cycle,
           ...recordedGas,
         }),
+      );
+      setFlywheel(
+        recordedFlywheel ??
+          cosmosFlywheel({
+            netWei: p.netWei,
+            intervalMs: p.intervalMs,
+            dryRunCycles: p.cycle,
+            ...recordedGas,
+          }),
       );
       setError(e instanceof Error ? e.message : "status unavailable");
     }
@@ -140,16 +170,83 @@ export default function MindOfTheCosmosDeck() {
           <CardContent className="p-6 space-y-2">
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Compound in liquidity</p>
             <p className="text-3xl font-display">
-              {(compound?.reinvestEth ?? 0).toFixed(6)}{" "}
+              {(flywheel?.split.berthEth ?? compound?.reinvestEth ?? 0).toFixed(6)}{" "}
               <span className="text-base text-muted-foreground">ETH</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              100% of net → {compound?.pair ?? "SKYNT / WETH"}
+              Surplus after the {GAS_TANK_BPS / 100}% gas tank → {compound?.pair ?? "SKYNT / WETH"}
             </p>
             <p className="text-xs font-mono break-all text-muted-foreground">{LIQUIDITY_BERTH}</p>
           </CardContent>
         </Card>
       </div>
+
+      <Card data-testid="mind-flywheel-card">
+        <CardContent className="p-6 space-y-4 text-sm leading-relaxed">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Uncharted dust flywheel
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">$/ dry-run</p>
+              <p className="text-2xl font-display" data-testid="mind-flywheel-usd">
+                ${(flywheel?.usdPerDryRun ?? selfFund?.usdPerDryRun ?? 0).toFixed(2)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                one-shot stock · not × cycles
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Uncharted sources
+              </p>
+              <p className="text-2xl font-display" data-testid="mind-flywheel-sources">
+                {flywheel?.unchartedSourcesFound ?? 0}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {flywheel?.chainsReached ?? 0}/{flywheel?.chainsScanned ?? 0} seas reached ·{" "}
+                {(flywheel?.unchartedExtractableEth ?? 0).toFixed(6)} ETH new
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Gas-tank self-fund
+              </p>
+              <p className="text-2xl font-display" data-testid="mind-flywheel-tank">
+                ${(flywheel?.split.tankUsd ?? 0).toFixed(2)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {GAS_TANK_BPS / 100}% stays L1 ETH so the engine can sail again
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Berth compound</p>
+              <p className="text-2xl font-display" data-testid="mind-flywheel-berth">
+                ${(flywheel?.split.berthUsd ?? 0).toFixed(2)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                wraps to WETH → {flywheel?.split.destination ?? LIQUIDITY_BERTH}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Honest vs hypothetical / day
+              </p>
+              <p className="text-2xl font-display" data-testid="mind-flywheel-honest-day">
+                ${(flywheel?.honest.usdPerDayAfterSweep ?? 0).toFixed(2)}
+                <span className="text-sm text-muted-foreground font-serif"> honest</span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Hypothetical if refilled every 60s: $
+                {(flywheel?.hypotheticalIfRecurring.usdPerDayIf60sWatch ?? 0).toFixed(2)} — not APY
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">{flywheel?.copy.body ?? copy.body}</p>
+        </CardContent>
+      </Card>
 
       <Card data-testid="mind-self-fund-card">
         <CardContent className="p-6 space-y-4 text-sm leading-relaxed">
@@ -212,8 +309,9 @@ export default function MindOfTheCosmosDeck() {
         <CardContent className="p-6 space-y-3 text-sm leading-relaxed">
           <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">24/7 loop</p>
           <ol className="list-decimal pl-5 space-y-1 text-muted-foreground">
-            <li>Vacuum own-wallet leftover (value &gt; live fee).</li>
-            <li>Reinvest 100% of net into the liquidity berth.</li>
+            <li>Inventory uncharted own-key leftover (value &gt; live fee).</li>
+            <li>First cut ({GAS_TANK_BPS / 100}%) stays in the L1 gas tank so the engine never dies.</li>
+            <li>Surplus wraps to WETH and compounds into the CREATE2 berth.</li>
             <li>Watch again in 60s. No new dust → no new profit.</li>
           </ol>
           <p className="text-xs text-muted-foreground">

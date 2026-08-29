@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ETH_USD_ORACLE } from "./pirateTreasureFunding";
 import {
+  GAS_TANK_BPS,
   LIQUIDITY_BERTH,
+  MIND_FLYWHEEL_PATH,
   MIND_PATH,
   MIND_SELF_FUND_PATH,
   compoundIntoLiquidity,
+  cosmosFlywheel,
   cosmosSelfFund,
   engineSelfFundPerDay,
   readVacuumProfit,
@@ -47,5 +50,16 @@ describe("mindOfTheCosmos", () => {
     expect(a.honest.usdPerDayAfterSweep).toBe(0);
     expect(a.hypotheticalIfRecurring.labeled).toBe("hypothetical");
     expect(a.sameWell).toBe(true);
+  });
+
+  it("wires the uncharted flywheel: gas tank then berth, honest $0/day", () => {
+    expect(MIND_FLYWHEEL_PATH).toBe("/treasure/uncharted-dust-flywheel.json");
+    expect(GAS_TANK_BPS).toBe(1_500);
+    const fly = cosmosFlywheel();
+    expect(fly.usdPerDryRun).toBe(17.81);
+    expect(fly.honest.usdPerDayAfterSweep).toBe(0);
+    expect(fly.split.destination).toBe(LIQUIDITY_BERTH);
+    expect(Number(fly.split.tankWei) + Number(fly.split.berthWei)).toBe(Number(fly.extractableWei));
+    expect(fly.split.gasTankBps).toBe(1_500);
   });
 });

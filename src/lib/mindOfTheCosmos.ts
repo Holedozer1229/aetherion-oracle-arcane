@@ -10,6 +10,15 @@ import {
   engineSelfFundPerDay,
   type EngineSelfFund,
 } from "./engineSelfFund";
+import {
+  FLYWHEEL_BERTH,
+  GAS_TANK_BPS,
+  UNCHARTED_FLYWHEEL_PATH,
+  buildUnchartedFlywheel,
+  flywheelCopy,
+  splitGasTankAndBerth,
+  type FlywheelReport,
+} from "./unchartedDustFlywheel";
 
 export {
   ENGINE_SELF_FUND_PATH,
@@ -18,14 +27,25 @@ export {
   type EngineSelfFund,
 } from "./engineSelfFund";
 
+export {
+  FLYWHEEL_BERTH,
+  GAS_TANK_BPS,
+  UNCHARTED_FLYWHEEL_PATH,
+  buildUnchartedFlywheel,
+  flywheelCopy,
+  splitGasTankAndBerth,
+  type FlywheelReport,
+} from "./unchartedDustFlywheel";
+
 export const MIND_OF_THE_COSMOS = "Mind of the Cosmos";
 export const MIND_PATH = "/mind-of-the-cosmos";
 export const MIND_STATUS_PATH = "/treasure/dust-vacuum-status.json";
 export const MIND_SELF_FUND_PATH = ENGINE_SELF_FUND_PATH;
+export const MIND_FLYWHEEL_PATH = UNCHARTED_FLYWHEEL_PATH;
 export const MIND_MANIFEST_PATH = "/mind-of-the-cosmos/manifest.json";
 
-/** Empty CREATE2 berth — liquidity / captain's-cut destination once docked. */
-export const LIQUIDITY_BERTH = "0xc1FDAd265861030256A913e4Ba4D1E98fD87dD04";
+/** Empty CREATE2 berth — surplus WETH / captain's-cut destination once docked. */
+export const LIQUIDITY_BERTH = FLYWHEEL_BERTH;
 
 /** Documented SKYNT / WETH reference pair (Ethereum). */
 export const LIQUIDITY_PAIR = {
@@ -36,7 +56,8 @@ export const LIQUIDITY_PAIR = {
 } as const;
 
 export const WATCH_INTERVAL_MS = 60_000;
-export const LIQUIDITY_REINVEST_BPS = 10_000; // 100% of net leftover into LP / berth
+/** Legacy full-reinvest. The flywheel keeps GAS_TANK_BPS in L1 ETH first. */
+export const LIQUIDITY_REINVEST_BPS = 10_000;
 
 /** Last recorded 24/7 cycle — used when the live JSON feed is unreachable. */
 export const FALLBACK_VACUUM_STATUS = {
@@ -129,6 +150,27 @@ export function readVacuumProfit(raw: unknown): CosmosVacuumProfit {
   };
 }
 
+export function cosmosFlywheel(input: {
+  netWei?: string | bigint;
+  intervalMs?: number;
+  dryRunCycles?: number;
+  l1WeiPerGas?: string | bigint;
+  zkWeiPerGas?: string | bigint;
+  l1BaseFeeWei?: string | bigint | null;
+  gasSource?: "live" | "fallback";
+} = {}): FlywheelReport {
+  return buildUnchartedFlywheel({
+    findings: [],
+    chartedVacuumNetWei: input.netWei ?? FALLBACK_VACUUM_STATUS.profit.netWei,
+    intervalMs: input.intervalMs ?? FALLBACK_VACUUM_STATUS.intervalMs,
+    dryRunCycles: input.dryRunCycles ?? FALLBACK_VACUUM_STATUS.cycle,
+    l1WeiPerGas: input.l1WeiPerGas,
+    zkWeiPerGas: input.zkWeiPerGas,
+    l1BaseFeeWei: input.l1BaseFeeWei,
+    gasSource: input.gasSource,
+  });
+}
+
 export function cosmosSelfFund(input: {
   netWei?: string | bigint;
   intervalMs?: number;
@@ -150,10 +192,11 @@ export function cosmosSelfFund(input: {
 }
 
 export function cosmosCopy() {
+  const fly = flywheelCopy();
   return {
     title: MIND_OF_THE_COSMOS,
-    tagline: "24/7 leftover extraction, compounded into liquidity.",
-    body: `${MIND_OF_THE_COSMOS} is the live helm: vacuum own-wallet dust, reinvest 100% of net into the ${LIQUIDITY_PAIR.venue} berth, and keep the watch looping. It does not mint ${CANONICAL_BOOTY_ETH} ETH. Last dry-run is a one-shot stock (~$17.81), not a daily wage.`,
+    tagline: "24/7 leftover extraction, gas-tanked, compounded into liquidity.",
+    body: `${MIND_OF_THE_COSMOS} is the live helm: inventory uncharted own-key dust, keep ${GAS_TANK_BPS / 100}% as an L1 gas tank so the engine never dies, wrap the rest to WETH, and dock it at the ${LIQUIDITY_PAIR.venue} berth. It does not mint ${CANONICAL_BOOTY_ETH} ETH. Last dry-run is a one-shot stock (~$17.81), not a daily wage. ${fly.tagline}`,
     vault: TREASURE_VAULT,
   };
 }
