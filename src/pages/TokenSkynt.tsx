@@ -1,7 +1,9 @@
 // /token/skynt — Ethereum leg of the Aetherion cross-chain lattice.
 // Static, presentational, SEO-tuned. No wallet, no RPC.
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, Droplets, Link2, ShieldCheck } from "lucide-react";
+import { SKYNT_AS_BITCOIN_PATH, buildSkyntAsBitcoin, type SkyntBitcoinView } from "@/lib/skyntAsBitcoin";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -36,6 +38,10 @@ const FAQS = [
     q: "How does the bridge work?",
     a: "The URUU token is live on zkSync Era. Any wrap into Solana wURUU is opt-in and not live. The custom bonding curve on /token/lattice is a calculator. See /token/uruu.",
   },
+  {
+    q: "Is the SKYNT ledger a Bitcoin address?",
+    a: "The skynt: payload is 20 bytes — the same width as a Bitcoin hash160 — so it can be spoken as Base58Check P2PKH or bc1q. That is a re-encoding costume. It does not prove coins sit there, does not reveal a key, and does not turn 137 ETH into BTC.",
+  },
 ];
 
 const jsonLd = [
@@ -60,6 +66,16 @@ const jsonLd = [
 ];
 
 export default function TokenSkynt() {
+  const [btc, setBtc] = useState<SkyntBitcoinView>(() => buildSkyntAsBitcoin());
+  useEffect(() => {
+    void fetch(`${SKYNT_AS_BITCOIN_PATH}?t=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j?.kind === "skynt-as-bitcoin") setBtc(j as SkyntBitcoinView);
+      })
+      .catch(() => undefined);
+  }, []);
+
   return (
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
@@ -104,6 +120,68 @@ export default function TokenSkynt() {
                 </div>
               ))}
             </dl>
+          </CardContent>
+        </Card>
+
+        <Card className="mb-10 border-amber-500/30 bg-card/60 backdrop-blur-sm" data-testid="skynt-as-bitcoin">
+          <CardContent className="space-y-3 p-5">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Curiosity · SKYNT ledger as Bitcoin
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {btc.skyntLedger} is 20 bytes. Spoken as Base58 / P2PKH / bc1q. Costume only — not a key, not 137 BTC.
+            </p>
+            <dl className="space-y-1.5 font-mono text-[11px]">
+              <div>
+                <dt className="text-muted-foreground">raw Base58</dt>
+                <dd className="break-all">{btc.rawBase58}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">P2PKH</dt>
+                <dd className="break-all">
+                  <a
+                    href={`https://mempool.space/address/${btc.bitcoin.p2pkh}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {btc.bitcoin.p2pkh}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">P2SH</dt>
+                <dd className="break-all">
+                  <a
+                    href={`https://mempool.space/address/${btc.bitcoin.p2sh}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {btc.bitcoin.p2sh}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">P2WPKH</dt>
+                <dd className="break-all">
+                  <a
+                    href={`https://mempool.space/address/${btc.bitcoin.p2wpkh}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {btc.bitcoin.p2wpkh}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+            {btc.probe && (
+              <p className="text-xs text-muted-foreground">
+                mempool.space · P2PKH {btc.probe.p2pkhSats} sats / {btc.probe.p2pkhTxCount} txs · P2WPKH{" "}
+                {btc.probe.p2wpkhSats} sats / {btc.probe.p2wpkhTxCount} txs
+              </p>
+            )}
           </CardContent>
         </Card>
 
