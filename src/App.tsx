@@ -40,6 +40,7 @@ const Airdrop = lazy(() => import("./pages/Airdrop.tsx"));
 const ExsTetraPow = lazy(() => import("./pages/ExsTetraPow.tsx"));
 const CamelotFair = lazy(() => import("./pages/CamelotFair.tsx"));
 const WarChest = lazy(() => import("./pages/WarChest.tsx"));
+const Overnight = lazy(() => import("./pages/Overnight.tsx"));
 const BountyBoard = lazy(() => import("./pages/BountyBoard.tsx"));
 const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
 const AetherionOracle = lazy(() => import("./pages/AetherionOracle.tsx"));
@@ -162,6 +163,7 @@ const App = () => (
             <Route path="/exs" element={<ExsTetraPow />} />
             <Route path="/camelot-fair" element={<CamelotFair />} />
             <Route path="/war-chest" element={<WarChest />} />
+            <Route path="/overnight" element={<Overnight />} />
             <Route path="/bounty" element={<BountyBoard />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />

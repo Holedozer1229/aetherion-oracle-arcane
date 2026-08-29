@@ -32,6 +32,7 @@ import {
   SHARE_RAILS,
   shareUrl,
 } from "@/lib/lootEngine";
+import OvernightVelocityRail from "@/components/overnight/OvernightVelocityRail";
 import { siteUrl } from "@/lib/site";
 
 const LOOT_RAILS = [
@@ -124,6 +125,8 @@ export default function WarChest() {
             token, fair lattice, bridge). Bitcoin claims and Camelot quests support both.
           </p>
         </header>
+
+        <OvernightVelocityRail className="mb-8" />
 
         <MainnetTwinPillars
           className="mb-8"

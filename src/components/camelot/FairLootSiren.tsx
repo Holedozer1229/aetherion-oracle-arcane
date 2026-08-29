@@ -4,6 +4,7 @@ import { Flame, Sword, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/funnel";
 import { CAMELOT_FAIR_SUBTITLE } from "@/lib/camelotFair";
+import { formatRaidCountdown, secondsUntilUtcMidnight } from "@/lib/overnightVelocity";
 
 const DISMISS_KEY = "ae_fair_loot_siren_dismissed";
 const FOUNDER_SEATS = 500;
@@ -11,6 +12,14 @@ const FOUNDER_SEATS = 500;
 export default function FairLootSiren() {
   const [hidden, setHidden] = useState(true);
   const [seatsLeft, setSeatsLeft] = useState<number | null>(null);
+  const [countdown, setCountdown] = useState(() => formatRaidCountdown(secondsUntilUtcMidnight()));
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setCountdown(formatRaidCountdown(secondsUntilUtcMidnight()));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     try {
@@ -61,11 +70,19 @@ export default function FairLootSiren() {
           </span>
           <span className="text-muted-foreground">·</span>
           <Link
+            to="/overnight"
+            onClick={() => void trackEvent("overnight_rail_click", { via: "fair_siren" })}
+            className="font-mono text-amber-300 underline-offset-4 hover:underline"
+          >
+            Stack tonight · {countdown}
+          </Link>
+          <span className="text-muted-foreground">·</span>
+          <Link
             to="/war-chest"
             onClick={() => void trackEvent("founder_strip_click", { via: "fair_siren" })}
             className="text-amber-200 underline-offset-4 hover:underline"
           >
-            Open War Chest
+            War Chest
           </Link>
           {seatsLeft !== null && seatsLeft > 0 && (
             <>
