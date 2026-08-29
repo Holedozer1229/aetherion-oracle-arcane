@@ -21,6 +21,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
 const Debug = lazy(() => import("./pages/Debug.tsx"));
 const AdminAudit = lazy(() => import("./pages/AdminAudit.tsx"));
 const AdminBrc20 = lazy(() => import("./pages/AdminBrc20.tsx"));
+const AdminBtcClaims = lazy(() => import("./pages/AdminBtcClaims.tsx"));
 const TokenAetx = lazy(() => import("./pages/TokenAetx.tsx"));
 const TokenSkynt = lazy(() => import("./pages/TokenSkynt.tsx"));
 const TokenWuruu = lazy(() => import("./pages/TokenWuruu.tsx"));
@@ -141,6 +142,7 @@ const App = () => (
             <Route path="/admin/audit" element={<AdminAudit />} />
             <Route path="/admin/funnel" element={<FunnelDashboard />} />
             <Route path="/admin/brc20" element={<AdminBrc20 />} />
+            <Route path="/admin/btc-claims" element={<AdminBtcClaims />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/lp" element={<Lp />} />
             <Route path="/token/aetx" element={<TokenAetx />} />

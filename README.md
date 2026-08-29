@@ -23,6 +23,23 @@ Vite + React lattice app for **Aetherion Oracle**, hosted on Vercel at
 
 `vercel.json` also SPA-rewrites to `index.html` and redirects legacy `aetherion-oracle.com` hosts to the Excalibur domain.
 
+## Bitcoin mainnet (ATART / AETX)
+
+**Live today:** AETX BRC-20 deploy on Bitcoin L1 (see `/token/aetx` + Hiro indexer). User claim pages: `/claim/tart`, `/claim/aetx`.
+
+**Admin ops (you):**
+
+1. Deploy ATART if not inscribed — `/admin/brc20` (UniSat/Xverse signs deploy).
+2. Process claim queues — `/admin/btc-claims` (batch → inscribe mint+transfer → mark inscribed).
+3. Keep a funded BTC deployer wallet for inscription fees.
+4. Deploy edge functions after merge:
+   ```bash
+   supabase functions deploy tart-claims-worker
+   supabase functions deploy aetx-claims-worker
+   ```
+
+**User path:** cast tarot → ATART ledger credit → claim → pending → inscribed BRC-20 at their `bc1…` address. AETX: mining/founder credits → same flow via `aetx-claims-worker`.
+
 ## End-to-end testing
 
 Smoke tests live in `e2e/` and run against a running dev server (default `http://localhost:8080`).

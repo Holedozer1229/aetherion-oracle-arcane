@@ -138,6 +138,14 @@ const ClaimAetx = () => {
             AETX is the fuel layer of Aetherion — burn it to upgrade a reading to a <strong>Premium Seal</strong>, or
             claim your balance below to receive a real BRC-20 inscription on Bitcoin mainnet.
           </p>
+          <p className="mt-2 text-xs text-muted-foreground/90">
+            Status flow: <strong>pending</strong> → admin inscribes mint+transfer on L1 → <strong>inscribed</strong>.
+            Earn AETX via mining rounds and founder eligibility — see{" "}
+            <Link to="/airdrop" className="text-primary hover:underline">
+              /airdrop
+            </Link>
+            .
+          </p>
         </motion.div>
 
         {authed === false && (
