@@ -262,6 +262,7 @@ const Tokenomics = () => {
               { label: "AETX token page", href: "/token/aetx" },
               { label: "SKYNT on Ethereum", href: "/token/skynt" },
               { label: "wURUU on Solana", href: "/token/wuruu" },
+              { label: "Fair lattice (two-way curve)", href: "/token/lattice" },
               { label: "EXCALIBUR mining", href: "/mining" },
               { label: "Verified contracts", href: "/contracts" },
               { label: "BRC-20 Oracle explainer", href: "/oracle/brc20-oracle" },
