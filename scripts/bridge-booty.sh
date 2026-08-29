@@ -30,7 +30,14 @@ else
   echo "    ⊘ Bridge blocked (see above) — set TREASURE_BRIDGE_PRIVATE_KEY + fund vault/signer"
 fi
 
-echo "==> [5/6] Solana mainnet fund check"
+echo "==> [5/6] Swap booty ETH → SOL (full 137 ETH scale)"
+if npx --yes tsx "$ROOT/scripts/swap-booty-to-sol.mjs"; then
+  echo "    ✓ Swap pipeline complete"
+else
+  echo "    ⊘ Swap blocked — L1 ETH + signing key required (npm run swap:booty)"
+fi
+
+echo "==> [6/6] Solana mainnet fund check"
 if bash "$ROOT/scripts/fund-mainnet.sh"; then
   echo "==> [4/5] Deploy Solana mainnet program"
   CLUSTER=mainnet-beta bash "$ROOT/scripts/deploy-solana.sh"

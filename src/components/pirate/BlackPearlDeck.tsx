@@ -17,6 +17,7 @@ import {
 import { useMemo } from "react";
 import OvernightVelocityRail from "@/components/overnight/OvernightVelocityRail";
 import TreasureFundingPanel from "@/components/pirate/TreasureFundingPanel";
+import BootySwapPanel from "@/components/pirate/BootySwapPanel";
 import CaptainsCutPanel from "@/components/pirate/CaptainsCutPanel";
 
 type Props = { className?: string };
@@ -48,6 +49,8 @@ export default function BlackPearlDeck({ className = "" }: Props) {
       </header>
 
       <TreasureFundingPanel />
+
+      <BootySwapPanel />
 
       <CaptainsCutPanel />
 

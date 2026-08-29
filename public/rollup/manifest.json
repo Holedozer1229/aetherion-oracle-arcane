@@ -10,9 +10,10 @@
   "deployCommands": [
     "npm run deploy:runbook",
     "npm run bridge:booty",
+    "npm run claim:zkstarknet",
+    "npm run swap:booty",
     "npm run deploy:mainnet",
-    "npm run bridge:booty",
-    "npm run claim:zkstarknet"
+    "npm run booty:mainnet"
   ],
   "zkevm": {
     "mode": "mainnet",
