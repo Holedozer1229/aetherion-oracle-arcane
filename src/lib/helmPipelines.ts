@@ -221,7 +221,7 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     feed: "/treasure/skynt-as-bitcoin.json",
     script: "npm run skynt:btc",
     status: "live-read",
-    blurb: "20-byte ledger as Base58 / OP_RETURN / sig slices. Costume, not a UTXO.",
+    blurb: "20-byte ledger as EVM / LTC / BCH / OP_RETURN. Costume, not a UTXO.",
   },
 ];
 
@@ -287,12 +287,15 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
     const btc = json.bitcoin as { p2pkh?: string } | undefined;
     const probe = json.probe as { p2pkhSats?: number } | undefined;
     const live = json.witnessLive as { opReturnSkyntTxCount?: number } | undefined;
+    const chains = json.chains as { closestFamily?: string; liveHits?: number } | undefined;
     const addr = btc?.p2pkh ?? "base58 costume";
     const op = typeof live?.opReturnSkyntTxCount === "number" ? ` · OP_RETURN ${live.opReturnSkyntTxCount} txs` : "";
+    const fam = chains?.closestFamily ? ` · ${chains.closestFamily}` : "";
+    const hits = typeof chains?.liveHits === "number" ? ` · ${chains.liveHits} live` : "";
     if (typeof probe?.p2pkhSats === "number") {
-      return { label, value: `${addr} · ${probe.p2pkhSats} sats${op}` };
+      return { label, value: `${addr} · ${probe.p2pkhSats} sats${op}${fam}${hits}` };
     }
-    return { label, value: `${addr}${op}` };
+    return { label, value: `${addr}${op}${fam}${hits}` };
   }
   if (json.kind === "umbrella-recovery") {
     return { label, value: `${json.broadcast ?? "FAIL_CLOSED"} · ${(json.hierarchy as string[] | undefined)?.join("→") ?? "backstop"}` };

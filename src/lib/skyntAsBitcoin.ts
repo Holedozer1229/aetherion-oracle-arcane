@@ -8,6 +8,7 @@ import { base58, base58check, bech32 } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { SKYNT_LEDGER_ADDR, SKYNT_SOURCE_WALLET } from "./zkStarknetClaim";
 import { buildSkyntBitcoinWitness, type SkyntBitcoinWitness, type SkyntWitnessLive } from "./skyntBitcoinWitness";
+import { buildSkyntChainFingerprint, type SkyntChainFingerprint } from "./skyntChainFingerprint";
 
 /** Satoshi's genesis — attestation only. Never sweep. */
 export const BITCOIN_GENESIS_ADDRESS = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
@@ -32,22 +33,27 @@ export function evmAsHash160(address = SKYNT_SOURCE_WALLET): Uint8Array {
   return skyntLedgerHash160(`skynt:${hex}`);
 }
 
-export function hash160ToP2pkh(hash160: Uint8Array): string {
+export function hash160ToVersioned(hash160: Uint8Array, version: number): string {
   const payload = new Uint8Array(21);
-  payload[0] = 0x00;
+  payload[0] = version;
   payload.set(hash160, 1);
   return b58c.encode(payload);
+}
+
+export function hash160ToP2pkh(hash160: Uint8Array): string {
+  return hash160ToVersioned(hash160, 0x00);
 }
 
 export function hash160ToP2sh(hash160: Uint8Array): string {
-  const payload = new Uint8Array(21);
-  payload[0] = 0x05;
-  payload.set(hash160, 1);
-  return b58c.encode(payload);
+  return hash160ToVersioned(hash160, 0x05);
+}
+
+export function hash160ToBech32(hash160: Uint8Array, hrp = "bc"): string {
+  return bech32.encode(hrp, [0, ...bech32.toWords(hash160)]);
 }
 
 export function hash160ToP2wpkh(hash160: Uint8Array): string {
-  return bech32.encode("bc", [0, ...bech32.toWords(hash160)]);
+  return hash160ToBech32(hash160, "bc");
 }
 
 function toHex(bytes: Uint8Array): string {
@@ -81,6 +87,7 @@ export type SkyntBitcoinView = {
   };
   witness: SkyntBitcoinWitness;
   witnessLive?: SkyntWitnessLive;
+  chains: SkyntChainFingerprint;
   honesty: {
     reencodingOnly: true;
     notAPrivateKey: true;
@@ -114,6 +121,7 @@ export function buildSkyntAsBitcoin(updatedAt = new Date().toISOString()): Skynt
       p2wpkh: hash160ToP2wpkh(evm),
     },
     witness: buildSkyntBitcoinWitness(),
+    chains: buildSkyntChainFingerprint(),
     honesty: {
       reencodingOnly: true,
       notAPrivateKey: true,

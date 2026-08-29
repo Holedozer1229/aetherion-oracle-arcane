@@ -46,7 +46,7 @@ export default function LiveMainnetLedgerPage() {
         if (u.ok) setUmbrella((await u.json()) as UmbrellaRecovery);
         if (sb.ok) {
           const j = (await sb.json()) as SkyntBitcoinView;
-          if (j?.kind === "skynt-as-bitcoin" && j.witness) setSkyntBtc(j);
+          if (j?.kind === "skynt-as-bitcoin" && j.witness && j.chains) setSkyntBtc(j);
         }
         if (!l.ok) setError(`ledger ${l.status}`);
       } catch (e) {
@@ -206,6 +206,11 @@ export default function LiveMainnetLedgerPage() {
                 {skyntBtc.witnessLive.derivedTxidsFound.length ? skyntBtc.witnessLive.derivedTxidsFound.join(", ") : "none"}
               </p>
             )}
+            <p className="text-xs text-muted-foreground">
+              closest {skyntBtc.chains.closestFamily}: {skyntBtc.chains.encodings.evm} · LTC{" "}
+              {skyntBtc.chains.encodings.litecoinP2pkh} · BCH {skyntBtc.chains.encodings.bitcoinCashLegacy} · live hits{" "}
+              {skyntBtc.chains.liveHits}
+            </p>
             <p className="text-xs">
               <Link to="/token/skynt" className="underline underline-offset-4">
                 SKYNT token page →

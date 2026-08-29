@@ -88,7 +88,8 @@ describe("helmPipelines", () => {
         bitcoin: { p2pkh: "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7" },
         probe: { p2pkhSats: 0 },
         witnessLive: { opReturnSkyntTxCount: 0 },
+        chains: { closestFamily: "evm-address-shape", liveHits: 0 },
       }).value,
-    ).toBe("14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7 · 0 sats · OP_RETURN 0 txs");
+    ).toBe("14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7 · 0 sats · OP_RETURN 0 txs · evm-address-shape · 0 live");
   });
 });
