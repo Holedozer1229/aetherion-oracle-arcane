@@ -8,15 +8,18 @@ import {
   FALLBACK_VACUUM_STATUS,
   GAS_TANK_BPS,
   LIQUIDITY_BERTH,
+  MIND_ARTIFICIAL_PATH,
   MIND_FLYWHEEL_PATH,
   MIND_OF_THE_COSMOS,
   MIND_SELF_FUND_PATH,
   MIND_STATUS_PATH,
   compoundIntoLiquidity,
+  cosmosArtificialDust,
   cosmosCopy,
   cosmosFlywheel,
   cosmosSelfFund,
   readVacuumProfit,
+  type ArtificialDustReport,
   type CosmosVacuumProfit,
   type EngineSelfFund,
   type FlywheelReport,
@@ -29,6 +32,7 @@ export default function MindOfTheCosmosDeck() {
   const [compound, setCompound] = useState<LiquidityCompound | null>(null);
   const [selfFund, setSelfFund] = useState<EngineSelfFund | null>(null);
   const [flywheel, setFlywheel] = useState<FlywheelReport | null>(null);
+  const [artificial, setArtificial] = useState<ArtificialDustReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
@@ -40,6 +44,7 @@ export default function MindOfTheCosmosDeck() {
       gasSource?: "live" | "fallback";
     } = {};
     let recordedFlywheel: FlywheelReport | null = null;
+    let recordedArtificial: ArtificialDustReport | null = null;
     try {
       const fundRes = await fetch(`${MIND_SELF_FUND_PATH}?t=${Date.now()}`);
       if (fundRes.ok) {
@@ -59,6 +64,12 @@ export default function MindOfTheCosmosDeck() {
       if (flyRes.ok) recordedFlywheel = (await flyRes.json()) as FlywheelReport;
     } catch {
       /* compute from leftover stock */
+    }
+    try {
+      const millRes = await fetch(`${MIND_ARTIFICIAL_PATH}?t=${Date.now()}`);
+      if (millRes.ok) recordedArtificial = (await millRes.json()) as ArtificialDustReport;
+    } catch {
+      /* mill from leftover stock */
     }
 
     try {
@@ -85,6 +96,7 @@ export default function MindOfTheCosmosDeck() {
             ...recordedGas,
           }),
       );
+      setArtificial(recordedArtificial ?? cosmosArtificialDust({ netWei: p.netWei }));
       setError(null);
     } catch (e) {
       const p = readVacuumProfit(FALLBACK_VACUUM_STATUS);
@@ -107,6 +119,7 @@ export default function MindOfTheCosmosDeck() {
             ...recordedGas,
           }),
       );
+      setArtificial(recordedArtificial ?? cosmosArtificialDust({ netWei: p.netWei }));
       setError(e instanceof Error ? e.message : "status unavailable");
     }
   }, []);
@@ -245,6 +258,40 @@ export default function MindOfTheCosmosDeck() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{flywheel?.copy.body ?? copy.body}</p>
+        </CardContent>
+      </Card>
+
+      <Card data-testid="mind-artificial-dust-card">
+        <CardContent className="p-6 space-y-4 text-sm leading-relaxed">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            Artificial dust mill · maybe
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Repack crumbs</p>
+              <p className="text-2xl font-display" data-testid="mind-artificial-crumbs">
+                {artificial?.crumbCount ?? 0}
+              </p>
+              <p className="text-xs text-muted-foreground">same leftover well, ground finer</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Extractable</p>
+              <p className="text-2xl font-display" data-testid="mind-artificial-usd">
+                ${(artificial?.extractableUsd ?? 0).toFixed(2)}
+              </p>
+              <p className="text-xs text-muted-foreground">not × crumbs · not new money</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Phantom maybe-lots</p>
+              <p className="text-2xl font-display" data-testid="mind-artificial-phantom">
+                {artificial?.phantom.length ?? 0}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                ${(artificial?.phantomUsd ?? 0).toFixed(2)} theater — never profit
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">{artificial?.note}</p>
         </CardContent>
       </Card>
 

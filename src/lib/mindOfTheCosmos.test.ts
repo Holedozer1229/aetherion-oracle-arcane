@@ -7,6 +7,8 @@ import {
   MIND_PATH,
   MIND_SELF_FUND_PATH,
   compoundIntoLiquidity,
+  MIND_ARTIFICIAL_PATH,
+  cosmosArtificialDust,
   cosmosFlywheel,
   cosmosSelfFund,
   engineSelfFundPerDay,
@@ -61,5 +63,15 @@ describe("mindOfTheCosmos", () => {
     expect(fly.split.destination).toBe(LIQUIDITY_BERTH);
     expect(Number(fly.split.tankWei) + Number(fly.split.berthWei)).toBe(Number(fly.extractableWei));
     expect(fly.split.gasTankBps).toBe(1_500);
+  });
+
+  it("forges artificial crumbs from the same well and never counts phantoms", () => {
+    expect(MIND_ARTIFICIAL_PATH).toBe("/treasure/artificial-dust.json");
+    const mill = cosmosArtificialDust();
+    expect(mill.maybe).toBe(true);
+    expect(mill.extractableUsd).toBe(17.81);
+    expect(mill.honesty.usdPerDayAfterSweep).toBe(0);
+    expect(mill.honesty.phantomNeverExtractable).toBe(true);
+    expect(mill.phantom.every((c) => !c.countsAsProfit)).toBe(true);
   });
 });

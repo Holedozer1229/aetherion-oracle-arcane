@@ -36,7 +36,8 @@
     "vacuum:dust:watch": "bash ./scripts/vacuum-dust-fees.sh",
     "vacuum:dust:once": "VACUUM_SKIP_TESTS=1 bash ./scripts/vacuum-dust-fees.sh --once",
     "self-fund:day": "npx --yes tsx ./scripts/engine-self-fund-day.mjs",
-    "dust:flywheel": "npx --yes tsx ./scripts/uncharted-dust-flywheel.mjs"
+    "dust:flywheel": "npx --yes tsx ./scripts/uncharted-dust-flywheel.mjs",
+    "dust:forge": "npx --yes tsx ./scripts/forge-artificial-dust.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

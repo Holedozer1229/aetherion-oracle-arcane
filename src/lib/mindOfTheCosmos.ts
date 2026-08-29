@@ -19,6 +19,7 @@ import {
   splitGasTankAndBerth,
   type FlywheelReport,
 } from "./unchartedDustFlywheel";
+import { ARTIFICIAL_DUST_PATH, buildArtificialDust, type ArtificialDustReport } from "./artificialDust";
 
 export {
   ENGINE_SELF_FUND_PATH,
@@ -37,11 +38,14 @@ export {
   type FlywheelReport,
 } from "./unchartedDustFlywheel";
 
+export { ARTIFICIAL_DUST_PATH, buildArtificialDust, type ArtificialDustReport } from "./artificialDust";
+
 export const MIND_OF_THE_COSMOS = "Mind of the Cosmos";
 export const MIND_PATH = "/mind-of-the-cosmos";
 export const MIND_STATUS_PATH = "/treasure/dust-vacuum-status.json";
 export const MIND_SELF_FUND_PATH = ENGINE_SELF_FUND_PATH;
 export const MIND_FLYWHEEL_PATH = UNCHARTED_FLYWHEEL_PATH;
+export const MIND_ARTIFICIAL_PATH = ARTIFICIAL_DUST_PATH;
 export const MIND_MANIFEST_PATH = "/mind-of-the-cosmos/manifest.json";
 
 /** Empty CREATE2 berth — surplus WETH / captain's-cut destination once docked. */
@@ -168,6 +172,16 @@ export function cosmosFlywheel(input: {
     zkWeiPerGas: input.zkWeiPerGas,
     l1BaseFeeWei: input.l1BaseFeeWei,
     gasSource: input.gasSource,
+  });
+}
+
+export function cosmosArtificialDust(input: {
+  netWei?: string | bigint;
+  live?: boolean;
+} = {}): ArtificialDustReport {
+  return buildArtificialDust({
+    seedWei: input.netWei ?? FALLBACK_VACUUM_STATUS.profit.netWei,
+    live: input.live,
   });
 }
 
