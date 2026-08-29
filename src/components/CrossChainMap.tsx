@@ -76,8 +76,12 @@ export default function CrossChainMap() {
       <p className="text-sm md:text-base leading-relaxed text-foreground/90">
         Four legs, one liquidity surface. Ethereum carries the SKYNT/WETH
         pair, zkSync hosts live URUU, Solana hosts the custom two-way wURUU
-        curve (1% maximum protocol fee), and Bitcoin issues ATART as a
-        BRC-20. Any wrap of immutable URUU is opt-in and not live. See the{" "}
+        curve (1% maximum protocol fee), and         Bitcoin issues ATART as a
+        BRC-20. Wheeler&apos;s &ldquo;it from bit&rdquo; lives on{" "}
+        <Link to="/lattice/bit" className="text-primary hover:underline">
+          /lattice/bit
+        </Link>
+        . Any wrap of immutable URUU is opt-in and not live. See the{" "}
         <Link to="/token/lattice" className="text-primary hover:underline">
           fair lattice
         </Link>{" "}

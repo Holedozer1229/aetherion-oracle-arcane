@@ -275,6 +275,7 @@ const Tokenomics = () => {
               { label: "URUU on zkSync", href: "/token/uruu" },
               { label: "SKYNT on Ethereum", href: "/token/skynt" },
               { label: "wURUU on Solana", href: "/token/wuruu" },
+              { label: "It from Bit (Wheeler)", href: "/lattice/bit" },
               { label: "Custom bonding curve", href: "/token/lattice" },
               { label: "EXCALIBUR mining", href: "/mining" },
               { label: "Verified contracts", href: "/contracts" },
