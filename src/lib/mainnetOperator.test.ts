@@ -22,6 +22,23 @@ describe("mainnetOperator", () => {
     expect(status.onChain.spendableCanonical).toBe(false);
     expect(status.blockers.some((b) => /not spendable on L1/i.test(b))).toBe(true);
     expect(status.blockers.some((b) => /EOA/i.test(b))).toBe(true);
+    expect(status.stages.find((s) => s.id === "l2_withdraw")?.status).toBe("blocked");
+  });
+
+  it("does not mark L2 withdraw ready unless signer is the vault", () => {
+    const status = buildMainnetOperatorStatus({
+      vaultL1Wei: 0n,
+      vaultZkWei: 6_733_194_498_430_073n,
+      signerPresent: true,
+      signerAddress: "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      signerL1Wei: 0n,
+      claimValueWei: "0",
+      claimContractIsContract: false,
+      injectBytecodePresent: true,
+      solanaRecipient: "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
+    });
+    expect(status.stages.find((s) => s.id === "l2_withdraw")?.status).toBe("blocked");
+    expect(status.blockers.some((b) => /vault EOA/i.test(b))).toBe(true);
   });
 
   it("flags stale claim valueWei that attaches 137 ETH", () => {

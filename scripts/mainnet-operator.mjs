@@ -136,7 +136,9 @@ async function main() {
   try {
     const to = claim.mainnetClaim?.contract ?? VAULT;
     const data = claim.mainnetClaim?.calldata;
-    if (data) {
+    if (!vaultIsContractZk) {
+      console.log("    ⊘ Vault is EOA — eth_call cannot claim; deploy SphinxBootyBridge");
+    } else if (data) {
       await zkClient.call({
         account: resolved?.address ?? "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
         to,
@@ -194,6 +196,7 @@ async function main() {
     vaultL1Wei: vaultL1,
     vaultZkWei: vaultZk,
     signerPresent: Boolean(resolved),
+    signerAddress: resolved?.address,
     signerL1Wei: signerL1,
     signerZkWei: signerZk,
     claimValueWei: claim.mainnetClaim?.valueWei ?? CLAIM_TX_VALUE_WEI,

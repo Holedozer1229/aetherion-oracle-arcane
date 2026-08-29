@@ -1,9 +1,7 @@
 /**
  * Resolve EVM signing key for booty bridge scripts.
  * Priority: TREASURE_BRIDGE_PRIVATE_KEY → Solana id.json seed (first 32 bytes).
- *
- * The Solana keypair seed is NOT the same curve as MetaMask secp256k1, but many
- * operators load one keypair file for both — we map seed bytes → EVM signer.
+ * Plain ESM (no TypeScript) so node and tsx both load it.
  */
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -13,21 +11,13 @@ import { privateKeyToAccount } from "viem/accounts";
 export const DEFAULT_SOLANA_KEYPAIR = join(homedir(), ".config/solana/id.json");
 export const SKYNT_PORTFOLIO_EVM = "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A";
 
-export type ResolvedBridgeKey = {
-  privateKey: `0x${string}`;
-  address: `0x${string}`;
-  source: "env" | "solana_keypair";
-  solanaKeypairPath?: string;
-  matchesSkyntPortfolio: boolean;
-};
-
-export function evmPrivateKeyFromSolanaSecret(secret: Uint8Array): `0x${string}` {
+export function evmPrivateKeyFromSolanaSecret(secret) {
   if (secret.length < 32) throw new Error("Solana secret key must be at least 32 bytes");
   const hex = [...secret.slice(0, 32)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return `0x${hex}` as `0x${string}`;
+  return `0x${hex}`;
 }
 
-export function loadSolanaKeypairBytes(path = process.env.SOLANA_KEYPAIR_PATH ?? DEFAULT_SOLANA_KEYPAIR): Uint8Array {
+export function loadSolanaKeypairBytes(path = process.env.SOLANA_KEYPAIR_PATH ?? DEFAULT_SOLANA_KEYPAIR) {
   if (!existsSync(path)) {
     throw new Error(`Solana keypair not found: ${path}`);
   }
@@ -38,10 +28,10 @@ export function loadSolanaKeypairBytes(path = process.env.SOLANA_KEYPAIR_PATH ??
   return Uint8Array.from(raw);
 }
 
-export function resolveBridgeKey(): ResolvedBridgeKey | null {
+export function resolveBridgeKey() {
   const envPk = process.env.TREASURE_BRIDGE_PRIVATE_KEY ?? process.env.PRIVATE_KEY;
   if (envPk) {
-    const privateKey = (envPk.startsWith("0x") ? envPk : `0x${envPk}`) as `0x${string}`;
+    const privateKey = envPk.startsWith("0x") ? envPk : `0x${envPk}`;
     const account = privateKeyToAccount(privateKey);
     return {
       privateKey,

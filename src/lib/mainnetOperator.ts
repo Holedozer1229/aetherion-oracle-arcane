@@ -28,6 +28,7 @@ export type MainnetOperatorInput = {
   vaultL1Wei: bigint;
   vaultZkWei: bigint;
   signerPresent: boolean;
+  signerAddress?: string;
   signerL1Wei?: bigint;
   signerZkWei?: bigint;
   claimValueWei: string;
@@ -97,7 +98,10 @@ export function buildMainnetOperatorStatus(input: MainnetOperatorInput): Mainnet
     );
   }
 
-  const canWithdrawL2 = input.vaultZkWei > 200_000_000_000_000n && input.signerPresent;
+  const signerIsVault =
+    Boolean(input.signerAddress) &&
+    input.signerAddress.toLowerCase() === TREASURE_VAULT.toLowerCase();
+  const canWithdrawL2 = input.vaultZkWei > 200_000_000_000_000n && signerIsVault;
   stages.push({
     id: "l2_withdraw",
     label: "zkSync L2 withdraw",
@@ -105,11 +109,13 @@ export function buildMainnetOperatorStatus(input: MainnetOperatorInput): Mainnet
     detail: canWithdrawL2
       ? `Ready to withdraw ~${zkEth.toFixed(6)} ETH dust to L1 vault`
       : input.signerPresent
-        ? "Vault L2 below gas reserve or zero"
-        : "Needs vault/controller key to sign L2 withdraw",
+        ? `Signer ${input.signerAddress ?? "?"} is not vault ${TREASURE_VAULT} — cannot withdraw vault L2 ETH`
+        : "Needs vault EOA key to sign L2 withdraw",
   });
-  if (input.vaultZkWei > 0n && !input.signerPresent) {
-    blockers.push("Set TREASURE_BRIDGE_PRIVATE_KEY (vault EOA) to withdraw zkSync dust to L1.");
+  if (input.vaultZkWei > 0n && !signerIsVault) {
+    blockers.push(
+      "Set TREASURE_BRIDGE_PRIVATE_KEY for vault EOA 0xc5a47…cb20 to withdraw zkSync dust to L1.",
+    );
   }
 
   const l1ClaimReady = Boolean(input.ethrexProofPresent || input.zksyncFinalizeProofPresent);
