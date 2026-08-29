@@ -8,8 +8,8 @@ import { URUU_ADDRESS, URUU_CHAIN_ID, URUU_EXPLORER, URUU_TICK } from "@/lib/uru
 
 export type BridgeMode = "mainnet" | "faucet-lab";
 
-/** Default console mode — dry-run with public faucets + Solana Devnet program. */
-export const DEFAULT_BRIDGE_MODE: BridgeMode = "faucet-lab";
+/** Default console mode — live zkSync Era + Polygon zkEVM mainnet. */
+export const DEFAULT_BRIDGE_MODE: BridgeMode = "mainnet";
 
 export function parseBridgeMode(raw: string | null | undefined): BridgeMode {
   if (raw === "mainnet") return "mainnet";
@@ -129,7 +129,7 @@ export const BRIDGE_PROFILES: Record<BridgeMode, BridgeProfile> = {
     mode: "mainnet",
     title: "Mainnet lattice",
     blurb:
-      "zkSync Era hosts live URUU. Polygon zkEVM is the SphinxOS attestation surface. Solana mainnet wrap is staged — use MetaMask or Rainbow on chain 324 after faucet-lab dry runs.",
+      "Engage zkEVM mainnet: connect MetaMask or Rainbow on zkSync Era (324) for live URUU, switch to Polygon zkEVM (1101) for SphinxOS attestation. Use Faucet lab to dry-run on Sepolia/Cardona + Solana Devnet.",
     source: ZKSYNC_ERA_MAINNET,
     zkevm: POLYGON_ZKEVM_MAINNET,
     solana: SOLANA_MAINNET,

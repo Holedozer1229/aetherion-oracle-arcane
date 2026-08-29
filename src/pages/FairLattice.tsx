@@ -167,11 +167,15 @@ export default function FairLattice() {
             The fair lattice Anchor program is deployed with on-chain buy/sell and referral
             attribute PDAs — powered by Universal Intelligence III. zkSync URUU wrap is still
             not live; connect a Solana wallet below to swap wURUU on devnet when the pool is
-            initialized. For MetaMask / Rainbow on zkSync Era mainnet and faucet labs, open the{" "}
-            <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
-              SphinxOS Faucet lab
+            initialized. Engage zkEVM mainnet via the{" "}
+            <Link to="/bridge?mode=mainnet" className="text-primary hover:underline">
+              SphinxOS bridge
             </Link>
-            .
+            {" "}(or dry-run in the{" "}
+            <Link to="/bridge?mode=faucet-lab" className="text-primary hover:underline">
+              Faucet lab
+            </Link>
+            ).
           </span>
         </div>
 

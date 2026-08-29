@@ -11,7 +11,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/refund",      titleMatch: /Aetherion|Oracle/i, mustContain: /Refund/i },
   { path: "/legal",       titleMatch: /Legal|Aetherion/i, mustContain: /Terms|Privacy|Refund/i },
   { path: "/aetherion",   titleMatch: /Aetherion/i, mustContain: /Meet Aetherion|oracle/i },
-  { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Faucet|Aetherion/i, mustContain: /Faucet lab|MetaMask|Rainbow|Cardona|Sepolia|Solana Devnet/i },
+  { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Faucet|Aetherion/i, mustContain: /Mainnet lattice|zkSync Era|Polygon zkEVM|MetaMask|Rainbow/i },
   { path: "/airdrop",     titleMatch: /Airdrop|AETX|Aetherion/i, mustContain: /founder|AETX|ATART|claim/i },
   { path: "/exs",         titleMatch: /EXS|Tetra|Excalibur/i, mustContain: /Tetra-PoW|Proof-of-Forge|EXS|forge/i },
   { path: "/camelot-fair", titleMatch: /Camelot|Rise of Excalibur/i, mustContain: /Camelot Fair|quest|district|Rise of Excalibur/i },
