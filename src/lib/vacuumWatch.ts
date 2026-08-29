@@ -12,6 +12,8 @@ import { BITCOIN_GENESIS_ADDRESS } from "./skyntProvenance";
 import { SKYNT_SOURCE_WALLET } from "./zkStarknetClaim";
 import { ZKSYNC_L2_ETH_TOKEN, ZKSYNC_L2_SHARED_BRIDGE } from "./bootySwapFinalize";
 
+export { ZKSYNC_L2_ETH_TOKEN, ZKSYNC_L2_SHARED_BRIDGE };
+
 export const ETHEREUM_RPC_DEFAULT = "https://ethereum.publicnode.com";
 export const ZKSYNC_RPC_DEFAULT = "https://mainnet.era.zksync.io";
 export const SOLANA_RPC_DEFAULT = "https://api.mainnet-beta.solana.com";
