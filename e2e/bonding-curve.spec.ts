@@ -20,7 +20,13 @@ test.describe("custom bonding curve", () => {
     await curve.getByRole("button", { name: /sell wuruu/i }).click();
     await curve.locator("#curve-amount").fill("100000");
     await expect(curve.getByText(/you receive/i)).toBeVisible();
-    await expect(curve.getByText(/ SOL$/).first()).toBeVisible();
+    await expect(curve.getByText(/avg price/i)).toBeVisible();
+
+    await curve.getByRole("button", { name: /steep/i }).click();
+    await expect(curve.getByText(/n = 2\.50/i)).toBeVisible();
+
+    await curve.getByRole("button", { name: /0\.3058% intended/i }).click();
+    await expect(curve.getByText(/fee 0\.3058% intended/i)).toBeVisible();
 
     await page.getByText(/compare: constant-product amm/i).click();
     await expect(page.getByRole("heading", { name: /two-way quote/i })).toBeVisible();
@@ -35,6 +41,8 @@ test.describe("custom bonding curve", () => {
     await expect(page.getByText("0x5B6C9d85465Cc6FFe84039183872239657D90208").first()).toBeVisible();
     await expect(page.getByText(/not live/i).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /open the bonding curve/i })).toBeVisible();
+    await expect(page.getByText(/total supply/i)).toBeVisible({ timeout: 12_000 });
+    await expect(page.getByText(/100,000,000|100000000/)).toBeVisible();
   });
 
   test("/tokenomics and /token/wuruu stay consistent with live URUU", async ({ page }) => {

@@ -221,6 +221,24 @@ export function roundTrip(
   return { buy, sell, recovered, leaked, leakedPct };
 }
 
+/** Average execution price for a buy (SOL per token). */
+export function effectiveBuyPrice(solIn: number, tokensOut: number): number {
+  if (!Number.isFinite(solIn) || !Number.isFinite(tokensOut) || tokensOut <= 0) return 0;
+  return solIn / tokensOut;
+}
+
+/** Average execution price for a sell (SOL per token). */
+export function effectiveSellPrice(solOut: number, tokensIn: number): number {
+  if (!Number.isFinite(solOut) || !Number.isFinite(tokensIn) || tokensIn <= 0) return 0;
+  return solOut / tokensIn;
+}
+
+export const CURVE_PRESETS = [
+  { id: "flat", label: "Flat", n: 0, hint: "P₀ constant" },
+  { id: "linear", label: "Linear", n: 1, hint: "gentle ramp" },
+  { id: "steep", label: "Steep", n: 2.5, hint: "late squeeze" },
+] as const;
+
 /** Evenly spaced samples of P(s) for plotting. */
 export function sampleCurve(curve: Curve = DEFAULT_CURVE, points = 64, sMax?: number): Array<{ s: number; p: number }> {
   const c = sanitizeCurve(curve);

@@ -6,6 +6,7 @@ import {
   MIN_N,
   MAX_N,
   PROTOCOL_FEE_BPS,
+  INTENDED_FEE_BPS,
   BPS_DENOM,
   clampN,
   spotPrice,
@@ -14,6 +15,9 @@ import {
   quoteBuy,
   quoteSell,
   roundTrip,
+  effectiveBuyPrice,
+  effectiveSellPrice,
+  CURVE_PRESETS,
   sampleCurve,
 } from "./customBondingCurve";
 
@@ -106,5 +110,23 @@ describe("customBondingCurve", () => {
       expect(pts[i].p).toBeGreaterThanOrEqual(pts[i - 1].p);
       expect(pts[i].s).toBeGreaterThan(pts[i - 1].s);
     }
+  });
+
+  it("computes average execution prices", () => {
+    const buy = quoteBuy(10, curve, 0);
+    expect(effectiveBuyPrice(buy.netSol, buy.tokensOut)).toBeCloseTo(buy.netSol / buy.tokensOut, 8);
+    const sell = quoteSell(buy.tokensOut, buy.curve, 0);
+    expect(effectiveSellPrice(sell.solOut, sell.netTokens)).toBeCloseTo(sell.solOut / sell.netTokens, 8);
+  });
+
+  it("exposes three curvature presets", () => {
+    expect(CURVE_PRESETS).toHaveLength(3);
+    expect(CURVE_PRESETS.map((p) => p.n)).toEqual([0, 1, 2.5]);
+  });
+
+  it("intended fee round-trip leaks less than the 1% cap", () => {
+    const capped = roundTrip(5, curve, PROTOCOL_FEE_BPS);
+    const intended = roundTrip(5, curve, INTENDED_FEE_BPS);
+    expect(intended.leakedPct).toBeLessThan(capped.leakedPct);
   });
 });
