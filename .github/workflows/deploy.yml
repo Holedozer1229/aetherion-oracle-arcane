@@ -29,6 +29,7 @@ jobs:
         run: bash ./scripts/deploy-runbook.sh
         env:
           SMOKE_ONLY: "1"
+          VERIFY_CUSTOM_DOMAIN: "0"
           VERCEL_TOKEN: ""
           SUPABASE_ACCESS_TOKEN: ""
 
@@ -43,10 +44,22 @@ jobs:
             echo "Skip Vercel CLI deploy — no VERCEL_TOKEN secret"
             exit 0
           fi
-          npx vercel@latest deploy --prod --token "$VERCEL_TOKEN" \
+          DEPLOY_URL=$(npx vercel@latest deploy --prod --token "$VERCEL_TOKEN" \
             --yes \
             ${VERCEL_ORG_ID:+--scope "$VERCEL_ORG_ID"} \
-            ${VERCEL_PROJECT_ID:+--project "$VERCEL_PROJECT_ID"}
+            ${VERCEL_PROJECT_ID:+--project "$VERCEL_PROJECT_ID"})
+          echo "Deployed: $DEPLOY_URL"
+          for domain in www.excaliburcrypto.com excaliburcrypto.com; do
+            npx vercel@latest alias set "$DEPLOY_URL" "$domain" --token "$VERCEL_TOKEN" \
+              ${VERCEL_ORG_ID:+--scope "$VERCEL_ORG_ID"} \
+              && echo "Aliased $domain → $DEPLOY_URL" \
+              || echo "Warning: could not alias $domain (remove from legacy Vercel project first)"
+          done
+
+      - name: Verify custom domain serves Aetherion SPA
+        run: bash ./scripts/verify-custom-domain.sh
+        env:
+          SMOKE_CUSTOM_DOMAIN: https://www.excaliburcrypto.com
 
       - uses: supabase/setup-cli@v1
 
@@ -72,5 +85,5 @@ jobs:
 
       - name: Smoke verify production routes
         run: |
-          SMOKE_ONLY=1 SMOKE_BASE_URL=https://aetherion-oracle-arcane.vercel.app \
+          SMOKE_ONLY=1 VERIFY_CUSTOM_DOMAIN=0 SMOKE_BASE_URL=https://aetherion-oracle-arcane.vercel.app \
             bash ./scripts/deploy-runbook.sh || true

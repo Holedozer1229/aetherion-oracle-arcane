@@ -134,6 +134,8 @@ ROUTES=(
   "/verify/deliberation"
   "/exs"
   "/chipset"
+  "/chipset/pitch-deck.html"
+  "/chipset/aqai-chip-hero.png"
   "/admin/audit"
 )
 FAIL=0
@@ -167,4 +169,15 @@ if [[ "$FAIL" -gt 0 ]]; then
   echo "Warning: $FAIL route(s) did not return 200 on $PREVIEW_URL"
   echo "Custom domain may lag — use SMOKE_BASE_URL=https://aetherion-oracle-arcane.vercel.app"
   exit 1
+fi
+
+# Custom domain must serve this SPA — not the legacy Excalibur static deployment.
+if [[ "${VERIFY_CUSTOM_DOMAIN:-1}" == "1" ]]; then
+  echo ""
+  bash "$ROOT/scripts/verify-custom-domain.sh" || {
+    echo ""
+    echo "Custom domain $SITE_URL is not serving the Aetherion SPA yet."
+    echo "Move www.excaliburcrypto.com to the aetherion-oracle-arcane Vercel project (see README)."
+    exit 1
+  }
 fi
