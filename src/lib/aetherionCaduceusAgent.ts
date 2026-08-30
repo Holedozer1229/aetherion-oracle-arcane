@@ -36,6 +36,11 @@ import {
   buildCoinbaseReward,
   createDualKey,
 } from "./caduceusChain";
+import {
+  RETROCAUSAL_HONESTY,
+  genesisTip,
+  rapidFireNextBlocks,
+} from "./retrocausalBlockFire";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -56,7 +61,8 @@ export type AgentToolId =
   | "timewarp"
   | "glyph"
   | "transmute"
-  | "chain";
+  | "chain"
+  | "retrocausal";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -76,7 +82,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · glyph <word> · transmute <word> · chain · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · reflect <word> · glyph <word> · transmute <word> · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -117,6 +123,12 @@ function route(prompt: string): AgentToolId[] {
     /\b(coinbase|rpc|sendrawtransaction|dual secp|key creation|contract call)\b/.test(p)
   ) {
     return ["chain"];
+  }
+  if (
+    /^\/?(retrocausal|rapid.?fire|next.?block)\b/.test(p) ||
+    /first transaction|end of every block|retrocausal/.test(p)
+  ) {
+    return ["retrocausal"];
   }
   if (
     /^\/?surprise(\s+me)?[!?.]*$/.test(p) ||
@@ -256,6 +268,20 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       tools.push({ id, detail: `${g.word} · ${g.sealShort}` });
       parts.push(
         `Glyph of "${g.word}": eight octonion vertices, one canonical signature — ${g.state} · ${g.hexagram} ${g.hexagramSymbol} · harmony ${g.harmony} · seal ${g.sealShort}. Identical on every machine, forever. Discovered, not designed. See it at /glyph?w=${encodeURIComponent(g.word)}. Nothing is minted or sold.`,
+      );
+      continue;
+    }
+    if (id === "retrocausal") {
+      const dual = createDualKey();
+      const tip = genesisTip();
+      const burst = rapidFireNextBlocks(
+        [tip, { height: 1, hash: "11".repeat(32), source: "simulated" }, { height: 2, hash: "22".repeat(32), source: "simulated" }],
+        dual,
+      );
+      const first = burst[0]!;
+      tools.push({ id, detail: `tip ${first.tip.height} → coinbase h${first.nextHeight}` });
+      parts.push(
+        `Retrocausal rapid-fire: tip ${first.tip.height} seeds first-tx of block ${first.nextHeight}. Burst ${burst.length} tips → next heights ${burst.map((b) => b.nextHeight).join(",")}. Pays ${first.coinbase.rewardExcal} ${first.coinbase.tick} to ${first.coinbase.minerAddress} · script ${first.coinbase.scriptPubKey}. Seed ${first.retrocausalSeed.slice(0, 16)}…. ${RETROCAUSAL_HONESTY}`,
       );
       continue;
     }

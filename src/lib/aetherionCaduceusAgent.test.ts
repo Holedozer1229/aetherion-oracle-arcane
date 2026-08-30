@@ -133,6 +133,15 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.outsideAi).toBe(false);
   });
 
+  it("rapid-fires retrocausal next-block coinbases from each tip", () => {
+    const turn = runCaduceusAgent("retrocausal rapid fire end of every block");
+    expect(turn.tools.map((t) => t.id)).toContain("retrocausal");
+    expect(turn.text).toMatch(/first-tx of block/i);
+    expect(turn.text).toMatch(/does not inject into BTC/i);
+    expect(turn.text).toMatch(/pays 50 EXCAL to 1/);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");
