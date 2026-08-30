@@ -1,7 +1,7 @@
 {
   "kind": "mainnet-operator-status",
   "version": "1.0.0",
-  "updatedAt": "2026-08-29T19:57:18.404Z",
+  "updatedAt": "2026-08-30T05:08:25.736Z",
   "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
   "canonicalEthBooty": 137.190325,
   "onChain": {
@@ -62,7 +62,7 @@
       "id": "solana_deploy",
       "label": "Solana mainnet deploy",
       "status": "blocked",
-      "detail": "Wallet ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt — needs mainnet SOL (deploy wallet currently unfunded)"
+      "detail": "Built ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6 — wallet ESs5u7… still 0 SOL (need ≥5). Binary ready; deploy fail-closed."
     }
   ],
   "blockers": [
@@ -72,7 +72,7 @@
     "No ethrex/zkSync merkle proof — run L2 withdraw, wait for batch verify, then npm run claim:withdrawal.",
     "Vault is an EOA — deploy SphinxBootyBridge before claimStarkProof.",
     "Signer has 0 ETH on L1 — fund for gas (do not invent 137 ETH).",
-    "Solana deploy wallet ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt needs mainnet SOL — do not invent funded balances."
+    "Solana fair_lattice built (ALe6Yq…) — deploy wallet ESs5u7… has 0 SOL; send ≥5 SOL then CLUSTER=mainnet-beta ./scripts/deploy-solana.sh"
   ],
   "next": [
     "npm run trace:skynt",

@@ -27,8 +27,31 @@ elif [[ "$CLUSTER" == "mainnet-beta" ]]; then
   solana config set --url mainnet-beta
   BAL=$(solana balance | awk '{print $1}')
   MIN_SOL="${MIN_MAINNET_SOL:-5}"
+  PROGRAM_ID=$(solana-keygen pubkey target/deploy/fair_lattice-keypair.json 2>/dev/null || true)
+  SO_SHA=$(sha256sum target/deploy/fair_lattice.so 2>/dev/null | awk '{print $1}' || true)
+  DEPLOY_OUT="$ROOT/src/lib/solana/deployments/${CLUSTER}.json"
   if awk "BEGIN {exit !($BAL < $MIN_SOL)}"; then
     echo "Low mainnet balance ($BAL SOL). Need ≥${MIN_SOL} SOL — run scripts/fund-mainnet.sh"
+    mkdir -p "$(dirname "$DEPLOY_OUT")"
+    cat > "$DEPLOY_OUT" <<EOF
+{
+  "cluster": "$CLUSTER",
+  "programId": "${PROGRAM_ID}",
+  "rpc": "https://api.mainnet-beta.solana.com",
+  "deployWallet": "$(solana address)",
+  "walletBalanceSol": ${BAL},
+  "minSolRequired": ${MIN_SOL},
+  "programBinarySha256": "${SO_SHA}",
+  "status": "built_pending_sol",
+  "builtAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "deployedAt": null,
+  "onChain": false,
+  "attemptedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "blocker": "Deploy wallet has ${BAL} SOL on mainnet-beta. Need ≥${MIN_SOL} SOL. Do not invent balances.",
+  "next": "Fund $(solana address) with ≥${MIN_SOL} SOL, then re-run CLUSTER=mainnet-beta ./scripts/deploy-solana.sh"
+}
+EOF
+    cp "$DEPLOY_OUT" "$ROOT/public/solana/deployments/${CLUSTER}.json" 2>/dev/null || true
     exit 1
   fi
   anchor deploy --provider.cluster mainnet

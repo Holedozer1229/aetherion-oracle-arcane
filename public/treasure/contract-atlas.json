@@ -94,13 +94,13 @@
     {
       "id": "sol-program",
       "label": "fair_lattice program",
-      "address": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+      "address": "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6",
       "chain": "solana",
       "chainId": 101,
       "kind": "not_deployed",
       "deployed": false,
       "role": "pending_wallet_fund — program id reserved, not live",
-      "explorer": "https://solscan.io/account/6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+      "explorer": "https://solscan.io/account/ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6"
     },
     {
       "id": "create2",

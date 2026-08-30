@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/fair_lattice.json`.
  */
 export type FairLattice = {
-  "address": "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+  "address": "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6",
   "metadata": {
     "name": "fairLattice",
     "version": "0.1.0",

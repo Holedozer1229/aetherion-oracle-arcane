@@ -19,7 +19,7 @@ import { UMBRELLA_CREATE2_PREDICTED, UMBRELLA_SALT_SHORT } from "./umbrellaBacks
 
 export const ATLAS_PATH = "/treasure/contract-atlas.json";
 export const CAMELOT_SCAVENGER = "0xd8b934580fcE35a11B58C6D73aDee468a2833fa8";
-export const SOLANA_FAIR_LATTICE = "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU";
+export const SOLANA_FAIR_LATTICE = "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6";
 
 export type AtlasKind =
   | "own_eoa"

@@ -4,7 +4,7 @@ Anchor program for the Aetherion fair bonding curve on Solana.
 
 ## Program ID
 
-`6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU`
+`ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6`
 
 ## Instructions
 
