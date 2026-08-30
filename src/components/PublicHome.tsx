@@ -434,6 +434,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <div className="flex flex-wrap justify-center gap-5 font-tech tracking-[0.14em]">
             <Link to="/learn" className="hover:text-primary">Learn</Link>
             <Link to="/verify" className="hover:text-primary">Verify</Link>
+            <Link to="/caduceus/speculative" className="hover:text-primary">Speculative</Link>
             <Link to="/potential" className="hover:text-primary">Potential</Link>
             <Link to="/token/uruu" className="hover:text-primary">URUU</Link>
             <Link to="/terms" className="hover:text-primary">Terms</Link>

@@ -126,6 +126,7 @@ export default function SiteFooter({ className = "" }: Props) {
             <li><Link to="/lattice/nh" className="text-foreground/90 hover:text-primary">Non-Hermitian lattice lab</Link></li>
             <li><Link to="/lattice/bit" className="text-foreground/90 hover:text-primary">It from Bit</Link></li>
             <li><Link to="/lattice/caduceus" className="text-foreground/90 hover:text-primary">Quantum Caduceus</Link></li>
+            <li><Link to="/caduceus/speculative" className="text-foreground/90 hover:text-primary">Retrocausal Seal</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
             <li><Link to="/exs" className="text-foreground/90 hover:text-primary">EXS Tetra-PoW</Link></li>
             <li><Link to="/wrap" className="text-foreground/90 hover:text-primary">WETH wrap</Link></li>

@@ -52,6 +52,11 @@ import {
   quantumMoatTraceLines,
   unstoppableForceTraceLines,
 } from "@/lib/qai/quantumMoat";
+import {
+  COSMOLOGY_AXIOM_LINES,
+  SPECULATION_DISCLAIMER,
+  buildRetrocausalSeal,
+} from "@/lib/retrocausalSeal";
 
 type LabFocus =
   | "superpower"
@@ -79,7 +84,8 @@ type LabFocus =
   | "ep"
   | "seal"
   | "pom"
-  | "bios";
+  | "bios"
+  | "profound";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -108,6 +114,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "seal", label: "Run seal + SphinxFold", hint: "Proof + Soft Silicon hash" },
   { id: "pom", label: "Run Proof-of-Memory", hint: "Retention as compute cost" },
   { id: "bios", label: "Run BIOS map", hint: "Caduceus POST · phase lock" },
+  { id: "profound", label: "Run speculative profound", hint: "8 axioms as cosmology · retrocausal seal" },
 ];
 
 export default function QaiChipset() {
@@ -234,6 +241,28 @@ export default function QaiChipset() {
         lines.push(`epoch ${e}  memorial=${s.toString(16).padStart(16, "0")}`);
       }
       setTrace(lines);
+      return;
+    }
+    if (id === "profound") {
+      const demo = buildRetrocausalSeal("what binds the future verifier?", {
+        timestamp: new Date().toISOString(),
+        entropy: "chipset-lab-speculative",
+      });
+      setTrace([
+        "MIDNIGHT ORACLE — speculation, not physics",
+        SPECULATION_DISCLAIMER,
+        "",
+        ...COSMOLOGY_AXIOM_LINES,
+        "",
+        `demo seal · ${demo.seal.slice(0, 32)}…`,
+        `sphinx · ${demo.caduceus.sphinx} · anubis · ${demo.caduceus.anubis}`,
+        `interpretation · ${demo.interpretation.axiom}`,
+        "",
+        "full lab → /caduceus/speculative",
+        "manifesto → /docs/SPECULATIVE-PROFOUND.md",
+        "",
+        "We might be wrong about all of this. The seal still holds.",
+      ]);
       return;
     }
     setTrace([]);
@@ -683,6 +712,9 @@ export default function QaiChipset() {
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link to="/lattice/nh">NH lattice</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" data-testid="chipset-speculative-link">
+            <Link to="/caduceus/speculative">Retrocausal Seal</Link>
           </Button>
         </div>
       </main>

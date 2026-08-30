@@ -37,6 +37,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/rollup", titleMatch: /Rollup|Mainnet|zkEVM|Aetherion/i, mustContain: /rollup|Solana|zkEVM|deliberation|SphinxOS/i },
   { path: "/enterprise/deliberation", titleMatch: /Deliberation|Aetherion/i, mustContain: /Proof-of-Deliberation|dwell|scroll/i },
   { path: "/lattice/caduceus", titleMatch: /Caduceus|Aetherion/i, mustContain: /octonion|Sphinx|Anubis|reflect/i },
+  { path: "/caduceus/speculative", titleMatch: /Retrocausal|Aetherion/i, mustContain: /speculation|Retrocausal|seal|not physics/i },
 ];
 
 for (const page of PUBLIC_PAGES) {
