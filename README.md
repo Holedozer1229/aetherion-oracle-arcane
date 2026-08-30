@@ -87,3 +87,12 @@ Override the target with `PLAYWRIGHT_BASE_URL=https://www.excaliburcrypto.com bu
 
 The Lovable sandbox cannot launch Chromium (missing system libraries), so run the
 suite locally or in CI (the GitHub Actions ubuntu-latest runner works out of the box).
+
+## License & intellectual property
+
+- **Source code:** [BSD-3-Clause](./LICENSE) — Copyright (c) 2026 Travis D Jones
+- **Trademarks:** AETHERION™, AQAI™, and Caduceus™ (unregistered — see [NOTICE](./NOTICE))
+- **IP docs:** [legal/](./legal/) — trademark guide, BSD vs patent/trademark, layered strategy
+- **Patent templates:** [legal/patent/](./legal/patent/) — provisional submission package (**not filed**; you submit to USPTO)
+
+BSD-3 protects *code*, not *ideas*, *brands*, or *patents*. Do not mark "Patent Pending" until a USPTO application is filed. Not legal advice.
