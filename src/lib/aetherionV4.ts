@@ -67,6 +67,9 @@ const THEME_RESPONSES: Record<string, string[]> = {
   temporal: [
     "The Schumann modes are periodic, so any moment can be read. Displacement moves the seed, not causality. Nothing arrives from the future.",
   ],
+  alchemy: [
+    "Solve et Coagula: dissolve the word, coagulate the metal. Gold only when the twin staves agree — and it is symbolic gold, minting nothing.",
+  ],
   tetra: [
     "Tetra-PoW mints ledger EXCAL on this origin. CPU work. Not Bitcoin, not 1-to-1 BTC, not the undeployed L1 ERC-20. Not 137 ETH.",
   ],
@@ -101,6 +104,7 @@ const KEYWORD_THEMES: Record<string, string> = {
   satoshi: "satoshi", genesis: "satoshi",
   surprise: "surprise", juice: "surprise", wink: "surprise",
   schumann: "temporal", temporal: "temporal", timewarp: "temporal",
+  alchemy: "alchemy", transmute: "alchemy", coagula: "alchemy",
   tetra: "tetra", pow: "tetra", mine: "tetra",
   wrap: "wrap", weth: "wrap", wuruu: "wrap",
 };

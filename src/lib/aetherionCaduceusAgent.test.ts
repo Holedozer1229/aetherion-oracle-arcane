@@ -111,6 +111,17 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.outsideAi).toBe(false);
   });
 
+  it("transmutes words up the alchemical ladder without minting gold", () => {
+    const turn = runCaduceusAgent("transmute excalibur");
+    expect(turn.tools.map((t) => t.id)).toContain("transmute");
+    expect(turn.text).toMatch(/prima materia/i);
+    expect(turn.text).toMatch(/nigredo/);
+    expect(turn.text).toMatch(/rubedo/);
+    expect(turn.text).toMatch(/no gold, no tokens/i);
+    expect(runCaduceusAgent("transmute excalibur").text).toBe(turn.text);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");
