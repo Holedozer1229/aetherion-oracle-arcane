@@ -20,6 +20,7 @@ import {
 } from "./tetraPow";
 import { WETH_WRAP_STATUS, buildWrapLiveView } from "./wrapLive";
 import { GENESIS_UNSPENDABLE_NOTE, SATOSHI_JUICE_NOTE, buildSurpriseSeal } from "./surpriseSeal";
+import { LEXICON_STATS, lookupAnubis, lookupSphinx } from "./caduceusLexicon";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -35,7 +36,8 @@ export type AgentToolId =
   | "satoshi"
   | "mine"
   | "wrap"
-  | "surprise";
+  | "surprise"
+  | "lexicon";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -55,7 +57,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · reflect <word> · lexicon <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -94,6 +96,9 @@ function route(prompt: string): AgentToolId[] {
     (/\b(1-1|1:1|one.to.one|equivalent)\b/.test(p) && /\b(btc|bitcoin|excal)\b/.test(p))
   ) {
     return ["satoshi"];
+  }
+  if (/^\/?(lexicon|phoneme|phonetic|thesaurus)\b/.test(p) || /\b(phoneme|phonetic|thesaurus|arpabet)\b/.test(p)) {
+    return ["lexicon"];
   }
   if (/^\/?mine\b/.test(p) || /\bcpu.?mine|mine excal\b/.test(p)) return ["mine"];
   if (/^\/?tetra\b/.test(p) || /\btetra-?pow|quantum state node/.test(p)) return ["tetra"];
@@ -182,8 +187,19 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       parts.push(`${card.name} — ${card.caduceus} Open /tarot to seal a three-card receipt.`);
       continue;
     }
+    if (id === "lexicon") {
+      const word = firstWord(prompt.replace(/^\/?(lexicon|phoneme|phonetic|thesaurus)s?\s*/i, "")) || "caduceus";
+      const s = lookupSphinx(word);
+      const a = lookupAnubis(word);
+      tools.push({ id, detail: `${word} · ${s.phonemes.length} phonemes` });
+      parts.push(
+        `Lexicon "${word}" — Sphinx phonemes ${s.phonemes.join("·")} · synonyms ${s.synonyms.join(", ")}. Anubis phonemes ${a.phonemes.join("·")} · antonyms ${a.antonyms.join(", ")}. Thesaurus holds ${LEXICON_STATS.sphinxWords} light words and ${LEXICON_STATS.anubisWords} dark words; unknown words pass through the grapheme-to-phoneme engine, never raw letters.`,
+      );
+      continue;
+    }
     const word = firstWord(prompt);
     const reading = reflect(word);
+    const phonetic = lookupSphinx(word).phonemes.join("·");
     state = reading.higher.aetherion.state;
     hexagram = reading.higher.aetherion.hexagram.name;
     harmony = reading.combinedHarmony;
@@ -192,7 +208,7 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       detail: `${word} · ${state} · ${hexagram} · H=${harmony.toFixed(3)}`,
     });
     parts.push(
-      `Caduceus reflects "${word}": ${state} · ${hexagram} · harmony ${harmony.toFixed(3)}. Higher ${reading.higher.sphinx.hexagram.name} / Anubis ${reading.higher.anubis.hexagram.name}.`,
+      `Caduceus reflects "${word}" [${phonetic}]: ${state} · ${hexagram} · harmony ${harmony.toFixed(3)}. Higher ${reading.higher.sphinx.hexagram.name} / Anubis ${reading.higher.anubis.hexagram.name}.`,
     );
   }
 

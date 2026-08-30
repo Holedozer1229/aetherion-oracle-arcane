@@ -77,6 +77,16 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.outsideAi).toBe(false);
   });
 
+  it("opens the thesaurus and speaks real phonemes for any word", () => {
+    const known = runCaduceusAgent("lexicon dragon");
+    expect(known.tools.map((t) => t.id)).toContain("lexicon");
+    expect(known.text).toMatch(/D·R·AE1·G·AH0·N/);
+    expect(known.text).toMatch(/wyrm/);
+    const unknown = runCaduceusAgent("lexicon zksync");
+    expect(unknown.text).toMatch(/grapheme-to-phoneme/i);
+    expect(unknown.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");
