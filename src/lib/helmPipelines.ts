@@ -23,7 +23,9 @@ export type PipelineId =
   | "commitment"
   | "eip-claim"
   | "umbrella"
-  | "skynt-btc";
+  | "skynt-btc"
+  | "tetra"
+  | "wrap";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -106,7 +108,7 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     path: "/buy/uruu",
     script: "npm run buy:uruu",
     status: "token-live",
-    blurb: "Live ERC-20 on zkSync Era. Wrap/curve not live.",
+    blurb: "Live ERC-20 on zkSync Era. WETH wrap live. URUU→wURUU custody not live.",
   },
   {
     id: "bridge",
@@ -221,7 +223,25 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     feed: "/treasure/skynt-as-bitcoin.json",
     script: "npm run skynt:btc",
     status: "live-read",
-    blurb: "20-byte ledger as Base58 / OP_RETURN / sig slices. Costume, not a UTXO.",
+    blurb: "20-byte ledger as EVM / LTC / BCH / OP_RETURN. Costume, not a UTXO.",
+  },
+  {
+    id: "tetra",
+    label: "Tetra-PoW EXCAL",
+    path: "/exs",
+    feed: "/treasure/tetra-pow.json",
+    script: "npm run tetra:mine",
+    status: "live-read",
+    blurb: "CPU-mineable ledger EXCAL. Not 1-to-1 BTC. Satoshi genesis attested, never swept. Not the L1 ERC-20.",
+  },
+  {
+    id: "wrap",
+    label: "WETH wrap",
+    path: "/wrap",
+    feed: "/treasure/wrap-live.json",
+    script: "npm run wrap:live",
+    status: "token-live",
+    blurb: "Canonical L1 WETH deposit/withdraw is live. URUU→wURUU custody wrap is not.",
   },
 ];
 
@@ -245,6 +265,8 @@ export const HELM_REQUIRED_SCRIPTS = [
   "claim:eip-uruu",
   "umbrella:deploy",
   "skynt:btc",
+  "tetra:mine",
+  "wrap:live",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -283,16 +305,36 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
     const air = json.air as { satisfied?: string } | undefined;
     return { label, value: `AIR ${air?.satisfied ?? "12/12"} · ledger solvency` };
   }
+  if (json.kind === "wrap-live") {
+    const weth = json.weth as { live?: boolean } | undefined;
+    const uruu = json.uruu as { custodyWrapLive?: boolean } | undefined;
+    return {
+      label,
+      value: `WETH ${weth?.live ? "live" : "?"} · URUU wrap ${uruu?.custodyWrapLive ? "live" : "not live"}`,
+    };
+  }
+  if (json.kind === "tetra-pow") {
+    const height = typeof json.height === "number" ? json.height : 0;
+    const supply = typeof json.supply === "number" ? json.supply : 0;
+    const satoshi = json.satoshi as { neverSweep?: boolean } | undefined;
+    return {
+      label,
+      value: `h${height} · ${supply} EXCAL · not BTC · satoshi ${satoshi?.neverSweep ? "attest" : "?"}`,
+    };
+  }
   if (json.kind === "skynt-as-bitcoin") {
     const btc = json.bitcoin as { p2pkh?: string } | undefined;
     const probe = json.probe as { p2pkhSats?: number } | undefined;
     const live = json.witnessLive as { opReturnSkyntTxCount?: number } | undefined;
+    const chains = json.chains as { closestFamily?: string; liveHits?: number } | undefined;
     const addr = btc?.p2pkh ?? "base58 costume";
     const op = typeof live?.opReturnSkyntTxCount === "number" ? ` · OP_RETURN ${live.opReturnSkyntTxCount} txs` : "";
+    const fam = chains?.closestFamily ? ` · ${chains.closestFamily}` : "";
+    const hits = typeof chains?.liveHits === "number" ? ` · ${chains.liveHits} live` : "";
     if (typeof probe?.p2pkhSats === "number") {
-      return { label, value: `${addr} · ${probe.p2pkhSats} sats${op}` };
+      return { label, value: `${addr} · ${probe.p2pkhSats} sats${op}${fam}${hits}` };
     }
-    return { label, value: `${addr}${op}` };
+    return { label, value: `${addr}${op}${fam}${hits}` };
   }
   if (json.kind === "umbrella-recovery") {
     return { label, value: `${json.broadcast ?? "FAIL_CLOSED"} · ${(json.hierarchy as string[] | undefined)?.join("→") ?? "backstop"}` };

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import UruuContractCard from "@/components/UruuContractCard";
+import WrapConsole from "@/components/WrapConsole";
 import { lazy, Suspense } from "react";
 const SolanaLiveSection = lazy(() => import("@/components/solana/SolanaLiveSection"));
 import SolanaErrorBoundary from "@/components/solana/SolanaErrorBoundary";
@@ -95,12 +96,16 @@ export default function TokenWuruu() {
             The Solana leg of the Aetherion lattice. A custom bonding curve
             that absorbs Ethereum-side depth as P₀ and prices URUU
             continuously, with a Bitcoin-side bonus routed in from tarot
-            reading receipts. The wrap is not live.
+            reading receipts. The URUU→wURUU custody wrap is not live. ETH→WETH
+            is live on /wrap.
           </p>
         </header>
 
         <div className="mb-8">
           <UruuContractCard compact />
+        </div>
+        <div className="mb-10">
+          <WrapConsole compact />
         </div>
 
         <Card className="mb-10 bg-card/60 backdrop-blur-sm">

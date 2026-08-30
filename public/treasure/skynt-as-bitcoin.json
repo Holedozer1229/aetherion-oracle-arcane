@@ -1,7 +1,7 @@
 {
   "kind": "skynt-as-bitcoin",
   "version": "1.1.0",
-  "updatedAt": "2026-08-29T23:09:04.597Z",
+  "updatedAt": "2026-08-29T23:33:34.522Z",
   "skyntLedger": "skynt:262067626b978d9ae83188315005847b6b8546b6",
   "hash160Hex": "262067626b978d9ae83188315005847b6b8546b6",
   "rawBase58": "Xor7i1191c1yZVQXKohVuAFWKEu",
@@ -97,6 +97,223 @@
       "doesNotMint137Btc": true,
       "note": "SKYNT 20 bytes can be wrapped as OP_RETURN 6a14… or sliced against BIP-322 r/s. Neither is a live Bitcoin witness. 20 bytes cannot be a secp256k1 signature. Posted OP_RETURN ff7f8192… is a different 24-byte blob."
     }
+  },
+  "chains": {
+    "kind": "skynt-chain-fingerprint",
+    "version": "1.0.0",
+    "skyntLedger": "skynt:262067626b978d9ae83188315005847b6b8546b6",
+    "evmAddress": "0x262067626B978D9aE83188315005847B6B8546b6",
+    "equalsSkyntPortfolio": false,
+    "equalsTreasureVault": false,
+    "encodings": {
+      "evm": "0x262067626B978D9aE83188315005847B6B8546b6",
+      "bitcoinP2pkh": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+      "litecoinP2pkh": "LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET",
+      "litecoinP2wpkh": "ltc1qycsxwcntj7xe46p33qc4qpvy0d4c234kkpugjl",
+      "bitcoinCashLegacy": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+      "dogeP2pkh": "D8ch31LdmipoK8YxkwuUbnZXh2cKSUBc6T",
+      "dashP2pkh": "XeASL13tS296w4xwtFE8uZ5ieETi7hXxsU",
+      "ravenP2pkh": "RCknaGHH58j5r8jZVXu39Yj8aALciVA32T",
+      "tron": "TDSoVomid33TwJRzcdZdaB64igdLGab221"
+    },
+    "notSolanaPubkey": true,
+    "liveHits": 0,
+    "closestFamily": "evm-address-shape",
+    "verdict": "Looks like Ethereum: 0x262067626B978D9aE83188315005847B6B8546b6. 15 EVM RPCs report 0 wei / no code / nonce 0, including zkSync and Base. LTC LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET, BCH-legacy 14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7, DOGE/DASH/RVN/TRON also empty. Not the SKYNT portfolio 0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A.",
+    "honesty": {
+      "costumeOnly": true,
+      "notL2EthAlready": true,
+      "doesNotMint137": true,
+      "note": "Strip skynt: and you have a checksummed EVM address. That is a costume. The live SKYNT portfolio is 0x5592…, not this payload. 137 ETH stays ledger-only."
+    },
+    "evm": [
+      {
+        "id": "ethereum",
+        "name": "Ethereum L1",
+        "chainId": 1,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "zksync",
+        "name": "zkSync Era",
+        "chainId": 324,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "base",
+        "name": "Base",
+        "chainId": 8453,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "optimism",
+        "name": "Optimism",
+        "chainId": 10,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "arbitrum",
+        "name": "Arbitrum One",
+        "chainId": 42161,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "scroll",
+        "name": "Scroll",
+        "chainId": 534352,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "linea",
+        "name": "Linea",
+        "chainId": 59144,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "polygon",
+        "name": "Polygon",
+        "chainId": 137,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "blast",
+        "name": "Blast",
+        "chainId": 81457,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "mode",
+        "name": "Mode",
+        "chainId": 34443,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "zkevm",
+        "name": "Polygon zkEVM",
+        "chainId": 1101,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "bsc",
+        "name": "BNB Chain",
+        "chainId": 56,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "avalanche",
+        "name": "Avalanche C",
+        "chainId": 43114,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "gnosis",
+        "name": "Gnosis",
+        "chainId": 100,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      },
+      {
+        "id": "mantle",
+        "name": "Mantle",
+        "chainId": 5000,
+        "wei": "0",
+        "nonce": 0,
+        "hasCode": false,
+        "rpcOk": true
+      }
+    ],
+    "utxo": [
+      {
+        "family": "ltc",
+        "address": "LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET",
+        "sats": 0,
+        "txs": 0,
+        "ok": true
+      },
+      {
+        "family": "ltc-bech32",
+        "address": "ltc1qycsxwcntj7xe46p33qc4qpvy0d4c234kkpugjl",
+        "sats": 0,
+        "txs": 0,
+        "ok": true
+      },
+      {
+        "family": "doge",
+        "address": "D8ch31LdmipoK8YxkwuUbnZXh2cKSUBc6T",
+        "sats": 0,
+        "txs": 0,
+        "ok": true
+      },
+      {
+        "family": "bch",
+        "address": "14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7",
+        "sats": 0,
+        "txs": 0,
+        "ok": true
+      },
+      {
+        "family": "dash",
+        "address": "XeASL13tS296w4xwtFE8uZ5ieETi7hXxsU",
+        "sats": 0,
+        "txs": 0,
+        "ok": true
+      },
+      {
+        "family": "raven",
+        "address": "RCknaGHH58j5r8jZVXu39Yj8aALciVA32T",
+        "sats": 0,
+        "txs": 0,
+        "ok": true
+      },
+      {
+        "family": "tron",
+        "address": "TDSoVomid33TwJRzcdZdaB64igdLGab221",
+        "sats": 0,
+        "txs": 0,
+        "ok": true
+      }
+    ]
   },
   "honesty": {
     "reencodingOnly": true,

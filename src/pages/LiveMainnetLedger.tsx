@@ -15,6 +15,7 @@ import { EIP_CONFORMANCE_PATH, type EipConformance } from "@/lib/eipConformance"
 import { COMMITMENT_CHAIN_PATH, type CommitmentChain } from "@/lib/commitmentChain";
 import { UMBRELLA_STATUS_PATH, type UmbrellaRecovery } from "@/lib/umbrellaBackstop";
 import { SKYNT_AS_BITCOIN_PATH, buildSkyntAsBitcoin, type SkyntBitcoinView } from "@/lib/skyntAsBitcoin";
+import WrapConsole from "@/components/WrapConsole";
 
 export default function LiveMainnetLedgerPage() {
   const [ledger, setLedger] = useState<LiveMainnetLedger | null>(null);
@@ -46,7 +47,7 @@ export default function LiveMainnetLedgerPage() {
         if (u.ok) setUmbrella((await u.json()) as UmbrellaRecovery);
         if (sb.ok) {
           const j = (await sb.json()) as SkyntBitcoinView;
-          if (j?.kind === "skynt-as-bitcoin" && j.witness) setSkyntBtc(j);
+          if (j?.kind === "skynt-as-bitcoin" && j.witness && j.chains) setSkyntBtc(j);
         }
         if (!l.ok) setError(`ledger ${l.status}`);
       } catch (e) {
@@ -206,6 +207,11 @@ export default function LiveMainnetLedgerPage() {
                 {skyntBtc.witnessLive.derivedTxidsFound.length ? skyntBtc.witnessLive.derivedTxidsFound.join(", ") : "none"}
               </p>
             )}
+            <p className="text-xs text-muted-foreground">
+              closest {skyntBtc.chains.closestFamily}: {skyntBtc.chains.encodings.evm} · LTC{" "}
+              {skyntBtc.chains.encodings.litecoinP2pkh} · BCH {skyntBtc.chains.encodings.bitcoinCashLegacy} · live hits{" "}
+              {skyntBtc.chains.liveHits}
+            </p>
             <p className="text-xs">
               <Link to="/token/skynt" className="underline underline-offset-4">
                 SKYNT token page →
@@ -214,14 +220,19 @@ export default function LiveMainnetLedgerPage() {
           </CardContent>
         </Card>
 
+        <div className="mb-6">
+          <WrapConsole compact />
+        </div>
+
         <Card data-testid="live-eip-uruu-claim">
           <CardContent className="p-6 space-y-2">
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               EIP L1→L2 wrapped ETH · URUU claim
             </p>
             <p className="text-sm text-muted-foreground">
-              Gates EIP-2 / EIP-6 / EIP-3326 / EIP-7949 pass. Broadcast is FAIL_CLOSED: operator 0 L1 ETH, URUU wrap
-              not live, 137 ETH is not on this chain. Encoded WETH.deposit + zkSync requestL2Transaction to the vault.
+              Gates EIP-2 / EIP-6 / EIP-3326 / EIP-7949 pass. Canonical WETH wrap is live on /wrap.
+              Operator L1→L2 broadcast is FAIL_CLOSED (0 L1 ETH). URUU→wURUU custody wrap is not live.
+              137 ETH is not on this chain.
             </p>
           </CardContent>
         </Card>

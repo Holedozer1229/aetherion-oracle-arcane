@@ -66,7 +66,7 @@ const NODES: Node[] = [
 
 const EDGES = [
   { from: "SKYNT", to: "wURUU", label: "WETH → P₀ floor" },
-  { from: "URUU", to: "wURUU", label: "opt-in wrap (not live)" },
+  { from: "URUU", to: "wURUU", label: "ETH→WETH live · URUU wrap not live" },
   { from: "ATART", to: "wURUU", label: "BRC-20 bonus" },
   { from: "EXS", to: "AETX", label: "Excalibur mythos merge" },
 ];

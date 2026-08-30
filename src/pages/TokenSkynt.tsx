@@ -46,6 +46,10 @@ const FAQS = [
     q: "Is the SKYNT ledger an OP_RETURN or a Bitcoin signature?",
     a: "It can be wrapped as OP_RETURN 6a14… or sliced against the posted BIP-322 r/s. 20 bytes cannot be a secp256k1 signature (those are 64/65 bytes). Live mempool.space shows 0 OP_RETURN txs and no derived txids. Posted OP_RETURN ff7f8192… is a different 24-byte blob.",
   },
+  {
+    q: "Is the SKYNT ledger already ETH, an L2, Litecoin, or Bitcoin Cash?",
+    a: "The 20-byte payload checksums as a valid Ethereum address and can be versioned as LTC/BCH/DOGE/DASH. Live RPCs show 0 wei and no code on Ethereum plus 14 L2s/sidechains, including zkSync and Base. Litecoin, Bitcoin Cash, Dogecoin, Dash, Ravencoin, and Tron are empty too. It is not the SKYNT portfolio 0x5592….",
+  },
 ];
 
 const jsonLd = [
@@ -75,7 +79,7 @@ export default function TokenSkynt() {
     void fetch(`${SKYNT_AS_BITCOIN_PATH}?t=${Date.now()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
-        if (j?.kind === "skynt-as-bitcoin" && j.witness) setBtc(j as SkyntBitcoinView);
+        if (j?.kind === "skynt-as-bitcoin" && j.witness && j.chains) setBtc(j as SkyntBitcoinView);
       })
       .catch(() => undefined);
   }, []);
@@ -215,6 +219,41 @@ export default function TokenSkynt() {
                 {String(btc.witnessLive.control.coinbaseHasSkynt)}
               </p>
             )}
+            <p className="pt-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Cross-chain fingerprint · ETH / L2 / LTC / BCH
+            </p>
+            <p className="text-sm text-muted-foreground">{btc.chains.verdict}</p>
+            <dl className="space-y-1.5 font-mono text-[11px]">
+              <div>
+                <dt className="text-muted-foreground">EVM (ETH + L2s)</dt>
+                <dd className="break-all">
+                  <a
+                    href={`https://etherscan.io/address/${btc.chains.encodings.evm}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {btc.chains.encodings.evm}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Litecoin</dt>
+                <dd className="break-all">{btc.chains.encodings.litecoinP2pkh}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Bitcoin Cash (legacy)</dt>
+                <dd className="break-all">{btc.chains.encodings.bitcoinCashLegacy}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Tron</dt>
+                <dd className="break-all">{btc.chains.encodings.tron}</dd>
+              </div>
+            </dl>
+            <p className="text-xs text-muted-foreground">
+              closest {btc.chains.closestFamily} · live hits {btc.chains.liveHits} · equals portfolio{" "}
+              {String(btc.chains.equalsSkyntPortfolio)}
+            </p>
           </CardContent>
         </Card>
 

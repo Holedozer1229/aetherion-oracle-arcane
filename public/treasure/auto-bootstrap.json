@@ -34,7 +34,7 @@
     {
       "id": "pipelines",
       "ok": true,
-      "detail": "19 rails hooked"
+      "detail": "23 rails hooked"
     },
     {
       "id": "operator",
@@ -81,7 +81,11 @@
     "bootstrap",
     "eip",
     "commitment",
-    "eip-claim"
+    "eip-claim",
+    "umbrella",
+    "skynt-btc",
+    "tetra",
+    "wrap"
   ],
   "excalPredicted": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
   "broadcast": "FAIL_CLOSED",

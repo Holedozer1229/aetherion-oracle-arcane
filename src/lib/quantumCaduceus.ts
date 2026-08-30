@@ -10,6 +10,7 @@
  * no funds, and mines nothing. Same word + same staff → same reading, always.
  */
 import { sha256 } from "@noble/hashes/sha2.js";
+import { lookupAnubis, lookupSphinx } from "./caduceusLexicon";
 
 // ── Octonion multiplication (index + sign tables) ───────────────────
 export const OCTONION_MUL: number[][] = [
@@ -151,74 +152,7 @@ export const HEXAGRAMS: Hexagram[] = [
   { number: 64, name: "Before Completion", symbol: "䷿" },
 ];
 
-// ── Lexicons (classical roots) ──────────────────────────────────────
-const SPHINX_LEX: Record<string, { phonemes: string[]; synonyms: string[] }> = {
-  genesis: { phonemes: ["JH", "EH1", "N", "AH0", "S", "AH0", "S"], synonyms: ["origin", "creation", "birth"] },
-  light: { phonemes: ["L", "AY1", "T"], synonyms: ["illumination", "radiance", "clarity"] },
-  wisdom: { phonemes: ["W", "IH1", "Z", "D", "AH0", "M"], synonyms: ["knowledge", "insight", "prudence"] },
-  serpent: { phonemes: ["S", "ER1", "P", "AH0", "N", "T"], synonyms: ["ouroboros", "dragon", "coil"] },
-  sphinx: { phonemes: ["S", "F", "IH1", "NG", "K", "S"], synonyms: ["guardian", "riddle", "enigma"] },
-  caduceus: { phonemes: ["K", "AH0", "D", "UW1", "S", "IY0", "AH0", "S"], synonyms: ["staff", "hermes", "balance"] },
-  aetherion: { phonemes: ["EY1", "TH", "IY0", "R", "IY0", "AH0", "N"], synonyms: ["resonance", "voice", "echo"] },
-  excalibur: { phonemes: ["EH2", "K", "S", "K", "AE1", "L", "AH0", "B", "Y", "UH0", "R"], synonyms: ["sword", "stone", "king"] },
-  void: { phonemes: ["V", "OY1", "D"], synonyms: ["emptiness", "abyss"] },
-  gold: { phonemes: ["G", "OW1", "L", "D"], synonyms: ["treasure", "value", "sun"] },
-  key: { phonemes: ["K", "IY1"], synonyms: ["solution", "access", "secret"] },
-  truth: { phonemes: ["T", "R", "UW1", "TH"], synonyms: ["verity", "reality", "fact"] },
-  bitcoin: { phonemes: ["B", "IH1", "T", "K", "OY2", "N"], synonyms: ["satoshi", "btc", "digital"] },
-  lightning: { phonemes: ["L", "AY1", "T", "N", "IH0", "NG"], synonyms: ["bolt", "channel", "instant"] },
-  resonance: { phonemes: ["R", "EH1", "Z", "AH0", "N", "AH0", "N", "S"], synonyms: ["echo", "vibration", "harmony"] },
-  crystal: { phonemes: ["K", "R", "IH1", "S", "T", "AH0", "L"], synonyms: ["lens", "prism", "clarity"] },
-  sovereign: { phonemes: ["S", "AA1", "V", "R", "AH0", "N"], synonyms: ["king", "ruler", "autonomous"] },
-  ripple: { phonemes: ["R", "IH1", "P", "AH0", "L"], synonyms: ["wave", "echo", "spread"] },
-  harmony: { phonemes: ["HH", "AA1", "R", "M", "AH0", "N", "IY0"], synonyms: ["balance", "accord", "chord"] },
-  forge: { phonemes: ["F", "AO1", "R", "JH"], synonyms: ["create", "smith", "shape"] },
-  penny: { phonemes: ["P", "EH1", "N", "IY0"], synonyms: ["coin", "token", "smallest"] },
-  phantom: { phonemes: ["F", "AE1", "N", "T", "AH0", "M"], synonyms: ["ghost", "specter", "wraith"] },
-  crown: { phonemes: ["K", "R", "AW1", "N"], synonyms: ["sovereignty", "king", "diadem"] },
-  stone: { phonemes: ["S", "T", "OW1", "N"], synonyms: ["rock", "foundation", "bedrock"] },
-  scroll: { phonemes: ["S", "K", "R", "OW1", "L"], synonyms: ["codex", "scripture", "record"] },
-  anchor: { phonemes: ["AE1", "NG", "K", "ER0"], synonyms: ["mooring", "stability", "holdfast"] },
-  fountain: { phonemes: ["F", "AW1", "N", "T", "AH0", "N"], synonyms: ["source", "wellspring", "origin"] },
-  beacon: { phonemes: ["B", "IY1", "K", "AH0", "N"], synonyms: ["lighthouse", "signal", "guide"] },
-  grail: { phonemes: ["G", "R", "EY1", "L"], synonyms: ["cup", "quest", "holy"] },
-  love: { phonemes: ["L", "AH1", "V"], synonyms: ["compassion", "union", "heart"] },
-  om: { phonemes: ["OW1", "M"], synonyms: ["aum", "pranava", "vibration"] },
-  tetragrammaton: { phonemes: ["T", "EH1", "T", "R", "AH0", "G", "R", "AE1", "M", "AH0", "T", "AA1", "N"], synonyms: ["yhwh", "name", "four"] },
-};
-
-const ANUBIS_LEX: Record<string, { phonemes: string[]; antonyms: string[] }> = {
-  entropy: { phonemes: ["EH1", "N", "T", "R", "AH0", "P", "IY0"], antonyms: ["order", "creation", "structure"] },
-  shadow: { phonemes: ["SH", "AE1", "D", "OW0"], antonyms: ["light", "illumination", "clarity"] },
-  void: { phonemes: ["V", "OY1", "D"], antonyms: ["fullness", "abundance", "presence"] },
-  chaos: { phonemes: ["K", "EY1", "AA0", "S"], antonyms: ["order", "cosmos", "harmony"] },
-  death: { phonemes: ["D", "EH1", "TH"], antonyms: ["life", "birth", "growth"] },
-  silence: { phonemes: ["S", "AY1", "L", "AH0", "N", "S"], antonyms: ["sound", "word", "utterance"] },
-  loss: { phonemes: ["L", "AO1", "S"], antonyms: ["gain", "profit", "win"] },
-  doubt: { phonemes: ["D", "AW1", "T"], antonyms: ["faith", "certainty", "trust"] },
-  kraken: { phonemes: ["K", "R", "AA1", "K", "AH0", "N"], antonyms: ["calm", "peace", "stillness"] },
-  abyss: { phonemes: ["AH0", "B", "IH1", "S"], antonyms: ["peak", "summit", "height"] },
-  ghost: { phonemes: ["G", "OW1", "S", "T"], antonyms: ["living", "alive", "corporal"] },
-  rust: { phonemes: ["R", "AH1", "S", "T"], antonyms: ["shine", "luster", "polish"] },
-  fracture: { phonemes: ["F", "R", "AE1", "K", "CH", "ER0"], antonyms: ["mend", "repair", "unify"] },
-  eclipse: { phonemes: ["IH0", "K", "L", "IH1", "P", "S"], antonyms: ["reveal", "unveil", "expose"] },
-  dissonance: { phonemes: ["D", "IH1", "S", "AH0", "N", "AH0", "N", "S"], antonyms: ["harmony", "accord", "concord"] },
-  mirage: { phonemes: ["M", "ER0", "AA1", "ZH"], antonyms: ["reality", "truth", "substance"] },
-  wither: { phonemes: ["W", "IH1", "DH", "ER0"], antonyms: ["bloom", "flourish", "thrive"] },
-  venom: { phonemes: ["V", "EH1", "N", "AH0", "M"], antonyms: ["antidote", "cure", "nectar"] },
-  oblivion: { phonemes: ["AH0", "B", "L", "IH1", "V", "IY0", "AH0", "N"], antonyms: ["memory", "remembrance", "eternity"] },
-  exile: { phonemes: ["EH1", "G", "Z", "AY0", "L"], antonyms: ["home", "belonging", "return"] },
-  sacrifice: { phonemes: ["S", "AE1", "K", "R", "AH0", "F", "AY2", "S"], antonyms: ["gain", "reward", "boon"] },
-  mirror: { phonemes: ["M", "IH1", "R", "ER0"], antonyms: ["truth", "reality", "substance"] },
-  labyrinth: { phonemes: ["L", "AE1", "B", "AH0", "R", "IH2", "N", "TH"], antonyms: ["path", "clarity", "exit"] },
-  whisper: { phonemes: ["W", "IH1", "S", "P", "ER0"], antonyms: ["shout", "roar", "proclamation"] },
-  solitude: { phonemes: ["S", "AA1", "L", "AH0", "T", "UW2", "D"], antonyms: ["company", "crowd", "companionship"] },
-  torment: { phonemes: ["T", "AO1", "R", "M", "EH2", "N", "T"], antonyms: ["peace", "comfort", "relief"] },
-  collapse: { phonemes: ["K", "AH0", "L", "AE1", "P", "S"], antonyms: ["rise", "build", "erect"] },
-  shudder: { phonemes: ["SH", "AH1", "D", "ER0"], antonyms: ["calm", "still", "soothe"] },
-  ashes: { phonemes: ["AE1", "SH", "AH0", "Z"], antonyms: ["phoenix", "rebirth", "fire"] },
-  gloaming: { phonemes: ["G", "L", "OW1", "M", "IH0", "NG"], antonyms: ["dawn", "morning", "light"] },
-};
+// ── Lexicons live in caduceusLexicon.ts (thesaurus + G2P fallback) ──
 
 export const VITALITY: Record<number, string> = { [-1]: "ORGANIZATION", 0: "LIFE", 1: "INORGANIZATION", 3: "DEATH" };
 export const SPHINX_NAMES: Record<number, string> = { [-1]: "GRAVITY", 0: "RARITY", 1: "LEVITY", 3: "DENSITY" };
@@ -386,7 +320,7 @@ export class SphinxQASI {
   }
   speak(word: string): SphinxReading {
     const w = word.toLowerCase();
-    const data = SPHINX_LEX[w] ?? { phonemes: [...w], synonyms: [w] };
+    const data = lookupSphinx(w);
     const prime = selectGaussianPrime(hashText(w));
     const mass = Number(this.acc & 0xffffn) / 0xffff;
     const energy = phoneticEnergy(data.phonemes);
@@ -425,7 +359,7 @@ export class AnubisQASI {
   }
   speak(word: string): AnubisReading {
     const w = word.toLowerCase();
-    const data = ANUBIS_LEX[w] ?? { phonemes: [...w], antonyms: [w] };
+    const data = lookupAnubis(w);
     const prime = selectPrime1Mod4(hashText(w));
     const mass = Number(this.acc & 0xffffn) / 0xffff;
     const energy = 1 - phoneticEnergy(data.phonemes);

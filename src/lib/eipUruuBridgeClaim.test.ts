@@ -31,6 +31,9 @@ describe("eipUruuBridgeClaim", () => {
     expect(claim.spendable.ledgerIsL1).toBe(false);
     expect(claim.wrap.uruu).toBe(URUU_ADDRESS);
     expect(claim.wrap.wrapLive).toBe(false);
+    expect(claim.wrap.wethLive).toBe(true);
+    expect(claim.honesty.wethWrapLive).toBe(true);
+    expect(claim.blockers).not.toContain("uruu_wrap_not_live");
     expect(claim.l1ToL2.diamond).toBe(ZKSYNC_L1_DIAMOND);
     expect(claim.blockers).toContain("operator_l1_empty");
     expect(claim.blockers).toContain("ledger_137_not_l1");

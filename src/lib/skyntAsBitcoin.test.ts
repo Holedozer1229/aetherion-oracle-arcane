@@ -32,5 +32,8 @@ describe("skyntAsBitcoin", () => {
     expect(view.honesty.twentyBytesIsNotASignature).toBe(true);
     expect(view.witness.opReturn.scriptHex.startsWith("6a14")).toBe(true);
     expect(view.witness.signatures.bip322.containsSkynt).toBe(false);
+    expect(view.chains.evmAddress).toBe("0x262067626B978D9aE83188315005847B6B8546b6");
+    expect(view.chains.equalsSkyntPortfolio).toBe(false);
+    expect(view.chains.closestFamily).toBe("evm-address-shape");
   });
 });
