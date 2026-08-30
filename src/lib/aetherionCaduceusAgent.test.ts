@@ -164,6 +164,16 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.outsideAi).toBe(false);
   });
 
+  it("opens genesis loan via BIP-322 + BIP-173 self-fund mechanisms", () => {
+    const turn = runCaduceusAgent("genesis loan");
+    expect(turn.tools.map((t) => t.id)).toContain("loan");
+    expect(turn.text).toMatch(/Attestation Credit Loan/);
+    expect(turn.text).toMatch(/Self-Fund Gas Facility/);
+    expect(turn.text).toMatch(/BIP-322|BIP-173/);
+    expect(turn.text).toMatch(/Never sweep|not 1-to-1 BTC|proof-ledger|on-origin/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");

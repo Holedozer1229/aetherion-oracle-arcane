@@ -37,6 +37,7 @@
     "vacuum:dust:watch": "bash ./scripts/vacuum-dust-fees.sh",
     "vacuum:dust:once": "VACUUM_SKIP_TESTS=1 bash ./scripts/vacuum-dust-fees.sh --once",
     "self-fund:day": "npx --yes tsx ./scripts/engine-self-fund-day.mjs",
+    "self-fund:genesis-loan": "npx --yes tsx ./scripts/genesis-self-fund-attest.mjs",
     "dust:flywheel": "npx --yes tsx ./scripts/uncharted-dust-flywheel.mjs",
     "dust:forge": "npx --yes tsx ./scripts/forge-artificial-dust.mjs",
     "ledger:live": "npx --yes tsx ./scripts/live-mainnet-ledger.mjs",
