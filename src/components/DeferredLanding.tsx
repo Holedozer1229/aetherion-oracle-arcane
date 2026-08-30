@@ -18,10 +18,10 @@ function useDeferredMount(ms = 200) {
         window.cancelIdleCallback(id);
       };
     }
-    const t = window.setTimeout(go, ms);
+    const t = setTimeout(go, ms);
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      clearTimeout(t);
     };
   }, [ms]);
   return ready;
