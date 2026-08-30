@@ -30,6 +30,12 @@ import {
 } from "./schumannCaduceus";
 import { buildWordGlyph } from "./wordGlyph";
 import { transmute } from "./alchemicalCaduceus";
+import {
+  CHAIN_HONESTY,
+  buildBroadcastPayload,
+  buildCoinbaseReward,
+  createDualKey,
+} from "./caduceusChain";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -49,7 +55,8 @@ export type AgentToolId =
   | "lexicon"
   | "timewarp"
   | "glyph"
-  | "transmute";
+  | "transmute"
+  | "chain";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -69,7 +76,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · glyph <word> · transmute <word> · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · reflect <word> · glyph <word> · transmute <word> · chain · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -104,6 +111,12 @@ function route(prompt: string): AgentToolId[] {
     /solve et coagula|prima materia|great work|transmut/.test(p)
   ) {
     return ["transmute"];
+  }
+  if (
+    /^\/?(chain|coinbase|broadcast|burner)\b/.test(p) ||
+    /\b(coinbase|rpc|sendrawtransaction|dual secp|key creation|contract call)\b/.test(p)
+  ) {
+    return ["chain"];
   }
   if (
     /^\/?surprise(\s+me)?[!?.]*$/.test(p) ||
@@ -243,6 +256,16 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       tools.push({ id, detail: `${g.word} · ${g.sealShort}` });
       parts.push(
         `Glyph of "${g.word}": eight octonion vertices, one canonical signature — ${g.state} · ${g.hexagram} ${g.hexagramSymbol} · harmony ${g.harmony} · seal ${g.sealShort}. Identical on every machine, forever. Discovered, not designed. See it at /glyph?w=${encodeURIComponent(g.word)}. Nothing is minted or sold.`,
+      );
+      continue;
+    }
+    if (id === "chain") {
+      const dual = createDualKey();
+      const cb = buildCoinbaseReward({ dualKey: dual, height: 0 });
+      const payload = buildBroadcastPayload("0x02<your-signed-tx>" as `0x${string}`);
+      tools.push({ id, detail: `coinbase ${cb.minerAddress}` });
+      parts.push(
+        `Chain rail (dry-run). Dual secp256k1 miner: BTC ${dual.primary.btcAddress} + ${dual.secondary.btcAddress}, EVM ${dual.primary.evmAddress}. Coinbase pays ${cb.rewardExcal} ${cb.tick} to ${cb.minerAddress} · script ${cb.scriptPubKey} · txid ${cb.txid.slice(0, 16)}…. ${cb.note} JSON-RPC broadcast is ${payload.method}, dry-run until you sign your own tx and set live. ${CHAIN_HONESTY}`,
       );
       continue;
     }

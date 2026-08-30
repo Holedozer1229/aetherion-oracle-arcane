@@ -122,6 +122,17 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.outsideAi).toBe(false);
   });
 
+  it("exposes the chain rail — dual-secp coinbase with a recognizable BTC output, dry-run", () => {
+    const turn = runCaduceusAgent("chain coinbase");
+    expect(turn.tools.map((t) => t.id)).toContain("chain");
+    expect(turn.text).toMatch(/dual secp256k1/i);
+    expect(turn.text).toMatch(/pays 50 EXCAL to 1/);
+    expect(turn.text).toMatch(/dry-run/i);
+    expect(turn.text).toMatch(/eth_sendRawTransaction/);
+    expect(turn.text).toMatch(/reject a standalone coinbase/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");
