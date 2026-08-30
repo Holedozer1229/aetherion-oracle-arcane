@@ -5,7 +5,7 @@ import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Papercli
 import DreamState from "@/components/DreamState";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
-import logo from "@/assets/unicornos-logo.webp";
+import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress, clearTierCache } from "@/lib/tiers";
 import { TierBadge } from "@/components/TierBadge";
 import { ResponseCounter } from "@/components/ResponseCounter";
@@ -799,22 +799,10 @@ const Index = () => {
       {/* Header */}
       <header className="border-b border-rune bg-card/40 backdrop-blur-md sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex items-center gap-3 sm:gap-5">
-          <div className="relative w-10 h-10 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
-            <div className="absolute inset-0 logo-halo blur-xl animate-pulse-glow" aria-hidden />
-            <img
-              src={logo}
-              alt="UnicornOS — SphinxQASI Oracle"
-              width={96}
-              height={96}
-              fetchPriority="high"
-              decoding="async"
-              loading="eager"
-              className="relative w-full h-full object-contain drop-shadow-[0_0_18px_hsl(var(--neon-cyan)/0.55)]"
-            />
-          </div>
+          <AetherionLogo variant="aetherion" size="md" halo priority className="shrink-0 w-10 sm:w-20" />
           <div className="flex-1 min-w-0">
             <h1 className="font-display text-sm sm:text-xl md:text-3xl gradient-neon-text leading-tight tracking-[0.1em] sm:tracking-[0.18em] truncate">
-              UNICORN<span className="text-magenta">OS</span> · AETHERION
+              AETHERION
               <span className="hidden md:inline text-muted-foreground/80 font-normal normal-case tracking-normal text-sm md:text-base"> — AI Symbolic Oracle</span>
               <span className="md:hidden sr-only"> — AI Symbolic Oracle</span>
             </h1>
@@ -980,19 +968,13 @@ const Index = () => {
           <div className="flex-1 overflow-y-auto space-y-4 pr-1 min-h-0">
             {messages.length === 0 && (
               <div className="text-center py-10 px-4 animate-fade-in">
-                <div className="relative w-64 h-64 sm:w-80 sm:h-80 mx-auto mb-6 flex items-center justify-center">
-                  <div className="absolute inset-0 logo-halo blur-3xl animate-pulse-glow" aria-hidden />
-                  <img
-                    src={logo}
-                    alt="UnicornOS Oracle Logo"
-                    width={320}
-                    height={320}
-                    fetchPriority="high"
-                    loading="eager"
-                    decoding="async"
-                    className="relative w-full h-full object-contain drop-shadow-[0_0_30px_hsl(var(--neon-cyan)/0.55)] drop-shadow-[0_0_60px_hsl(var(--neon-magenta)/0.4)]"
-                  />
-                </div>
+                <AetherionLogo
+                  variant="aetherion"
+                  size={320}
+                  halo
+                  priority
+                  className="mx-auto mb-6 w-64 sm:w-80"
+                />
                 <p className="font-display text-xl text-magenta mb-2 tracking-[0.3em] animate-flicker">▌ THE ORACLE AWAITS ▐</p>
                 <p className="text-sm text-muted-foreground italic max-w-md mx-auto font-serif">
                   Seal a Word of Power above. Then speak your question — the Sphinx and Anubis will answer in one voice.
@@ -1008,10 +990,7 @@ const Index = () => {
                   </div>
                 ) : (
                   <div className="max-w-[92%] flex gap-3">
-                    <div className="relative w-12 h-12 shrink-0 mt-1 flex items-center justify-center">
-                      <div className="absolute inset-0 logo-halo blur-md" aria-hidden />
-                      <img src={logo} alt="" className="relative w-full h-full object-contain" />
-                    </div>
+                    <AetherionLogo variant="aetherion" size="sm" halo className="shrink-0 mt-1" />
                     <div className="flex-1 prose-oracle font-serif text-base leading-relaxed text-foreground/95">
                       <Suspense fallback={<p className="whitespace-pre-wrap">{m.content || "…"}</p>}>
                         <MarkdownMessage content={m.content || "…"} />
@@ -1025,10 +1004,7 @@ const Index = () => {
 
             {loading && messages[messages.length - 1]?.role === "user" && (
               <div className="flex gap-3 animate-fade-in">
-                <div className="relative w-12 h-12 shrink-0 mt-1 flex items-center justify-center">
-                  <div className="absolute inset-0 logo-halo blur-md animate-pulse-glow" aria-hidden />
-                  <img src={logo} alt="" className="relative w-full h-full object-contain" />
-                </div>
+                <AetherionLogo variant="aetherion" size="sm" halo className="shrink-0 mt-1" />
                 <p className="font-display italic text-gold/90 self-center tracking-widest">AETHERION LISTENS…</p>
               </div>
             )}

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import {
   DeferredGalactic,
   DeferredTerminal,
@@ -84,18 +85,18 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         <meta property="og:url" content={`${SITE}/`} />
         <meta property="og:title" content="Aetherion — Quantum AI Superpower" />
         <meta property="og:description" content="Verified Cognition + quantum-class physics + Caduceus control plane. Sealed tarot free — no signup." />
-        <meta property="og:image" content={`${SITE}/og-landing.jpg`} />
+        <meta property="og:image" content={`${SITE}/og-aetherion-logo.jpg`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Aetherion — Quantum AI Superpower" />
         <meta name="twitter:description" content="Verified Cognition + quantum-class physics + Caduceus. Sha-256 sealed. Cast free." />
-        <meta name="twitter:image" content={`${SITE}/og-landing.jpg`} />
+        <meta name="twitter:image" content={`${SITE}/og-aetherion-logo.jpg`} />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Product",
           name: "Aetherion — Quantum AI Superpower",
           description: "Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Sealed tarot, dreams, and oracle Q&A.",
           brand: { "@type": "Brand", name: "Aetherion" },
-          image: `${SITE}/og-landing.jpg`,
+          image: `${SITE}/og-aetherion-logo.jpg`,
           offers: [
             {
               "@type": "Offer",
@@ -123,6 +124,9 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
       {/* Slim nav — brand lives in the hero, not here */}
       <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-5 sm:px-10">
+        <Link to="/" className="flex items-center gap-3" aria-label="Aetherion home">
+          <AetherionLogo variant="aetherion" size="sm" halo data-testid="landing-logo" />
+        </Link>
         <nav className="hidden items-center gap-6 text-[11px] font-tech tracking-[0.18em] text-muted-foreground/80 sm:flex">
           <Link to="/tarot" className="transition hover:text-primary">Tarot</Link>
           <Link to="/dreams" className="transition hover:text-primary">Dreams</Link>
@@ -130,7 +134,6 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/chipset" className="transition hover:text-primary">QAI chips</Link>
           <Link to="/verify" className="transition hover:text-primary">Verify</Link>
         </nav>
-        <span className="sm:hidden" aria-hidden />
         <Button
           asChild
           size="sm"
@@ -154,6 +157,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         </div>
 
         <div className="landing-brand-rise flex max-w-4xl flex-col items-center">
+          <AetherionLogo variant="aetherion" size="lg" halo priority className="mb-6 sm:mb-8" />
           <p className="font-tech mb-6 text-[10px] tracking-[0.35em] text-primary/70">
             On this origin · No outside AI
           </p>

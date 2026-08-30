@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { authCallbackUrl, useNativeGoogleOAuth } from "@/lib/authRedirect";
 import GalacticBackground from "@/components/GalacticBackground";
-import logo from "@/assets/unicornos-logo.webp";
+import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { PageHead } from "@/components/PageHead";
 import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";
@@ -190,27 +190,7 @@ const Auth = () => {
       <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-5 pt-10 pb-16 sm:pt-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-24">
         {/* ───── Hero column ───── */}
         <section className="flex w-full max-w-xl flex-col items-center text-center lg:items-start lg:text-left">
-          {/* Unicorn logo with aurora halo */}
-          <div className="relative mb-6 sm:mb-8 h-44 w-44 sm:h-52 sm:w-52">
-            <div
-              aria-hidden
-              className="absolute inset-0 rounded-full blur-3xl animate-pulse-glow"
-              style={{
-                background:
-                  "radial-gradient(circle, hsl(186 100% 55% / 0.55) 0%, hsl(320 100% 60% / 0.35) 45%, transparent 72%)",
-              }}
-            />
-            <img
-              src={logo}
-              alt="Aetherion Oracle logo — self-learning symbolic AI"
-              width={208}
-              height={208}
-              fetchPriority="high"
-              loading="eager"
-              decoding="async"
-              className="relative h-full w-full object-contain drop-shadow-[0_0_28px_hsl(186_100%_55%/0.65)]"
-            />
-          </div>
+          <AetherionLogo variant="aetherion" size="xl" halo priority className="mb-6 sm:mb-8" />
 
           {/* Terminal eyebrow */}
           <div className="mb-4 inline-flex items-center gap-2 rounded-sm border border-[hsl(186_100%_70%/0.3)] bg-[hsl(260_40%_5%/0.7)] px-3 py-1 backdrop-blur">
@@ -448,7 +428,7 @@ const Auth = () => {
       </main>
 
       <footer className="relative z-10 mx-auto mt-12 flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 pb-8 font-tech text-[10px] uppercase tracking-widest text-muted-foreground/60">
-        <span>© {new Date().getFullYear()} UnicornOS · Aetherion</span>
+        <span>© {new Date().getFullYear()} Aetherion</span>
         <span className="flex gap-4">
           <a href="/terms" className="hover:text-[hsl(var(--neon-cyan))]">Terms</a>
           <a href="/privacy" className="hover:text-[hsl(var(--neon-cyan))]">Privacy</a>

@@ -4,7 +4,7 @@ import {
   Sparkles, Pickaxe, Sparkle, Moon, Anchor, Wallet, Crown, KeyRound,
   ChevronLeft, ChevronRight, X,
 } from "lucide-react";
-import logo from "@/assets/unicornos-logo.webp";
+import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Step {
@@ -159,27 +159,16 @@ const OnboardingOverlay = ({ userId }: { userId: string }) => {
           <X className="h-4 w-4" />
         </button>
 
-        <div className="relative mx-auto mb-5 h-20 w-20">
-          <div
-            aria-hidden
-            className="absolute inset-0 rounded-full blur-2xl animate-pulse-glow"
-            style={{
-              background: `radial-gradient(circle, ${s.accent.replace(")", " / 0.55)")} 0%, transparent 70%)`,
-            }}
-          />
-          <img
-            src={logo}
-            alt=""
-            className="relative h-full w-full object-contain drop-shadow-[0_0_22px_hsl(186_100%_55%/0.6)]"
-          />
-          <div
-            aria-hidden
-            className="absolute -bottom-2 -right-2 rounded-full p-1.5 border"
-            style={{ borderColor: s.accent, background: "hsl(var(--background) / 0.9)" }}
-          >
-            <Icon className="h-4 w-4" style={{ color: s.accent }} />
+          <div className="relative mx-auto mb-5">
+            <AetherionLogo variant="aetherion" size="lg" halo className="mx-auto" />
+            <div
+              aria-hidden
+              className="absolute -bottom-2 -right-2 rounded-full p-1.5 border"
+              style={{ borderColor: s.accent, background: "hsl(var(--background) / 0.9)" }}
+            >
+              <Icon className="h-4 w-4" style={{ color: s.accent }} />
+            </div>
           </div>
-        </div>
 
         <div key={step} className="animate-fade-in">
           <div className="font-display text-[10px] tracking-[0.4em]" style={{ color: s.accent }}>

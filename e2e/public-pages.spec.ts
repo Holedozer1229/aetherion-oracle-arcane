@@ -67,6 +67,7 @@ test("/wrap hosts the live WETH console and refuses URUU custody wrap", async ({
 test("landing hero is brand-first; heavy modules stay deferred on first paint", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("landing-hero")).toBeVisible();
+  await expect(page.getByTestId("landing-logo")).toBeVisible();
   await expect(page.locator("h1")).toContainText("AETHERION");
   await expect(page.getByRole("link", { name: /Cast free/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /Ask Caduceus/i })).toBeVisible();

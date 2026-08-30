@@ -4,7 +4,7 @@
 // hub for SEO. Mount at the bottom of the primary landing pages.
 
 import { Link } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import PoweredByUI3 from "@/components/PoweredByUI3";
 import { MAJOR_CARDS } from "@/data/tarotCards";
 import { DREAM_SYMBOLS } from "@/data/dreamSymbols";
@@ -33,8 +33,8 @@ export default function SiteFooter({ className = "" }: Props) {
       <div className="max-w-6xl mx-auto px-5 py-10 grid gap-8 md:grid-cols-4 md:gap-6">
         {/* Brand */}
         <div className="md:col-span-1">
-          <Link to="/" className="inline-flex items-center gap-2 text-primary">
-            <Sparkles className="h-4 w-4" />
+          <Link to="/" className="inline-flex items-center gap-3 text-primary">
+            <AetherionLogo variant="aetherion" size="sm" />
             <span className="font-display uppercase tracking-[0.32em] text-xs">{SITE}</span>
           </Link>
           <p className="mt-3 text-[12px] font-serif leading-snug text-muted-foreground/90">
