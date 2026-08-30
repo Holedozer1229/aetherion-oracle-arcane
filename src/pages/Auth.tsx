@@ -165,7 +165,9 @@ const Auth = () => {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed.";
       toast.error(
-        /provider is not enabled|unsupported provider/i.test(msg)
+        /missing oauth secret|oauth secret/i.test(msg)
+          ? "Google OAuth is misconfigured in Supabase — add Client ID + Client Secret under Auth → Providers → Google (Google Cloud OAuth credentials)."
+          : /provider is not enabled|unsupported provider/i.test(msg)
           ? "Google is not enabled yet — use email, or turn on Google in Supabase Auth → Providers."
           : /redirect|url not allowed|not allowed/i.test(msg)
             ? `Redirect not allowlisted. Add ${redirectTo} (and https://www.excaliburcrypto.com/**) in Supabase Auth → URL Configuration.`

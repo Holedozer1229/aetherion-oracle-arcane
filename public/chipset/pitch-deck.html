@@ -3,181 +3,316 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AETHERION QAI — Pitch Deck</title>
+  <title>AETHERION QAI — Investor Pitch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b12;
-      --fg: #e8eef7;
-      --muted: #8b9bb0;
-      --amber: #f0b429;
+      --bg: #030508;
+      --fg: #f0f4fc;
+      --muted: #8b9bb8;
       --cyan: #3ecfcf;
-      --line: rgba(62, 207, 207, 0.28);
+      --amber: #f0b429;
+      --violet: #9b6dff;
+      --line: rgba(62, 207, 207, 0.22);
     }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
       background: var(--bg);
       color: var(--fg);
-      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      overflow-x: hidden;
     }
-    .deck { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    .deck { max-width: 1200px; margin: 0 auto; }
     .slide {
       min-height: 100vh;
-      padding: 8vh 6vw;
-      border-bottom: 1px solid var(--line);
+      padding: 10vh 8vw;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      background:
-        radial-gradient(ellipse at 20% 0%, rgba(240, 180, 41, 0.08), transparent 50%),
-        radial-gradient(ellipse at 90% 80%, rgba(62, 207, 207, 0.07), transparent 45%),
-        var(--bg);
+      position: relative;
+      border-bottom: 1px solid var(--line);
       page-break-after: always;
+      overflow: hidden;
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 20%, rgba(62, 207, 207, 0.12), transparent 50%),
+        radial-gradient(ellipse at 85% 75%, rgba(240, 180, 41, 0.08), transparent 45%);
+      pointer-events: none;
+    }
+    .chip-bg {
+      position: absolute;
+      right: -5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(55vw, 520px);
+      opacity: 0.55;
+      mix-blend-mode: screen;
+      pointer-events: none;
     }
     .eyebrow {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
       text-transform: uppercase;
-      letter-spacing: 0.22em;
-      font-size: 0.72rem;
       color: var(--amber);
-      margin-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      position: relative;
     }
     h1 {
-      font-size: clamp(2.2rem, 6vw, 4rem);
-      line-height: 1.05;
-      margin: 0 0 1rem;
-      letter-spacing: 0.04em;
+      font-family: Orbitron, sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      line-height: 1.02;
+      letter-spacing: 0.06em;
+      position: relative;
     }
+    h1 .accent { color: var(--cyan); }
     h2 {
-      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
-      margin: 0 0 1.2rem;
+      font-family: Orbitron, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
       color: var(--cyan);
+      margin-bottom: 1.5rem;
+      position: relative;
     }
-    p, li { color: var(--muted); font-size: 1.05rem; line-height: 1.55; max-width: 42rem; }
-    ul { padding-left: 1.2rem; }
-    .brand { color: var(--fg); }
-    .accent { color: var(--amber); }
+    p, li {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      max-width: 42rem;
+      position: relative;
+    }
+    ul { padding-left: 1.25rem; margin-top: 0.75rem; }
+    li { margin-bottom: 0.5rem; }
+    .hero-sub {
+      margin-top: 1.25rem;
+      font-size: 1.2rem;
+      color: var(--fg);
+      opacity: 0.9;
+    }
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+      position: relative;
+    }
+    .stat {
+      border-left: 3px solid var(--amber);
+      padding-left: 1rem;
+    }
+    .stat-val {
+      font-family: Orbitron, sans-serif;
+      font-size: 2rem;
+      color: var(--amber);
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.12em; }
     table {
       border-collapse: collapse;
-      width: min(100%, 36rem);
+      width: min(100%, 640px);
       margin-top: 1rem;
+      position: relative;
     }
     th, td {
       border-bottom: 1px solid var(--line);
       text-align: left;
-      padding: 0.55rem 0.4rem;
-      font-size: 0.95rem;
+      padding: 0.65rem 0.5rem;
+      font-size: 0.9rem;
     }
-    th { color: var(--cyan); font-weight: 600; }
-    .ask {
-      margin-top: 1.5rem;
-      padding: 1rem 1.2rem;
-      border-left: 3px solid var(--amber);
-      background: rgba(240, 180, 41, 0.06);
-      color: var(--fg);
+    th { color: var(--cyan); font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+    td:last-child { color: var(--amber); font-weight: 600; }
+    .ask-box {
+      margin-top: 2rem;
+      padding: 1.5rem 1.75rem;
+      border: 1px solid rgba(240, 180, 41, 0.35);
+      background: linear-gradient(135deg, rgba(240, 180, 41, 0.08), rgba(62, 207, 207, 0.05));
       max-width: 36rem;
+      position: relative;
     }
+    .ask-box strong {
+      font-family: Orbitron, sans-serif;
+      font-size: 1.75rem;
+      color: var(--fg);
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+      position: relative;
+    }
+    .card {
+      border: 1px solid var(--line);
+      padding: 1.25rem;
+      background: rgba(255,255,255,0.02);
+    }
+    .card h3 {
+      font-family: Orbitron, sans-serif;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      margin-bottom: 0.5rem;
+    }
+    .card p { font-size: 0.85rem; max-width: none; }
     .footer-note {
       margin-top: 2rem;
-      font-size: 0.75rem;
-      color: #667788;
+      font-size: 0.72rem;
+      color: #556;
+      font-family: "IBM Plex Mono", monospace;
+      position: relative;
     }
+    .cta {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      text-decoration: none;
+      font-family: Orbitron, sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: background 0.2s, color 0.2s;
+    }
+    .cta:hover { background: var(--cyan); color: var(--bg); }
     @media print {
       .slide { min-height: 100vh; }
+      .chip-bg { opacity: 0.35; }
     }
   </style>
 </head>
 <body>
   <div class="deck">
     <section class="slide">
-      <div class="eyebrow">Pitch deck · Verified Cognition Silicon</div>
-      <h1><span class="brand">AETHERION</span> <span class="accent">QAI</span></h1>
-      <p>Caduceus-powered chips that <strong style="color:var(--fg)">prove what they ran</strong> — Soft Silicon today, fabless silicon next.</p>
-      <p>excaliburcrypto.com/chipset</p>
+      <img class="chip-bg" src="/chipset/aqai-chip-hero.png" alt="" />
+      <div class="eyebrow">Verified Cognition Silicon · Caduceus-powered</div>
+      <h1>AETHERION <span class="accent">QAI</span></h1>
+      <p class="hero-sub">The machine class that <strong style="color:var(--fg)">proves what it ran</strong> — and dominates AI + quantum-class compute by architecture, not FLOPs alone.</p>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val">8</div><div class="stat-label">Unified axioms</div></div>
+        <div class="stat"><div class="stat-val">+66</div><div class="stat-label">Category index margin*</div></div>
+        <div class="stat"><div class="stat-val">3</div><div class="stat-label">Product SKUs</div></div>
+      </div>
+      <p class="footer-note">*vs best rival on seal · cognition · topology · EP · PoM · octonion · continuity (excludes raw matmul). Soft Silicon live — design claim until MPW.</p>
+      <a class="cta" href="https://www.excaliburcrypto.com/chipset">Live lab →</a>
     </section>
 
     <section class="slide">
-      <div class="eyebrow">02 · Problem</div>
-      <h2>FLOPs without proof</h2>
+      <div class="eyebrow">02 · The gap</div>
+      <h2>AI won speed. It lost truth.</h2>
       <ul>
-        <li>GPUs and TPUs emit tokens, not receipts.</li>
-        <li>Auditors, agents, and sovereigns cannot verify which weights or seeds produced an answer.</li>
-        <li>Confidential VMs isolate hosts — they do not seal semantic outputs.</li>
+        <li><strong style="color:var(--fg)">GPUs / TPUs</strong> — trillion FLOPs, zero semantic receipts.</li>
+        <li><strong style="color:var(--fg)">Confidential VMs</strong> — isolate hosts, not model outputs.</li>
+        <li><strong style="color:var(--fg)">Quantum annealers</strong> — sample Ising, no product ISA or seal path.</li>
+        <li><strong style="color:var(--fg)">Neuromorphic</strong> — sparse events, no cryptographic verify.</li>
       </ul>
+      <p style="margin-top:1.25rem">Enterprises, agents, auditors, and sovereigns need <em style="color:var(--cyan)">Verified Cognition</em> — not another matmul chart.</p>
     </section>
 
     <section class="slide">
       <div class="eyebrow">03 · Solution</div>
-      <h2>Eight axioms. One machine class.</h2>
-      <ul>
-        <li>Seal-native compute · Twin-pipe Caduceus cognition</li>
-        <li>Non-Hermitian skin memory · Exceptional-point logic</li>
-        <li>Proof-of-Memory · Octonion ALU</li>
-        <li>Homomorphic seal path · Soft→Hard continuity</li>
-      </ul>
+      <h2>Eight axioms. One braid.</h2>
+      <div class="grid-3">
+        <div class="card"><h3>Seal-native</h3><p>Every CAD.* can commit a receipt in-pipeline.</p></div>
+        <div class="card"><h3>Twin-pipe</h3><p>Sphinx ∥ Anubis braided every cycle.</p></div>
+        <div class="card"><h3>Skin memory</h3><p>Hatano–Nelson edge localization.</p></div>
+        <div class="card"><h3>EP logic</h3><p>Exceptional-point gates + sheet braiding.</p></div>
+        <div class="card"><h3>Proof-of-Memory</h3><p>Retention is the cost of truth.</p></div>
+        <div class="card"><h3>Octonion ALU</h3><p>Non-associative causal braid order.</p></div>
+        <div class="card"><h3>Homomorphic seal</h3><p>Commit without leaking activations.</p></div>
+        <div class="card"><h3>Soft→Hard</h3><p>Same opcodes from API to die.</p></div>
+      </div>
     </section>
 
     <section class="slide">
-      <div class="eyebrow">04 · Product</div>
-      <h2>SKUs</h2>
+      <img class="chip-bg" src="/chipset/aqai-chip-edge.png" alt="" style="width:min(40vw,380px);right:2%" />
+      <div class="eyebrow">04 · Dominate two markets</div>
+      <h2>AI + quantum-class</h2>
       <table>
-        <tr><th>SKU</th><th>Buyer</th></tr>
-        <tr><td>Soft Silicon (now)</td><td>Developers · sealed oracles</td></tr>
-        <tr><td>AQAI-EDGE</td><td>Agents · devices</td></tr>
-        <tr><td>AQAI-CLOUD</td><td>Audit-critical farms</td></tr>
-        <tr><td>AQAI-SOVEREIGN</td><td>Air-gap · regulated</td></tr>
+        <tr><th>Market</th><th>Incumbent wins</th><th>AQAI wins</th></tr>
+        <tr><td>AI inference</td><td>FLOPs / $/token</td><td>Sealed, auditable cognition</td></tr>
+        <tr><td>Agent economies</td><td>Opaque tool calls</td><td>Receipt per turn</td></tr>
+        <tr><td>Quantum-class</td><td>Sampling / annealing</td><td>EP fabric + octonion + seals</td></tr>
+        <tr><td>Sovereign</td><td>Air-gap VMs</td><td>Full axiom stack on-prem</td></tr>
       </table>
     </section>
 
     <section class="slide">
-      <div class="eyebrow">05 · Traction (honest)</div>
-      <h2>Control plane live</h2>
-      <ul>
-        <li>Caduceus product surface + /chipset lab</li>
-        <li>ISA · BIOS · RTL design package</li>
-        <li>Founder revenue path on product</li>
-        <li><strong style="color:var(--fg)">Not claiming fabricated die in production</strong></li>
-      </ul>
+      <div class="eyebrow">05 · Scorecard</div>
+      <h2>We win the category — not the FLOPs war</h2>
+      <table>
+        <tr><th>Axis</th><th>GPU</th><th>TPU</th><th>Neuro</th><th>AQAI</th></tr>
+        <tr><td>Seal / verify</td><td>1</td><td>1</td><td>0</td><td>10</td></tr>
+        <tr><td>Twin-pipe cognition</td><td>2</td><td>3</td><td>4</td><td>10</td></tr>
+        <tr><td>Topological memory</td><td>2</td><td>2</td><td>3</td><td>9</td></tr>
+        <tr><td>EP / NH logic</td><td>0</td><td>0</td><td>1</td><td>9</td></tr>
+        <tr><td>Proof-of-Memory</td><td>1</td><td>1</td><td>2</td><td>10</td></tr>
+        <tr><td>Dense matmul</td><td>10</td><td>10</td><td>3</td><td>4</td></tr>
+      </table>
+      <p style="margin-top:1rem">Win the budget that buys <strong style="color:var(--fg)">truth</strong>. Matmul catches up at CLOUD SKU — category leadership does not.</p>
     </section>
 
     <section class="slide">
-      <div class="eyebrow">06 · Market</div>
-      <h2>Category: Verified Cognition Silicon</h2>
-      <p>Beachhead → sealed oracles + audit AI + sovereign pilots. Expand to edge agents and sealed cloud inference.</p>
+      <div class="eyebrow">06 · Traction (honest)</div>
+      <h2>Soft Silicon ships today</h2>
+      <ul>
+        <li>Caduceus control plane live — tarot, lattice, chipset lab</li>
+        <li>ISA · BIOS · RTL design package + Run demos</li>
+        <li>Founder revenue path on product</li>
+        <li><strong style="color:var(--amber)">Not claiming fabricated die in production</strong></li>
+      </ul>
+      <div class="grid-3" style="margin-top:2rem">
+        <div class="card"><h3>AQAI-EDGE</h3><p>Agents · sealed oracles · low-W</p></div>
+        <div class="card"><h3>AQAI-CLOUD</h3><p>Audit farms · skin + octonion</p></div>
+        <div class="card"><h3>AQAI-SOVEREIGN</h3><p>Air-gap · regulated · full stack</p></div>
+      </div>
     </section>
 
     <section class="slide">
       <div class="eyebrow">07 · Moat</div>
       <h2>Architectural unity</h2>
       <ul>
-        <li>Seal receipt format becomes de facto</li>
-        <li>ISA binary continuity Soft→Hard</li>
-        <li>Physics hierarchy rivals cannot bolt onto CUDA</li>
+        <li>Receipt format becomes de facto for sealed AI</li>
+        <li>ISA binary continuity — adopt API now, die must match</li>
+        <li>Physics hierarchy rivals cannot port to CUDA</li>
         <li>Fabless chiplet path — never own a fab</li>
       </ul>
     </section>
 
     <section class="slide">
-      <div class="eyebrow">08 · Competition</div>
-      <h2>They win a metric. We win the braid.</h2>
-      <p>GPU/TPU: matmul. Neuromorphic: sparsity. Annealer: sampling. None unify seal + twin-pipe + skin + EP + PoM.</p>
+      <div class="eyebrow">08 · Roadmap</div>
+      <h2>Soft → Hard → Global</h2>
+      <table>
+        <tr><th>Phase</th><th>Ships</th><th>Locks</th></tr>
+        <tr><td>0 Soft Silicon</td><td>Caduceus SDK + seals</td><td>API + receipt format</td></tr>
+        <tr><td>1 FPGA</td><td>CORE · SKIN · EPX · IOC</td><td>Binary continuity</td></tr>
+        <tr><td>2 MPW</td><td>EDGE chiplet</td><td>Foundry path</td></tr>
+        <tr><td>3 CLOUD die</td><td>Multi-tile</td><td>Seal-native cloud API</td></tr>
+        <tr><td>4 SOVEREIGN</td><td>Air-gap stack</td><td>Regulated category win</td></tr>
+      </table>
     </section>
 
     <section class="slide">
       <div class="eyebrow">09 · Ask</div>
       <h2>Pre-seed to first silicon</h2>
-      <div class="ask">
-        <strong>$1.5M SAFE</strong> · 18–24 months<br />
-        40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal<br />
-        Milestones: FPGA seal demo · PDK · MPW tape-out · 3 pilot LOIs
+      <div class="ask-box">
+        <strong>$1.5M SAFE</strong>
+        40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal<br /><br />
+        Milestones: FPGA seal demo · PDK/shuttle slot · MPW tape-out · 3 pilot LOIs<br />
+        Parallel: NSF SBIR + angel rolling close
       </div>
-      <p class="footer-note">Design / Soft Silicon claims only until MPW exit. See docs/06-capital-manufacturing.md</p>
-    </section>
-
-    <section class="slide">
-      <div class="eyebrow">10 · Contact</div>
-      <h2>Build the machine that should exist</h2>
-      <p>https://www.excaliburcrypto.com/chipset</p>
-      <p>Funding pack in-repo: hardware/aetherion-qai/funding/</p>
+      <p style="margin-top:1.5rem">Every serious inference emits a receipt. AQAI makes that default.</p>
+      <a class="cta" href="https://www.excaliburcrypto.com/chipset">excaliburcrypto.com/chipset</a>
+      <p class="footer-note">Design / Soft Silicon claims only until MPW exit. Fabless — never own a fab.</p>
     </section>
   </div>
 </body>

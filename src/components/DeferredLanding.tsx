@@ -177,7 +177,7 @@ export function DeferredUruu() {
   );
 }
 
-/** CSS-only nebula for landing — no canvas matrix rain. */
+/** CSS-only nebula for landing — no canvas matrix rain. Optional AQAI chip wash. */
 export function DeferredGalactic({ children }: { children?: ReactNode }) {
   return (
     <>
@@ -185,6 +185,14 @@ export function DeferredGalactic({ children }: { children?: ReactNode }) {
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
+        <div
+          className="absolute inset-0 opacity-[0.22] mix-blend-screen"
+          style={{
+            backgroundImage: "url(/chipset/aqai-chip-bg.png)",
+            backgroundSize: "cover",
+            backgroundPosition: "center top",
+          }}
+        />
         <div
           className="absolute inset-0"
           style={{
