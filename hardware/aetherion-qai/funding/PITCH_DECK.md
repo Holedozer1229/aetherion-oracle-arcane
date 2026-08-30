@@ -67,7 +67,7 @@ GPU/TPU win matmul. Neuromorphic wins sparsity. Annealers win sampling.
 **None unify seal + twin-pipe + skin + EP + PoM.** We own that braid.
 
 ## Slide 12 — Team
-Caduceus / Aetherion architecture · seek RTL + PD + BD hires with this raise
+**Travis D Jones** · Founder & Architect — Caduceus / Aetherion architecture · G0 live · seek RTL + PD + BD hires with this raise
 
 ## Slide 13 — Financial ask
 **$1.5M pre-seed** → G2 FPGA + G3/G4 MPW path  
@@ -77,6 +77,9 @@ Milestones: FPGA seal demo · PDK · shuttle tape-out · 3 LOIs
 Every serious inference emits a receipt. AQAI is the machine class that makes that default.
 
 ## Slide 15 — Contact
+**Travis D Jones** · Founder & Architect  
+[sphinxqasi@gmail.com](mailto:sphinxqasi@gmail.com)  
+1515 Trainer-Wuest Rd, Blanco, TX 78606  
 https://www.excaliburcrypto.com/chipset  
 Funding pack: `hardware/aetherion-qai/funding/`
 
