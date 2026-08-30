@@ -20,12 +20,43 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    html.no-js .reveal { opacity: 1; transform: none; }
+    @media (scripting: none) {
+      .reveal { opacity: 1; transform: none; }
+    }
     body {
       background: var(--bg);
       color: var(--fg);
       font-family: "IBM Plex Sans", system-ui, sans-serif;
       overflow-x: hidden;
     }
+    .deck-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 8vw;
+      background: rgba(3, 5, 8, 0.88);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .deck-nav a {
+      color: var(--cyan);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .deck-nav a:hover { color: var(--amber); }
+    .deck-nav .nav-brand { color: var(--muted); }
+    .deck { padding-top: 2.75rem; }
     .deck { max-width: 1200px; margin: 0 auto; }
     .slide {
       min-height: 100vh;
@@ -50,7 +81,7 @@
     .slide-bg-texture {
       position: absolute;
       inset: 0;
-      background: url("/chipset/aqai-chip-bg.png") center/cover no-repeat;
+      background: url("aqai-chip-bg.png") center/cover no-repeat;
       opacity: 0.07;
       mix-blend-mode: screen;
       pointer-events: none;
@@ -356,9 +387,33 @@
       letter-spacing: 0.2em;
     }
     @media print {
-      .slide { min-height: 100vh; }
-      .chip-bg { opacity: 0.35; animation: none; }
-      .reveal { opacity: 1; transform: none; }
+      .deck-nav { display: none; }
+      .deck { padding-top: 0; max-width: none; }
+      body { background: #fff; color: #111; }
+      .slide {
+        min-height: 100vh;
+        page-break-after: always;
+        page-break-inside: avoid;
+        border-bottom: 1px solid #ccc;
+        padding: 6vh 6vw;
+      }
+      .slide::before, .slide-bg-texture { display: none; }
+      .chip-bg { opacity: 0.25; animation: none; filter: grayscale(30%); }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      h1, h2, h3 { color: #0a3d3d; }
+      p, li, .stat-label { color: #333; }
+      .stat-val, td:last-child { color: #8a6200; }
+      .card, .ask-box, .callout, .tam-bar, .moat-layer {
+        background: #f8f8f8;
+        border-color: #ccc;
+      }
+      .cta { border-color: #0a3d3d; color: #0a3d3d; }
+      .flywheel-ring::before, .flywheel-ring::after { animation: none; }
+      .stat { animation: none; box-shadow: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .chip-bg, .flywheel-ring::before, .flywheel-ring::after, .stat { animation: none; }
     }
     @media (max-width: 640px) {
       .risk-grid { grid-template-columns: 1fr; }
@@ -455,48 +510,35 @@
   </style>
 </head>
 <body>
+  <script>document.documentElement.classList.remove("no-js");</script>
+  <nav class="deck-nav" aria-label="Pitch deck navigation">
+    <a href="/chipset">← AQAI lab</a>
+    <span class="nav-brand">AETHERION QAI · Investor deck</span>
+    <a href="mailto:sphinxqasi@gmail.com">Contact</a>
+  </nav>
   <div class="deck">
 
     <!-- 01 · Title -->
     <section class="slide">
       <div class="slide-bg-texture"></div>
-      <img class="chip-bg" src="/chipset/aqai-chip-hero.png" alt="" />
+      <img class="chip-bg" src="aqai-chip-hero.png" alt="AQAI chip render" />
       <div class="eyebrow reveal">Verified Cognition Silicon · Caduceus-powered</div>
       <h1 class="reveal">AETHERION <span class="accent">QAI</span></h1>
       <p class="hero-sub reveal">The machine class that <strong style="color:var(--fg)">proves what it ran</strong> — and dominates AI + quantum-class compute by architecture, not FLOPs alone.</p>
       <div class="stat-row reveal">
         <div class="stat"><div class="stat-val">8</div><div class="stat-label">Unified axioms</div></div>
-        <div class="stat"><div class="stat-val">+66</div><div class="stat-label">Category index margin*</div></div>
+        <div class="stat"><div class="stat-val">+48</div><div class="stat-label">Category index margin*</div></div>
         <div class="stat"><div class="stat-val">15</div><div class="stat-label">CAD.* opcodes</div></div>
         <div class="stat"><div class="stat-val">G0</div><div class="stat-label">Soft Silicon live</div></div>
       </div>
       <p class="footer-note reveal">*vs best rival on seal · cognition · topology · EP · PoM · octonion · continuity (excludes raw matmul). Design / simulation only until MPW exit.</p>
-      <a class="cta reveal" href="https://www.excaliburcrypto.com/chipset">Live lab →</a>
+      <a class="cta reveal" href="/chipset">Live lab →</a>
       <span class="slide-num">01 / 19</span>
     </section>
 
-    <!-- 02 · Quantum AI Superpower -->
+    <!-- 02 · Problem -->
     <section class="slide">
-      <div class="slide-bg-texture"></div>
-      <div class="eyebrow reveal">02 · Superpower thesis</div>
-      <h2 class="reveal">Aetherion = Quantum AI Superpower</h2>
-      <p class="reveal hero-sub" style="font-size:1.05rem">OpenAI · NVIDIA · Google compete on scale. Aetherion competes on <strong style="color:var(--fg)">Verified Cognition + quantum-class physics + Caduceus</strong> — a different superpower, not another FLOPs chart.</p>
-      <div class="grid-3 reveal" style="margin-top:1.5rem">
-        <div class="card"><h3>Quantum-class compute</h3><p>EP fabric · NH skin memory · octonion ALU. Topology and causal braid order — design / Soft Silicon, not room-temp qubits.</p></div>
-        <div class="card"><h3>Sealed cognition</h3><p>Every CAD.* can commit a sha-256 receipt. GPUs emit tokens — AQAI proves inference. Live on Caduceus product today.</p></div>
-        <div class="card"><h3>Soft→Hard sovereignty</h3><p>G0 Soft Silicon → FPGA → MPW → SOVEREIGN. Adopt API now; die must match binary (axiom 8).</p></div>
-      </div>
-      <div class="grid-2 reveal" style="margin-top:1.25rem">
-        <div class="card"><h3>World map · three markets</h3><p><strong style="color:var(--fg)">AI</strong> — sealed oracles · audit AI · agents<br><strong style="color:var(--fg)">Quantum-class</strong> — EP + octonion + NH with product ISA<br><strong style="color:var(--fg)">Sovereign</strong> — air-gap AQAI-SOVEREIGN on-prem</p></div>
-        <div class="card"><h3>G0→G6 · honest stages</h3><p>Soft Silicon (live) → Entity → FPGA → PDK → MPW → 3 LOIs → production scale. No fabricated die · no FLOPs supremacy claim.</p></div>
-      </div>
-      <p class="footer-note reveal">Manifesto: docs/AETHERION-QUANTUM-AI-SUPERPOWER.md · excaliburcrypto.com/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md</p>
-      <span class="slide-num">02 / 19</span>
-    </section>
-
-    <!-- 03 · Problem -->
-    <section class="slide">
-      <div class="eyebrow reveal">03 · The gap</div>
+      <div class="eyebrow reveal">02 · The gap</div>
       <h2 class="reveal">AI won speed. It lost truth.</h2>
       <ul class="reveal">
         <li><strong style="color:var(--fg)">GPUs / TPUs</strong> — trillion FLOPs, zero semantic receipts.</li>
@@ -505,12 +547,12 @@
         <li><strong style="color:var(--fg)">Neuromorphic</strong> — sparse events, no cryptographic verify.</li>
       </ul>
       <p class="reveal" style="margin-top:1.25rem">Enterprises, agents, auditors, and sovereigns need <em style="color:var(--cyan)">Verified Cognition</em> — not another matmul chart.</p>
-      <span class="slide-num">03 / 19</span>
+      <span class="slide-num">02 / 19</span>
     </section>
 
-    <!-- 04 · Solution -->
+    <!-- 03 · Solution -->
     <section class="slide">
-      <div class="eyebrow reveal">04 · Solution</div>
+      <div class="eyebrow reveal">03 · Solution</div>
       <h2 class="reveal">Eight axioms. One braid.</h2>
       <div class="grid-3 reveal">
         <div class="card"><h3>1 · Seal-native</h3><p>Every CAD.* can commit a SHA-256 receipt in-pipeline.</p></div>
@@ -522,6 +564,25 @@
         <div class="card"><h3>7 · Homomorphic seal</h3><p>Commit digests without leaking activations.</p></div>
         <div class="card"><h3>8 · Soft→Hard</h3><p>Same opcodes from API to die — adopt now.</p></div>
       </div>
+      <span class="slide-num">03 / 19</span>
+    </section>
+
+    <!-- 04 · Quantum AI Superpower -->
+    <section class="slide">
+      <div class="slide-bg-texture"></div>
+      <div class="eyebrow reveal">04 · Superpower thesis</div>
+      <h2 class="reveal">Aetherion = Quantum AI Superpower</h2>
+      <p class="reveal hero-sub" style="font-size:1.05rem">OpenAI · NVIDIA · Google compete on scale. Aetherion competes on <strong style="color:var(--fg)">Verified Cognition + quantum-class physics + Caduceus</strong> — a different superpower, not another FLOPs chart.</p>
+      <div class="grid-3 reveal" style="margin-top:1.5rem">
+        <div class="card"><h3>Quantum-class compute</h3><p>EP fabric · NH skin memory · octonion ALU. Topology and causal braid order — design / Soft Silicon, not room-temp qubits.</p></div>
+        <div class="card"><h3>Sealed cognition</h3><p>Every CAD.* can commit a sha-256 receipt. GPUs emit tokens — AQAI proves inference. Live on Caduceus product today.</p></div>
+        <div class="card"><h3>Soft→Hard sovereignty</h3><p>G0 Soft Silicon → FPGA → MPW → SOVEREIGN. Adopt API now; die must match binary (axiom 8).</p></div>
+      </div>
+      <div class="grid-2 reveal" style="margin-top:1.25rem">
+        <div class="card"><h3>World map · three markets</h3><p><strong style="color:var(--fg)">AI</strong> — sealed oracles · audit AI · agents<br><strong style="color:var(--fg)">Quantum-class</strong> — EP + octonion + NH with product ISA<br><strong style="color:var(--fg)">Sovereign</strong> — air-gap AQAI-SOVEREIGN on-prem</p></div>
+        <div class="card"><h3>G0→G6 · honest stages</h3><p>Soft Silicon (live) → Entity → FPGA → PDK → MPW → 3 LOIs → production scale. No fabricated die · no FLOPs supremacy claim.</p></div>
+      </div>
+      <p class="footer-note reveal">Manifesto: /docs/AETHERION-QUANTUM-AI-SUPERPOWER.md</p>
       <span class="slide-num">04 / 19</span>
     </section>
 
@@ -605,7 +666,7 @@
 
     <!-- 07 · Market -->
     <section class="slide">
-      <img class="chip-bg" src="/chipset/aqai-chip-edge.png" alt="" style="width:min(40vw,380px);right:2%" />
+      <img class="chip-bg" src="aqai-chip-edge.png" alt="AQAI edge chiplet render" style="width:min(40vw,380px);right:2%" />
       <div class="eyebrow reveal">07 · Market</div>
       <h2 class="reveal">AI + quantum-class · two budgets</h2>
       <table class="reveal">
@@ -678,7 +739,7 @@
         <tr><td>Binary Soft→Hard continuity</td><td>6</td><td>5</td><td>2</td><td>10</td></tr>
         <tr><td>Dense matmul FLOPs</td><td>10</td><td>10</td><td>3</td><td>4</td></tr>
       </table>
-      <p class="reveal" style="margin-top:1rem">Category index: AQAI 66 vs best rival 0 on non-FLOP axes. Win the budget that buys <strong style="color:var(--fg)">truth</strong>.</p>
+      <p class="reveal" style="margin-top:1rem">Category index: AQAI 66 vs best rival 18 on non-FLOP axes (+48 margin). Win the budget that buys <strong style="color:var(--fg)">truth</strong>.</p>
       <span class="slide-num">10 / 19</span>
     </section>
 
@@ -749,7 +810,7 @@
         <div class="moat-layer live"><span class="moat-badge">live</span><h3>3 · Physics hierarchy</h3><p>NH skin + EP fabric — non-portable to CUDA. Native modes, not kernels.</p></div>
         <div class="moat-layer live"><span class="moat-badge">live</span><h3>4 · Caduceus brand</h3><p>Tarot · lattice · agents · chipset lab — product habit before silicon.</p></div>
         <div class="moat-layer"><span class="moat-badge">roadmap</span><h3>5 · Patent pipeline</h3><p><code>legal/patent/</code> — seal-native ISA, twin-pipe, NH/EP fabric claims.</p></div>
-        <div class="moat-layer"><span class="moat-badge">roadmap</span><h3>6 · Sovereign wedge</h3><p>AQAI-SOVEREIGN · regulated / air-gap buyers · founder-led architecture.</p></div>
+        <div class="moat-layer"><span class="moat-badge">roadmap</span><h3>6 · Founder / sovereign wedge</h3><p>Travis D Jones · AQAI-SOVEREIGN · regulated / air-gap buyers · founder-led architecture.</p></div>
         <div class="moat-layer live"><span class="moat-badge">live</span><h3>7 · Time</h3><p>Early Soft Silicon adopters never rewrite — receipt corpus compounds switch cost.</p></div>
       </div>
       <p class="footer-note reveal">Manifesto: /docs/QUANTUM-MOAT.md · Competitors CAN catch up with ground-up rebuild — our bet is they won't in time.</p>
@@ -839,7 +900,7 @@
 
     <!-- 18 · Team -->
     <section class="slide">
-      <img class="chip-bg" src="/chipset/aqai-chip-hero.png" alt="" style="width:min(35vw,320px);right:5%;opacity:0.35" />
+      <img class="chip-bg" src="aqai-chip-hero.png" alt="AQAI chip render" style="width:min(35vw,320px);right:5%;opacity:0.35" />
       <div class="eyebrow reveal">18 · Team & hires</div>
       <h2 class="reveal">Caduceus architect + raise-enabled hires</h2>
       <div class="grid-2 reveal">
@@ -865,7 +926,7 @@
         <div class="funds-bar">
           <div class="funds-seg">40% RTL/FPGA</div>
           <div class="funds-seg">25% MPW</div>
-          <div class="funds-seg">20% BD</div>
+          <div class="funds-seg">20% grants/BD</div>
           <div class="funds-seg">15% ops</div>
         </div>
       </div>
@@ -882,10 +943,14 @@
         <a href="mailto:sphinxqasi@gmail.com" style="color:var(--cyan)">sphinxqasi@gmail.com</a><br>
         1515 Trainer-Wuest Rd, Blanco, TX 78606</p>
       </div>
-      <a class="cta reveal" href="https://www.excaliburcrypto.com/chipset">excaliburcrypto.com/chipset</a>
+      <a class="cta reveal" href="/chipset">Back to AQAI lab →</a>
       <p class="footer-note reveal">Design / Soft Silicon claims only until MPW exit. Fabless — never own a fab. Funding pack: hardware/aetherion-qai/funding/</p>
       <p class="footer-note reveal" style="margin-top:0.5rem;font-size:0.75rem;opacity:0.7">© 2026 Travis D Jones · BSD-3 · AETHERION™ · AQAI™ · Caduceus™ · Patent package: <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/tree/main/legal/patent" style="color:var(--cyan)">legal/patent/</a></p>
       <span class="slide-num">19 / 19</span>
+    </section>
+
+  </div>
+  <script>
     (function () {
       var els = document.querySelectorAll(".reveal");
       if (!("IntersectionObserver" in window)) {

@@ -83,6 +83,22 @@ test("/chipset hosts the AQAI lab", async ({ page }) => {
   await expect(page.locator("body")).toContainText(/AQAI|Soft Silicon|axiom/i);
 });
 
+test("/chipset/pitch-deck.html serves investor deck with key substance", async ({ request, page }) => {
+  const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:8080";
+  const res = await request.get(`${base}/chipset/pitch-deck.html`);
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html).toMatch(/Travis D Jones/i);
+  expect(html).toMatch(/Quantum Moat|moat-grid/i);
+  expect(html).toMatch(/aqai-chip-hero\.png/i);
+  expect(html).toMatch(/\$1\.5M SAFE/i);
+
+  await page.goto("/chipset/pitch-deck.html", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("h1")).toContainText("AETHERION");
+  await expect(page.getByRole("link", { name: /AQAI lab/i })).toHaveAttribute("href", "/chipset");
+  await expect(page.getByRole("link", { name: /Contact/i })).toHaveAttribute("href", "mailto:sphinxqasi@gmail.com");
+});
+
 test("/exs hosts the live Tetra-PoW miner", async ({ page }) => {
   await page.goto("/exs", { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("tetra-pow-miner")).toBeVisible();

@@ -2,19 +2,32 @@
 
 **One-liner:** Aetherion = **Quantum AI Superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Soft Silicon ships today; fabless hardware follows.
 
-**Manifesto:** `docs/AETHERION-QUANTUM-AI-SUPERPOWER.md` · **Quantum Moat:** `docs/QUANTUM-MOAT.md`
+**HTML deck:** `public/chipset/pitch-deck.html` (served at `/chipset/pitch-deck.html`) · sync copy: `hardware/aetherion-qai/funding/pitch-deck.html`
+
+**Manifesto:** `/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md` · **Quantum Moat:** `/docs/QUANTUM-MOAT.md`
 
 **Ask (illustrative pre-seed):** $1.5M SAFE · 18–24 month runway to FPGA + first MPW  
 **Use of funds:** 40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal
 
+**Contact:** Travis D Jones · Founder & Architect · [sphinxqasi@gmail.com](mailto:sphinxqasi@gmail.com) · 1515 Trainer-Wuest Rd, Blanco, TX 78606
+
 ---
 
 ## Slide 1 — Title
-**AETHERION QAI**  
-Verified Cognition Silicon · Powered by Caduceus  
-excaliburcrypto.com/chipset
+**AETHERION QAI** · Verified Cognition Silicon · Caduceus-powered  
+Stats: 8 axioms · +48 category index margin* · 15 CAD.* opcodes · G0 Soft Silicon live  
+CTA: `/chipset` lab · *excludes dense matmul; design/simulation only until MPW exit
 
-## Slide 2 — Quantum AI Superpower
+## Slide 2 — Problem
+**AI won speed. It lost truth.**  
+GPUs/TPUs (FLOPs, no receipts) · confidential VMs (host isolation) · quantum annealers (no ISA/seal) · neuromorphic (no crypto verify).  
+Buyers need **Verified Cognition**, not another matmul chart.
+
+## Slide 3 — Solution
+**Eight axioms. One braid.**  
+Seal-native · twin-pipe · skin memory · EP logic · Proof-of-Memory · octonion ALU · homomorphic seal · Soft→Hard continuity.
+
+## Slide 4 — Quantum AI Superpower
 **Aetherion = Quantum AI Superpower** — different from OpenAI/NVIDIA/Google (scale vs verified cognition).
 
 Three pillars:
@@ -24,95 +37,67 @@ Three pillars:
 
 World map: AI market · quantum-class market · sovereign compute (honest G0–G6 stages).
 
-## Slide 3 — Problem
-AI accelerators win on FLOPs. Enterprises, auditors, agents, and sovereigns need **proof of what was computed**. GPUs emit tokens, not receipts. Confidential VMs isolate hosts — they do not seal semantic outputs.
+## Slide 5 — Architecture
+Twin-staff Caduceus pipeline (Sphinx ∥ Anubis) · clock domains · die blocks (CORE-Ω, NPU-33, SKIN, EPX, IOC, SPHINX, BIOS, CHIPSET).
 
-## Slide 4 — Solution
-**AQAI** — eight architectural axioms unified in one chipset family:
-1. Seal-native compute  
-2. Twin-pipe Caduceus cognition  
-3. Non-Hermitian skin memory  
-4. Exceptional-point logic  
-5. Proof-of-Memory  
-6. Octonion ALU  
-7. Homomorphic seal path  
-8. Soft→Hard binary continuity  
-
-## Slide 4 — Why now
-- Audit & agent economies demand verifiable inference  
-- CHIPS / microelectronics capital + grant windows open  
-- Soft Silicon control plane already live on Aetherion product  
-
-## Slide 5 — Product
-| SKU | Buyer |
-|-----|-------|
-| Soft Silicon (now) | Developers, sealed oracles |
-| AQAI-EDGE | Agents, devices, oracles |
-| AQAI-CLOUD | Audit-critical farms |
-| AQAI-SOVEREIGN | Air-gap / regulated |
-
-## Slide 6 — Traction (honest)
-- Live Caduceus product surface (tarot, lattice, chipset lab)  
-- ISA · BIOS · RTL design package  
-- Founder / product revenue path (Stripe)  
-- **Not claiming fabricated die in production**
+## Slide 6 — Seal receipt
+**caduceus.seal.v1** schema + verify flow · live on Caduceus product · maps to CAD.SEAL → CAD.COMMIT → CAD.VERIFY on die.
 
 ## Slide 7 — Market
-Category: **Verified Cognition Silicon (VCS)**  
-Beachhead: sealed oracles + audit AI + sovereign pilots  
-Expand: edge agents → cloud sealed inference → sovereign packages
+AI inference · agent economies · quantum-class · sovereign — AQAI wins on sealed, auditable cognition.  
+SKUs: AQAI-EDGE · AQAI-CLOUD · AQAI-SOVEREIGN.
 
-## Slide 8 — Moat (summary)
-Receipt format · ISA continuity · physics hierarchy (skin/EP) · Caduceus brand · fabless chiplet path
+## Slide 8 — TAM / SAM / SOM
+Honest, design-stage sizing by budget line (no fabricated share, no $XXB without third-party source).  
+36-month beachhead: Caduceus-native → FPGA eval → 3 binding pilot LOIs.
+
+## Slide 9 — Unit economics
+Soft Silicon (&lt;$200k) → FPGA ($250–500k) → MPW ($0.5–5M) → seed scale ($2–8M).  
+Revenue model (design-stage): API seats · FPGA eval · EDGE modules · CLOUD/SOVEREIGN contracts. No fabricated ARR.
+
+## Slide 10 — Superpower index
+Category scorecard vs GPU/TPU/neuro — AQAI 66 vs best rival 18 on non-FLOP axes (+48 margin). Win truth budgets.
+
+## Slide 11 — Why now
+EU AI Act + audit · agent economies · CHIPS/grant windows · Soft Silicon live on Aetherion product.
+
+## Slide 12 — Traction (honest)
+Caduceus control plane live · ISA/BIOS/RTL package · 15 opcodes · founder Stripe path · **not claiming fabricated die**.
+
+G0 live · G1–G6 todo (Entity → FPGA → PDK → MPW → LOIs → Scale).
+
+## Slide 13 — Competitive moat (summary)
+NVIDIA · Google TPU · neuromorphic · quantum annealer · confidential VMs — kill scenarios and moat stack.
 
 ## Slide 14 — The Quantum Moat (7 layers)
 1. Receipt format lock-in (`caduceus.seal.v1`) — **live**
 2. ISA binary continuity Soft→Hard — **live** (G0)
-3. Physics hierarchy (NH skin + EP) — non-portable to CUDA — **live**
-4. Caduceus brand + live product (tarot, lattice, agents) — **live**
-5. Patent pipeline (`legal/patent/`) — **roadmap**
+3. Physics hierarchy (NH skin + EP) — **live**
+4. Caduceus brand + live product — **live**
+5. Patent package (`legal/patent/`) — **roadmap** (not "patent pending" until USPTO filing)
 6. Founder network / sovereign wedge — **roadmap**
 7. Time — early Soft Silicon adopters never rewrite — **live**
 
-Honest: competitors CAN catch up with ground-up rebuild — bet is they won't in time.
-
 ## Slide 15 — The Unstoppable Force
-Compounding flywheel: Adopt → Prove → Freeze → Silicon → Sovereign → Compound → back to Adopt.
+Compounding flywheel: Adopt → Prove → Freeze → Silicon → Sovereign → Compound.  
+Honesty rails: no fabricated die · no fake customers · no 137 ETH · quantum-class = EP/NH/octonion.
 
-Why incumbents can't bolt on: seal extension ≠ twin-pipe + NH skin + EP + PoM + ISA continuity. Full machine-class rebuild required.
+## Slide 16 — Roadmap G0–G6
+Fail-closed gates with exit criteria · spend tranches T0–T3.
 
-Honesty rails: no fabricated die · no fake customers · no 137 ETH · quantum-class = EP/NH/octonion, not room-temp qubits.
+## Slide 17 — Risk & honesty
+PDK risk · FLOPs trap · explicit will/won't claim lists.
 
-## Slide 9 — Business model
-1. Soft Silicon / API seats  
-2. Design wins + licensing  
-3. EDGE modules  
-4. CLOUD / SOVEREIGN contracts  
+## Slide 18 — Team & hires
+**Travis D Jones** · Founder & Architect — Caduceus / AQAI ISA · G0 live  
+Hires with raise: RTL/FPGA (G2) · PD/DFT (G3) · BD/grants (G1–G5).
 
-## Slide 10 — Go-to-market
-Ship Caduceus API → FPGA demo → MPW → pilot LOIs → production EDGE
-
-## Slide 11 — Competition
-GPU/TPU win matmul. Neuromorphic wins sparsity. Annealers win sampling.  
-**None unify seal + twin-pipe + skin + EP + PoM.** We own that braid.
-
-## Slide 12 — Team
-**Travis D Jones** · Founder & Architect — Caduceus / Aetherion architecture · G0 live · seek RTL + PD + BD hires with this raise
-
-## Slide 13 — Financial ask
-**$1.5M pre-seed** → G2 FPGA + G3/G4 MPW path  
-Milestones: FPGA seal demo · PDK · shuttle tape-out · 3 LOIs
-
-## Slide 14 — Vision
-Every serious inference emits a receipt. AQAI is the machine class that makes that default.
-
-## Slide 15 — Contact
-**Travis D Jones** · Founder & Architect  
-[sphinxqasi@gmail.com](mailto:sphinxqasi@gmail.com)  
-1515 Trainer-Wuest Rd, Blanco, TX 78606  
-https://www.excaliburcrypto.com/chipset  
-Funding pack: `hardware/aetherion-qai/funding/`
+## Slide 19 — The ask
+**$1.5M SAFE** · 18–24 month runway · parallel NSF SBIR + angel rolling close  
+Milestones: G2 FPGA demo · G3 PDK · G4 MPW · G5 pilot LOIs  
+Contact: Travis D Jones · sphinxqasi@gmail.com · `/chipset` CTA  
+Footer: BSD-3 · patent package ready (`legal/patent/`) — not patent pending until filed
 
 ---
 
-*Design / Soft Silicon claims only until MPW exit. See docs/06-capital-manufacturing.md.*
+*Design / Soft Silicon claims only until MPW exit. Fabless — never own a fab. See `docs/06-capital-manufacturing.md`.*
