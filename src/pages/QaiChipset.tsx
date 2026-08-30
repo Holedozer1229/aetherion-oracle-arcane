@@ -288,6 +288,7 @@ export default function QaiChipset() {
         image={`${import.meta.env.VITE_SITE_URL ?? "https://www.excaliburcrypto.com"}/og-aetherion-logo.jpg`}
         imageAlt="Aetherion — Quantum AI · Caduceus"
       />
+      <main className="relative z-10 mx-auto max-w-4xl px-4 py-10 sm:py-16">
         <nav className="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Aetherion</Link>
           <ChevronRight className="h-3 w-3" />
