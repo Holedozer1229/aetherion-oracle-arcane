@@ -25,6 +25,7 @@ import SealRaidShare from "@/components/camelot/SealRaidShare";
 import PostReadingTwinCta from "@/components/mainnet/PostReadingTwinCta";
 import { completeQuestDistrict } from "@/lib/camelotQuest";
 import SiteFooter from "@/components/SiteFooter";
+import { TAROT_SPREADS, type SpreadId } from "@/lib/tarotSpreads";
 
 
 const SITE = "https://www.excaliburcrypto.com";
@@ -74,6 +75,7 @@ const Tarot = () => {
     : "";
 
   const [question, setQuestion] = useState(defaultQuestion);
+  const [spreadId, setSpreadId] = useState<SpreadId>("past_present_future");
   const [phase, setPhase] = useState<"ask" | "shuffling" | "revealing" | "reading">("ask");
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [reading, setReading] = useState<Reading | null>(null);
@@ -149,7 +151,7 @@ const Tarot = () => {
 
     // Kick off the wallet-bound divination on the server (cards drawn there).
     const requestPromise = supabase.functions.invoke("tarot-reading", {
-      body: { question: q, wallet: wallet || undefined },
+      body: { question: q, wallet: wallet || undefined, spread: spreadId },
     });
 
     // Cinematic shuffle beat — runs in parallel with the network call.
@@ -239,7 +241,7 @@ const Tarot = () => {
         <title>Cinematic AI Tarot Reading | Aetherion Oracle</title>
         <meta
           name="description"
-          content="A cinematic three-card AI tarot reading powered by Aetherion's Caduceus engine. Ask a question, watch the deck shuffle, receive a poetic interpretation."
+          content="A cinematic three-card tarot reading powered by Aetherion's on-origin Caduceus engine. Ask a question, choose a spread, watch the deck shuffle, receive a sealed poetic interpretation."
         />
         <link rel="canonical" href={`${SITE}/tarot`} />
         <meta property="og:title" content="Cinematic AI Tarot Reading — Aetherion Oracle" />
@@ -344,11 +346,39 @@ const Tarot = () => {
                   </button>
                 ))}
               </div>
+
+              <div className="space-y-2 pt-2">
+                <p className="text-center uppercase tracking-[0.2em] text-[10px] text-muted-foreground">
+                  Caduceus spread
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {TAROT_SPREADS.map((s) => {
+                    const active = spreadId === s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSpreadId(s.id)}
+                        className={`rounded-sm border px-3 py-2.5 text-left transition ${
+                          active
+                            ? "border-primary/60 bg-primary/15 text-foreground"
+                            : "border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                        }`}
+                      >
+                        <div className="font-display text-[10px] uppercase tracking-widest">{s.label}</div>
+                        <div className="mt-0.5 font-mono text-[10px] opacity-70">{s.hint}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <Button onClick={performReading} size="lg" className="w-full h-14 text-base font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow">
-                <Sparkles className="mr-2 h-5 w-5" /> Cast the spread
+                <Sparkles className="mr-2 h-5 w-5" /> Cast with Caduceus
               </Button>
               <p className="text-[11px] text-center text-muted-foreground/70 italic">
-                100 free readings / day · {credits > 0 ? `${credits} paid reading${credits === 1 ? "" : "s"} in your pocket` : "optional paid packs for overflow"}
+                On-origin Caduceus engine · sealed receipt · 100 free / day
+                {credits > 0 ? ` · ${credits} paid reading${credits === 1 ? "" : "s"} in pocket` : ""}
               </p>
 
               {paywall && (

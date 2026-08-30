@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AETHERION QAI — Pitch Deck</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --fg: #e8eef7;
+      --muted: #8b9bb0;
+      --amber: #f0b429;
+      --cyan: #3ecfcf;
+      --line: rgba(62, 207, 207, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+    .deck { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    .slide {
+      min-height: 100vh;
+      padding: 8vh 6vw;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(240, 180, 41, 0.08), transparent 50%),
+        radial-gradient(ellipse at 90% 80%, rgba(62, 207, 207, 0.07), transparent 45%),
+        var(--bg);
+      page-break-after: always;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 0.72rem;
+      color: var(--amber);
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      line-height: 1.05;
+      margin: 0 0 1rem;
+      letter-spacing: 0.04em;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      margin: 0 0 1.2rem;
+      color: var(--cyan);
+    }
+    p, li { color: var(--muted); font-size: 1.05rem; line-height: 1.55; max-width: 42rem; }
+    ul { padding-left: 1.2rem; }
+    .brand { color: var(--fg); }
+    .accent { color: var(--amber); }
+    table {
+      border-collapse: collapse;
+      width: min(100%, 36rem);
+      margin-top: 1rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 0.55rem 0.4rem;
+      font-size: 0.95rem;
+    }
+    th { color: var(--cyan); font-weight: 600; }
+    .ask {
+      margin-top: 1.5rem;
+      padding: 1rem 1.2rem;
+      border-left: 3px solid var(--amber);
+      background: rgba(240, 180, 41, 0.06);
+      color: var(--fg);
+      max-width: 36rem;
+    }
+    .footer-note {
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: #667788;
+    }
+    @media print {
+      .slide { min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <section class="slide">
+      <div class="eyebrow">Pitch deck · Verified Cognition Silicon</div>
+      <h1><span class="brand">AETHERION</span> <span class="accent">QAI</span></h1>
+      <p>Caduceus-powered chips that <strong style="color:var(--fg)">prove what they ran</strong> — Soft Silicon today, fabless silicon next.</p>
+      <p>excaliburcrypto.com/chipset</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">02 · Problem</div>
+      <h2>FLOPs without proof</h2>
+      <ul>
+        <li>GPUs and TPUs emit tokens, not receipts.</li>
+        <li>Auditors, agents, and sovereigns cannot verify which weights or seeds produced an answer.</li>
+        <li>Confidential VMs isolate hosts — they do not seal semantic outputs.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">03 · Solution</div>
+      <h2>Eight axioms. One machine class.</h2>
+      <ul>
+        <li>Seal-native compute · Twin-pipe Caduceus cognition</li>
+        <li>Non-Hermitian skin memory · Exceptional-point logic</li>
+        <li>Proof-of-Memory · Octonion ALU</li>
+        <li>Homomorphic seal path · Soft→Hard continuity</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">04 · Product</div>
+      <h2>SKUs</h2>
+      <table>
+        <tr><th>SKU</th><th>Buyer</th></tr>
+        <tr><td>Soft Silicon (now)</td><td>Developers · sealed oracles</td></tr>
+        <tr><td>AQAI-EDGE</td><td>Agents · devices</td></tr>
+        <tr><td>AQAI-CLOUD</td><td>Audit-critical farms</td></tr>
+        <tr><td>AQAI-SOVEREIGN</td><td>Air-gap · regulated</td></tr>
+      </table>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">05 · Traction (honest)</div>
+      <h2>Control plane live</h2>
+      <ul>
+        <li>Caduceus product surface + /chipset lab</li>
+        <li>ISA · BIOS · RTL design package</li>
+        <li>Founder revenue path on product</li>
+        <li><strong style="color:var(--fg)">Not claiming fabricated die in production</strong></li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">06 · Market</div>
+      <h2>Category: Verified Cognition Silicon</h2>
+      <p>Beachhead → sealed oracles + audit AI + sovereign pilots. Expand to edge agents and sealed cloud inference.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">07 · Moat</div>
+      <h2>Architectural unity</h2>
+      <ul>
+        <li>Seal receipt format becomes de facto</li>
+        <li>ISA binary continuity Soft→Hard</li>
+        <li>Physics hierarchy rivals cannot bolt onto CUDA</li>
+        <li>Fabless chiplet path — never own a fab</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">08 · Competition</div>
+      <h2>They win a metric. We win the braid.</h2>
+      <p>GPU/TPU: matmul. Neuromorphic: sparsity. Annealer: sampling. None unify seal + twin-pipe + skin + EP + PoM.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">09 · Ask</div>
+      <h2>Pre-seed to first silicon</h2>
+      <div class="ask">
+        <strong>$1.5M SAFE</strong> · 18–24 months<br />
+        40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal<br />
+        Milestones: FPGA seal demo · PDK · MPW tape-out · 3 pilot LOIs
+      </div>
+      <p class="footer-note">Design / Soft Silicon claims only until MPW exit. See docs/06-capital-manufacturing.md</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">10 · Contact</div>
+      <h2>Build the machine that should exist</h2>
+      <p>https://www.excaliburcrypto.com/chipset</p>
+      <p>Funding pack in-repo: hardware/aetherion-qai/funding/</p>
+    </section>
+  </div>
+</body>
+</html>

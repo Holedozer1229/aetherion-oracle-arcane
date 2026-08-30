@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "test": "./scripts/normalize-color-env.sh vitest run",
     "test:watch": "./scripts/normalize-color-env.sh vitest",
+    "funding:outreach": "node scripts/aqai-funding-outreach.mjs",
+    "funding:outreach:live": "AQAI_OUTREACH_LIVE=1 node scripts/aqai-funding-outreach.mjs",
     "test:e2e": "env -u NO_COLOR playwright test",
     "test:e2e:bridged": "env -u NO_COLOR playwright test e2e/bridge-booty.spec.ts e2e/rollup-mainnet.spec.ts",
     "solana:build": "cd solana/fair_lattice && anchor build",

@@ -89,6 +89,7 @@ const Cosmic8Ball = lazy(() => import("./pages/Cosmic8Ball.tsx"));
 const QuantumHunt = lazy(() => import("./pages/QuantumHunt.tsx"));
 const NonHermitianLattice = lazy(() => import("./pages/NonHermitianLattice.tsx"));
 const QuantumCaduceus = lazy(() => import("./pages/QuantumCaduceus.tsx"));
+const QaiChipset = lazy(() => import("./pages/QaiChipset.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 
@@ -203,6 +204,7 @@ const App = () => (
             <Route path="/lattice/force" element={<ForceOracle />} />
             <Route path="/lattice/nh" element={<NonHermitianLattice />} />
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
+            <Route path="/chipset" element={<QaiChipset />} />
             <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
             <Route path="/lattice/bit" element={<WheelerBit />} />
             <Route path="/chat" element={<Chat />} />

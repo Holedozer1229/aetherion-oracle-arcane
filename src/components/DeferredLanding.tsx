@@ -111,7 +111,7 @@ export function DeferredTerminal() {
           <Link to="/tarot">Cast tarot</Link>
         </Button>
         <Button asChild size="lg" variant="outline" className="h-12 font-display text-xs tracking-[0.18em]">
-          <Link to="/lattice/nh">NH lattice</Link>
+          <Link to="/chipset">QAI chipset</Link>
         </Button>
       </div>
       <p className="mt-3 text-[11px] text-muted-foreground">
