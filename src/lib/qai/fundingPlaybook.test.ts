@@ -4,6 +4,7 @@ import {
   CAPITAL_VERDICT,
   MANUFACTURING_GATES,
   fundingSummaryLines,
+  superpowerThesisLines,
 } from "./fundingPlaybook";
 
 describe("fundingPlaybook", () => {
@@ -32,5 +33,13 @@ describe("fundingPlaybook", () => {
     const lines = fundingSummaryLines();
     expect(lines.some((l) => l.includes("VERDICT"))).toBe(true);
     expect(lines.some((l) => l.includes("ASK"))).toBe(true);
+  });
+
+  it("superpower thesis lines include pillars and honesty rails", () => {
+    const lines = superpowerThesisLines();
+    expect(lines.some((l) => l.startsWith("THESIS:"))).toBe(true);
+    expect(lines.some((l) => l.includes("PILLAR"))).toBe(true);
+    expect(lines.some((l) => l.includes("RAIL"))).toBe(true);
+    expect(lines.some((l) => l.includes("SUPERPOWER INDEX"))).toBe(true);
   });
 });

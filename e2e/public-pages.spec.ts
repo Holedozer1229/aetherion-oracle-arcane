@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 import { attachErrorCollectors, filterFatalErrors } from "./helpers";
 
 const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegExp }> = [
-  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle|Helm|Caduceus|Tetra-PoW|terminal/i },
+  { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /Quantum AI|Caduceus|superpower|QAI|Aetherion/i },
   { path: "/auth",        titleMatch: /Aetherion|Oracle/i, mustContain: /Sign in|sign up|email/i },
   { path: "/terms",       titleMatch: /Aetherion|Oracle/i, mustContain: /Terms/i },
   { path: "/privacy",     titleMatch: /Aetherion|Oracle/i, mustContain: /Privacy/i },
@@ -15,7 +15,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Faucet|Aetherion/i, mustContain: /Mainnet lattice|zkSync Era|Polygon zkEVM|MetaMask|Rainbow/i },
   { path: "/airdrop",     titleMatch: /Airdrop|AETX|Aetherion/i, mustContain: /founder|AETX|ATART|claim/i },
   { path: "/exs",         titleMatch: /EXS|Tetra|Excalibur/i, mustContain: /Tetra-PoW|Proof-of-Forge|EXS|forge|Satoshi|1A1zP1/i },
-  { path: "/chipset",     titleMatch: /QAI|Chipset|Aetherion/i, mustContain: /AQAI|chipset|axiom|Soft Silicon|Caduceus/i },
+  { path: "/chipset",     titleMatch: /QAI|Chipset|Aetherion/i, mustContain: /superpower|AQAI|axiom|Soft Silicon|Caduceus/i },
   { path: "/camelot-fair", titleMatch: /Camelot|Rise of Excalibur/i, mustContain: /Camelot Fair|quest|district|Rise of Excalibur/i },
   { path: "/war-chest",   titleMatch: /War Chest|Excalibur/i, mustContain: /War Chest|Bounty|quest|loot/i },
   { path: "/overnight",   titleMatch: /Overnight|Velocity|Excalibur/i, mustContain: /Overnight|founder|zkEVM|raid/i },

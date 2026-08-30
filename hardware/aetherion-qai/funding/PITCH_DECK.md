@@ -1,6 +1,8 @@
 # AETHERION QAI — Investor Pitch Deck (narrative)
 
-**One-liner:** Caduceus-powered **Verified Cognition Silicon** — seal-native AI chips that prove what they ran. Soft Silicon ships today; fabless hardware follows.
+**One-liner:** Aetherion = **Quantum AI Superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Soft Silicon ships today; fabless hardware follows.
+
+**Manifesto:** `docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`
 
 **Ask (illustrative pre-seed):** $1.5M SAFE · 18–24 month runway to FPGA + first MPW  
 **Use of funds:** 40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal
@@ -12,10 +14,20 @@
 Verified Cognition Silicon · Powered by Caduceus  
 excaliburcrypto.com/chipset
 
-## Slide 2 — Problem
+## Slide 2 — Quantum AI Superpower
+**Aetherion = Quantum AI Superpower** — different from OpenAI/NVIDIA/Google (scale vs verified cognition).
+
+Three pillars:
+1. **Quantum-class compute** — EP fabric · NH skin · octonion ALU (design / Soft Silicon — not room-temp qubits)
+2. **Sealed cognition** — sha-256 receipts on every inference class; live on Caduceus today
+3. **Soft→Hard sovereignty** — G0→G6 gates; adopt API now, die matches binary
+
+World map: AI market · quantum-class market · sovereign compute (honest G0–G6 stages).
+
+## Slide 3 — Problem
 AI accelerators win on FLOPs. Enterprises, auditors, agents, and sovereigns need **proof of what was computed**. GPUs emit tokens, not receipts. Confidential VMs isolate hosts — they do not seal semantic outputs.
 
-## Slide 3 — Solution
+## Slide 4 — Solution
 **AQAI** — eight architectural axioms unified in one chipset family:
 1. Seal-native compute  
 2. Twin-pipe Caduceus cognition  

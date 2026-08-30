@@ -1,39 +1,24 @@
-/** Main-page AQAI dominance showcase — AI + quantum-class positioning (design claim). */
+/** Main-page AQAI Quantum AI superpower showcase — design / Soft Silicon claim only. */
 import { Link } from "react-router-dom";
 import { ArrowRight, Cpu, Shield, Zap, Atom } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
-import { AQAI_AXIOMS, CAPABILITY_SCORECARD, dominationIndex } from "@/lib/qai/qaiChipset";
+import {
+  AQAI_AXIOMS,
+  CAPABILITY_SCORECARD,
+  QUANTUM_AI_PILLARS,
+  superpowerIndex,
+} from "@/lib/qai/qaiChipset";
 
-const DOMINANCE_PILLARS = [
-  {
-    icon: Shield,
-    title: "AI market",
-    beat: "GPUs prove FLOPs — AQAI proves inference",
-    body: "Seal-native compute + Proof-of-Memory. Every agent turn can ship a third-party-verifiable receipt.",
-  },
-  {
-    icon: Atom,
-    title: "Quantum-class market",
-    beat: "Annealers sample — AQAI braids + seals",
-    body: "Exceptional-point logic, octonion ALU, NH skin memory — physics hierarchy GPUs cannot bolt on.",
-  },
-  {
-    icon: Zap,
-    title: "Soft→Hard wedge",
-    beat: "Ship Caduceus API today; die matches the binary",
-    body: "Adopters never rewrite. Soft Silicon on this origin is the control plane the silicon must become.",
-  },
-] as const;
+const PILLAR_ICONS = { Shield, Atom, Zap } as const;
 
 export function AqaiChipShowcase() {
-  const dom = dominationIndex();
+  const idx = superpowerIndex();
   const topAxes = CAPABILITY_SCORECARD.filter((r) => r.axis !== "Dense matmul FLOPs").slice(0, 4);
 
   return (
     <section id="aqai-chips" className="scroll-mt-20 border-t border-primary/15 py-20">
       <div className="relative overflow-hidden rounded-sm border border-cyan-500/20 bg-black/40 px-6 py-10 sm:px-10 sm:py-14">
-        {/* Chip background wash */}
         <div
           className="pointer-events-none absolute inset-0 opacity-30 mix-blend-screen"
           style={{
@@ -48,15 +33,15 @@ export function AqaiChipShowcase() {
         <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <p className="font-tech mb-3 text-[10px] tracking-[0.32em] text-cyan-300/90">
-              Verified Cognition Silicon
+              Quantum AI Superpower
             </p>
             <h2 className="font-saga text-2xl tracking-wider sm:text-4xl">
-              AETHERION <span className="gradient-neon-text">QAI</span> chips
+              Verified Cognition · <span className="gradient-neon-text">quantum-class</span> silicon
             </h2>
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Not a faster calculator — a <em className="text-foreground">different machine class</em>.
-              Eight axioms no GPU, TPU, neuromorphic ASIC, or quantum annealer unifies.
-              Caduceus is the control plane; Soft Silicon ships today.
+              Not another FLOPs race — a <em className="text-foreground">different superpower</em>.
+              EP logic, octonion ALU, NH skin memory, and seal-native compute unified by Caduceus.
+              Soft Silicon ships today; die matches the binary.
             </p>
 
             <ul className="mt-6 space-y-2 text-xs text-muted-foreground sm:text-sm">
@@ -71,8 +56,13 @@ export function AqaiChipShowcase() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="sm" className="font-display text-[10px] uppercase tracking-widest">
                 <Link to="/chipset">
-                  Explore chipset lab <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                  Run superpower lab <ArrowRight className="ml-1 h-3.5 w-3.5" />
                 </Link>
+              </Button>
+              <Button asChild size="sm" variant="outline" className="font-display text-[10px] uppercase tracking-widest">
+                <a href="/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md" target="_blank" rel="noreferrer">
+                  Read manifesto
+                </a>
               </Button>
               <Button asChild size="sm" variant="outline" className="font-display text-[10px] uppercase tracking-widest">
                 <a href="/chipset/pitch-deck.html" target="_blank" rel="noreferrer">
@@ -82,7 +72,7 @@ export function AqaiChipShowcase() {
             </div>
 
             <p className="mt-4 font-mono text-[10px] text-amber-200/70">
-              Category index +{dom.margin} vs best rival (excludes raw matmul) · design / Soft Silicon — not shipping die claim
+              Superpower index +{idx.margin} vs best rival (excludes matmul) · design / Soft Silicon — not shipping die
             </p>
           </div>
 
@@ -104,20 +94,24 @@ export function AqaiChipShowcase() {
         </div>
 
         <div className="relative mt-12 grid gap-6 sm:grid-cols-3">
-          {DOMINANCE_PILLARS.map((p) => (
-            <div key={p.title} className="border-l-2 border-cyan-500/40 pl-4">
-              <p.icon className="mb-2 h-4 w-4 text-cyan-300" />
-              <div className="font-saga text-sm tracking-wide text-foreground">{p.title}</div>
-              <div className="mt-1 text-xs font-medium text-cyan-200/90">{p.beat}</div>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{p.body}</p>
-            </div>
-          ))}
+          {QUANTUM_AI_PILLARS.map((p, i) => {
+            const Icon = PILLAR_ICONS[Object.keys(PILLAR_ICONS)[i] as keyof typeof PILLAR_ICONS];
+            return (
+              <div key={p.id} className="border-l-2 border-cyan-500/40 pl-4">
+                <Icon className="mb-2 h-4 w-4 text-cyan-300" />
+                <div className="font-saga text-sm tracking-wide text-foreground">{p.name}</div>
+                <div className="mt-1 text-xs font-medium text-cyan-200/90">{p.stack}</div>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{p.beat}</p>
+                <p className="mt-1 font-mono text-[10px] text-amber-200/60">{p.honesty}</p>
+              </div>
+            );
+          })}
         </div>
 
         <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4 border-t border-cyan-500/15 pt-6">
           <div className="flex items-center gap-2 text-[10px] font-tech tracking-[0.2em] text-muted-foreground">
             <Cpu className="h-3.5 w-3.5 text-primary" />
-            AQAI-EDGE · AQAI-CLOUD · AQAI-SOVEREIGN
+            AQAI-EDGE · AQAI-CLOUD · AQAI-SOVEREIGN · G0→G6
           </div>
         </div>
       </div>

@@ -6,8 +6,11 @@ import {
   encodeCadR,
   epScan,
   pomStep,
+  QUANTUM_AI_PILLARS,
   skinLocalize,
   sphinxFold,
+  superpowerIndex,
+  WORLD_DOMINANCE_THESIS,
 } from "./qaiChipset";
 
 describe("qaiChipset paradigm ISA", () => {
@@ -41,5 +44,14 @@ describe("qaiChipset paradigm ISA", () => {
     const d = dominationIndex();
     expect(d.margin).toBeGreaterThan(20);
     expect(d.aqai).toBeGreaterThan(d.bestRival);
+  });
+
+  it("superpower index includes pillars and thesis", () => {
+    const s = superpowerIndex();
+    expect(s.pillars).toHaveLength(3);
+    expect(s.thesis.markets).toHaveLength(3);
+    expect(s.lines[0]).toMatch(/SUPERPOWER/i);
+    expect(QUANTUM_AI_PILLARS[0].name).toMatch(/Quantum-class/i);
+    expect(WORLD_DOMINANCE_THESIS.honestyRails.length).toBeGreaterThan(0);
   });
 });

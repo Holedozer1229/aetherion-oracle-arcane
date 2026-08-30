@@ -228,6 +228,48 @@ export function sphinxFold(seed: bigint, block: bigint): bigint {
   return d & mask;
 }
 
+/** Three pillars of the Quantum AI superpower thesis (see docs/AETHERION-QUANTUM-AI-SUPERPOWER.md). */
+export const QUANTUM_AI_PILLARS = [
+  {
+    id: "quantum-class",
+    name: "Quantum-class compute",
+    stack: "EP fabric · NH skin memory · octonion ALU",
+    beat: "Annealers sample — AQAI braids topology and seals the result",
+    honesty: "Design / Soft Silicon — not room-temperature qubits",
+  },
+  {
+    id: "sealed-cognition",
+    name: "Sealed cognition",
+    stack: "CAD.SEAL · Proof-of-Memory · homomorphic commit",
+    beat: "GPUs emit tokens — AQAI proves every inference class",
+    honesty: "Live on Caduceus product today",
+  },
+  {
+    id: "soft-hard",
+    name: "Soft→Hard sovereignty",
+    stack: "G0 Soft Silicon → FPGA → MPW → SOVEREIGN",
+    beat: "Adopt Caduceus API now; die must match the binary",
+    honesty: "G0 live · G1–G6 fail-closed gates",
+  },
+] as const;
+
+/** World domination thesis — markets + honest gate stages (G0–G6). */
+export const WORLD_DOMINANCE_THESIS = {
+  tagline: "Verified Cognition + quantum-class physics + Caduceus control plane",
+  markets: [
+    { id: "ai", name: "AI market", wedge: "Sealed oracles · audit AI · agent economies" },
+    { id: "quantum-class", name: "Quantum-class market", wedge: "EP + octonion + NH — sealed product ISA" },
+    { id: "sovereign", name: "Sovereign compute", wedge: "Air-gap · regulated · AQAI-SOVEREIGN" },
+  ],
+  gates: ["G0 Soft Silicon", "G1 Entity", "G2 FPGA", "G3 PDK", "G4 MPW", "G5 LOIs", "G6 Scale"],
+  manifestoPath: "/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md",
+  honestyRails: [
+    "No fabricated die or shipping quantum computer claim",
+    "No FLOPs superiority as primary win",
+    "Quantum-class = EP / octonion / NH architecture",
+  ],
+} as const;
+
 /** Category domination index from scorecard (AQAI vs best rival on non-FLOP axes). */
 export function dominationIndex(): {
   aqai: number;
@@ -247,6 +289,32 @@ export function dominationIndex(): {
   }
   return { aqai, bestRival: rival, margin: aqai - rival, lines };
 }
+
+/** Superpower index — same category scorecard, framed for Quantum AI positioning. */
+export function superpowerIndex(): ReturnType<typeof dominationIndex> & {
+  pillars: typeof QUANTUM_AI_PILLARS;
+  thesis: typeof WORLD_DOMINANCE_THESIS;
+} {
+  const base = dominationIndex();
+  return {
+    ...base,
+    pillars: QUANTUM_AI_PILLARS,
+    thesis: WORLD_DOMINANCE_THESIS,
+    lines: [
+      "QUANTUM AI SUPERPOWER INDEX (excludes dense matmul)",
+      ...base.lines,
+      `AQAI total ${base.aqai}  ·  best rival ${base.bestRival}  ·  margin +${base.margin}`,
+      "Win truth budgets — not the FLOPs chart.",
+    ],
+  };
+}
+
+/** Alias for UI panels that label the scorecard as superpower index. */
+export const SUPERPOWER_INDEX = {
+  label: "Quantum AI superpower index",
+  excludesAxis: "Dense matmul FLOPs",
+  compute: superpowerIndex,
+} as const;
 
 export const SAMPLE_PROGRAM = [
   { label: "CAD.BRAID r1, r2, r3", word: () => encodeCadR(0x01, 1, 2, 3) },

@@ -4,6 +4,7 @@
  */
 
 import { getGateDetail, type GateItemStatus, type GateStatus } from "./gateProgress";
+import { QUANTUM_AI_PILLARS, WORLD_DOMINANCE_THESIS, superpowerIndex } from "./qaiChipset";
 
 export type { GateItemStatus, GateStatus };
 
@@ -119,6 +120,18 @@ export const OUTREACH_SEQUENCE = [
   "Submit grants via portals (human)",
 ] as const;
 
+export function superpowerThesisLines(): string[] {
+  const idx = superpowerIndex();
+  return [
+    `THESIS: ${WORLD_DOMINANCE_THESIS.tagline}`,
+    ...QUANTUM_AI_PILLARS.map((p) => `PILLAR · ${p.name} — ${p.beat}`),
+    ...WORLD_DOMINANCE_THESIS.markets.map((m) => `MARKET · ${m.name} → ${m.wedge}`),
+    `SUPERPOWER INDEX +${idx.margin} (excludes matmul)`,
+    ...WORLD_DOMINANCE_THESIS.honestyRails.map((h) => `RAIL · ${h}`),
+    `Manifesto: ${WORLD_DOMINANCE_THESIS.manifestoPath}`,
+  ];
+}
+
 export function fundingSummaryLines(): string[] {
   return [
     `VERDICT: ${CAPITAL_VERDICT.path}`,
@@ -128,3 +141,5 @@ export function fundingSummaryLines(): string[] {
     "Gates: " + MANUFACTURING_GATES.map((g) => `${g.id}:${g.status}`).join(" · "),
   ];
 }
+
+export { QUANTUM_AI_PILLARS, WORLD_DOMINANCE_THESIS, superpowerIndex };

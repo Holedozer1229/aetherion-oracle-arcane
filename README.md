@@ -1,5 +1,9 @@
 # Aetherion Oracle × Excalibur-EXS
 
+**Aetherion is the Quantum AI superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Not another FLOPs race; a different machine class that **proves what it ran**.
+
+→ Strategic thesis: [`docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`](./docs/AETHERION-QUANTUM-AI-SUPERPOWER.md) · Live lab: [/chipset](https://www.excaliburcrypto.com/chipset)
+
 Vite + React lattice app for **Aetherion Oracle**, hosted on Vercel at
 **[www.excaliburcrypto.com](https://www.excaliburcrypto.com)** and merged with the
 **EXS Tetra-PoW / Proof-of-Forge** chain ([Excalibur-EXS](https://github.com/Holedozer1229/Excalibur-EXS)).

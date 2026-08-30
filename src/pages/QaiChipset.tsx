@@ -16,15 +16,17 @@ import {
   CAPABILITY_SCORECARD,
   DOMINATION_PHASES,
   MARKET_DOMINANCE,
+  QUANTUM_AI_PILLARS,
   SAMPLE_PROGRAM,
+  WORLD_DOMINANCE_THESIS,
   braid,
   decodeInstr,
-  dominationIndex,
   epScan,
   pomStep,
   sealDigest,
   skinLocalize,
   sphinxFold,
+  superpowerIndex,
 } from "@/lib/qai/qaiChipset";
 import {
   CAPITAL_OPTIONS,
@@ -34,6 +36,7 @@ import {
   MANUFACTURING_GATES,
   OUTREACH_SEQUENCE,
   fundingSummaryLines,
+  superpowerThesisLines,
 } from "@/lib/qai/fundingPlaybook";
 import {
   G2_SEAL_DEMO,
@@ -42,6 +45,7 @@ import {
 } from "@/lib/qai/gateProgress";
 
 type LabFocus =
+  | "superpower"
   | "paradigm"
   | "market"
   | "score"
@@ -65,9 +69,10 @@ type LabFocus =
   | "bios";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
+  { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
   { id: "paradigm", label: "Run 8 axioms", hint: "Why AQAI owns the class" },
   { id: "market", label: "Run market kill-map", hint: "GPU · TPU · neuro · annealer" },
-  { id: "score", label: "Run domination scorecard", hint: "Category axes — not FLOPs" },
+  { id: "score", label: "Run superpower index", hint: "Category axes — not FLOPs" },
   { id: "skus", label: "Run product SKUs", hint: "EDGE · CLOUD · SOVEREIGN" },
   { id: "phases", label: "Run Soft→Hard roadmap", hint: "Ship Caduceus API today" },
   { id: "capital", label: "Run capital verdict", hint: "Fabless · grants · angels · MPW" },
@@ -89,7 +94,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
 ];
 
 export default function QaiChipset() {
-  const [focus, setFocus] = useState<LabFocus | null>("paradigm");
+  const [focus, setFocus] = useState<LabFocus | null>("superpower");
   const [trace, setTrace] = useState<string[]>([]);
   const [skin, setSkin] = useState<number[] | null>(null);
 
@@ -111,13 +116,12 @@ export default function QaiChipset() {
       return;
     }
     if (id === "score") {
-      const d = dominationIndex();
-      setTrace([
-        "CATEGORY DOMINATION INDEX (excludes dense matmul)",
-        ...d.lines,
-        `AQAI total ${d.aqai}  ·  best rival ${d.bestRival}  ·  margin +${d.margin}`,
-        "Win the budget that buys truth — not the FLOPs chart.",
-      ]);
+      const d = superpowerIndex();
+      setTrace(d.lines);
+      return;
+    }
+    if (id === "superpower") {
+      setTrace(superpowerThesisLines());
       return;
     }
     if (id === "capital") {
@@ -215,8 +219,8 @@ export default function QaiChipset() {
         aria-hidden
       />
       <PageHead
-        title="AETHERION QAI Chipset — Caduceus Dominates the Class"
-        description="Paradigm-shifting AQAI chipset powered by Caduceus: seal-native compute, twin-pipe cognition, skin memory, EP logic, Proof-of-Memory, Soft→Hard continuity. Design lab — not a fabricated-die claim."
+        title="AETHERION QAI — Quantum AI Superpower Lab"
+        description="Quantum-class Verified Cognition: EP, NH lattice, octonion ALU + Caduceus seal-native compute. Superpower index, three pillars, Soft→Hard G0–G6. Design lab — not fabricated die."
         path="/chipset"
       />
 
@@ -231,16 +235,19 @@ export default function QaiChipset() {
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="text-center lg:text-left">
               <Badge variant="outline" className="mb-3 border-amber-400/50 text-amber-200">
-                <Crown className="mr-1 h-3 w-3" /> Caduceus-powered · class-defining · Soft Silicon
+                <Crown className="mr-1 h-3 w-3" /> Quantum AI superpower · Soft Silicon G0 live
               </Badge>
               <h1 className="font-display text-3xl uppercase tracking-widest sm:text-5xl">
                 AETHERION <span className="gradient-neon-text">QAI</span>
               </h1>
               <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base lg:mx-0">
-                Not a faster calculator — a <em className="text-foreground">different machine class</em>.
-                Eight axioms. Three SKUs. Soft Silicon ships today; die matches the binary.
+                Verified Cognition + quantum-class physics + Caduceus control plane.
+                Three pillars. Superpower index. Soft Silicon ships today; die matches the binary.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
+                <Button asChild size="sm" variant="outline">
+                  <a href="/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md" target="_blank" rel="noreferrer">Manifesto</a>
+                </Button>
                 <Button asChild size="sm" variant="outline">
                   <a href="/chipset/pitch-deck.html" target="_blank" rel="noreferrer">Investor deck</a>
                 </Button>
@@ -272,6 +279,40 @@ export default function QaiChipset() {
             </Button>
           ))}
         </div>
+
+        {focus === "superpower" && (
+          <section className="mb-8 space-y-4 border border-violet-500/30 bg-background/50 p-4">
+            <h2 className="font-display text-sm uppercase tracking-widest text-violet-200">
+              Quantum AI superpower thesis
+            </h2>
+            <p className="text-sm text-muted-foreground">{WORLD_DOMINANCE_THESIS.tagline}</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {QUANTUM_AI_PILLARS.map((p) => (
+                <div key={p.id} className="border-l-2 border-violet-500/40 pl-3 text-sm">
+                  <div className="font-saga text-foreground">{p.name}</div>
+                  <div className="text-xs text-cyan-200/90">{p.stack}</div>
+                  <p className="mt-1 text-xs text-muted-foreground">{p.beat}</p>
+                </div>
+              ))}
+            </div>
+            <div>
+              <div className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">World map · G0→G6</div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {WORLD_DOMINANCE_THESIS.gates.map((g) => (
+                  <span key={g} className="rounded-sm border border-border/50 px-2 py-0.5 font-mono text-[10px] text-amber-200/80">{g}</span>
+                ))}
+              </div>
+            </div>
+            <p className="text-[11px] text-amber-200/70">
+              {WORLD_DOMINANCE_THESIS.honestyRails.join(" · ")}
+            </p>
+            <Button asChild size="sm" variant="outline">
+              <a href="/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md" target="_blank" rel="noreferrer">
+                Full manifesto <ArrowRight className="ml-1 h-3.5 w-3.5" />
+              </a>
+            </Button>
+          </section>
+        )}
 
         {focus === "paradigm" && (
           <section className="mb-8 space-y-3 border border-amber-500/30 bg-background/50 p-4">
@@ -309,7 +350,7 @@ export default function QaiChipset() {
 
         {focus === "score" && (
           <section className="mb-8 space-y-3 border border-amber-500/30 bg-background/50 p-4">
-            <h2 className="font-display text-sm uppercase tracking-widest text-amber-200">Capability scorecard</h2>
+            <h2 className="font-display text-sm uppercase tracking-widest text-amber-200">Superpower index</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[11px] font-mono">
                 <thead>

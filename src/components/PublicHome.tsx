@@ -73,27 +73,27 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
   return (
     <div className="landing-root relative min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>Aetherion — Sealed AI Artifacts | Caduceus on this host</title>
+        <title>Aetherion — Quantum AI Superpower | Sealed Cognition</title>
         <meta
           name="description"
-          content="Cast a free sha-256 sealed tarot artifact. Caduceus LLM runs on this origin — wallet-bound, replay-protected, no outside AI."
+          content="Quantum-class Verified Cognition: EP, NH lattice, octonion ALU + Caduceus sealed AI. Soft Silicon live — cast free tarot with sha-256 receipts."
         />
         <link rel="canonical" href={`${SITE}/`} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Aetherion" />
         <meta property="og:url" content={`${SITE}/`} />
-        <meta property="og:title" content="Aetherion — Verifiable AI Artifacts" />
-        <meta property="og:description" content="Sha-256 sealed. Wallet-bound. Replay-protected. Cast free — no signup." />
+        <meta property="og:title" content="Aetherion — Quantum AI Superpower" />
+        <meta property="og:description" content="Verified Cognition + quantum-class physics + Caduceus control plane. Sealed tarot free — no signup." />
         <meta property="og:image" content={`${SITE}/og-landing.jpg`} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Aetherion — Verifiable AI Artifacts" />
-        <meta name="twitter:description" content="Sha-256 sealed. Wallet-bound. Replay-protected. Cast free — no signup." />
+        <meta name="twitter:title" content="Aetherion — Quantum AI Superpower" />
+        <meta name="twitter:description" content="Verified Cognition + quantum-class physics + Caduceus. Sha-256 sealed. Cast free." />
         <meta name="twitter:image" content={`${SITE}/og-landing.jpg`} />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Product",
-          name: "Aetherion — Verifiable AI Artifacts",
-          description: "Sha-256 sealed, wallet-bound, replay-protected AI readings: tarot, dream interpretation, and oracle Q&A.",
+          name: "Aetherion — Quantum AI Superpower",
+          description: "Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Sealed tarot, dreams, and oracle Q&A.",
           brand: { "@type": "Brand", name: "Aetherion" },
           image: `${SITE}/og-landing.jpg`,
           offers: [
@@ -163,11 +163,11 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </h1>
 
           <p className="font-oracle mt-6 max-w-xl text-2xl leading-snug text-foreground/90 sm:text-3xl">
-            The oracle that cannot rewrite itself.
+            The Quantum AI superpower that proves what it ran.
           </p>
 
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Free sealed tarot. Caduceus on this host. Wallet-bound receipts the model can never silently recast.
+            Verified Cognition + EP · NH · octonion architecture. Free sealed tarot — Caduceus on this host, wallet-bound receipts.
           </p>
 
           <div className="mt-10 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
