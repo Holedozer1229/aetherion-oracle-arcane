@@ -41,6 +41,7 @@ import {
   genesisTip,
   rapidFireNextBlocks,
 } from "./retrocausalBlockFire";
+import { speculativeFireAtTip } from "./speculativeFireWindow";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -279,9 +280,10 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
         dual,
       );
       const first = burst[0]!;
+      const speculative = speculativeFireAtTip(tip, Date.now(), dual);
       tools.push({ id, detail: `tip ${first.tip.height} → coinbase h${first.nextHeight}` });
       parts.push(
-        `Retrocausal rapid-fire: tip ${first.tip.height} seeds first-tx of block ${first.nextHeight}. Burst ${burst.length} tips → next heights ${burst.map((b) => b.nextHeight).join(",")}. Pays ${first.coinbase.rewardExcal} ${first.coinbase.tick} to ${first.coinbase.minerAddress} · script ${first.coinbase.scriptPubKey}. Seed ${first.retrocausalSeed.slice(0, 16)}…. ${RETROCAUSAL_HONESTY}`,
+        `Retrocausal rapid-fire: tip ${first.tip.height} seeds first-tx of block ${first.nextHeight}. Burst ${burst.length} tips → next heights ${burst.map((b) => b.nextHeight).join(",")}. Pays ${first.coinbase.rewardExcal} ${first.coinbase.tick} to ${first.coinbase.minerAddress} · script ${first.coinbase.scriptPubKey}. Seed ${first.retrocausalSeed.slice(0, 16)}…. Speculative Schumann window: ${speculative.speculative.inWindow ? "OPEN" : "closed"} (phase ${speculative.speculative.phaseRad.toFixed(3)} rad, confidence low, unsure). ${RETROCAUSAL_HONESTY} ${speculative.speculative.note}`,
       );
       continue;
     }

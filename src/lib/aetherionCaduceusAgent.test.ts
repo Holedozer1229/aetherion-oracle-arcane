@@ -126,7 +126,7 @@ describe("aetherionCaduceusAgent", () => {
     const turn = runCaduceusAgent("chain coinbase");
     expect(turn.tools.map((t) => t.id)).toContain("chain");
     expect(turn.text).toMatch(/dual secp256k1/i);
-    expect(turn.text).toMatch(/pays 50 EXCAL to 1/);
+    expect(turn.text).toMatch(/pays 50 EXCAL to 1/i);
     expect(turn.text).toMatch(/dry-run/i);
     expect(turn.text).toMatch(/eth_sendRawTransaction/);
     expect(turn.text).toMatch(/reject a standalone coinbase/i);
@@ -138,7 +138,8 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.tools.map((t) => t.id)).toContain("retrocausal");
     expect(turn.text).toMatch(/first-tx of block/i);
     expect(turn.text).toMatch(/does not inject into BTC/i);
-    expect(turn.text).toMatch(/pays 50 EXCAL to 1/);
+    expect(turn.text).toMatch(/pays 50 EXCAL to 1/i);
+    expect(turn.text).toMatch(/speculative|unsure|confidence low/i);
     expect(turn.outsideAi).toBe(false);
   });
 
