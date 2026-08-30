@@ -10,7 +10,7 @@ check_route() {
   local expect="${2:-}"
   local url="${DOMAIN}${route}"
   local code body
-  code=$(curl -s -o /tmp/custom-domain-body.txt -w "%{http_code}" "$url" || echo "000")
+  code=$(curl -sL -o /tmp/custom-domain-body.txt -w "%{http_code}" "$url" || echo "000")
   body=$(cat /tmp/custom-domain-body.txt 2>/dev/null || true)
 
   if [[ "$code" != "200" ]]; then
