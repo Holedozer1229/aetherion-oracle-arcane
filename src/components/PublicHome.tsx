@@ -2,11 +2,13 @@
 // Repositions Aetherion as "Verifiable AI Artifacts" — sealed, wallet-bound,
 // replay-protected. Tarot is the flagship; Dreams + Oracle Q&A are sibling
 // artifact types. Inline cast form on the hero kills the discovery gap.
+//
+// Heavy widgets (terminal, tetra, wrap, helm, canvas bg) are deferred so the
+// first paint stays lean on Vercel.
 
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
 import {
   ShieldCheck, Sparkles, Hash, Lock, ArrowRight, Moon, MessageSquareQuote,
   Flame,
@@ -15,13 +17,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import GalacticBackground from "@/components/GalacticBackground";
 import FoundersStrip from "@/components/FoundersStrip";
-import UruuShowcase from "@/components/UruuShowcase";
-import HelmDashboard from "@/components/helm/HelmDashboard";
-import AetherionChatTerminal from "@/components/AetherionChatTerminal";
-import TetraPowMiner from "@/components/TetraPowMiner";
-import WrapConsole from "@/components/WrapConsole";
+import {
+  DeferredGalactic,
+  DeferredTerminal,
+  DeferredTetra,
+  DeferredWrap,
+  DeferredHelm,
+  DeferredUruu,
+} from "@/components/DeferredLanding";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -168,8 +172,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         })}</script>
       </Helmet>
 
-
-      <GalacticBackground />
+      <DeferredGalactic />
 
       {/* Top nav */}
       <header className="relative z-20 flex items-center justify-between px-5 py-4 sm:px-8">
@@ -197,13 +200,8 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-5 pb-20 pt-6 sm:pt-12">
 
-        {/* HERO */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="flex w-full flex-col items-center text-center"
-        >
+        {/* HERO — CSS fade only (framer-motion stays off the landing critical path) */}
+        <div className="flex w-full flex-col items-center text-center animate-fade-in">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/5 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-violet-200">
             <ShieldCheck className="h-3 w-3" /> Sealed · Wallet-Bound · Replay-Protected
           </div>
@@ -229,7 +227,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
 
           <div className="mt-8 w-full text-left">
-            <AetherionChatTerminal />
+            <DeferredTerminal />
           </div>
 
           <form onSubmit={submitCast} className="mt-6 flex w-full max-w-xl flex-col gap-3 sm:flex-row">
@@ -259,44 +257,23 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               <Sparkles className="h-3 w-3" /> New · Daily Force Oracle <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.06 }}
-          className="mt-10 w-full"
-        >
-          <TetraPowMiner compact />
-        </motion.div>
+        <div className="mt-10 w-full">
+          <DeferredTetra />
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.07 }}
-          className="mt-10 w-full"
-        >
-          <WrapConsole compact />
-        </motion.div>
+        <div className="mt-10 w-full">
+          <DeferredWrap />
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.08 }}
-          className="mt-16 w-full"
-        >
-          <HelmDashboard />
-        </motion.div>
+        <div id="helm" className="mt-16 w-full">
+          <DeferredHelm />
+        </div>
 
-        {/* URUU — mainnet showcase */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="mt-16 w-full"
-        >
-          <UruuShowcase />
-        </motion.div>
+        <div className="mt-16 w-full">
+          <DeferredUruu />
+        </div>
 
         {/* Artifact types — tarot/dreams/oracle as sibling artifact types */}
         <section className="mt-20 w-full">

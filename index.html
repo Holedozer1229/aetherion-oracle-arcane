@@ -26,29 +26,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <!-- Critical fonts: used by headings and body copy above the fold. -->
-    <link
-      rel="preload"
-      as="style"
-      fetchpriority="high"
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Audiowide&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Work+Sans:wght@400;500;600&display=swap"
-    />
+    <!-- Critical path: Orbitron + Audiowide (display) + Work Sans (body). One stylesheet only. -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Audiowide&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Work+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Audiowide&family=Work+Sans:wght@400;500;600&display=swap"
     />
 
-    <!-- Decorative / terminal fonts: loaded without blocking first paint. -->
+    <!-- Decorative / serif / terminal fonts — non-blocking. -->
     <link
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=VT323&family=Share+Tech+Mono&family=Michroma&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=VT323&family=Share+Tech+Mono&family=Michroma&display=swap"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=VT323&family=Share+Tech+Mono&family=Michroma&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=VT323&family=Share+Tech+Mono&family=Michroma&display=swap"
       />
     </noscript>
 
@@ -91,7 +85,7 @@
         "@type": "Organization",
         "name": "UnicornOS",
         "url": "https://www.excaliburcrypto.com/",
-        "logo": "https://www.excaliburcrypto.com/unicornos-logo.jpg",
+        "logo": "https://www.excaliburcrypto.com/unicornos-logo.webp",
         "description": "Builder of Aetherion — the sovereign protocol for verifiable AI artifacts.",
         "sameAs": ["https://arbiscan.io/address/0x22d3f06afb69e5fcfaa98c20009510dd11af2517"]
       }

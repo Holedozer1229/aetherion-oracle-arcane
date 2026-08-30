@@ -664,7 +664,7 @@ export default function Chat() {
                   <DropdownMenuItem
                     onClick={() => {
                       const t = threads.find((x) => x.id === threadId)?.title || "aetherion-chat";
-                      exportTranscriptPdf(t, messages);
+                      void exportTranscriptPdf(t, messages);
                     }}
                   >
                     <FileDown className="h-3.5 w-3.5 mr-2" />

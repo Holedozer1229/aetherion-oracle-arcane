@@ -6,11 +6,9 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-// The landing page is the most-visited entry point — keep it in the main
-// bundle so first paint never waits on an extra request. Every other route is
-// code-split and fetched on demand.
-import Index from "./pages/Index.tsx";
-
+// `/` uses a thin session gate (Home) that lazy-loads PublicHome vs Index so
+// guests never download the authenticated console, and vice versa.
+const Home = lazy(() => import("./pages/Home.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
 const Contracts = lazy(() => import("./pages/Contracts.tsx"));
@@ -129,7 +127,7 @@ const App = () => (
         <PixelGate />
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<Home />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/contracts" element={<Contracts />} />

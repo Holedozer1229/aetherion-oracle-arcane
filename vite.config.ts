@@ -35,14 +35,28 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    // Source maps are emitted as separate .map files (never downloaded by
-    // visitors) so Lighthouse / Sentry / devtools can resolve minified stacks.
-    sourcemap: true,
-    chunkSizeWarningLimit: 900,
+    // Separate .map files bloat dist (~14MB) and slow deploys; omit in prod.
+    sourcemap: false,
+    chunkSizeWarningLimit: 700,
+    // Do not modulepreload heavy chain vendors on every HTML navigation —
+    // they only load when a route actually imports them.
+    modulePreload: {
+      resolveDependencies(filename, deps) {
+        return deps.filter(
+          (dep) =>
+            !dep.includes("solana-vendor") &&
+            !dep.includes("viem-vendor") &&
+            !dep.includes("pdf-vendor") &&
+            !dep.includes("motion-vendor"),
+        );
+      },
+    },
     rollupOptions: {
       output: {
-        // Split rarely-changing vendor code out of the app bundle so it stays
-        // cached across deploys, and keep heavy libs off the critical path.
+        // Only split packages the entry already depends on. Putting async-only
+        // libs (viem/solana/jspdf/framer) into manualChunks causes Rollup to
+        // park Vite's __vitePreload helper inside that chunk — then the entry
+        // statically imports it and every visitor downloads hundreds of KB.
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
           "query-vendor": ["@tanstack/react-query"],
