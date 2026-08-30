@@ -48,6 +48,7 @@ import {
   summarizePotential,
   type UnheardPotential,
 } from "./unheardPotential";
+import { composeGenesisLoan, summarizeGenesisLoan } from "./genesisLoanMechanisms";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -71,7 +72,8 @@ export type AgentToolId =
   | "chain"
   | "retrocausal"
   | "hunt"
-  | "potential";
+  | "potential"
+  | "loan";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -93,8 +95,9 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · potential <phrase> · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · potential <phrase> · loan · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "potential / apex / unheard — compose the full twin-staff ritual (free, on-host).",
+  "loan / genesis-loan — BIP-322 + BIP-173 self-fund · attestation credit + gas facility.",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -126,6 +129,12 @@ function route(prompt: string): AgentToolId[] {
     /unheard.?of.?potential|my potential|reveal potential|apex ritual/.test(p)
   ) {
     return ["potential"];
+  }
+  if (
+    /^\/?(loan|genesis-?loan|bip.?322|bip.?173)\b/.test(p) ||
+    /attestation credit|gas facility|genesis loan|self.?fund.?loan/.test(p)
+  ) {
+    return ["loan"];
   }
   if (/^\/?glyph\b/.test(p) || /\b(glyph of|portrait|sigil)\b/.test(p)) {
     return ["glyph"];
@@ -220,6 +229,18 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       });
       parts.push(summarizePotential(u));
       parts.push(`Open /potential?q=${encodeURIComponent(u.phrase)} or /glyph?w=${encodeURIComponent(u.nucleus)}.`);
+      continue;
+    }
+    if (id === "loan") {
+      const loan = composeGenesisLoan({ updatedAt: new Date().toISOString() });
+      tools.push({
+        id,
+        detail: `${loan.verdict} · ${loan.mechanisms.map((m) => m.id).join(" + ")}`,
+      });
+      parts.push(summarizeGenesisLoan(loan));
+      parts.push(
+        `BIP-322 seal ${loan.bip322.seal.slice(0, 16)}… · BIP-173 ${loan.bip173.addresses[0]?.address ?? "—"}. Open /genesis-loan. Never sweep 1A1zP1…. EXCAL is not 1-to-1 BTC.`,
+      );
       continue;
     }
     if (id === "honest") {
