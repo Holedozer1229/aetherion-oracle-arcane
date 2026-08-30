@@ -29,9 +29,9 @@ export const TIERS: Record<TierId, Tier> = {
       "Sphinx · Anubis · Aetherion state",
       "Tarot codex + verifiable receipts",
       "5 dream images / month",
-      "Ungated free Caduceus + oracle chat",
+      "Ungated free Caduceus + Unheard Potential apex ritual",
     ],
-    highlights: ["Free ungated chat", "Tarot + receipts", "Hexagrams + vitality", "5 dream images / mo"],
+    highlights: ["Free Unheard Potential", "Tarot + receipts", "Hexagrams + vitality", "5 dream images / mo"],
     accent: "cyan",
   },
   acolyte: {

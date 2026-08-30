@@ -43,6 +43,11 @@ import {
 } from "./retrocausalBlockFire";
 import { speculativeFireAtTip } from "./speculativeFireWindow";
 import { runAlchemicalHuntSync, summarizeHunt } from "./alchemicalHunt";
+import {
+  composeUnheardPotential,
+  summarizePotential,
+  type UnheardPotential,
+} from "./unheardPotential";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -65,7 +70,8 @@ export type AgentToolId =
   | "transmute"
   | "chain"
   | "retrocausal"
-  | "hunt";
+  | "hunt"
+  | "potential";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -81,11 +87,14 @@ export type CaduceusAgentTurn = {
   state?: string;
   hexagram?: string;
   harmony?: number;
+  /** Structured Unheard Potential artifact when the apex ritual runs. */
+  artifact?: UnheardPotential;
 };
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · potential <phrase> · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "potential / apex / unheard — compose the full twin-staff ritual (free, on-host).",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -111,6 +120,12 @@ function route(prompt: string): AgentToolId[] {
     /\b(1a1z|satoshi|genesis|taproot|btc|bitcoin|bc1p)\b/.test(p)
   ) {
     return ["satoshi"];
+  }
+  if (
+    /^\/?(potential|apex|resonance|unheard)\b/.test(p) ||
+    /unheard.?of.?potential|my potential|reveal potential|apex ritual/.test(p)
+  ) {
+    return ["potential"];
   }
   if (/^\/?glyph\b/.test(p) || /\b(glyph of|portrait|sigil)\b/.test(p)) {
     return ["glyph"];
@@ -180,11 +195,31 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
   let state: string | undefined;
   let hexagram: string | undefined;
   let harmony: number | undefined;
+  let artifact: UnheardPotential | undefined;
 
   for (const id of ids) {
     if (id === "help") {
       tools.push({ id, detail: "local command map" });
       parts.push(HELP);
+      continue;
+    }
+    if (id === "potential") {
+      const phrase =
+        prompt
+          .replace(/^\/?(potential|apex|resonance|unheard)(\s+of)?\s*/i, "")
+          .replace(/unheard.?of.?potential|reveal potential|apex ritual|my potential/gi, "")
+          .trim() || "unheard potential";
+      const u = composeUnheardPotential({ phrase, epochMs: Date.now() });
+      artifact = u;
+      state = u.reading.higher.aetherion.state;
+      hexagram = u.reading.higher.aetherion.hexagram.name;
+      harmony = u.potential.harmony;
+      tools.push({
+        id,
+        detail: `score ${u.potential.score}${u.potential.apex ? " · APEX" : ""} · ${u.seal.slice(0, 12)}`,
+      });
+      parts.push(summarizePotential(u));
+      parts.push(`Open /potential?q=${encodeURIComponent(u.phrase)} or /glyph?w=${encodeURIComponent(u.nucleus)}.`);
       continue;
     }
     if (id === "honest") {
@@ -365,5 +400,6 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
     state,
     hexagram,
     harmony,
+    artifact,
   };
 }

@@ -153,6 +153,17 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.outsideAi).toBe(false);
   });
 
+  it("composes Unheard Potential as a free apex artifact", () => {
+    const turn = runCaduceusAgent("potential unheard");
+    expect(turn.tools.map((t) => t.id)).toContain("potential");
+    expect(turn.artifact?.kind).toBe("unheard-potential");
+    expect(turn.artifact?.honesty.mintsNothing).toBe(true);
+    expect(turn.artifact?.honesty.notBtcPeg).toBe(true);
+    expect(turn.text).toMatch(/Unheard Potential/);
+    expect(turn.text).toMatch(/not money|not an L1|not a BTC peg/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");

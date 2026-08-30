@@ -47,6 +47,7 @@ const LiveMainnetLedger = lazy(() => import("./pages/LiveMainnetLedger.tsx"));
 const WrapLive = lazy(() => import("./pages/WrapLive.tsx"));
 const SurpriseSeal = lazy(() => import("./pages/SurpriseSeal.tsx"));
 const WordGlyphPage = lazy(() => import("./pages/WordGlyphPage.tsx"));
+const UnheardPotentialPage = lazy(() => import("./pages/UnheardPotentialPage.tsx"));
 const BountyBoard = lazy(() => import("./pages/BountyBoard.tsx"));
 const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
 const AetherionOracle = lazy(() => import("./pages/AetherionOracle.tsx"));
@@ -182,6 +183,7 @@ const App = () => (
             <Route path="/wrap" element={<WrapLive />} />
             <Route path="/surprise" element={<SurpriseSeal />} />
             <Route path="/glyph" element={<WordGlyphPage />} />
+            <Route path="/potential" element={<UnheardPotentialPage />} />
             <Route path="/bounty" element={<BountyBoard />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
