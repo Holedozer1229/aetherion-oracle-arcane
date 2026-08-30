@@ -8,7 +8,7 @@ import devnet from "./deployments/devnet.json";
 import mainnet from "./deployments/mainnet-beta.json";
 
 export const FAIR_LATTICE_PROGRAM_ID = new PublicKey(
-  "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+  "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6",
 );
 
 export const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");

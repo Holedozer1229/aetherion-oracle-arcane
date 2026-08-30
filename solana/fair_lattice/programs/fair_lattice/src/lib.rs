@@ -11,7 +11,7 @@ use crate::state::{
     ReferralAttribute, LatticeState, LATTICE_SEED, REF_ATTR_SEED, REF_CODE_LEN, VAULT_SEED,
 };
 
-declare_id!("6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU");
+declare_id!("ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6");
 
 #[program]
 pub mod fair_lattice {

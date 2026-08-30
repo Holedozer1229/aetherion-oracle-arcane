@@ -96,7 +96,7 @@ export function buildZkevmRollupManifest(
     },
     solana: {
       cluster: MAINNET_PROFILE.solana.cluster,
-      programId: "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU",
+      programId: "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6",
       status: solanaStatus,
     },
     b2b: {

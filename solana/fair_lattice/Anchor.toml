@@ -6,13 +6,13 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-fair_lattice = "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
-
-[programs.mainnet]
-fair_lattice = "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+fair_lattice = "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6"
 
 [programs.localnet]
-fair_lattice = "6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+fair_lattice = "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6"
+
+[programs.mainnet]
+fair_lattice = "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6"
 
 [registry]
 url = "https://api.apr.dev"

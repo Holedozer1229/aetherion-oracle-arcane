@@ -103,7 +103,7 @@ echo "╠═══════════════════════�
 echo "║  Command center:  ${SITE_URL}/rollup"
 echo "║  B2B deliberation: ${SITE_URL}/enterprise/deliberation"
 echo "║  Solana cluster:  $CLUSTER"
-echo "║  Program:         6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+echo "║  Program:         ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6"
 echo "║  zkEVM:           /bridge?mode=mainnet"
 echo "║  URUU:            0x5B6C9d85465Cc6FFe84039183872239657D90208"
 echo "╚══════════════════════════════════════════════════════════════╝"

@@ -78,7 +78,7 @@ echo "╔═══════════════════════�
 echo "║  LATTICE MOON DEPLOYED                                       ║"
 echo "╠══════════════════════════════════════════════════════════════╣"
 echo "║  Cluster:   $CLUSTER"
-echo "║  Program:   6wphfpc8atB7y3pPzoPrdgFX869PYSwHTMXPotQPZqkU"
+echo "║  Program:   ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6"
 echo "║  Manifest:  $DEPLOY_JSON"
 echo "║  Moon UI:   ${SITE_URL}/token/lattice"
 echo "║  Moon math: 50k SOL/day × 1.5% blended ≈ 273,750 SOL/yr"
