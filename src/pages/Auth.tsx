@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { authCallbackUrl, useNativeGoogleOAuth } from "@/lib/authRedirect";
 import AuroraBackground from "@/components/AuroraBackground";
 import MatrixRain from "@/components/MatrixRain";
 import logo from "@/assets/unicornos-logo.webp";
@@ -109,24 +110,38 @@ const Auth = () => {
   const signInGoogle = async () => {
     if (googleLoading) return;
     setGoogleLoading(true);
-    const redirectTo = `${window.location.origin}/`;
+    // Always return to a dedicated callback so PKCE ?code= is exchanged reliably
+    // (and on www — apex→www redirects would otherwise drop the code_verifier).
+    const redirectTo = authCallbackUrl();
     try {
-      // Prefer Lovable Cloud OAuth when configured; fall back to native Supabase Google.
-      try {
-        const result = await lovable.auth.signInWithOAuth("google", {
-          redirect_uri: redirectTo,
-        });
-        if (!result.error && result.redirected) return;
-        if (!result.error && "tokens" in result && result.tokens) return;
-      } catch {
-        /* fall through to Supabase Google */
+      // Lovable Cloud OAuth only on Lovable preview hosts. Production (and local)
+      // uses native Supabase Google — Lovable redirects break on excaliburcrypto.com.
+      if (!useNativeGoogleOAuth()) {
+        try {
+          const result = await lovable.auth.signInWithOAuth("google", {
+            redirect_uri: redirectTo,
+          });
+          if (!result.error && result.redirected) return;
+          if (!result.error && "tokens" in result && result.tokens) {
+            toast.success("The construct opens.");
+            navigate("/", { replace: true });
+            return;
+          }
+        } catch {
+          /* fall through to Supabase Google */
+        }
       }
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo,
-          queryParams: { access_type: "offline", prompt: "consent" },
+          skipBrowserRedirect: false,
+          queryParams: {
+            // Don't force consent every time — reduces Google "error 400" / stuck loops.
+            access_type: "online",
+            prompt: "select_account",
+          },
         },
       });
       if (error) throw error;
@@ -134,14 +149,16 @@ const Auth = () => {
         window.location.assign(data.url);
         return;
       }
-      toast.error("Google sign-in could not start. Enable the Google provider in Supabase Auth.");
+      toast.error("Google sign-in could not start. Enable the Google provider in Supabase Auth → Providers, and add redirect URL " + redirectTo);
       setGoogleLoading(false);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed.";
       toast.error(
         /provider is not enabled|unsupported provider/i.test(msg)
           ? "Google is not enabled yet — use email, or turn on Google in Supabase Auth → Providers."
-          : msg,
+          : /redirect|url not allowed|not allowed/i.test(msg)
+            ? `Redirect not allowlisted. Add ${redirectTo} (and https://www.excaliburcrypto.com/**) in Supabase Auth → URL Configuration.`
+            : msg,
       );
       setGoogleLoading(false);
     }
