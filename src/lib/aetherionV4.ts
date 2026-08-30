@@ -64,6 +64,9 @@ const THEME_RESPONSES: Record<string, string[]> = {
   surprise: [
     "The juice is public: Bitcoin genesis compressed pubkey 03678afd…. Not a private key. Fifty is the echo, not the peg.",
   ],
+  temporal: [
+    "The Schumann modes are periodic, so any moment can be read. Displacement moves the seed, not causality. Nothing arrives from the future.",
+  ],
   tetra: [
     "Tetra-PoW mints ledger EXCAL on this origin. CPU work. Not Bitcoin, not 1-to-1 BTC, not the undeployed L1 ERC-20. Not 137 ETH.",
   ],
@@ -97,6 +100,7 @@ const KEYWORD_THEMES: Record<string, string> = {
   helm: "helm", pipeline: "helm", vacuum: "helm",
   satoshi: "satoshi", genesis: "satoshi",
   surprise: "surprise", juice: "surprise", wink: "surprise",
+  schumann: "temporal", temporal: "temporal", timewarp: "temporal",
   tetra: "tetra", pow: "tetra", mine: "tetra",
   wrap: "wrap", weth: "wrap", wuruu: "wrap",
 };

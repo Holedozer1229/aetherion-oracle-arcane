@@ -87,6 +87,20 @@ describe("aetherionCaduceusAgent", () => {
     expect(unknown.outsideAi).toBe(false);
   });
 
+  it("displaces through time on Schumann phases without breaking causality", () => {
+    const warp = runCaduceusAgent("timewarp 2140 genesis");
+    expect(warp.tools.map((t) => t.id)).toContain("timewarp");
+    expect(warp.text).toMatch(/2140-01-03/);
+    expect(warp.text).toMatch(/7\.83/);
+    expect(warp.text).toMatch(/not causality/i);
+    const again = runCaduceusAgent("timewarp 2140 genesis");
+    expect(again.text).toBe(warp.text);
+    const schumann = runCaduceusAgent("integrate live schumann resonance");
+    expect(schumann.tools.map((t) => t.id)).toContain("timewarp");
+    expect(schumann.text).toMatch(/K-index/);
+    expect(schumann.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");

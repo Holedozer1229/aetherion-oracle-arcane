@@ -21,6 +21,13 @@ import {
 import { WETH_WRAP_STATUS, buildWrapLiveView } from "./wrapLive";
 import { GENESIS_UNSPENDABLE_NOTE, SATOSHI_JUICE_NOTE, buildSurpriseSeal } from "./surpriseSeal";
 import { LEXICON_STATS, lookupAnubis, lookupSphinx } from "./caduceusLexicon";
+import {
+  PHI_DRIVE_HZ,
+  SCHUMANN_FEED_HONESTY,
+  SCHUMANN_MODES_HZ,
+  TEMPORAL_HONESTY,
+  reflectAt,
+} from "./schumannCaduceus";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -37,7 +44,8 @@ export type AgentToolId =
   | "mine"
   | "wrap"
   | "surprise"
-  | "lexicon";
+  | "lexicon"
+  | "timewarp";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -57,7 +65,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · lexicon <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · reflect <word> · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -99,6 +107,12 @@ function route(prompt: string): AgentToolId[] {
   }
   if (/^\/?(lexicon|phoneme|phonetic|thesaurus)\b/.test(p) || /\b(phoneme|phonetic|thesaurus|arpabet)\b/.test(p)) {
     return ["lexicon"];
+  }
+  if (
+    /^\/?(timewarp|timetravel)\b/.test(p) ||
+    /time.?travel|temporal|displace|schumann|time machine/.test(p)
+  ) {
+    return ["timewarp"];
   }
   if (/^\/?mine\b/.test(p) || /\bcpu.?mine|mine excal\b/.test(p)) return ["mine"];
   if (/^\/?tetra\b/.test(p) || /\btetra-?pow|quantum state node/.test(p)) return ["tetra"];
@@ -185,6 +199,25 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       const card = pickMajor(prompt);
       tools.push({ id, detail: card.name });
       parts.push(`${card.name} — ${card.caduceus} Open /tarot to seal a three-card receipt.`);
+      continue;
+    }
+    if (id === "timewarp") {
+      const yearMatch = prompt.match(/\b(1[89]\d{2}|2\d{3})\b/);
+      const epoch = yearMatch
+        ? Date.UTC(Number(yearMatch[1]), 0, 3, 18, 15, 5)
+        : undefined;
+      const word =
+        firstWord(
+          prompt.replace(/\/?(timewarp|timetravel|time.?travel|temporal|displacement|displace|schumann|time machine)/gi, "").replace(/\b\d{4}\b/g, ""),
+        ) || "genesis";
+      const t = reflectAt(word, epoch);
+      state = t.reading.higher.aetherion.state;
+      hexagram = t.reading.higher.aetherion.hexagram.name;
+      harmony = t.reading.combinedHarmony;
+      tools.push({ id, detail: `${t.iso} · ${word} · ${state}` });
+      parts.push(
+        `Temporal displacement to ${t.iso} (${t.displacedFromGenesisDays} days from genesis). "${word}" reads ${state} · ${hexagram} · harmony ${harmony.toFixed(3)}. Schumann modes ${SCHUMANN_MODES_HZ.join("/")} Hz seeded at their exact phases for that instant; φ-drive ${PHI_DRIVE_HZ.join("/")} Hz. ${TEMPORAL_HONESTY} ${SCHUMANN_FEED_HONESTY}`,
+      );
       continue;
     }
     if (id === "lexicon") {

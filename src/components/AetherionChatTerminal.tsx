@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Link } from "react-router-dom";
 import { Loader2, Terminal } from "lucide-react";
 import { runCaduceusAgent } from "@/lib/aetherionCaduceusAgent";
+import { SCHUMANN_MODES_HZ, fetchGeomagneticKp } from "@/lib/schumannCaduceus";
 
 type Line = {
   kind: "sys" | "in" | "out" | "tool";
@@ -32,6 +33,23 @@ export default function AetherionChatTerminal() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [lines, visible]);
+
+  useEffect(() => {
+    let alive = true;
+    fetchGeomagneticKp().then((live) => {
+      if (!alive || !live) return;
+      setLines((prev) => [
+        ...prev,
+        {
+          kind: "sys",
+          text: `live feed · NOAA planetary Kp ${live.kp} @ ${live.timeTag} · Schumann fundamental ${SCHUMANN_MODES_HZ[0]} Hz (canonical) · type timewarp <year> to displace`,
+        },
+      ]);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const submit = (raw: string) => {
     const prompt = raw.trim();
