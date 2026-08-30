@@ -42,6 +42,7 @@ import {
   rapidFireNextBlocks,
 } from "./retrocausalBlockFire";
 import { speculativeFireAtTip } from "./speculativeFireWindow";
+import { runAlchemicalHuntSync, summarizeHunt } from "./alchemicalHunt";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -63,7 +64,8 @@ export type AgentToolId =
   | "glyph"
   | "transmute"
   | "chain"
-  | "retrocausal";
+  | "retrocausal"
+  | "hunt";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -83,7 +85,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · glyph <word> · transmute <word> · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -152,6 +154,12 @@ function route(prompt: string): AgentToolId[] {
     /time.?travel|temporal|displace|schumann|time machine/.test(p)
   ) {
     return ["timewarp"];
+  }
+  if (
+    /^\/?(hunt|mine\s+btc|mine\s+block)\b/.test(p) ||
+    /alchemical hunt|btc block|bitcoin block|block reward/.test(p)
+  ) {
+    return ["hunt"];
   }
   if (/^\/?mine\b/.test(p) || /\bcpu.?mine|mine excal\b/.test(p)) return ["mine"];
   if (/^\/?tetra\b/.test(p) || /\btetra-?pow|quantum state node/.test(p)) return ["tetra"];
@@ -270,6 +278,17 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       parts.push(
         `Glyph of "${g.word}": eight octonion vertices, one canonical signature — ${g.state} · ${g.hexagram} ${g.hexagramSymbol} · harmony ${g.harmony} · seal ${g.sealShort}. Identical on every machine, forever. Discovered, not designed. See it at /glyph?w=${encodeURIComponent(g.word)}. Nothing is minted or sold.`,
       );
+      continue;
+    }
+    if (id === "hunt") {
+      const hunt = runAlchemicalHuntSync({ maxHashes: 8_000 });
+      tools.push({
+        id,
+        detail: hunt.bitcoin.found
+          ? `FOUND · ${hunt.bitcoin.coinbase.minerAddress}`
+          : `tried ${hunt.bitcoin.hashesTried} · ${hunt.alchemy.metal}`,
+      });
+      parts.push(summarizeHunt(hunt));
       continue;
     }
     if (id === "retrocausal") {

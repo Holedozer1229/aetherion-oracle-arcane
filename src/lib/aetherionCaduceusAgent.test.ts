@@ -143,6 +143,16 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.outsideAi).toBe(false);
   });
 
+  it("runs the alchemical Caduceus×Tetra BTC hunt", () => {
+    const turn = runCaduceusAgent("hunt btc block reward");
+    expect(turn.tools.map((t) => t.id)).toContain("hunt");
+    expect(turn.text).toMatch(/Alchemy:/);
+    expect(turn.text).toMatch(/Tetra first-tx:/);
+    expect(turn.text).toMatch(/BTC:/);
+    expect(turn.text).toMatch(/Mainnet CPU/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");
