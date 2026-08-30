@@ -11,6 +11,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 const Home = lazy(() => import("./pages/Home.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback.tsx"));
 const Contracts = lazy(() => import("./pages/Contracts.tsx"));
 const Mining = lazy(() => import("./pages/Mining.tsx"));
 const Ledger = lazy(() => import("./pages/Ledger.tsx"));
@@ -129,6 +130,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/contracts" element={<Contracts />} />
             <Route path="/mining" element={<Mining />} />
