@@ -15,6 +15,10 @@ const GREET: Line[] = [
     kind: "sys",
     text: "Satoshi guest: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa · Times 03/Jan/2009 · attested, never swept. EXCAL is not 1-to-1 BTC.",
   },
+  {
+    kind: "sys",
+    text: "If you want the knot: type surprise me. The juice is public.",
+  },
 ];
 
 export default function AetherionChatTerminal() {

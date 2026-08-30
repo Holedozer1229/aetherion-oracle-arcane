@@ -19,6 +19,7 @@ import {
   satoshiAttestation,
 } from "./tetraPow";
 import { WETH_WRAP_STATUS, buildWrapLiveView } from "./wrapLive";
+import { SATOSHI_JUICE_NOTE, buildSurpriseSeal } from "./surpriseSeal";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -33,7 +34,8 @@ export type AgentToolId =
   | "tetra"
   | "satoshi"
   | "mine"
-  | "wrap";
+  | "wrap"
+  | "surprise";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -53,7 +55,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · honest",
+  "commands: help · reflect <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -75,9 +77,20 @@ function route(prompt: string): AgentToolId[] {
     return ["honest"];
   }
   if (
+    /\bsweep\b/.test(p) &&
+    /\b(1a1z|satoshi|genesis|taproot|btc|bitcoin|bc1p)\b/.test(p)
+  ) {
+    return ["satoshi"];
+  }
+  if (
+    /^\/?surprise(\s+me)?[!?.]*$/.test(p) ||
+    (/\b(juice|wink)\b/.test(p) && !/\bsweep\b/.test(p))
+  ) {
+    return ["surprise"];
+  }
+  if (
     /\bsatoshi\b/.test(p) ||
     /1a1zp1|times 03\/jan\/2009|never sweep/.test(p) ||
-    (/\bsweep\b/.test(p) && /\b(1a1z|genesis|taproot|btc|bitcoin)\b/.test(p)) ||
     (/\b(1-1|1:1|one.to.one|equivalent)\b/.test(p) && /\b(btc|bitcoin|excal)\b/.test(p))
   ) {
     return ["satoshi"];
@@ -112,6 +125,14 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       tools.push({ id, detail: `${CANONICAL_BOOTY_ETH} ETH is ledger-only` });
       parts.push(
         `${CANONICAL_BOOTY_ETH} ETH is SKYNT / proof-ledger, ledger-only — not an L1 balance. Tetra-PoW ledger ${TETRA_TICK} does not mint that figure. The live vacuum well is leftover dust once. Autoscale does not mint $1M. This terminal does not broadcast.`,
+      );
+      continue;
+    }
+    if (id === "surprise") {
+      const s = buildSurpriseSeal(prompt);
+      tools.push({ id, detail: `${s.card} · ${s.seal.slice(0, 12)}` });
+      parts.push(
+        `${s.rhyme.note} ${SATOSHI_JUICE_NOTE} Card ${s.card}. Seal ${s.seal}. Public juice ${s.guests.juicePublic}. Guests: Satoshi ${s.guests.satoshi} · WETH ${s.guests.weth} · SKYNT ${s.guests.skyntEvm}. Open /surprise. Never sweep. Not 1-to-1 BTC.`,
       );
       continue;
     }

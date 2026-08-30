@@ -27,6 +27,7 @@ const MEMORIALS: Memorial[] = [
   { name: "The Black Pearl", message: "Ship of fools, ship of dreams. Still sailing through the dark waters." },
   { name: "Intellectual Honesty", message: "The only map that matters. No false harbors, no easy lies, just truth." },
   { name: "SKYNT", message: "Twenty bytes can wear an Ethereum address. Costume is not a balance." },
+  { name: "Surprise", message: "Fifty is the echo. Not the peg. The Times still prints. The staff still remembers." },
 ];
 
 const THEME_RESPONSES: Record<string, string[]> = {
@@ -60,6 +61,9 @@ const THEME_RESPONSES: Record<string, string[]> = {
   satoshi: [
     "Bitcoin genesis 1A1zP1… is a guest node. Attested. Never swept. This host does not hold those keys and will not sweep to taproot.",
   ],
+  surprise: [
+    "The juice is public: Bitcoin genesis compressed pubkey 03678afd…. Not a private key. Fifty is the echo, not the peg.",
+  ],
   tetra: [
     "Tetra-PoW mints ledger EXCAL on this origin. CPU work. Not Bitcoin, not 1-to-1 BTC, not the undeployed L1 ERC-20. Not 137 ETH.",
   ],
@@ -92,6 +96,7 @@ const KEYWORD_THEMES: Record<string, string> = {
   skynt: "skynt", l2: "skynt", litecoin: "skynt", cash: "skynt",
   helm: "helm", pipeline: "helm", vacuum: "helm",
   satoshi: "satoshi", genesis: "satoshi",
+  surprise: "surprise", juice: "surprise", wink: "surprise",
   tetra: "tetra", pow: "tetra", mine: "tetra",
   wrap: "wrap", weth: "wrap", wuruu: "wrap",
 };

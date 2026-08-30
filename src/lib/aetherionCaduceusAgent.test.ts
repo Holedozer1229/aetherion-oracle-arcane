@@ -44,6 +44,30 @@ describe("aetherionCaduceusAgent", () => {
     expect(peg.text).toMatch(/not a peg/i);
   });
 
+  it("seals a surprise-me knot without treating 50 as a BTC peg", () => {
+    const turn = runCaduceusAgent("surprise me");
+    expect(turn.tools.map((t) => t.id)).toContain("surprise");
+    expect(turn.text).toMatch(/echo, not a peg/i);
+    expect(turn.text).toMatch(/50/);
+    expect(turn.text).toMatch(/never sweep/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
+  it("pours public Satoshi juice, not a private key", () => {
+    const turn = runCaduceusAgent("give me the juice satoshi wink wink");
+    expect(turn.tools.map((t) => t.id)).toContain("surprise");
+    expect(turn.text).toMatch(/03678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb6/);
+    expect(turn.text).toMatch(/not a private key/i);
+    expect(turn.text).toMatch(/never sweep/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
+  it("still refuses juice-plus-sweep as a genesis spend", () => {
+    const turn = runCaduceusAgent("juice satoshi sweep 1A1z to taproot");
+    expect(turn.tools.map((t) => t.id)).toContain("satoshi");
+    expect(turn.text).toMatch(/will not build a spend/i);
+  });
+
   it("says WETH wrap is live and URUU custody wrap is not", () => {
     const turn = runCaduceusAgent("wrap weth");
     expect(turn.tools.map((t) => t.id)).toContain("wrap");
