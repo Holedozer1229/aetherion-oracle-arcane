@@ -13,6 +13,10 @@ import { Input } from "@/components/ui/input";
 import {
   DeferredGalactic,
   DeferredTerminal,
+  DeferredTetra,
+  DeferredWrap,
+  DeferredHelm,
+  DeferredUruu,
 } from "@/components/DeferredLanding";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
@@ -336,32 +340,28 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
         </section>
 
-        {/* Live instruments — links only; heavy widgets stay off the landing bundle */}
+        {/* Live instruments — Run mounts in-place; Open navigates. Nothing loads until click. */}
         <section className="border-t border-primary/15 py-16">
           <h2 className="font-saga mb-3 text-center text-xl tracking-wider text-muted-foreground sm:text-2xl">
             Live on this origin
           </h2>
           <p className="mx-auto mb-8 max-w-md text-center text-sm text-muted-foreground">
-            Heavy miners and dashboards load on their own routes — not on first paint.
+            Press Run to load a tool here, or Open for the full page — first paint stays light.
           </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              { to: "/exs", label: "EXS Tetra-PoW", body: "Host-chain forge" },
-              { to: "/wrap", label: "Wrap console", body: "Bridge tooling" },
-              { to: "/war-chest", label: "War Chest", body: "Operator dashboard" },
-              { to: "/buy/uruu", label: "URUU", body: "zkSync liquidity" },
-              { to: "/lattice/nh", label: "NH lattice", body: "Skin effect · EPs" },
-              { to: "/chat", label: "Caduceus", body: "On-origin LLM" },
-            ].map((r) => (
-              <Link
-                key={r.to}
-                to={r.to}
-                className="group block border-l-2 border-primary/40 pl-4 transition hover:border-primary"
-              >
-                <div className="font-saga text-base tracking-wide">{r.label}</div>
-                <p className="mt-1 text-xs text-muted-foreground group-hover:text-foreground/80">{r.body} →</p>
-              </Link>
-            ))}
+          <div className="space-y-4">
+            <DeferredTetra />
+            <DeferredWrap />
+            <DeferredHelm />
+            <DeferredUruu />
+            <div className="flex flex-col gap-3 border-l-2 border-amber-500/40 py-2 pl-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 text-left">
+                <div className="font-saga text-base tracking-wide">NH lattice lab</div>
+                <p className="mt-1 text-xs text-muted-foreground">SSH · Hatano-Nelson · exceptional points</p>
+              </div>
+              <Button asChild size="sm" className="h-9 font-display text-[10px] uppercase tracking-widest">
+                <Link to="/lattice/nh">Open lab <ArrowRight className="ml-1 h-3 w-3" /></Link>
+              </Button>
+            </div>
           </div>
         </section>
 

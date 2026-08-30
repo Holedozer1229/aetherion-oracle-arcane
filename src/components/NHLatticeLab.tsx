@@ -351,7 +351,9 @@ function Ctrl({ label, value, min, max, step, onChange }: {
   );
 }
 
-export default function NHLatticeLab() {
+export type NHLabFocus = "all" | "ssh" | "hatano" | "ep";
+
+export default function NHLatticeLab({ focus = "all" }: { focus?: NHLabFocus }) {
   const [t1, setT1] = useState(1);
   const [t2, setT2] = useState(0.6);
   const [gamma, setGamma] = useState(0.8);
@@ -361,9 +363,13 @@ export default function NHLatticeLab() {
   const [ptGamma, setPtGamma] = useState(0.6);
 
   const phase = useMemo(() => nhSSHPhase({ t1, t2, gamma }), [t1, t2, gamma]);
+  const showSsh = focus === "all" || focus === "ssh";
+  const showHatano = focus === "all" || focus === "hatano";
+  const showEp = focus === "all" || focus === "ep";
 
   return (
     <div className="space-y-6">
+      {showSsh && (
       <div className="rounded-lg border border-border/60 bg-card/60 p-4 backdrop-blur">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-sm uppercase tracking-widest text-amber-200">Non-reciprocal SSH</h3>
@@ -381,7 +387,9 @@ export default function NHLatticeLab() {
           <PhasePanel t1={t1} t2={t2} gamma={gamma} />
         </div>
       </div>
+      )}
 
+      {showHatano && (
       <div className="rounded-lg border border-border/60 bg-card/60 p-4 backdrop-blur">
         <h3 className="mb-3 font-display text-sm uppercase tracking-widest text-amber-200">Hatano-Nelson skin effect</h3>
         <div className="grid gap-4 md:grid-cols-2">
@@ -393,7 +401,9 @@ export default function NHLatticeLab() {
           <SkinPanel t={t} gamma={hnGamma} />
         </div>
       </div>
+      )}
 
+      {showEp && (
       <div className="rounded-lg border border-border/60 bg-card/60 p-4 backdrop-blur">
         <h3 className="mb-3 font-display text-sm uppercase tracking-widest text-amber-200">Exceptional points</h3>
         <div className="grid gap-4 md:grid-cols-2">
@@ -405,6 +415,7 @@ export default function NHLatticeLab() {
           <BraidPanel />
         </div>
       </div>
+      )}
     </div>
   );
 }

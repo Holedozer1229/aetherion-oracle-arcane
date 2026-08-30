@@ -1,46 +1,17 @@
 /**
- * Deferred below-fold loader — mounts children only when near the viewport
- * so the hero paints first and heavy widgets never wake the main thread early.
+ * Deferred / on-demand landing loaders.
+ * Nothing heavy mounts until the user clicks Run (or scrolls near, for rare cases).
  */
 import {
   Suspense,
   lazy,
-  useEffect,
-  useRef,
   useState,
   type ComponentType,
   type ReactNode,
 } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, MessageSquareQuote } from "lucide-react";
+import { ArrowRight, MessageSquareQuote, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-function useNearViewport(rootMargin = "120px") {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [near, setNear] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setNear(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setNear(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin, threshold: 0.01 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [near, rootMargin]);
-
-  return { ref, near };
-}
 
 function SoftFallback({ h = "12rem" }: { h?: string }) {
   return (
@@ -52,26 +23,70 @@ function SoftFallback({ h = "12rem" }: { h?: string }) {
   );
 }
 
-function DeferredChunk({
-  loader,
+/** Click-to-run lazy panel — zero JS cost until the button is pressed. */
+export function RunOnDemand({
+  label,
+  blurb,
+  href,
   height = "12rem",
-  rootMargin = "160px",
+  loader,
 }: {
-  loader: () => Promise<{ default: ComponentType<any> }>;
+  label: string;
+  blurb: string;
+  href?: string;
   height?: string;
-  rootMargin?: string;
+  loader: () => Promise<{ default: ComponentType<any> }>;
 }) {
-  const { ref, near } = useNearViewport(rootMargin);
+  const [run, setRun] = useState(false);
   const Comp = useState(() => lazy(loader))[0];
+
+  if (!run) {
+    return (
+      <div className="flex flex-col gap-3 border-l-2 border-primary/40 py-2 pl-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 text-left">
+          <div className="font-saga text-base tracking-wide">{label}</div>
+          <p className="mt-1 text-xs text-muted-foreground">{blurb}</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            className="h-9 gap-1.5 font-display text-[10px] uppercase tracking-widest"
+            onClick={() => setRun(true)}
+          >
+            <Play className="h-3.5 w-3.5" />
+            Run
+          </Button>
+          {href && (
+            <Button asChild size="sm" variant="outline" className="h-9 font-display text-[10px] uppercase tracking-widest">
+              <Link to={href}>
+                Open <ArrowRight className="ml-1 h-3 w-3" />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div ref={ref}>
-      {!near ? (
-        <SoftFallback h={height} />
-      ) : (
-        <Suspense fallback={<SoftFallback h={height} />}>
-          <Comp />
-        </Suspense>
-      )}
+    <div className="space-y-2 border border-primary/20 bg-background/40 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-display text-[10px] uppercase tracking-widest text-primary">{label}</span>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-7 px-2 text-muted-foreground"
+          onClick={() => setRun(false)}
+          aria-label={`Close ${label}`}
+        >
+          <X className="h-3.5 w-3.5" />
+        </Button>
+      </div>
+      <Suspense fallback={<SoftFallback h={height} />}>
+        <Comp />
+      </Suspense>
     </div>
   );
 }
@@ -80,19 +95,27 @@ function DeferredChunk({
 export function DeferredTerminal() {
   return (
     <div className="mx-auto max-w-xl text-center">
-      <Button
-        asChild
-        size="lg"
-        className="h-12 bg-primary font-display text-xs tracking-[0.18em] text-primary-foreground hover:bg-primary/90"
-      >
-        <Link to="/chat">
-          <MessageSquareQuote className="mr-2 h-4 w-4" />
-          Open Caduceus
-          <ArrowRight className="ml-2 h-4 w-4" />
-        </Link>
-      </Button>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Button
+          asChild
+          size="lg"
+          className="h-12 bg-primary font-display text-xs tracking-[0.18em] text-primary-foreground hover:bg-primary/90"
+        >
+          <Link to="/chat">
+            <MessageSquareQuote className="mr-2 h-4 w-4" />
+            Open Caduceus
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="h-12 font-display text-xs tracking-[0.18em]">
+          <Link to="/tarot">Cast tarot</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="h-12 font-display text-xs tracking-[0.18em]">
+          <Link to="/lattice/nh">NH lattice</Link>
+        </Button>
+      </div>
       <p className="mt-3 text-[11px] text-muted-foreground">
-        Terminal loads on /chat only — keeps the landing paint light.
+        Heavy modules load only after you choose a destination.
       </p>
     </div>
   );
@@ -100,29 +123,43 @@ export function DeferredTerminal() {
 
 export function DeferredTetra() {
   return (
-    <DeferredChunk
+    <RunOnDemand
+      label="EXS Tetra-PoW"
+      blurb="Host-chain forge — compact miner"
+      href="/exs"
       height="10rem"
-      rootMargin="80px"
-      loader={() => import("@/components/TetraPowMiner").then((m) => ({ default: () => <m.default compact /> }))}
+      loader={() =>
+        import("@/components/TetraPowMiner").then((m) => ({
+          default: () => <m.default compact />,
+        }))
+      }
     />
   );
 }
 
 export function DeferredWrap() {
   return (
-    <DeferredChunk
+    <RunOnDemand
+      label="Wrap console"
+      blurb="Bridge tooling — compact"
+      href="/wrap"
       height="10rem"
-      rootMargin="80px"
-      loader={() => import("@/components/WrapConsole").then((m) => ({ default: () => <m.default compact /> }))}
+      loader={() =>
+        import("@/components/WrapConsole").then((m) => ({
+          default: () => <m.default compact />,
+        }))
+      }
     />
   );
 }
 
 export function DeferredHelm() {
   return (
-    <DeferredChunk
+    <RunOnDemand
+      label="Helm dashboard"
+      blurb="Operator instruments"
+      href="/war-chest"
       height="16rem"
-      rootMargin="60px"
       loader={() => import("@/components/helm/HelmDashboard")}
     />
   );
@@ -130,9 +167,11 @@ export function DeferredHelm() {
 
 export function DeferredUruu() {
   return (
-    <DeferredChunk
+    <RunOnDemand
+      label="URUU showcase"
+      blurb="zkSync liquidity strip"
+      href="/buy/uruu"
       height="14rem"
-      rootMargin="60px"
       loader={() => import("@/components/UruuShowcase")}
     />
   );
