@@ -340,18 +340,28 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
         </section>
 
-        {/* Live instruments — deferred */}
+        {/* Live instruments — Run mounts in-place; Open navigates. Nothing loads until click. */}
         <section className="border-t border-primary/15 py-16">
-          <h2 className="font-saga mb-8 text-center text-xl tracking-wider text-muted-foreground sm:text-2xl">
+          <h2 className="font-saga mb-3 text-center text-xl tracking-wider text-muted-foreground sm:text-2xl">
             Live on this origin
           </h2>
-          <div className="space-y-10">
+          <p className="mx-auto mb-8 max-w-md text-center text-sm text-muted-foreground">
+            Press Run to load a tool here, or Open for the full page — first paint stays light.
+          </p>
+          <div className="space-y-4">
             <DeferredTetra />
             <DeferredWrap />
-            <div id="helm">
-              <DeferredHelm />
-            </div>
+            <DeferredHelm />
             <DeferredUruu />
+            <div className="flex flex-col gap-3 border-l-2 border-amber-500/40 py-2 pl-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 text-left">
+                <div className="font-saga text-base tracking-wide">NH lattice lab</div>
+                <p className="mt-1 text-xs text-muted-foreground">SSH · Hatano-Nelson · exceptional points</p>
+              </div>
+              <Button asChild size="sm" className="h-9 font-display text-[10px] uppercase tracking-widest">
+                <Link to="/lattice/nh">Open lab <ArrowRight className="ml-1 h-3 w-3" /></Link>
+              </Button>
+            </div>
           </div>
         </section>
 

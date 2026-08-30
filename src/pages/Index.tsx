@@ -788,7 +788,8 @@ const Index = () => {
         description="Speak a Word of Power to Aetherion, the AI oracle. Receive poetic divination, mine EXCALIBUR, and bridge Bitcoin to Arbitrum."
         path="/"
       />
-      <GalacticBackground harmony={oracle?.harmony ?? 0.5} intensity={loading ? 1 : 0.85} />
+      <GalacticBackground mode="lite" intensity={0.7} />
+      {/* CosmicWhisper / DreamState stay; rain canvas removed from default path */}
       <CosmicWhisper />
       <DreamState idleMs={dreamSettings.idleSec * 1000} harmony={dreamSettings.intensity} enabled={!!session && !loading} wakeDebounceMs={dreamSettings.wakeDebounceMs} />
       <div className="relative z-10">

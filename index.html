@@ -25,12 +25,22 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://zdnulzxymjdtidlqnjoe.supabase.co" />
+    <link rel="preconnect" href="https://zdnulzxymjdtidlqnjoe.supabase.co" crossorigin />
 
-    <!-- Critical path: Orbitron + Audiowide (display) + Work Sans (body). One stylesheet only. -->
+    <!-- Critical display fonts — swap to avoid blocking paint. -->
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Audiowide&family=Work+Sans:wght@400;500;600&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Audiowide&family=Work+Sans:wght@400;500;600&display=swap"
+      />
+    </noscript>
 
     <!-- Decorative / serif / terminal fonts — non-blocking. -->
     <link
