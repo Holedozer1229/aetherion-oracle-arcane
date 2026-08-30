@@ -16,6 +16,11 @@
 %define FUN_PHONON   0x04
 %define FUN_TAROT    0x05
 %define FUN_HEX      0x06
+%define FUN_OCT      0x07
+%define FUN_SKIN     0x08
+%define FUN_EP       0x09
+%define FUN_POM      0x0A
+%define FUN_VERIFY   0x0B
 %define FUN_NOP      0x00
 %define FUN_HALT     0x0F
 
@@ -38,6 +43,26 @@
 
 %macro CAD_TAROT 2 ; rd, rs1
   CAD_R FUN_TAROT, %1, %2, 0
+%endmacro
+
+%macro CAD_OCT 3
+  CAD_R FUN_OCT, %1, %2, %3
+%endmacro
+
+%macro CAD_SKIN 2
+  CAD_R FUN_SKIN, %1, %2, 0
+%endmacro
+
+%macro CAD_EP 3
+  CAD_R FUN_EP, %1, %2, %3
+%endmacro
+
+%macro CAD_POM 2
+  CAD_R FUN_POM, %1, %2, 0
+%endmacro
+
+%macro CAD_VERIFY 3
+  CAD_R FUN_VERIFY, %1, %2, %3
 %endmacro
 
 %macro CAD_HALT 0

@@ -1,30 +1,37 @@
-# Layout & production intent
+# Layout & production — dominate by architecture, then by silicon
 
-## Die stack (conceptual)
+## Die stack (paradigm)
 
-1. **Caduceus core tile** — twin pipelines + octonion mul unit  
-2. **NPU-33 tile** — memorial / glyph systolic array  
-3. **Seal IOC tile** — sha-256 + nonce TRNG  
-4. **I/O ring** — PCIe / SPI / UART / flash  
+1. **CORE-Ω** — twin Caduceus pipes + octonion lane  
+2. **EPX** — exceptional-point fabric (PT phase control)  
+3. **SKIN** — non-Hermitian DRAM tiles (edge-hot hierarchy)  
+4. **NPU-33** — Proof-of-Memory systolic  
+5. **IOC** — seal / verify / nonce (axioms 1 · 7)  
+6. **I/O ring** — PCIe / CXL / SPI / UART / flash  
 
-## Process targets (design goals)
+## Process targets
 
 | Node | Use |
 |------|-----|
-| 7 nm / 5 nm class | CORE + NPU (when funded) |
-| 28 nm | Seal IOC companion (cost) |
-| FPGA (present) | RTL simulation / bring-up stand-in |
+| Leading-edge (5/3 nm class) | CORE-Ω + EPX + NPU when funded |
+| Specialty analog/mixed | Skin hop arrays |
+| FPGA / emulator (now) | Full RTL + `/chipset` software proofs |
 
-## Package
+## Go-to-market (design narrative)
 
-`AQAI-CHIPSET` BGA — CORE + IOC + PMIC companion. NPU as optional MCM die.
+1. **Seal-native inference API** — every response ships a receipt (software today, IOC tomorrow).  
+2. **Developer ISA** — Caduceus asm + microcode open for partners.  
+3. **FPGA reference board** — prove skin + EP + seal path before tape-out.  
+4. **Foundry engagement** — after ISA freeze + formal seal proofs.  
 
-## Production checklist (future)
+## Checklist
 
-- [ ] Formal ISA freeze  
-- [ ] RTL lint + formal for seal path  
-- [ ] FPGA prototype board  
-- [ ] Foundry PDK engagement  
-- [ ] Caduceus microcode sign-off  
+- [x] Seven-axiom manifesto  
+- [x] Paradigm ISA v0.2  
+- [x] RTL stubs: core, alu, skin, ep, chipset_top  
+- [x] `/chipset` live demos  
+- [ ] Formal verification of seal path  
+- [ ] FPGA prototype  
+- [ ] Tape-out  
 
-**Today:** design artifacts in-repo; `/chipset` lab for ISA exploration. No fabricated AETHERION die is claimed shipping.
+**Honesty:** Market dominance is the *architectural* thesis. Fabricated AQAI silicon is not claimed shipping in this repo.

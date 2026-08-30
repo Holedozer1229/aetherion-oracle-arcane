@@ -1,35 +1,55 @@
-# AQAI Instruction Set Architecture (v0.1)
+# AQAI Instruction Set Architecture (v0.2 — paradigm)
 
-Word size: **64-bit**. Endian: little. Registers: `r0`–`r31` (r0 hardwired 0), special: `sp`, `lr`, `pc`, `cpsr`.
+Word size: **64-bit**. Endian: little. Registers: `r0`–`r31` (r0 = 0), `sp`, `lr`, `pc`, `cpsr`, plus **pipe duals** `s0–s7` (Sphinx), `a0–a7` (Anubis).
 
-## Caduceus class (primary)
+## Caduceus class
 
-| Mnemonic | Encoding class | Semantics |
-|----------|----------------|-----------|
-| `CAD.BRAID rd, rs1, rs2` | R | Braid Sphinx/Anubis lanes → rd |
-| `CAD.REFLECT rd, rs1` | R | Quantum reflect (phase + Chern stub) |
-| `CAD.SEAL rd, rs1, rs2` | R | Begin sha-256 seal of [rs1, rs2) |
-| `CAD.PHONON rd, imm8` | I | Load phoneme / voice energy |
-| `CAD.TAROT rd, rs1` | R | Draw Major via seeded PRNG (mulberry32) |
-| `CAD.HEX rd, rs1` | R | Cast I Ching hexagram from entropy |
-| `NOP` | — | No operation |
-| `HALT` | — | Enter C1 |
+| Mnemonic | Fun | Semantics | Axiom |
+|----------|-----|-----------|-------|
+| `CAD.BRAID rd, rs1, rs2` | `01` | Braid Sphinx/Anubis → rd | 2, 6 |
+| `CAD.REFLECT rd, rs1` | `02` | Quantum reflect (phase + Chern) | 2 |
+| `CAD.SEAL rd, rs1, rs2` | `03` | Seal digest of [rs1, rs2) | 1, 7 |
+| `CAD.PHONON rd, imm8` | `04` | Phoneme / voice energy | — |
+| `CAD.TAROT rd, rs1` | `05` | Seeded Major draw | 1 |
+| `CAD.HEX rd, rs1` | `06` | Hexagram cast | — |
+| `CAD.OCT rd, rs1, rs2` | `07` | Octonion lane multiply (stub) | 6 |
+| `CAD.SKIN rd, rs1` | `08` | Skin-localize vector → edge profile | 3 |
+| `CAD.EP rd, rs1, rs2` | `09` | Drive toward / sense EP (γ, κ) | 4 |
+| `CAD.POM rd, rs1` | `0A` | Proof-of-Memory challenge step | 5 |
+| `CAD.VERIFY rd, rs1, rs2` | `0B` | Verify seal commitment | 1, 7 |
+| `NOP` | `00` | No-op | — |
+| `HALT` | `0F` | Enter C1 | — |
 
 ## Integer / control
 
 `ADD` `SUB` `MUL` `AND` `OR` `XOR` `LSL` `LSR` `ASR` `LDR` `STR` `B` `BL` `RET` `SVC`
 
-## CSR (Twin-serpent bank @ `0x2000_0000`)
+## CSR banks
 
-| Offset | Name | Notes |
-|--------|------|-------|
-| `0x00` | `TS_SPHINX` | Ascending Chern shadow |
-| `0x08` | `TS_ANUBIS` | Descending Chern shadow |
-| `0x10` | `TS_PHASE` | Aetherion phase enum |
-| `0x18` | `TS_TENSION` | Topological tension |
-| `0x20` | `TS_COMMIT` | Last seal commitment lo |
-| `0x28` | `TS_COMMIT_HI` | Last seal commitment hi |
+### Twin-serpent @ `0x2000_0000`
 
-## Assembler
+| Offset | Name |
+|--------|------|
+| `0x00` | `TS_SPHINX` |
+| `0x08` | `TS_ANUBIS` |
+| `0x10` | `TS_PHASE` |
+| `0x18` | `TS_TENSION` |
+| `0x20`/`0x28` | `TS_COMMIT` lo/hi |
 
-See `../asm/caduceus.inc` macros for NASM-hosted encoding stubs used by the `/chipset` lab decoder.
+### Exceptional point @ `0x2000_0100`
+
+| Offset | Name |
+|--------|------|
+| `0x00` | `EP_GAMMA` |
+| `0x08` | `EP_KAPPA` |
+| `0x10` | `EP_SHEET` (braid winding) |
+
+### Skin memory @ `0x3000_0000`
+
+| Offset | Name |
+|--------|------|
+| `0x00` | `SK_TR` / `SK_TL` hop |
+| `0x10` | `SK_GAMMA` asymmetry |
+| `0x18` | `SK_EDGE` localization metric |
+
+Assembler macros: `../asm/caduceus.inc`
