@@ -348,7 +348,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             {[
               { to: "/exs", label: "EXS Tetra-PoW", body: "Host-chain forge" },
               { to: "/wrap", label: "Wrap console", body: "Bridge tooling" },
-              { to: "/helm", label: "Helm", body: "Operator dashboard" },
+              { to: "/war-chest", label: "War Chest", body: "Operator dashboard" },
               { to: "/buy/uruu", label: "URUU", body: "zkSync liquidity" },
               { to: "/lattice/nh", label: "NH lattice", body: "Skin effect · EPs" },
               { to: "/chat", label: "Caduceus", body: "On-origin LLM" },
