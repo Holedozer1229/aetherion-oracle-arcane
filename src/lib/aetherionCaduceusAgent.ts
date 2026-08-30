@@ -28,6 +28,7 @@ import {
   TEMPORAL_HONESTY,
   reflectAt,
 } from "./schumannCaduceus";
+import { buildWordGlyph } from "./wordGlyph";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -45,7 +46,8 @@ export type AgentToolId =
   | "wrap"
   | "surprise"
   | "lexicon"
-  | "timewarp";
+  | "timewarp"
+  | "glyph";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -65,7 +67,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · reflect <word> · glyph <word> · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -91,6 +93,9 @@ function route(prompt: string): AgentToolId[] {
     /\b(1a1z|satoshi|genesis|taproot|btc|bitcoin|bc1p)\b/.test(p)
   ) {
     return ["satoshi"];
+  }
+  if (/^\/?glyph\b/.test(p) || /\b(glyph of|portrait|sigil)\b/.test(p)) {
+    return ["glyph"];
   }
   if (
     /^\/?surprise(\s+me)?[!?.]*$/.test(p) ||
@@ -217,6 +222,19 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       tools.push({ id, detail: `${t.iso} · ${word} · ${state}` });
       parts.push(
         `Temporal displacement to ${t.iso} (${t.displacedFromGenesisDays} days from genesis). "${word}" reads ${state} · ${hexagram} · harmony ${harmony.toFixed(3)}. Schumann modes ${SCHUMANN_MODES_HZ.join("/")} Hz seeded at their exact phases for that instant; φ-drive ${PHI_DRIVE_HZ.join("/")} Hz. ${TEMPORAL_HONESTY} ${SCHUMANN_FEED_HONESTY}`,
+      );
+      continue;
+    }
+    if (id === "glyph") {
+      const word =
+        firstWord(prompt.replace(/\/?(glyph of|glyph|portrait|sigil)/gi, "")) || "aetherion";
+      const g = buildWordGlyph(word);
+      state = g.state;
+      hexagram = g.hexagram;
+      harmony = g.harmony;
+      tools.push({ id, detail: `${g.word} · ${g.sealShort}` });
+      parts.push(
+        `Glyph of "${g.word}": eight octonion vertices, one canonical signature — ${g.state} · ${g.hexagram} ${g.hexagramSymbol} · harmony ${g.harmony} · seal ${g.sealShort}. Identical on every machine, forever. Discovered, not designed. See it at /glyph?w=${encodeURIComponent(g.word)}. Nothing is minted or sold.`,
       );
       continue;
     }

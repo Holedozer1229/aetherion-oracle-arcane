@@ -23,6 +23,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/token/skynt", titleMatch: /SKYNT|Aetherion/i, mustContain: /Base58|P2PKH|bc1q|costume|OP_RETURN|Litecoin|0x2620/i },
   { path: "/wrap",        titleMatch: /Wrap|WETH|Aetherion/i, mustContain: /WETH|live|not live|137/i },
   { path: "/surprise",    titleMatch: /Surprise|echo|Aetherion/i, mustContain: /50|echo|never sweep|1A1zP1|03678afd/i },
+  { path: "/glyph",       titleMatch: /Glyph|Aetherion/i, mustContain: /glyph|octonion|discovered/i },
   { path: "/bounty",      titleMatch: /Bounty|Knight/i, mustContain: /Bounty Board|referral|Share/i },
   { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%|EXS/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },

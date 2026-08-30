@@ -101,6 +101,16 @@ describe("aetherionCaduceusAgent", () => {
     expect(schumann.outsideAi).toBe(false);
   });
 
+  it("reveals the canonical glyph of any word", () => {
+    const turn = runCaduceusAgent("glyph satoshi");
+    expect(turn.tools.map((t) => t.id)).toContain("glyph");
+    expect(turn.text).toMatch(/octonion vertices/i);
+    expect(turn.text).toMatch(/discovered, not designed/i);
+    expect(turn.text).toMatch(/\/glyph\?w=satoshi/);
+    expect(runCaduceusAgent("glyph satoshi").text).toBe(turn.text);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");

@@ -183,6 +183,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/live-ledger" className="hover:text-foreground">Ledger</Link>
           <Link to="/wrap" className="hover:text-foreground">Wrap</Link>
           <Link to="/surprise" className="hover:text-foreground">✦</Link>
+          <Link to="/glyph" className="hover:text-foreground">Glyph</Link>
           <Link to="/mind-of-the-cosmos" className="hover:text-foreground">Helm</Link>
           <Link to="/token/uruu" className="hover:text-foreground">URUU</Link>
           <Link to="/token/aetx" className="hover:text-foreground">Tokens</Link>
