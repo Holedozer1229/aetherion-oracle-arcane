@@ -36,6 +36,18 @@ import {
   buildCoinbaseReward,
   createDualKey,
 } from "./caduceusChain";
+import {
+  RETROCAUSAL_HONESTY,
+  genesisTip,
+  rapidFireNextBlocks,
+} from "./retrocausalBlockFire";
+import { speculativeFireAtTip } from "./speculativeFireWindow";
+import { runAlchemicalHuntSync, summarizeHunt } from "./alchemicalHunt";
+import {
+  composeUnheardPotential,
+  summarizePotential,
+  type UnheardPotential,
+} from "./unheardPotential";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -56,7 +68,10 @@ export type AgentToolId =
   | "timewarp"
   | "glyph"
   | "transmute"
-  | "chain";
+  | "chain"
+  | "retrocausal"
+  | "hunt"
+  | "potential";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -72,11 +87,14 @@ export type CaduceusAgentTurn = {
   state?: string;
   hexagram?: string;
   harmony?: number;
+  /** Structured Unheard Potential artifact when the apex ritual runs. */
+  artifact?: UnheardPotential;
 };
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · glyph <word> · transmute <word> · chain · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · potential <phrase> · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "potential / apex / unheard — compose the full twin-staff ritual (free, on-host).",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -103,6 +121,12 @@ function route(prompt: string): AgentToolId[] {
   ) {
     return ["satoshi"];
   }
+  if (
+    /^\/?(potential|apex|resonance|unheard)\b/.test(p) ||
+    /unheard.?of.?potential|my potential|reveal potential|apex ritual/.test(p)
+  ) {
+    return ["potential"];
+  }
   if (/^\/?glyph\b/.test(p) || /\b(glyph of|portrait|sigil)\b/.test(p)) {
     return ["glyph"];
   }
@@ -117,6 +141,12 @@ function route(prompt: string): AgentToolId[] {
     /\b(coinbase|rpc|sendrawtransaction|dual secp|key creation|contract call)\b/.test(p)
   ) {
     return ["chain"];
+  }
+  if (
+    /^\/?(retrocausal|rapid.?fire|next.?block)\b/.test(p) ||
+    /first transaction|end of every block|retrocausal/.test(p)
+  ) {
+    return ["retrocausal"];
   }
   if (
     /^\/?surprise(\s+me)?[!?.]*$/.test(p) ||
@@ -140,6 +170,12 @@ function route(prompt: string): AgentToolId[] {
   ) {
     return ["timewarp"];
   }
+  if (
+    /^\/?(hunt|mine\s+btc|mine\s+block)\b/.test(p) ||
+    /alchemical hunt|btc block|bitcoin block|block reward/.test(p)
+  ) {
+    return ["hunt"];
+  }
   if (/^\/?mine\b/.test(p) || /\bcpu.?mine|mine excal\b/.test(p)) return ["mine"];
   if (/^\/?tetra\b/.test(p) || /\btetra-?pow|quantum state node/.test(p)) return ["tetra"];
   if (/^\/?wrap\b/.test(p) || /\bweth\b|wuruu|custody wrap/.test(p)) return ["wrap"];
@@ -159,11 +195,31 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
   let state: string | undefined;
   let hexagram: string | undefined;
   let harmony: number | undefined;
+  let artifact: UnheardPotential | undefined;
 
   for (const id of ids) {
     if (id === "help") {
       tools.push({ id, detail: "local command map" });
       parts.push(HELP);
+      continue;
+    }
+    if (id === "potential") {
+      const phrase =
+        prompt
+          .replace(/^\/?(potential|apex|resonance|unheard)(\s+of)?\s*/i, "")
+          .replace(/unheard.?of.?potential|reveal potential|apex ritual|my potential/gi, "")
+          .trim() || "unheard potential";
+      const u = composeUnheardPotential({ phrase, epochMs: Date.now() });
+      artifact = u;
+      state = u.reading.higher.aetherion.state;
+      hexagram = u.reading.higher.aetherion.hexagram.name;
+      harmony = u.potential.harmony;
+      tools.push({
+        id,
+        detail: `score ${u.potential.score}${u.potential.apex ? " · APEX" : ""} · ${u.seal.slice(0, 12)}`,
+      });
+      parts.push(summarizePotential(u));
+      parts.push(`Open /potential?q=${encodeURIComponent(u.phrase)} or /glyph?w=${encodeURIComponent(u.nucleus)}.`);
       continue;
     }
     if (id === "honest") {
@@ -259,6 +315,32 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       );
       continue;
     }
+    if (id === "hunt") {
+      const hunt = runAlchemicalHuntSync({ maxHashes: 8_000 });
+      tools.push({
+        id,
+        detail: hunt.bitcoin.found
+          ? `FOUND · ${hunt.bitcoin.coinbase.minerAddress}`
+          : `tried ${hunt.bitcoin.hashesTried} · ${hunt.alchemy.metal}`,
+      });
+      parts.push(summarizeHunt(hunt));
+      continue;
+    }
+    if (id === "retrocausal") {
+      const dual = createDualKey();
+      const tip = genesisTip();
+      const burst = rapidFireNextBlocks(
+        [tip, { height: 1, hash: "11".repeat(32), source: "simulated" }, { height: 2, hash: "22".repeat(32), source: "simulated" }],
+        dual,
+      );
+      const first = burst[0]!;
+      const speculative = speculativeFireAtTip(tip, Date.now(), dual);
+      tools.push({ id, detail: `tip ${first.tip.height} → coinbase h${first.nextHeight}` });
+      parts.push(
+        `Retrocausal rapid-fire: tip ${first.tip.height} seeds first-tx of block ${first.nextHeight}. Burst ${burst.length} tips → next heights ${burst.map((b) => b.nextHeight).join(",")}. Pays ${first.coinbase.rewardExcal} ${first.coinbase.tick} to ${first.coinbase.minerAddress} · script ${first.coinbase.scriptPubKey}. Seed ${first.retrocausalSeed.slice(0, 16)}…. Speculative Schumann window: ${speculative.speculative.inWindow ? "OPEN" : "closed"} (phase ${speculative.speculative.phaseRad.toFixed(3)} rad, confidence low, unsure). ${RETROCAUSAL_HONESTY} ${speculative.speculative.note}`,
+      );
+      continue;
+    }
     if (id === "chain") {
       const dual = createDualKey();
       const cb = buildCoinbaseReward({ dualKey: dual, height: 0 });
@@ -318,5 +400,6 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
     state,
     hexagram,
     harmony,
+    artifact,
   };
 }

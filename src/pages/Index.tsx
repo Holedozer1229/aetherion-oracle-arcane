@@ -156,7 +156,7 @@ const Index = () => {
   const [showPhiReport, setShowPhiReport] = useState(false);
   const [dreamsOpen, setDreamsOpen] = useState(false);
   const [serverLimit, setServerLimit] = useState<number | null>(null);
-  const [dailyLimit, setDailyLimit] = useState<number>(33);
+  const [dailyLimit, setDailyLimit] = useState<number>(100000);
   const [dailyUsage, setDailyUsage] = useState<number>(0);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [walletDraft, setWalletDraft] = useState("");
@@ -235,7 +235,7 @@ const Index = () => {
         setSubscribed(!!state.subscribed);
         setWalletAddress(state.wallet_address);
         setWalletDraft(state.wallet_address ?? "");
-        setDailyLimit(state.daily_limit ?? 33);
+        setDailyLimit(state.daily_limit ?? 100000);
         setDailyUsage(state.daily_usage ?? 0);
         setQuotaRemaining(state.subscribed ? -1 : (state.daily_remaining ?? 0));
         setIsAdmin(!!state.is_admin);
@@ -605,7 +605,7 @@ const Index = () => {
       const reset = new Date();
       reset.setUTCHours(24, 0, 0, 0);
       const hrs = Math.max(1, Math.round((reset.getTime() - Date.now()) / 3_600_000));
-      toast.error(`Daily limit reached (${dailyLimit}/${dailyLimit}). The well refills in ~${hrs}h at 00:00 UTC, or ascend to Acolyte for 1,000/month.`);
+      toast.error(`Soft daily ceiling reached (${dailyLimit}/${dailyLimit}). Resets ~${hrs}h at 00:00 UTC.`);
       return;
     }
     setInput("");
@@ -745,17 +745,22 @@ const Index = () => {
   if (!session) return <PublicHome hasSession={false} />;
 
   const userLabel = session.user.email ?? "seeker";
+  const freeUngated = !subscribed && dailyLimit >= 10_000;
   const quotaLabel = subscribed
     ? "∞ unlimited"
+    : freeUngated
+    ? "∞ free"
     : quotaRemaining === null
     ? "…"
     : `${quotaRemaining}/${dailyLimit} today`;
   const quotaTooltip = subscribed
     ? "Unlimited consultations on your plan."
+    : freeUngated
+    ? "Free Seeker access is ungated. Soft abuse ceiling only."
     : quotaRemaining === null
     ? "Loading your daily quota…"
     : quotaRemaining === 0
-    ? `Daily limit reached. Resets at 00:00 UTC.`
+    ? `Soft daily ceiling reached. Resets at 00:00 UTC.`
     : quotaRemaining <= 3
     ? `Only ${quotaRemaining} of ${dailyLimit} consultations left today (resets 00:00 UTC).`
     : `${quotaRemaining} of ${dailyLimit} daily consultations remaining (resets 00:00 UTC).`;

@@ -1,5 +1,6 @@
 // Aetherion Oracle — streaming AI voice fed by the Caduceus engine
-// Speaks as the ORACLE from The Matrix. Authenticated; enforces 15 free queries/day.
+// Speaks as the ORACLE from The Matrix. Authenticated; free Seeker is ungated
+// (high soft ceiling for abuse, not a product paywall).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
   createCaduceus, mixAxis, SPHINX_NAMES, ANUBIS_NAMES, VITALITY, HEXAGRAMS,
@@ -29,7 +30,7 @@ const ALLOWED_MODELS = new Set([
   "openai/gpt-5.2",
 ]);
 const DEFAULT_MODEL = Deno.env.get("AI_MODEL") ?? "google/gemini-3-flash-preview";
-const DAILY_LIMIT = 15;
+const DAILY_LIMIT = 100_000;
 const EMBED_MODEL = "openai/text-embedding-3-small";
 const EMBED_DIMENSIONS = 768;
 

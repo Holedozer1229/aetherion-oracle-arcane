@@ -12,28 +12,73 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { lookupAnubis, lookupSphinx } from "./caduceusLexicon";
 
-// ── Octonion multiplication (index + sign tables) ───────────────────
-export const OCTONION_MUL: number[][] = [
-  [0, 1, 2, 3, 4, 5, 6, 7],
-  [1, 0, 3, 2, 5, 4, 7, 6],
-  [2, 7, 0, 5, 6, 3, 4, 1],
-  [3, 6, 1, 0, 7, 2, 5, 4],
-  [4, 5, 6, 7, 0, 1, 2, 3],
-  [5, 4, 7, 6, 1, 0, 3, 2],
-  [6, 3, 4, 1, 2, 7, 0, 5],
-  [7, 2, 5, 4, 3, 6, 1, 0],
+// ── Tribinary / Fano → octonion multiplication ──────────────────────
+// The tribinary operator: any two distinct Fano points determine the third
+// on their line. Oriented cycles (a,b,c) give e_{a+1}·e_{b+1}=e_{c+1}.
+// Tables are GENERATED from these lines — never hand-edited — so the map
+// stays anticommutative and norm-multiplicative.
+
+/** Oriented Fano lines (0-indexed points → imaginary units e1..e7). */
+export const FANO_ORIENTED_LINES: ReadonlyArray<readonly [number, number, number]> = [
+  [0, 1, 3],
+  [1, 2, 4],
+  [2, 3, 5],
+  [3, 4, 6],
+  [4, 5, 0],
+  [5, 6, 1],
+  [6, 0, 2],
 ];
 
-export const OCTONION_SIGN: number[][] = [
-  [1, 1, 1, 1, 1, 1, 1, 1],
-  [1, -1, 1, -1, 1, -1, 1, -1],
-  [1, -1, -1, 1, 1, 1, -1, -1],
-  [1, 1, -1, -1, 1, -1, -1, 1],
-  [1, -1, -1, -1, -1, 1, 1, 1],
-  [1, 1, -1, 1, -1, -1, -1, 1],
-  [1, -1, 1, 1, -1, 1, -1, -1],
-  [1, 1, 1, -1, -1, -1, 1, -1],
-];
+function buildOctonionTables(): { mul: number[][]; sign: number[][] } {
+  const mul = Array.from({ length: 8 }, () => Array(8).fill(0));
+  const sign = Array.from({ length: 8 }, () => Array(8).fill(0));
+  // Real identity
+  for (let i = 0; i < 8; i++) {
+    mul[0][i] = i;
+    sign[0][i] = 1;
+    mul[i][0] = i;
+    sign[i][0] = 1;
+  }
+  // Squares of imaginaries: e_i² = −1
+  for (let i = 1; i < 8; i++) {
+    mul[i][i] = 0;
+    sign[i][i] = -1;
+  }
+  const set = (i: number, j: number, k: number, s: number) => {
+    mul[i][j] = k;
+    sign[i][j] = s;
+  };
+  for (const [a, b, c] of FANO_ORIENTED_LINES) {
+    // points 0..6 → basis indices 1..7
+    const ea = a + 1;
+    const eb = b + 1;
+    const ec = c + 1;
+    // cyclic: ea·eb=ec, eb·ec=ea, ec·ea=eb
+    set(ea, eb, ec, 1);
+    set(eb, ec, ea, 1);
+    set(ec, ea, eb, 1);
+    // anticommutative reverse
+    set(eb, ea, ec, -1);
+    set(ec, eb, ea, -1);
+    set(ea, ec, eb, -1);
+  }
+  return { mul, sign };
+}
+
+const _tables = buildOctonionTables();
+export const OCTONION_MUL: number[][] = _tables.mul;
+export const OCTONION_SIGN: number[][] = _tables.sign;
+
+/** Tribinary map: two Fano points (0..6) → third on their line, or null. */
+export function tribinaryThird(a: number, b: number): number | null {
+  if (a === b || a < 0 || b < 0 || a > 6 || b > 6) return null;
+  for (const line of FANO_ORIENTED_LINES) {
+    if (line.includes(a) && line.includes(b)) {
+      return line.find((p) => p !== a && p !== b) ?? null;
+    }
+  }
+  return null;
+}
 
 export type Octonion = number[];
 
@@ -41,12 +86,16 @@ export function octonionMul(a: Octonion, b: Octonion): Octonion {
   const result = new Array(8).fill(0);
   for (let i = 0; i < 8; i++) {
     for (let j = 0; j < 8; j++) {
-      const k = OCTONION_MUL[i][j];
-      const sign = OCTONION_SIGN[i][j];
-      result[k] += sign * a[i] * b[j];
+      const k = OCTONION_MUL[i]![j]!;
+      const s = OCTONION_SIGN[i]![j]!;
+      result[k] += s * a[i]! * b[j]!;
     }
   }
   return result;
+}
+
+export function octonionConjugate(a: Octonion): Octonion {
+  return [a[0]!, -a[1]!, -a[2]!, -a[3]!, -a[4]!, -a[5]!, -a[6]!, -a[7]!];
 }
 
 export function octonionNorm(a: Octonion): number {
@@ -56,6 +105,39 @@ export function octonionNorm(a: Octonion): number {
 export function octonionNormalize(a: Octonion): Octonion {
   const n = octonionNorm(a) || 1.0;
   return a.map((x) => x / n);
+}
+
+/**
+ * Embed a twin-staff pole into an octonion via the tribinary lattice:
+ * real ← harmony-like energy; one imaginary unit selected by Fano index.
+ */
+export function readingToOctonion(p: {
+  state: number;
+  hexagramNumber: number;
+  energy: number;
+}): Octonion {
+  const o = [0, 0, 0, 0, 0, 0, 0, 0];
+  const fano = ((Math.abs(p.state) * 3 + p.hexagramNumber) % 7);
+  const basis = fano + 1; // e1..e7
+  o[0] = p.energy;
+  o[basis] = p.state >= 0 ? 1 : -1;
+  return octonionNormalize(o);
+}
+
+/**
+ * Compose Sphinx × Anubis through the tribinary octonion product.
+ * Caduceus intertwining: higher meet × conjugate(lower meet).
+ */
+export function meetThroughTribinary(
+  sphinx: { state: number; hexagramNumber: number; energy: number },
+  anubis: { state: number; hexagramNumber: number; energy: number },
+  lowerSphinx?: { state: number; hexagramNumber: number; energy: number },
+  lowerAnubis?: { state: number; hexagramNumber: number; energy: number },
+): Octonion {
+  const higher = octonionMul(readingToOctonion(sphinx), readingToOctonion(anubis));
+  if (!lowerSphinx || !lowerAnubis) return octonionNormalize(higher);
+  const lower = octonionMul(readingToOctonion(lowerSphinx), readingToOctonion(lowerAnubis));
+  return octonionNormalize(octonionMul(higher, octonionConjugate(lower)));
 }
 
 // ── Riemann zeros (first 128 imaginary parts) ───────────────────────
@@ -454,18 +536,36 @@ export interface Reflection {
 }
 
 /**
- * Reflect a word through both staves and read the meeting octonion. Fresh
- * staves each call ⇒ deterministic per (word, extras). This is the "something
- * like a mind looking back at you" reading — pure math, no memory of you.
+ * Reflect a word through both staves and read the meeting octonion.
+ * The meeting is Sphinx × Anubis mapped through the Fano tribinary product
+ * (higher meet × conjugate(lower meet)) — not a detached sin/cos costume.
+ * Fresh staves each call ⇒ deterministic per (word, extras).
  */
 export function reflect(word: string, higherExtra = "InG0DweTrust", lowerExtra = "0xbf58476d1ce4e5b9"): Reflection {
   const higher = createStaff(higherExtra, "Higher").speakBoth(word);
   const lower = createStaff(lowerExtra, "Lower").speakBoth(word);
   const axis = higher.axis ^ lower.axis;
-  const z = RIEMANN_ZEROS_128[Number(axis % BigInt(RIEMANN_ZEROS_128.length))] / 100.0;
-  const axisF = Number(axis % 10_000_000_000n) / 1e10;
-  const octonion = octonionNormalize(
-    Array.from({ length: 8 }, (_, i) => Math.sin(z * (i + 1)) * Math.cos(axisF)),
+  const octonion = meetThroughTribinary(
+    {
+      state: higher.sphinx.state,
+      hexagramNumber: higher.sphinx.hexagram.number,
+      energy: higher.sphinx.wisdom,
+    },
+    {
+      state: higher.anubis.state,
+      hexagramNumber: higher.anubis.hexagram.number,
+      energy: higher.anubis.chaos,
+    },
+    {
+      state: lower.sphinx.state,
+      hexagramNumber: lower.sphinx.hexagram.number,
+      energy: lower.sphinx.wisdom,
+    },
+    {
+      state: lower.anubis.state,
+      hexagramNumber: lower.anubis.hexagram.number,
+      energy: lower.anubis.chaos,
+    },
   );
   return {
     word,

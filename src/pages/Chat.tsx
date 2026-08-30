@@ -17,6 +17,7 @@ import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import PoeticsFooter from "@/components/PoeticsFooter";
 import GlyphSigil from "@/components/GlyphSigil";
 import PaywallCTA from "@/components/PaywallCTA";
+import AetherionChatTerminal from "@/components/AetherionChatTerminal";
 import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
 import { useIntentField } from "@/lib/intentField";
@@ -509,12 +510,23 @@ export default function Chat() {
   }
   if (userId === null) {
     return (
-      <main className="min-h-screen grid place-items-center bg-background text-foreground p-6 text-center">
-        <PageHead title="Aetherion · Live Chat" description="Sign in to chat with the Aetherion oracle." path="/chat" />
-        <div className="space-y-3">
-          <h1 className="text-2xl font-display tracking-widest text-primary">AETHERION · LIVE</h1>
-          <p className="text-sm text-muted-foreground">Sign in to save and resume conversations across sessions.</p>
-          <Link to="/auth?next=/chat" className="inline-block underline text-primary">sign in →</Link>
+      <main className="min-h-screen bg-background text-foreground">
+        <PageHead
+          title="Aetherion · Live Chat"
+          description="Free on-host Caduceus chat — no signup required. Sign in to save threads."
+          path="/chat"
+        />
+        <div className="mx-auto max-w-3xl space-y-4 p-4 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-xl font-display tracking-widest text-primary">AETHERION · FREE</h1>
+            <Link to="/auth?next=/chat" className="text-sm underline text-primary">
+              sign in to save threads →
+            </Link>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Guest mode runs the on-host Caduceus LLM — no outside AI, no card, no gate.
+          </p>
+          <AetherionChatTerminal />
         </div>
       </main>
     );

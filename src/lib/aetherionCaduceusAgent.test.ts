@@ -126,10 +126,41 @@ describe("aetherionCaduceusAgent", () => {
     const turn = runCaduceusAgent("chain coinbase");
     expect(turn.tools.map((t) => t.id)).toContain("chain");
     expect(turn.text).toMatch(/dual secp256k1/i);
-    expect(turn.text).toMatch(/pays 50 EXCAL to 1/);
+    expect(turn.text).toMatch(/pays 50 EXCAL to 1/i);
     expect(turn.text).toMatch(/dry-run/i);
     expect(turn.text).toMatch(/eth_sendRawTransaction/);
     expect(turn.text).toMatch(/reject a standalone coinbase/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
+  it("rapid-fires retrocausal next-block coinbases from each tip", () => {
+    const turn = runCaduceusAgent("retrocausal rapid fire end of every block");
+    expect(turn.tools.map((t) => t.id)).toContain("retrocausal");
+    expect(turn.text).toMatch(/first-tx of block/i);
+    expect(turn.text).toMatch(/does not inject into BTC/i);
+    expect(turn.text).toMatch(/pays 50 EXCAL to 1/i);
+    expect(turn.text).toMatch(/speculative|unsure|confidence low/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
+  it("runs the alchemical Caduceus×Tetra BTC hunt", () => {
+    const turn = runCaduceusAgent("hunt btc block reward");
+    expect(turn.tools.map((t) => t.id)).toContain("hunt");
+    expect(turn.text).toMatch(/Alchemy:/);
+    expect(turn.text).toMatch(/Tetra first-tx:/);
+    expect(turn.text).toMatch(/BTC:/);
+    expect(turn.text).toMatch(/Mainnet CPU/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
+  it("composes Unheard Potential as a free apex artifact", () => {
+    const turn = runCaduceusAgent("potential unheard");
+    expect(turn.tools.map((t) => t.id)).toContain("potential");
+    expect(turn.artifact?.kind).toBe("unheard-potential");
+    expect(turn.artifact?.honesty.mintsNothing).toBe(true);
+    expect(turn.artifact?.honesty.notBtcPeg).toBe(true);
+    expect(turn.text).toMatch(/Unheard Potential/);
+    expect(turn.text).toMatch(/not money|not an L1|not a BTC peg/i);
     expect(turn.outsideAi).toBe(false);
   });
 

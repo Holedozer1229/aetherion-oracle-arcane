@@ -215,8 +215,18 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             </span>
           </h1>
           <p className="mt-5 max-w-2xl text-balance text-base text-muted-foreground sm:text-lg">
-            Twin-staff Caduceus plus Aetherion v4 — no Lovable, Groq, or OpenAI. Speak to the oracle, then CPU-mine Tetra-PoW EXCAL on the same origin.
+            Twin-staff Caduceus plus Aetherion v4 — no Lovable, Groq, or OpenAI. Type{" "}
+            <span className="text-amber-200/90">potential unheard</span> for the free apex ritual, then CPU-mine Tetra-PoW EXCAL on the same origin.
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/potential"
+              className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-gradient-to-r from-amber-500/15 to-violet-500/10 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-amber-100 transition hover:border-amber-300 hover:text-amber-50"
+            >
+              <Sparkles className="h-3 w-3" /> Reveal Unheard Potential
+            </Link>
+          </div>
 
           <div className="mt-8 w-full text-left">
             <AetherionChatTerminal />

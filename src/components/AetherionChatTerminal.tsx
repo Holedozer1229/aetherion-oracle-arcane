@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Loader2, Terminal } from "lucide-react";
 import { runCaduceusAgent } from "@/lib/aetherionCaduceusAgent";
 import { SCHUMANN_MODES_HZ, fetchGeomagneticKp } from "@/lib/schumannCaduceus";
+import UnheardPotentialPanel from "@/components/UnheardPotentialPanel";
+import type { UnheardPotential } from "@/lib/unheardPotential";
 
 type Line = {
   kind: "sys" | "in" | "out" | "tool";
@@ -11,28 +13,34 @@ type Line = {
 
 const GREET: Line[] = [
   { kind: "sys", text: "aetherion@origin · caduceus-llm · on-host · no outside AI" },
-  { kind: "sys", text: "Twin staff + Aetherion v4. Type help, or ask in plain speech." },
+  { kind: "sys", text: "Twin staff + Aetherion v4. Type help — or potential <phrase> for the apex ritual." },
   {
     kind: "sys",
     text: "Satoshi guest: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa · Times 03/Jan/2009 · attested, never swept. EXCAL is not 1-to-1 BTC.",
   },
   {
     kind: "sys",
-    text: "If you want the knot: type surprise me. The juice is public.",
+    text: "Free leap: type potential unheard — compose reflect · Schumann · alchemy · glyph · antonym ring.",
   },
 ];
 
-export default function AetherionChatTerminal() {
+export default function AetherionChatTerminal({
+  initialPrompt,
+}: {
+  initialPrompt?: string;
+} = {}) {
   const [lines, setLines] = useState<Line[]>(GREET);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState("");
+  const [artifact, setArtifact] = useState<UnheardPotential | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLInputElement>(null);
+  const bootstrapped = useRef(false);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [lines, visible]);
+  }, [lines, visible, artifact]);
 
   useEffect(() => {
     let alive = true;
@@ -58,6 +66,7 @@ export default function AetherionChatTerminal() {
     setLines((prev) => [...prev, { kind: "in", text: `› ${prompt}` }]);
     setBusy(true);
     const turn = runCaduceusAgent(prompt);
+    if (turn.artifact) setArtifact(turn.artifact);
     const toolLines: Line[] = turn.tools.map((t) => ({ kind: "tool", text: `∷ ${t.id} · ${t.detail}` }));
     const words = turn.text.split(/(\s+)/);
     let i = 0;
@@ -76,6 +85,15 @@ export default function AetherionChatTerminal() {
     };
     window.setTimeout(tick, 20);
   };
+
+  useEffect(() => {
+    if (bootstrapped.current) return;
+    const seed = initialPrompt?.trim();
+    if (!seed) return;
+    bootstrapped.current = true;
+    window.setTimeout(() => submit(seed), 80);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPrompt]);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -128,6 +146,7 @@ export default function AetherionChatTerminal() {
             <Loader2 className="h-3 w-3 animate-spin" /> reflecting…
           </p>
         )}
+        {artifact && !busy && <UnheardPotentialPanel artifact={artifact} />}
       </div>
       <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-violet-500/20 px-3 py-2">
         <span className="font-mono text-xs text-violet-300">›</span>
@@ -136,7 +155,7 @@ export default function AetherionChatTerminal() {
           value={input}
           onChange={(e) => setInput(e.target.value.slice(0, 400))}
           onKeyDown={onKey}
-          placeholder="Ask the staff, or try: satoshi · tetra · mine · helm · honest"
+          placeholder="potential unheard · glyph · transmute · timewarp · hunt · honest"
           aria-label="Aetherion agentic terminal"
           autoComplete="off"
           className="h-10 flex-1 bg-transparent font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
@@ -149,8 +168,25 @@ export default function AetherionChatTerminal() {
           send
         </button>
       </form>
+      <div className="flex flex-wrap gap-2 border-t border-violet-500/15 px-4 py-2">
+        {["potential unheard", "glyph aetherion", "transmute caduceus", "honest"].map((chip) => (
+          <button
+            key={chip}
+            type="button"
+            disabled={busy}
+            onClick={() => submit(chip)}
+            className="rounded border border-amber-400/25 px-2 py-0.5 font-mono text-[10px] text-amber-100/90 hover:border-amber-300/50 disabled:opacity-40"
+          >
+            {chip}
+          </button>
+        ))}
+      </div>
       <p className="border-t border-violet-500/15 px-4 py-2 text-[10px] leading-relaxed text-muted-foreground">
         Caduceus octonion staff + Aetherion v4 translator. Bundled on this site. No Lovable, Groq, or OpenAI.{" "}
+        <Link to="/potential" className="text-amber-200 underline underline-offset-2">
+          Unheard Potential
+        </Link>
+        {" · "}
         <Link to="/lattice/caduceus" className="text-violet-200 underline underline-offset-2">
           Quantum Caduceus
         </Link>
