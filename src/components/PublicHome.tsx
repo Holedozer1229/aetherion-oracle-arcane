@@ -18,6 +18,8 @@ import {
   DeferredHelm,
   DeferredUruu,
 } from "@/components/DeferredLanding";
+import { AqaiChipShowcase } from "@/components/qai/AqaiChipShowcase";
+import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -125,6 +127,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/tarot" className="transition hover:text-primary">Tarot</Link>
           <Link to="/dreams" className="transition hover:text-primary">Dreams</Link>
           <Link to="/chat" className="transition hover:text-primary">Caduceus</Link>
+          <Link to="/chipset" className="transition hover:text-primary">QAI chips</Link>
           <Link to="/verify" className="transition hover:text-primary">Verify</Link>
         </nav>
         <span className="sm:hidden" aria-hidden />
@@ -143,6 +146,12 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
       {/* ═══════ HERO — one composition ═══════ */}
       <section className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-5 pb-16 pt-24 text-center">
         <div className="landing-aurora pointer-events-none absolute inset-0 -z-10" aria-hidden />
+        <div
+          className="pointer-events-none absolute inset-x-0 top-[12%] -z-[5] mx-auto h-[min(52vw,22rem)] w-[min(72vw,28rem)] opacity-[0.35] mix-blend-screen sm:top-[8%]"
+          aria-hidden
+        >
+          <AqaiChipVisual variant="hero" imageSrc="/chipset/aqai-chip-hero.png" className="mx-auto max-w-none" />
+        </div>
 
         <div className="landing-brand-rise flex max-w-4xl flex-col items-center">
           <p className="font-tech mb-6 text-[10px] tracking-[0.35em] text-primary/70">
@@ -308,6 +317,9 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             ))}
           </div>
         </section>
+
+        {/* AQAI chipset — dominate AI + quantum-class narrative */}
+        <AqaiChipShowcase />
 
         {/* Founder — below fold, conversion only */}
         <section className="border-t border-primary/15 py-20">

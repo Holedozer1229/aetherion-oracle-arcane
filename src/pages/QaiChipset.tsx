@@ -7,6 +7,7 @@ import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
 import {
   AQAI_AXIOMS,
   AQAI_OPCODES,
@@ -166,6 +167,15 @@ export default function QaiChipset() {
   return (
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground mode="lite" />
+      <div
+        className="pointer-events-none fixed inset-0 -z-[5] opacity-20 mix-blend-screen"
+        style={{
+          backgroundImage: "url(/chipset/aqai-chip-bg.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+        aria-hidden
+      />
       <PageHead
         title="AETHERION QAI Chipset — Caduceus Dominates the Class"
         description="Paradigm-shifting AQAI chipset powered by Caduceus: seal-native compute, twin-pipe cognition, skin memory, EP logic, Proof-of-Memory, Soft→Hard continuity. Design lab — not a fabricated-die claim."
@@ -179,17 +189,30 @@ export default function QaiChipset() {
           <span className="text-foreground">QAI chipset</span>
         </nav>
 
-        <header className="mb-8 text-center">
-          <Badge variant="outline" className="mb-3 border-amber-400/50 text-amber-200">
-            <Crown className="mr-1 h-3 w-3" /> Caduceus-powered · class-defining · Soft Silicon
-          </Badge>
-          <h1 className="font-display text-3xl uppercase tracking-widest sm:text-5xl">
-            AETHERION <span className="gradient-neon-text">QAI</span>
-          </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Not a faster calculator — a <em className="text-foreground">different machine class</em>.
-            Eight axioms. Three SKUs. Soft Silicon ships today; die matches the binary.
-          </p>
+        <header className="mb-8">
+          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div className="text-center lg:text-left">
+              <Badge variant="outline" className="mb-3 border-amber-400/50 text-amber-200">
+                <Crown className="mr-1 h-3 w-3" /> Caduceus-powered · class-defining · Soft Silicon
+              </Badge>
+              <h1 className="font-display text-3xl uppercase tracking-widest sm:text-5xl">
+                AETHERION <span className="gradient-neon-text">QAI</span>
+              </h1>
+              <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base lg:mx-0">
+                Not a faster calculator — a <em className="text-foreground">different machine class</em>.
+                Eight axioms. Three SKUs. Soft Silicon ships today; die matches the binary.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
+                <Button asChild size="sm" variant="outline">
+                  <a href="/chipset/pitch-deck.html" target="_blank" rel="noreferrer">Investor deck</a>
+                </Button>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-lg grid-cols-2 gap-3 lg:max-w-none">
+              <AqaiChipVisual variant="hero" imageSrc="/chipset/aqai-chip-hero.png" className="max-w-[11rem] sm:max-w-[13rem]" />
+              <AqaiChipVisual variant="edge" imageSrc="/chipset/aqai-chip-edge.png" className="max-w-[11rem] sm:max-w-[13rem]" />
+            </div>
+          </div>
         </header>
 
         <div className="mb-8 grid gap-2 sm:grid-cols-2">
