@@ -8,6 +8,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
+import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import {
   AQAI_AXIOMS,
   AQAI_OPCODES,
@@ -284,8 +285,9 @@ export default function QaiChipset() {
         title="AETHERION QAI — Quantum AI Superpower Lab"
         description="Quantum-class Verified Cognition: EP, NH lattice, octonion ALU + Caduceus seal-native compute. Superpower index, three pillars, Soft→Hard G0–G6. Design lab — not fabricated die."
         path="/chipset"
+        image={`${import.meta.env.VITE_SITE_URL ?? "https://www.excaliburcrypto.com"}/og-aetherion-logo.jpg`}
+        imageAlt="Aetherion — Quantum AI · Caduceus"
       />
-
       <main className="relative z-10 mx-auto max-w-4xl px-4 py-10 sm:py-16">
         <nav className="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Aetherion</Link>
@@ -319,6 +321,7 @@ export default function QaiChipset() {
               </div>
             </div>
             <div className="mx-auto grid max-w-lg grid-cols-2 gap-3 lg:max-w-none">
+              <AetherionLogo variant="aqai" size="lg" halo className="col-span-2 mx-auto max-w-[11rem] sm:max-w-[13rem]" />
               <AqaiChipVisual variant="hero" imageSrc="/chipset/aqai-chip-hero.png" className="max-w-[11rem] sm:max-w-[13rem]" />
               <AqaiChipVisual variant="edge" imageSrc="/chipset/aqai-chip-edge.png" className="max-w-[11rem] sm:max-w-[13rem]" />
             </div>
