@@ -11,8 +11,10 @@ _start:
     CAD_SKIN 5, 4              ; skin-localize working set
     CAD_EP 6, 7, 8             ; arm exceptional-point gate
     CAD_POM 9, 5               ; proof-of-memory step
-    CAD_REFLECT 10, 9
-    CAD_TAROT 11, 10
+    CAD_SPHINX 10, 9, 1        ; Soft→Hard SphinxHash
+    CAD_REFLECT 11, 10
+    CAD_TAROT 14, 11
     CAD_SEAL 12, 8, 9          ; seal-native commit
+    CAD_COMMIT 15, 12          ; homomorphic commit
     CAD_VERIFY 13, 12, 9
     CAD_HALT

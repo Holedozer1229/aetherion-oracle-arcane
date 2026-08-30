@@ -1,4 +1,4 @@
-# Paradigm shift — seven axioms of AQAI
+# Paradigm shift — eight axioms of AQAI
 
 > The last fifty years optimized **how fast** a chip multiplies.  
 > AQAI asks **what a multiply is allowed to mean**.
@@ -44,6 +44,12 @@
 **Gap:** Confidential compute isolates VMs; it does not seal *semantic* outputs for third-party verify.
 
 **AQAI:** Seal IOC can commit to digests of intermediate activations without revealing them. Verify endpoints check receipts; the model never silently recasts.
+
+## 8. Soft→hard continuity
+
+**Gap:** Research ISAs die in papers. Customers rewrite when silicon ships.
+
+**AQAI:** Caduceus Soft Silicon (`/chipset`, SDK) uses the **same** `CAD.*` opcode map as the RTL. Adopt the API now; the die must match. See [05-market-domination.md](05-market-domination.md).
 
 ---
 

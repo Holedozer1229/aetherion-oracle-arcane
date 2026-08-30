@@ -20,10 +20,18 @@ module qai_core (
       halt    <= 1'b0;
     end else if (is_cad) begin
       unique case (fun)
-        8'h01: rd_data <= rs1_data ^ {rs2_data[31:0], rs2_data[63:32]}; // BRAID stub
-        8'h02: rd_data <= ~rs1_data;                                     // REFLECT stub
+        8'h01: rd_data <= rs1_data ^ {rs2_data[31:0], rs2_data[63:32]}; // BRAID
+        8'h02: rd_data <= ~rs1_data;                                     // REFLECT
         8'h03: rd_data <= rs1_data + rs2_data;                            // SEAL length stub
-        8'h05: rd_data <= (rs1_data * 64'h9E3779B97F4A7C15) ^ rs1_data; // TAROT PRNG stub
+        8'h05: rd_data <= (rs1_data * 64'h9E3779B97F4A7C15) ^ rs1_data; // TAROT
+        8'h07: rd_data <= rs1_data ^ (rs2_data << 3);                     // OCT stub
+        8'h08: rd_data <= rs1_data;                                       // SKIN stub
+        8'h09: rd_data <= rs1_data ^ rs2_data;                            // EP stub
+        8'h0A: rd_data <= (rs1_data * 64'hFF51AFD7ED558CCD) ^ rs1_data; // POM
+        8'h0B: rd_data <= (rs1_data == rs2_data) ? 64'd1 : 64'd0;         // VERIFY
+        8'h0C: rd_data <= (rs1_data * 64'hC2B2AE3D27D4EB4F) ^ (rs2_data + 64'h165667B19E3779F9); // SPHINX
+        8'h0D: rd_data <= rs1_data + rs2_data;                            // LATTICE
+        8'h0E: rd_data <= rs1_data ^ 64'hAETHER10N0000001;               // COMMIT
         8'h0F: begin rd_data <= rd_data; halt <= 1'b1; end
         default: rd_data <= rs1_data;
       endcase

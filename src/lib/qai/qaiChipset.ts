@@ -1,5 +1,5 @@
 /**
- * AQAI chipset — paradigm ISA + software proofs for /chipset lab.
+ * AQAI chipset — paradigm ISA + Soft Silicon proofs for /chipset lab.
  * Design/simulation only — not a fabricated-die claim.
  */
 
@@ -46,6 +46,12 @@ export const AQAI_AXIOMS = [
     vs: "Opaque intermediates",
     aqai: "Commit digests without leaking activation plaintext",
   },
+  {
+    id: 8,
+    name: "Soft→hard continuity",
+    vs: "Research ISA ≠ shipping binary",
+    aqai: "Caduceus Soft Silicon opcodes match the die — adopt the API now",
+  },
 ] as const;
 
 export const AQAI_PARTS = [
@@ -54,8 +60,31 @@ export const AQAI_PARTS = [
   { id: "AQAI-SKIN", role: "Non-Hermitian edge memory", bind: "Axiom 3", market: "Topology replaces cache tax" },
   { id: "AQAI-EPX", role: "Exceptional-point fabric", bind: "Axiom 4", market: "Topological switching" },
   { id: "AQAI-IOC", role: "Seal / nonce / verify", bind: "Axioms 1 · 7", market: "Verifiable AI by default" },
+  { id: "AQAI-SPHINX", role: "SphinxHash lane", bind: "Axioms 1 · 8", market: "Hardware hash = Soft Silicon" },
   { id: "AQAI-BIOS", role: "Caduceus POST / phase lock", bind: "Bring-up", market: "Self-proving boot" },
-  { id: "AQAI-CHIPSET", role: "Sphinx↔Anubis fabric", bind: "Full stack", market: "One package, seven axioms" },
+  { id: "AQAI-CHIPSET", role: "Sphinx↔Anubis fabric", bind: "Full stack", market: "One package, eight axioms" },
+] as const;
+
+/** Product SKUs for market domination path. */
+export const AQAI_SKUS = [
+  {
+    id: "AQAI-EDGE",
+    wedge: "Agents · phones · sealed oracles",
+    axioms: "1 · 2 · 5 · 8",
+    envelope: "Low-W · seal every turn",
+  },
+  {
+    id: "AQAI-CLOUD",
+    wedge: "Audit-critical inference farms",
+    axioms: "1 · 3 · 6 · 7",
+    envelope: "Skin tiles + octonion lanes",
+  },
+  {
+    id: "AQAI-SOVEREIGN",
+    wedge: "Air-gap · regulated · nation",
+    axioms: "All 8",
+    envelope: "Full EPX + PoM + IOC on-prem",
+  },
 ] as const;
 
 export const MARKET_DOMINANCE = [
@@ -64,6 +93,27 @@ export const MARKET_DOMINANCE = [
   { rival: "Neuromorphic", kill: "Sparse events, no cryptographic receipt path" },
   { rival: "Quantum annealer", kill: "Sampling without product ISA, BIOS, or seal IOC" },
   { rival: "Confidential VMs", kill: "Isolate hosts; AQAI seals semantic outputs for third-party verify" },
+  { rival: "Homomorphic CPU R&D", kill: "Crypto ops without Caduceus cognition schedule" },
+] as const;
+
+/** Score 0–10 on category axes (design claim — Soft Silicon today). */
+export const CAPABILITY_SCORECARD = [
+  { axis: "Seal / verify", gpu: 1, tpu: 1, neuro: 0, aqai: 10 },
+  { axis: "Twin-pipe cognition", gpu: 2, tpu: 3, neuro: 4, aqai: 10 },
+  { axis: "Topological memory", gpu: 2, tpu: 2, neuro: 3, aqai: 9 },
+  { axis: "EP / non-Hermitian logic", gpu: 0, tpu: 0, neuro: 1, aqai: 9 },
+  { axis: "Proof-of-Memory", gpu: 1, tpu: 1, neuro: 2, aqai: 10 },
+  { axis: "Octonion / geometric ALU", gpu: 1, tpu: 1, neuro: 0, aqai: 8 },
+  { axis: "Dense matmul FLOPs", gpu: 10, tpu: 10, neuro: 3, aqai: 4 },
+  { axis: "Binary Soft→Hard continuity", gpu: 6, tpu: 5, neuro: 2, aqai: 10 },
+] as const;
+
+export const DOMINATION_PHASES = [
+  { phase: 0, name: "Soft Silicon", ships: "Caduceus SDK + ISA + seals", locks: "API + receipt format" },
+  { phase: 1, name: "FPGA / RTL", ships: "CORE-Ω · SKIN · EPX · IOC", locks: "Binary continuity" },
+  { phase: 2, name: "EDGE chiplet", ships: "AQAI-EDGE tape-out", locks: "Foundry path" },
+  { phase: 3, name: "CLOUD die", ships: "Multi-tile CLOUD SKU", locks: "Seal-native cloud API" },
+  { phase: 4, name: "SOVEREIGN", ships: "Air-gap full stack", locks: "Regulated category win" },
 ] as const;
 
 export const AQAI_OPCODES = [
@@ -78,6 +128,9 @@ export const AQAI_OPCODES = [
   { mnem: "CAD.EP", fun: 0x09, hint: "Exceptional-point drive", axiom: 4 },
   { mnem: "CAD.POM", fun: 0x0a, hint: "Proof-of-Memory step", axiom: 5 },
   { mnem: "CAD.VERIFY", fun: 0x0b, hint: "Verify seal commitment", axiom: 7 },
+  { mnem: "CAD.SPHINX", fun: 0x0c, hint: "SphinxHash fold lane", axiom: 8 },
+  { mnem: "CAD.LATTICE", fun: 0x0d, hint: "NH lattice hop step", axiom: 3 },
+  { mnem: "CAD.COMMIT", fun: 0x0e, hint: "Homomorphic commit", axiom: 7 },
   { mnem: "HALT", fun: 0x0f, hint: "Enter C1", axiom: 0 },
 ] as const;
 
@@ -152,7 +205,7 @@ export function epScan(gamma: number, kappa: number): {
   return { atEp, ptBroken: true, ePlus: { re: 0, im: s } };
 }
 
-/** Lightweight seal digest of bytes (axiom 1 demo — not crypto-grade SHA). */
+/** Lightweight seal digest of bytes (axiom 1 demo). */
 export async function sealDigest(data: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -166,13 +219,44 @@ export function pomStep(seed: bigint, epoch: number): bigint {
   return x;
 }
 
+/** Soft Silicon SphinxHash fold — mirrors sphinx_hash.sv (axiom 8). */
+export function sphinxFold(seed: bigint, block: bigint): bigint {
+  const mask = (1n << 64n) - 1n;
+  let d = (seed * BigInt("0xc2b2ae3d27d4eb4f")) & mask;
+  d ^= (block + BigInt("0x165667b19e3779f9")) & mask;
+  d ^= (seed << 13n) & mask;
+  return d & mask;
+}
+
+/** Category domination index from scorecard (AQAI vs best rival on non-FLOP axes). */
+export function dominationIndex(): {
+  aqai: number;
+  bestRival: number;
+  margin: number;
+  lines: string[];
+} {
+  let aqai = 0;
+  let rival = 0;
+  const lines: string[] = [];
+  for (const row of CAPABILITY_SCORECARD) {
+    if (row.axis === "Dense matmul FLOPs") continue; // not the category win
+    const r = Math.max(row.gpu, row.tpu, row.neuro);
+    aqai += row.aqai;
+    rival += r;
+    lines.push(`${row.axis.padEnd(28)} AQAI ${row.aqai}/10  rival ${r}/10`);
+  }
+  return { aqai, bestRival: rival, margin: aqai - rival, lines };
+}
+
 export const SAMPLE_PROGRAM = [
   { label: "CAD.BRAID r1, r2, r3", word: () => encodeCadR(0x01, 1, 2, 3) },
   { label: "CAD.OCT r4, r1, r2", word: () => encodeCadR(0x07, 4, 1, 2) },
   { label: "CAD.SKIN r5, r4", word: () => encodeCadR(0x08, 5, 4, 0) },
   { label: "CAD.EP r6, r7, r8", word: () => encodeCadR(0x09, 6, 7, 8) },
   { label: "CAD.POM r9, r5", word: () => encodeCadR(0x0a, 9, 5, 0) },
+  { label: "CAD.SPHINX r10, r9, r1", word: () => encodeCadR(0x0c, 10, 9, 1) },
   { label: "CAD.SEAL r12, r8, r9", word: () => encodeCadR(0x03, 12, 8, 9) },
+  { label: "CAD.COMMIT r11, r12", word: () => encodeCadR(0x0e, 11, 12, 0) },
   { label: "CAD.VERIFY r13, r12, r9", word: () => encodeCadR(0x0b, 13, 12, 9) },
   { label: "HALT", word: () => encodeCadR(0x0f, 0, 0, 0) },
 ] as const;

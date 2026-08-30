@@ -1,6 +1,8 @@
-# AQAI Instruction Set Architecture (v0.2 — paradigm)
+# AQAI Instruction Set Architecture (v0.3 — domination)
 
 Word size: **64-bit**. Endian: little. Registers: `r0`–`r31` (r0 = 0), `sp`, `lr`, `pc`, `cpsr`, plus **pipe duals** `s0–s7` (Sphinx), `a0–a7` (Anubis).
+
+Soft Silicon (`/chipset`) and hard Silicon share this opcode map (axiom 8).
 
 ## Caduceus class
 
@@ -17,6 +19,9 @@ Word size: **64-bit**. Endian: little. Registers: `r0`–`r31` (r0 = 0), `sp`, `
 | `CAD.EP rd, rs1, rs2` | `09` | Drive toward / sense EP (γ, κ) | 4 |
 | `CAD.POM rd, rs1` | `0A` | Proof-of-Memory challenge step | 5 |
 | `CAD.VERIFY rd, rs1, rs2` | `0B` | Verify seal commitment | 1, 7 |
+| `CAD.SPHINX rd, rs1, rs2` | `0C` | SphinxHash fold (seed, block) | 1, 8 |
+| `CAD.LATTICE rd, rs1, rs2` | `0D` | NH lattice hop step | 3 |
+| `CAD.COMMIT rd, rs1` | `0E` | Homomorphic commit of sealed digest | 7 |
 | `NOP` | `00` | No-op | — |
 | `HALT` | `0F` | Enter C1 | — |
 

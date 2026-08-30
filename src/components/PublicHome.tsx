@@ -365,7 +365,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             <div className="flex flex-col gap-3 border-l-2 border-cyan-500/40 py-2 pl-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 text-left">
                 <div className="font-saga text-base tracking-wide">AQAI chipset</div>
-                <p className="mt-1 text-xs text-muted-foreground">Caduceus ISA · BIOS · RTL design lab</p>
+                <p className="mt-1 text-xs text-muted-foreground">Eight axioms · Soft Silicon · EDGE/CLOUD/SOVEREIGN</p>
               </div>
               <Button asChild size="sm" className="h-9 font-display text-[10px] uppercase tracking-widest">
                 <Link to="/chipset">Open chipset <ArrowRight className="ml-1 h-3 w-3" /></Link>

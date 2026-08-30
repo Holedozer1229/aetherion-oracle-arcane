@@ -1,4 +1,4 @@
-// chipset_top.sv — AQAI paradigm chipset fabric stub
+// chipset_top.sv — AQAI paradigm chipset fabric stub (Soft→Hard)
 `timescale 1ns/1ps
 module chipset_top (
   input  logic        clk,
@@ -12,14 +12,23 @@ module chipset_top (
   input  logic        localize,
   input  logic [31:0] ep_gamma,
   input  logic [31:0] ep_kappa,
+  input  logic        seal_commit,
+  input  logic        seal_verify,
+  input  logic [63:0] seal_expected,
+  input  logic        sphinx_start,
   output logic [63:0] rd,
   output logic        halt,
   output logic [63:0] braid_probe,
   output logic [15:0] edge_metric,
   output logic        at_ep,
-  output logic        pt_broken
+  output logic        pt_broken,
+  output logic [63:0] seal_digest,
+  output logic        seal_ok,
+  output logic [63:0] sphinx_digest
 );
   logic [63:0] core_rd;
+  logic        seal_sealed;
+  logic        sphinx_done;
   qai_core u_core (
     .clk(clk), .rst_n(rst_n), .instr(instr),
     .rs1_data(rs1), .rs2_data(rs2), .rd_data(core_rd), .halt(halt)
@@ -36,6 +45,17 @@ module chipset_top (
     .clk(clk), .rst_n(rst_n),
     .gamma_q(ep_gamma), .kappa_q(ep_kappa),
     .e_re(), .e_im(), .at_ep(at_ep), .pt_broken(pt_broken)
+  );
+  seal_ioc u_seal (
+    .clk(clk), .rst_n(rst_n),
+    .commit(seal_commit), .payload_lo(rs1), .payload_hi(rs2),
+    .expected(seal_expected), .verify(seal_verify),
+    .digest(seal_digest), .sealed(seal_sealed), .ok(seal_ok)
+  );
+  sphinx_hash u_sphinx (
+    .clk(clk), .rst_n(rst_n),
+    .start(sphinx_start), .seed(rs1), .block(rs2),
+    .digest(sphinx_digest), .done(sphinx_done)
   );
   assign rd = core_rd;
 endmodule

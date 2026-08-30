@@ -26,12 +26,13 @@
 
 ## Checklist
 
-- [x] Seven-axiom manifesto  
-- [x] Paradigm ISA v0.2  
-- [x] RTL stubs: core, alu, skin, ep, chipset_top  
-- [x] `/chipset` live demos  
+- [x] Eight-axiom manifesto + Soft→Hard continuity  
+- [x] Paradigm ISA v0.3  
+- [x] RTL stubs: core, alu, skin, ep, seal_ioc, sphinx_hash, chipset_top  
+- [x] `/chipset` live demos + funding lab  
+- [x] Capital verdict + pitch deck + grants/investor pack  
 - [ ] Formal verification of seal path  
 - [ ] FPGA prototype  
-- [ ] Tape-out  
+- [ ] MPW tape-out  
 
 **Honesty:** Market dominance is the *architectural* thesis. Fabricated AQAI silicon is not claimed shipping in this repo.

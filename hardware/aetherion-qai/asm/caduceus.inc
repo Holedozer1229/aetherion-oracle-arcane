@@ -21,6 +21,9 @@
 %define FUN_EP       0x09
 %define FUN_POM      0x0A
 %define FUN_VERIFY   0x0B
+%define FUN_SPHINX   0x0C
+%define FUN_LATTICE  0x0D
+%define FUN_COMMIT   0x0E
 %define FUN_NOP      0x00
 %define FUN_HALT     0x0F
 
@@ -63,6 +66,18 @@
 
 %macro CAD_VERIFY 3
   CAD_R FUN_VERIFY, %1, %2, %3
+%endmacro
+
+%macro CAD_SPHINX 3
+  CAD_R FUN_SPHINX, %1, %2, %3
+%endmacro
+
+%macro CAD_LATTICE 3
+  CAD_R FUN_LATTICE, %1, %2, %3
+%endmacro
+
+%macro CAD_COMMIT 2
+  CAD_R FUN_COMMIT, %1, %2, 0
 %endmacro
 
 %macro CAD_HALT 0
