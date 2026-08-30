@@ -35,6 +35,11 @@ import {
   OUTREACH_SEQUENCE,
   fundingSummaryLines,
 } from "@/lib/qai/fundingPlaybook";
+import {
+  G2_SEAL_DEMO,
+  getGateDetail,
+  getGatesG1G3,
+} from "@/lib/qai/gateProgress";
 
 type LabFocus =
   | "paradigm"
@@ -44,6 +49,10 @@ type LabFocus =
   | "phases"
   | "capital"
   | "mfg"
+  | "g1"
+  | "g2"
+  | "g3"
+  | "g2fpga"
   | "investors"
   | "grants"
   | "family"
@@ -63,6 +72,10 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "phases", label: "Run Soft→Hard roadmap", hint: "Ship Caduceus API today" },
   { id: "capital", label: "Run capital verdict", hint: "Fabless · grants · angels · MPW" },
   { id: "mfg", label: "Run manufacturing gates", hint: "G0 Soft Silicon → G6 scale" },
+  { id: "g1", label: "Run G1 entity pack", hint: "Corp · SAFE · EAR · SAM.gov" },
+  { id: "g2", label: "Run G2 FPGA pack", hint: "Artix-7 · seal round-trip" },
+  { id: "g2fpga", label: "Run G2 FPGA status", hint: "Sim metrics · board blocked" },
+  { id: "g3", label: "Run G3 foundry pack", hint: "PDK · MPW · OSAT · DRC" },
   { id: "investors", label: "Run investor map", hint: "Angels · seed · corporate" },
   { id: "grants", label: "Run grants pipeline", hint: "NSF SBIR · DOE · CHIPS" },
   { id: "family", label: "Run chipset family", hint: "CORE-Ω · SKIN · EPX · IOC" },
@@ -112,6 +125,31 @@ export default function QaiChipset() {
         ...fundingSummaryLines(),
         ...CAPITAL_OPTIONS.map((o) => `#${o.rank} ${o.name} · ${o.capex} · ${o.fit}`),
         ...OUTREACH_SEQUENCE.map((s, i) => `outreach ${i + 1}. ${s}`),
+      ]);
+      return;
+    }
+    if (id === "g1" || id === "g2" || id === "g3") {
+      const gateId = id.toUpperCase() as "G1" | "G2" | "G3";
+      const g = getGateDetail(gateId);
+      setTrace([
+        `${g.id} ${g.name} [${g.status}] ${g.progressPct}%`,
+        `exit: ${g.exit}`,
+        ...(g.honestyNote ? [`note: ${g.honestyNote}`] : []),
+        ...g.parameters.map((p) => `· ${p.label} [${p.status}] → ${p.evidence ?? "—"}`),
+      ]);
+      return;
+    }
+    if (id === "g2fpga") {
+      setTrace([
+        "G2 FPGA STATUS — honest report",
+        `board:    ${G2_SEAL_DEMO.board}`,
+        `family:   ${G2_SEAL_DEMO.fpgaFamily}`,
+        `mode:     ${G2_SEAL_DEMO.mode}`,
+        `cycles:   ${G2_SEAL_DEMO.totalCycles} (${G2_SEAL_DEMO.latencyNs} ns @ 100 MHz)`,
+        `digest:   match=${G2_SEAL_DEMO.digestMatch}`,
+        `note:     ${G2_SEAL_DEMO.honesty}`,
+        "pack:     hardware/aetherion-qai/gates/G2/",
+        "script:   gates/G2/scripts/fpga-seal-demo.sh",
       ]);
       return;
     }
@@ -356,11 +394,67 @@ export default function QaiChipset() {
             <ol className="space-y-2 text-sm">
               {MANUFACTURING_GATES.map((g) => (
                 <li key={g.id} className="border-l-2 border-primary/40 pl-3">
-                  <div className="font-saga">{g.id} — {g.name} <span className="font-mono text-[10px] text-cyan-200">[{g.status}]</span></div>
+                  <div className="font-saga">
+                    {g.id} — {g.name}{" "}
+                    <span className="font-mono text-[10px] text-cyan-200">[{g.status}]</span>
+                    {g.progressPct != null && (
+                      <span className="ml-2 font-mono text-[10px] text-amber-200">{g.progressPct}%</span>
+                    )}
+                  </div>
                   <div className="text-xs text-muted-foreground">Exit: {g.exit}</div>
+                  {g.honestyNote && (
+                    <div className="text-[10px] text-amber-200/80">Note: {g.honestyNote}</div>
+                  )}
                 </li>
               ))}
             </ol>
+          </section>
+        )}
+
+        {(focus === "g1" || focus === "g2" || focus === "g3") && (
+          <section className="mb-8 space-y-3 border border-cyan-500/30 bg-background/50 p-4">
+            <h2 className="font-display text-sm uppercase tracking-widest text-cyan-200">
+              {focus.toUpperCase()} gate parameters
+            </h2>
+            {getGatesG1G3()
+              .filter((g) => g.id === focus.toUpperCase())
+              .map((g) => (
+                <div key={g.id} className="space-y-2">
+                  <p className="text-xs text-muted-foreground">
+                    Owner: {g.owner} · Target: {g.targetClose} · Pack: {g.packPath}
+                  </p>
+                  {g.honestyNote && (
+                    <p className="text-[11px] text-amber-200/90">{g.honestyNote}</p>
+                  )}
+                  <ul className="space-y-1.5 text-xs">
+                    {g.parameters.map((p) => (
+                      <li key={p.key} className="border-l-2 border-cyan-500/40 pl-2">
+                        <span className="font-saga">{p.label}</span>{" "}
+                        <span className="font-mono text-[10px] text-cyan-200">[{p.status}]</span>
+                        <div className="font-mono text-[10px] text-muted-foreground">{p.value}</div>
+                        {p.evidence && (
+                          <div className="font-mono text-[10px] text-amber-200/70">{p.evidence}</div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </section>
+        )}
+
+        {focus === "g2fpga" && (
+          <section className="mb-8 space-y-2 border border-amber-500/30 bg-background/50 p-4 text-sm">
+            <h2 className="font-display text-sm uppercase tracking-widest text-amber-200">G2 FPGA status</h2>
+            <p className="text-xs text-muted-foreground">
+              Target: {G2_SEAL_DEMO.board} ({G2_SEAL_DEMO.fpgaFamily}) · Mode: {G2_SEAL_DEMO.mode}
+            </p>
+            <p className="text-xs text-amber-200/90">{G2_SEAL_DEMO.honesty}</p>
+            <ul className="space-y-1 font-mono text-[11px] text-muted-foreground">
+              <li>Seal round-trip cycles: {G2_SEAL_DEMO.totalCycles} ({G2_SEAL_DEMO.latencyNs} ns)</li>
+              <li>Digest match: {String(G2_SEAL_DEMO.digestMatch)}</li>
+              <li>Report: hardware/aetherion-qai/gates/G2/seal-roundtrip-report.json</li>
+            </ul>
           </section>
         )}
 

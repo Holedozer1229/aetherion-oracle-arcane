@@ -3,6 +3,31 @@
  * Assessment + outreach metadata for /chipset lab. Not a fabricated-die claim.
  */
 
+import { getGateDetail, type GateItemStatus, type GateStatus } from "./gateProgress";
+
+export type { GateItemStatus, GateStatus };
+
+export interface ManufacturingGateParameter {
+  key: string;
+  label: string;
+  value: string;
+  status: GateItemStatus;
+  evidence?: string;
+}
+
+export interface ManufacturingGate {
+  id: string;
+  name: string;
+  status: GateStatus;
+  exit: string;
+  packPath?: string;
+  owner?: string;
+  targetClose?: string;
+  honestyNote?: string;
+  progressPct?: number;
+  parameters?: ManufacturingGateParameter[];
+}
+
 export const CAPITAL_VERDICT = {
   path: "Fabless · Soft Silicon → FPGA → MPW → EDGE chiplet",
   reject: ["Own a fab / IDM", "Token treasury as silicon CapEx"],
@@ -42,15 +67,31 @@ export const CAPITAL_OPTIONS = [
   },
 ] as const;
 
-export const MANUFACTURING_GATES = [
+function gateEntry(id: "G1" | "G2" | "G3"): ManufacturingGate {
+  const d = getGateDetail(id);
+  return {
+    id: d.id,
+    name: d.name,
+    status: d.status,
+    exit: d.exit,
+    packPath: d.packPath,
+    owner: d.owner,
+    targetClose: d.targetClose,
+    honestyNote: d.honestyNote,
+    progressPct: d.progressPct,
+    parameters: d.parameters,
+  };
+}
+
+export const MANUFACTURING_GATES: readonly ManufacturingGate[] = [
   { id: "G0", name: "Soft Silicon", status: "live", exit: "CAD.* encode/decode + seal digest" },
-  { id: "G1", name: "Entity & compliance", status: "todo", exit: "Corp + SAFE templates + EAR screen" },
-  { id: "G2", name: "FPGA prototype", status: "todo", exit: "Seal round-trip on wire" },
-  { id: "G3", name: "Foundry / PDK", status: "todo", exit: "Shuttle slot + DRC-clean EDGE subset" },
+  gateEntry("G1"),
+  gateEntry("G2"),
+  gateEntry("G3"),
   { id: "G4", name: "First silicon (MPW)", status: "todo", exit: "Parts match Soft Silicon opcodes" },
   { id: "G5", name: "Pilot LOIs", status: "todo", exit: "3 paid pilots or binding LOIs" },
   { id: "G6", name: "Production global scale", status: "todo", exit: "Repeatable EDGE yield + revenue" },
-] as const;
+];
 
 export const GRANT_TARGETS = [
   { id: "G-NSF-SBIR", name: "NSF SBIR Phase I", band: "$275–305k", action: "SAM.gov + Project Pitch" },

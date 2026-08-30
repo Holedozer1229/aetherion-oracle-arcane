@@ -18,6 +18,16 @@ describe("fundingPlaybook", () => {
     expect(MANUFACTURING_GATES[0].status).toBe("live");
   });
 
+  it("G1–G3 gates have full parameter schema", () => {
+    const g1 = MANUFACTURING_GATES.find((g) => g.id === "G1")!;
+    const g2 = MANUFACTURING_GATES.find((g) => g.id === "G2")!;
+    const g3 = MANUFACTURING_GATES.find((g) => g.id === "G3")!;
+    expect(g1.status).toBe("ready_to_execute");
+    expect(g1.parameters!.length).toBeGreaterThan(5);
+    expect(g2.progressPct).toBeGreaterThan(0);
+    expect(g3.honestyNote).toMatch(/LOI|shuttle/i);
+  });
+
   it("summary lines include ask and verdict", () => {
     const lines = fundingSummaryLines();
     expect(lines.some((l) => l.includes("VERDICT"))).toBe(true);
