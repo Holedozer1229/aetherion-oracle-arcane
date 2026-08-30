@@ -14,8 +14,6 @@ import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
 import CosmicWhisper from "@/components/CosmicWhisper";
 import { PageHead } from "@/components/PageHead";
-import PublicHome from "@/components/PublicHome";
-
 import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
 
 // Heavy / conditionally-rendered surfaces are code-split so the first paint
@@ -741,8 +739,8 @@ const Index = () => {
       </div>
     );
   }
-  // Anonymous visitors: render the public landing instead of forcing /auth.
-  if (!session) return <PublicHome hasSession={false} />;
+  // Guests are routed via Home.tsx → PublicHome; never pull PublicHome into this chunk.
+  if (!session) return null;
 
   const userLabel = session.user.email ?? "seeker";
   const freeUngated = !subscribed && dailyLimit >= 10_000;
@@ -771,11 +769,6 @@ const Index = () => {
     : quotaRemaining !== null && quotaRemaining <= 3
     ? "border-magenta/60 text-magenta bg-magenta/10 animate-pulse"
     : "border-border text-muted-foreground bg-secondary/40";
-
-  // Anonymous visitors: render the public landing instead of forcing /auth.
-  if (authReady && !session) {
-    return <PublicHome hasSession={false} />;
-  }
 
   return (
     <div className="min-h-screen text-foreground relative">

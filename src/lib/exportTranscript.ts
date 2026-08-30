@@ -1,5 +1,3 @@
-import jsPDF from "jspdf";
-
 export type TranscriptMsg = { role: "user" | "assistant"; content: string };
 
 function stamp() {
@@ -40,7 +38,9 @@ export function exportTranscriptText(title: string, messages: TranscriptMsg[]) {
   download(new Blob([text], { type: "text/plain;charset=utf-8" }), `${safeSlug(title)}-${stamp()}.txt`);
 }
 
-export function exportTranscriptPdf(title: string, messages: TranscriptMsg[]) {
+/** Lazy-loads jspdf only when the user exports a PDF (keeps Chat chunk lean). */
+export async function exportTranscriptPdf(title: string, messages: TranscriptMsg[]) {
+  const { default: jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
