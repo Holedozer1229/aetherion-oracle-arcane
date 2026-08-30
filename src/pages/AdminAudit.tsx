@@ -85,9 +85,9 @@ export default function AdminAudit() {
     })();
   }, [navigate]);
 
-  if (loading) return <div className="min-h-screen p-8 text-zinc-300">Loading…</div>;
+  if (loading) return <div data-testid="admin-audit-loading" className="min-h-screen p-8 text-zinc-300">Loading…</div>;
   if (!isAdmin) return (
-    <div className="min-h-screen p-8 text-zinc-300">
+    <div data-testid="admin-audit-denied" className="min-h-screen p-8 text-zinc-300">
       <p>Admin access required.</p>
       <Link to="/" className="underline">Return home</Link>
     </div>
@@ -96,16 +96,16 @@ export default function AdminAudit() {
   return (
     <>
       <PageHead title="Audit log | Aetherion" description="Admin tier change audit log." path="/admin/audit" noIndex />
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-10">
+    <div data-testid="admin-audit-page" className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight">Tier Change Audit Log</h1>
+          <h1 data-testid="admin-audit-title" className="text-2xl font-semibold tracking-tight">Tier Change Audit Log</h1>
           <Button variant="outline" asChild><Link to="/">Back</Link></Button>
         </div>
         {error && <p className="text-red-400 mb-4">{error}</p>}
         <Card className="bg-zinc-900/60 border-zinc-800 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table data-testid="admin-audit-table" className="w-full text-sm">
               <thead className="bg-zinc-900 text-zinc-400">
                 <tr>
                   <th className="text-left p-3">When</th>
@@ -120,7 +120,7 @@ export default function AdminAudit() {
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <tr><td colSpan={8} className="p-6 text-center text-zinc-500">No tier changes recorded yet.</td></tr>
+                  <tr data-testid="admin-audit-empty"><td colSpan={8} className="p-6 text-center text-zinc-500">No tier changes recorded yet.</td></tr>
                 )}
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t border-zinc-800 hover:bg-zinc-900/50">

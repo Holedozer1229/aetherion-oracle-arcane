@@ -2,6 +2,7 @@
  * Fair lattice Solana program — client constants and PDA helpers.
  */
 
+import "@/lib/bufferPolyfill";
 import { PublicKey } from "@solana/web3.js";
 import localnet from "./deployments/localnet.json";
 import devnet from "./deployments/devnet.json";

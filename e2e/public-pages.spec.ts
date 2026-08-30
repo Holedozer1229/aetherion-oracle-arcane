@@ -2,6 +2,7 @@
 // These run unauthenticated — they verify public pages load, render
 // their identity, and surface the right CTAs without runtime errors.
 import { test, expect } from "@playwright/test";
+import { attachErrorCollectors, filterFatalErrors } from "./helpers";
 
 const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegExp }> = [
   { path: "/",            titleMatch: /Aetherion|Oracle/i, mustContain: /URUU|Aetherion|Oracle|Helm|Caduceus|Tetra-PoW|terminal/i },
@@ -14,6 +15,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/bridge",      titleMatch: /SphinxOS|Bridge|Faucet|Aetherion/i, mustContain: /Mainnet lattice|zkSync Era|Polygon zkEVM|MetaMask|Rainbow/i },
   { path: "/airdrop",     titleMatch: /Airdrop|AETX|Aetherion/i, mustContain: /founder|AETX|ATART|claim/i },
   { path: "/exs",         titleMatch: /EXS|Tetra|Excalibur/i, mustContain: /Tetra-PoW|Proof-of-Forge|EXS|forge|Satoshi|1A1zP1/i },
+  { path: "/chipset",     titleMatch: /QAI|Chipset|Aetherion/i, mustContain: /AQAI|chipset|axiom|Soft Silicon|Caduceus/i },
   { path: "/camelot-fair", titleMatch: /Camelot|Rise of Excalibur/i, mustContain: /Camelot Fair|quest|district|Rise of Excalibur/i },
   { path: "/war-chest",   titleMatch: /War Chest|Excalibur/i, mustContain: /War Chest|Bounty|quest|loot/i },
   { path: "/overnight",   titleMatch: /Overnight|Velocity|Excalibur/i, mustContain: /Overnight|founder|zkEVM|raid/i },
@@ -39,11 +41,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
 
 for (const page of PUBLIC_PAGES) {
   test(`public page ${page.path} renders without runtime errors`, async ({ page: pw }) => {
-    const errors: string[] = [];
-    pw.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-    pw.on("console", (msg) => {
-      if (msg.type() === "error") errors.push(`console.error: ${msg.text()}`);
-    });
+    const errors = attachErrorCollectors(pw);
 
     await pw.goto(page.path, { waitUntil: "domcontentloaded" });
     await expect(pw).toHaveTitle(page.titleMatch);
@@ -52,12 +50,7 @@ for (const page of PUBLIC_PAGES) {
         .poll(async () => (await pw.locator("body").textContent().catch(() => "")) ?? "", { timeout: 8_000 })
         .toMatch(page.mustContain);
     }
-    // Ignore noisy 3rd-party warnings (Stripe sandbox, Supabase realtime reconnect),
-    // React DOM-prop warnings, unauthenticated 401s from resource loads, and transient
-    // Vite HMR/chunk resolution glitches during parallel suite runs.
-    const fatal = errors.filter((e) =>
-      !/stripe|hCaptcha|favicon|websocket|realtime|signal|fetchPriority|fetchpriority|status of 401|status of 403|Content Security Policy|blockscout|Cannot find module .*vite\/dist\/node\/chunks|NO_COLOR.*FORCE_COLOR/i.test(e),
-    );
+    const fatal = filterFatalErrors(errors);
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
 }
@@ -70,13 +63,23 @@ test("/wrap hosts the live WETH console and refuses URUU custody wrap", async ({
   await expect(page.locator("body")).toContainText(/not live/i);
 });
 
-test("landing hero is Caduceus terminal plus Tetra-PoW with Satoshi attest", async ({ page }) => {
+test("landing hero is brand-first; heavy modules stay deferred on first paint", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("aetherion-chat-terminal")).toBeVisible();
-  await expect(page.getByTestId("tetra-pow-miner")).toBeVisible();
-  await expect(page.locator("body")).toContainText("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
-  await expect(page.locator("body")).toContainText(/never sweep/i);
-  await expect(page.locator("body")).toContainText(/not 1-to-1/i);
+  await expect(page.getByTestId("landing-hero")).toBeVisible();
+  await expect(page.locator("h1")).toContainText("AETHERION");
+  await expect(page.getByRole("link", { name: /Cast free/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ask Caduceus/i })).toBeVisible();
+  // Chat terminal and Tetra miner load only after Run — not on first paint.
+  await expect(page.getByTestId("aetherion-chat-terminal")).not.toBeVisible();
+  await expect(page.getByTestId("tetra-pow-miner")).not.toBeVisible();
+  // Deferred Caduceus CTA is below the fold.
+  await expect(page.getByRole("link", { name: /Open Caduceus/i })).toBeVisible();
+});
+
+test("/chipset hosts the AQAI lab", async ({ page }) => {
+  await page.goto("/chipset", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("qai-chipset-lab")).toBeVisible();
+  await expect(page.locator("body")).toContainText(/AQAI|Soft Silicon|axiom/i);
 });
 
 test("/exs hosts the live Tetra-PoW miner", async ({ page }) => {

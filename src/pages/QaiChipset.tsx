@@ -165,7 +165,7 @@ export default function QaiChipset() {
   };
 
   return (
-    <div className="relative min-h-screen text-foreground">
+    <div data-testid="qai-chipset-lab" className="relative min-h-screen text-foreground">
       <GalacticBackground mode="lite" />
       <div
         className="pointer-events-none fixed inset-0 -z-[5] opacity-20 mix-blend-screen"

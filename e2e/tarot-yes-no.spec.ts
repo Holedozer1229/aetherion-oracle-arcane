@@ -8,8 +8,9 @@ test("/tarot/yes-no renders question form and verdict UI", async ({ page }) => {
 
   await page.goto("/tarot/yes-no", { waitUntil: "domcontentloaded" });
 
-  const body = await page.locator("body").innerText({ timeout: 5_000 });
-  expect(body).toMatch(/yes|no|maybe|tarot/i);
+  await expect
+    .poll(async () => (await page.locator("body").innerText().catch(() => "")) ?? "", { timeout: 8_000 })
+    .toMatch(/yes|no|maybe|tarot/i);
 
   // JSON-LD schema markup should be present for SEO.
   const jsonLd = await page.locator('script[type="application/ld+json"]').count();

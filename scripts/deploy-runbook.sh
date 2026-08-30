@@ -133,6 +133,8 @@ ROUTES=(
   "/enterprise/deliberation"
   "/verify/deliberation"
   "/exs"
+  "/chipset"
+  "/admin/audit"
 )
 FAIL=0
 for route in "${ROUTES[@]}"; do

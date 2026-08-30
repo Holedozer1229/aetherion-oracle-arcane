@@ -144,7 +144,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
       </header>
 
       {/* ═══════ HERO — one composition ═══════ */}
-      <section className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-5 pb-16 pt-24 text-center">
+      <section data-testid="landing-hero" className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-5 pb-16 pt-24 text-center">
         <div className="landing-aurora pointer-events-none absolute inset-0 -z-10" aria-hidden />
         <div
           className="pointer-events-none absolute inset-x-0 top-[12%] -z-[5] mx-auto h-[min(52vw,22rem)] w-[min(72vw,28rem)] opacity-[0.35] mix-blend-screen sm:top-[8%]"
