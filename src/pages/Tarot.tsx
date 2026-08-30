@@ -348,7 +348,7 @@ const Tarot = () => {
                 <Sparkles className="mr-2 h-5 w-5" /> Cast the spread
               </Button>
               <p className="text-[11px] text-center text-muted-foreground/70 italic">
-                1 free reading per day · {credits > 0 ? `${credits} paid reading${credits === 1 ? "" : "s"} in your pocket` : "$1.99 each or 10 for $14.99"}
+                100 free readings / day · {credits > 0 ? `${credits} paid reading${credits === 1 ? "" : "s"} in your pocket` : "optional paid packs for overflow"}
               </p>
 
               {paywall && (
@@ -356,7 +356,7 @@ const Tarot = () => {
                   <CardContent className="p-5 space-y-4">
                     <div className="text-center space-y-1">
                       <h3 className="text-base font-semibold">
-                        {paywall.reason === "signin" ? "Sign in to keep casting" : "Today's free reading is spent"}
+                        {paywall.reason === "signin" ? "Sign in for a larger free pool" : "Today's free allotment is spent"}
                       </h3>
                       <p className="text-xs text-muted-foreground">{paywall.message}</p>
                     </div>

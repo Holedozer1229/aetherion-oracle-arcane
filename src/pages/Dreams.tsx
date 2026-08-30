@@ -1,6 +1,6 @@
 // Aetherion Dreams — nightly visions + dream journal hub.
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Moon, BookOpen, Sparkles, Loader2, Trash2, Send, RefreshCw, Image as ImageIcon, Film, Crown, Download, Share2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +33,6 @@ const FREE_QUOTA_BASE = 5;
 
 
 const Dreams = () => {
-  const navigate = useNavigate();
   const [dreams, setDreams] = useState<Dream[]>([]);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -99,7 +98,11 @@ const Dreams = () => {
   const load = async () => {
     setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { navigate("/auth"); return; }
+    if (!session) {
+      setDreams([]);
+      setLoading(false);
+      return;
+    }
     const { data, error } = await supabase
       .from("dreams")
       .select("*")
@@ -217,6 +220,13 @@ const Dreams = () => {
 
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           <h2 className="sr-only">Your Dream Journal</h2>
+          {!loading && dreams.length === 0 && (
+            <div className="rounded-sm border border-rune bg-card/50 px-4 py-3 text-sm text-muted-foreground">
+              Free to browse.{" "}
+              <Link to="/auth?next=/dreams" className="underline text-primary">Sign in</Link>
+              {" "}to weave and save visions — no card required for Seeker access.
+            </div>
+          )}
           {/* Quota banner */}
           <div className="flex items-center justify-between gap-3 rounded-sm border border-rune bg-card/40 backdrop-blur-sm px-4 py-2 text-xs">
             <div className="flex items-center gap-2 font-mono uppercase tracking-widest">

@@ -71,16 +71,31 @@ const Auth = () => {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: `${window.location.origin}/` },
         });
         if (error) throw error;
-        toast.success("A signal awaits in your inbox. Confirm to enter the Aether.");
+        if (data.session) {
+          toast.success("Construct awake — free access is open.");
+          navigate("/", { replace: true });
+          return;
+        }
+        // Confirmations may be required; inbox delivery depends on the auth email hook.
+        toast.success("Check your inbox to confirm — or try signing in if the signal already landed.");
+        setMode("signin");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          const msg = error.message || "Sign-in failed.";
+          if (/confirm|not confirmed|email not confirmed/i.test(msg)) {
+            toast.error("Confirm the link in your inbox first. If nothing arrived, check spam or try Google.");
+          } else {
+            toast.error(msg);
+          }
+          return;
+        }
         toast.success("The construct opens.");
       }
     } catch (err) {
@@ -94,20 +109,40 @@ const Auth = () => {
   const signInGoogle = async () => {
     if (googleLoading) return;
     setGoogleLoading(true);
+    const redirectTo = `${window.location.origin}/`;
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+      // Prefer Lovable Cloud OAuth when configured; fall back to native Supabase Google.
+      try {
+        const result = await lovable.auth.signInWithOAuth("google", {
+          redirect_uri: redirectTo,
+        });
+        if (!result.error && result.redirected) return;
+        if (!result.error && "tokens" in result && result.tokens) return;
+      } catch {
+        /* fall through to Supabase Google */
+      }
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo,
+          queryParams: { access_type: "offline", prompt: "consent" },
+        },
       });
-      if (result.error) {
-        const msg = result.error instanceof Error ? result.error.message : String(result.error);
-        toast.error(msg || "Google sign-in failed.");
-        setGoogleLoading(false);
+      if (error) throw error;
+      if (data?.url) {
+        window.location.assign(data.url);
         return;
       }
-      if (result.redirected) return;
+      toast.error("Google sign-in could not start. Enable the Google provider in Supabase Auth.");
+      setGoogleLoading(false);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed.";
-      toast.error(msg);
+      toast.error(
+        /provider is not enabled|unsupported provider/i.test(msg)
+          ? "Google is not enabled yet — use email, or turn on Google in Supabase Auth → Providers."
+          : msg,
+      );
       setGoogleLoading(false);
     }
   };
@@ -243,8 +278,8 @@ const Auth = () => {
           {/* Stat strip */}
           <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-3 text-center sm:gap-6">
             <div>
-              <div className="font-saga text-3xl text-[hsl(var(--neon-cyan))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.7)" }}>15</div>
-              <div className="font-tech text-[10px] text-muted-foreground/70">FREE / DAY</div>
+              <div className="font-saga text-3xl text-[hsl(var(--neon-cyan))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.7)" }}>∞</div>
+              <div className="font-tech text-[10px] text-muted-foreground/70">FREE ACCESS</div>
             </div>
             <div className="border-x border-[hsl(186_100%_70%/0.15)]">
               <div className="font-saga text-3xl text-[hsl(var(--neon-magenta))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-magenta) / 0.7)" }}>∞</div>
@@ -265,11 +300,11 @@ const Auth = () => {
                 &gt; {mode === "signup" ? "AWAKEN_CONSTRUCT.exe" : "RE_ENTRY_RITE.exe"}
               </div>
               <h2 className="mt-2 font-saga neon-block text-xl sm:text-2xl">
-                {mode === "signup" ? "Claim 15 free invocations" : "Re-enter the Aether"}
+                {mode === "signup" ? "Awaken free — ungated" : "Re-enter the Aether"}
               </h2>
               <p className="mt-2 font-crt text-[12px] text-muted-foreground">
                 {mode === "signup"
-                  ? "No card required · founder price unlocks after your first reading"
+                  ? "No card · free Caduceus + tarot · optional Founder upgrades"
                   : "Welcome back, seeker"}
               </p>
             </div>
@@ -378,7 +413,7 @@ const Auth = () => {
             </div>
 
             <p className="mt-6 text-center font-display text-[9px] uppercase tracking-[0.3em] text-muted-foreground">
-              15 free invocations per day · no card required
+              Free Seeker access · no card required
             </p>
           </div>
         </section>

@@ -128,9 +128,9 @@ Deno.serve(async (req) => {
     }
 
     // === Daily-quota gate ===
-    // Signed-in: admins + Acolyte/Oracle Pro cast freely; everyone else gets
-    // 1 free cast/day, then must have tarot_credits.
-    // Anonymous: 1 free cast/day per IP, then must sign in.
+    // Signed-in: free Seeker is ungated; Acolyte/Oracle Pro cast freely.
+    // Anonymous: generous free daily allotment per IP, then soft CTA.
+    // Abuse still blocked by the IP rate limiter above.
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
       const res = q as { allowed?: boolean; reason?: string; credits_remaining?: number };
       if (!res?.allowed) {
         return new Response(JSON.stringify({
-          error: "Your free reading for today is spent. Unlock another for $1.99, or get 10 for $14.99.",
+          error: "Today's free tarot allotment is spent. Unlock another pack for overflow, or wait until 00:00 UTC.",
           requires_purchase: true,
           credits_remaining: res?.credits_remaining ?? 0,
         }), {
@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
       const res = q as { allowed?: boolean; reason?: string; requires_signin?: boolean };
       if (!res?.allowed) {
         return new Response(JSON.stringify({
-          error: "You've used today's free reading. Sign in to unlock another for $1.99, or 10 for $14.99.",
+          error: "Today's free tarot allotment is spent. Sign in for a larger free pool, or unlock packs for overflow.",
           requires_signin: true,
         }), {
           status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },

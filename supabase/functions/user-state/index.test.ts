@@ -1,8 +1,8 @@
 // Integration test for public.get_user_tier_state.
 //
 // Regression guard: a brand-new user (no row in query_usage, no row in
-// subscribers) MUST see daily_remaining=15 — never null, never 0 due to a
-// NULL coalescing bug.
+// subscribers) MUST see daily_remaining=100000 — never null, never 0 due to a
+// NULL coalescing bug. Free Seeker is product-ungated.
 //
 // We use the service role to create a confirmed user, call the RPC directly
 // against the database (the same call the user-state edge function makes),
@@ -43,7 +43,7 @@ async function deleteUser(id: string) {
   await admin.auth.admin.deleteUser(id).catch(() => { /* ignore */ });
 }
 
-Deno.test("get_user_tier_state: new user gets daily_remaining=15 (never null/0)", async () => {
+Deno.test("get_user_tier_state: new user gets daily_remaining=100000 (never null/0)", async () => {
   const user = await makeUser();
   try {
     const { data, error } = await admin.rpc("get_user_tier_state", { _user_id: user.id });
@@ -52,9 +52,9 @@ Deno.test("get_user_tier_state: new user gets daily_remaining=15 (never null/0)"
 
     assertEquals(state.tier, "seeker", "default tier");
     assertEquals(state.subscribed, false, "not subscribed");
-    assertEquals(state.daily_limit, 15, "daily_limit=15");
+    assertEquals(state.daily_limit, 100000, "daily_limit=100000");
     assertEquals(state.daily_usage, 0, "no usage yet");
-    assertEquals(state.daily_remaining, 15, "daily_remaining must be 15");
+    assertEquals(state.daily_remaining, 100000, "daily_remaining must be 100000");
     assert(state.daily_remaining !== null, "daily_remaining MUST NOT be null");
     assertEquals(state.monthly_usage, 0, "monthly_usage=0");
     assert(typeof state.monthly_limit === "number" && (state.monthly_limit as number) >= 450,
