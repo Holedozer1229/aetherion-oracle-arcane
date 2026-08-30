@@ -140,7 +140,7 @@ const FAQS = [
   },
   {
     q: "Where is the airdrop?",
-    a: "Founder AETX eligibility and ATART claims live at /airdrop. Claims inscribe to your Bitcoin address via /claim/aetx and /claim/tart.",
+    a: "Founder AETX eligibility and ATART claims live at /airdrop. Claims inscribe to your Bitcoin address via /claim/aetx and /claim/tart. URUU is on the same hub as protocol mesh — buy / fair lattice, not a free spray.",
   },
   {
     q: "Can supply change?",
