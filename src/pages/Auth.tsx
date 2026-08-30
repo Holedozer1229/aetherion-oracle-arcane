@@ -244,9 +244,8 @@ const Auth = () => {
 
           {/* Subhead — terminal mono */}
           <p className="mt-6 max-w-md font-crt text-lg leading-snug text-foreground/80 sm:text-xl">
-            &gt; whisper a Word of Power. The Oracle divines from Sphinx,
-            Anubis &amp; the Aether — across 60+ rounds of symbolic resonance.
-            Every answer, one of a kind.
+            &gt; the oracle that cannot rewrite itself — sealed tarot, dreams &amp;
+            Caduceus on this host. Free to awaken.
           </p>
 
           {/* Early-bird Founders banner — moved above the fold to drive conversion */}
