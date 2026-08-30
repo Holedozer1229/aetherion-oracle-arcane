@@ -226,6 +226,76 @@
   }
   .animate-fade-in { animation: fade-in 0.5s ease-out; }
 
+  /* ───────── Landing — irresistible composition ───────── */
+  @keyframes landing-brand-rise {
+    from { opacity: 0; transform: translateY(28px); filter: blur(6px); }
+    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  .landing-brand-rise {
+    animation: landing-brand-rise 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes landing-brand-pulse {
+    0%, 100% {
+      text-shadow:
+        0 0 24px hsl(var(--neon-cyan) / 0.35),
+        0 0 60px hsl(var(--neon-magenta) / 0.18);
+    }
+    50% {
+      text-shadow:
+        0 0 36px hsl(var(--neon-cyan) / 0.55),
+        0 0 90px hsl(var(--neon-magenta) / 0.32);
+    }
+  }
+  .landing-brand-pulse {
+    animation: landing-brand-pulse 5.5s ease-in-out infinite;
+  }
+
+  @keyframes landing-aurora {
+    0%, 100% { opacity: 0.55; transform: scale(1) translate(0, 0); }
+    50%      { opacity: 0.9;  transform: scale(1.06) translate(1%, -1.5%); }
+  }
+  .landing-aurora {
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 35%, hsl(186 100% 50% / 0.16), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 78% 55%, hsl(320 100% 55% / 0.14), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 18% 70%, hsl(278 100% 55% / 0.12), transparent 50%);
+    animation: landing-aurora 14s ease-in-out infinite;
+  }
+
+  @keyframes landing-scroll-hint {
+    0%, 100% { opacity: 0.35; transform: translate(-50%, 0); }
+    50%      { opacity: 0.85; transform: translate(-50%, 6px); }
+  }
+  .landing-scroll-hint {
+    animation: landing-scroll-hint 2.4s ease-in-out infinite;
+  }
+
+  @keyframes landing-cta-sheen {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  .landing-cta-sheen {
+    background-image: linear-gradient(
+      110deg,
+      hsl(var(--neon-cyan)) 0%,
+      hsl(186 100% 72%) 35%,
+      hsl(var(--neon-cyan)) 70%
+    );
+    background-size: 200% 100%;
+    animation: landing-cta-sheen 4.5s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-brand-rise,
+    .landing-brand-pulse,
+    .landing-aurora,
+    .landing-scroll-hint,
+    .landing-cta-sheen {
+      animation: none !important;
+    }
+  }
+
   @keyframes neon-flicker {
     0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
       opacity: 1; filter: drop-shadow(0 0 6px hsl(var(--neon-cyan) / 0.6));

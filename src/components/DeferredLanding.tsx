@@ -30,7 +30,7 @@ function useDeferredMount(ms = 200) {
 function SoftFallback({ h = "12rem" }: { h?: string }) {
   return (
     <div
-      className="w-full animate-pulse rounded-md border border-violet-500/15 bg-violet-500/5"
+      className="w-full animate-pulse border border-primary/15 bg-primary/[0.04]"
       style={{ minHeight: h }}
       aria-hidden
     />
