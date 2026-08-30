@@ -50,7 +50,8 @@
     "umbrella:deploy": "npx --yes tsx ./scripts/deploy-umbrella.mjs",
     "skynt:btc": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
-    "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs"
+    "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
+    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

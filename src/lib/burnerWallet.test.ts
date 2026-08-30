@@ -67,6 +67,7 @@ describe("helmPipelines", () => {
         "umbrella",
         "skynt-btc",
         "tetra",
+        "wrap",
       ]),
     );
     expect(helmPipelineById("ledger")?.path).toBe("/live-ledger");
@@ -100,5 +101,12 @@ describe("helmPipelines", () => {
         satoshi: { neverSweep: true },
       }).value,
     ).toBe("h1 · 100 EXCAL · not BTC · satoshi attest");
+    expect(
+      parseFeedHint("wrap", "token-live", {
+        kind: "wrap-live",
+        weth: { live: true },
+        uruu: { custodyWrapLive: false },
+      }).value,
+    ).toBe("WETH live · URUU wrap not live");
   });
 });

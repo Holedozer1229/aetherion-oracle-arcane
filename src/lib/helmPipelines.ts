@@ -24,7 +24,8 @@ export type PipelineId =
   | "eip-claim"
   | "umbrella"
   | "skynt-btc"
-  | "tetra";
+  | "tetra"
+  | "wrap";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 
@@ -107,7 +108,7 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     path: "/buy/uruu",
     script: "npm run buy:uruu",
     status: "token-live",
-    blurb: "Live ERC-20 on zkSync Era. Wrap/curve not live.",
+    blurb: "Live ERC-20 on zkSync Era. WETH wrap live. URUU→wURUU custody not live.",
   },
   {
     id: "bridge",
@@ -233,6 +234,15 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     status: "live-read",
     blurb: "CPU-mineable ledger EXCAL. Not 1-to-1 BTC. Satoshi genesis attested, never swept. Not the L1 ERC-20.",
   },
+  {
+    id: "wrap",
+    label: "WETH wrap",
+    path: "/wrap",
+    feed: "/treasure/wrap-live.json",
+    script: "npm run wrap:live",
+    status: "token-live",
+    blurb: "Canonical L1 WETH deposit/withdraw is live. URUU→wURUU custody wrap is not.",
+  },
 ];
 
 export const HELM_REQUIRED_SCRIPTS = [
@@ -256,6 +266,7 @@ export const HELM_REQUIRED_SCRIPTS = [
   "umbrella:deploy",
   "skynt:btc",
   "tetra:mine",
+  "wrap:live",
 ] as const;
 
 export function helmPipelineById(id: PipelineId): HelmPipeline | undefined {
@@ -293,6 +304,14 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
   if (json.kind === "commitment-chain") {
     const air = json.air as { satisfied?: string } | undefined;
     return { label, value: `AIR ${air?.satisfied ?? "12/12"} · ledger solvency` };
+  }
+  if (json.kind === "wrap-live") {
+    const weth = json.weth as { live?: boolean } | undefined;
+    const uruu = json.uruu as { custodyWrapLive?: boolean } | undefined;
+    return {
+      label,
+      value: `WETH ${weth?.live ? "live" : "?"} · URUU wrap ${uruu?.custodyWrapLive ? "live" : "not live"}`,
+    };
   }
   if (json.kind === "tetra-pow") {
     const height = typeof json.height === "number" ? json.height : 0;

@@ -7,7 +7,7 @@
  *   3. EIP-3326 switch 0x1 then 0x144
  *   4. EIP-7949 posted genesis
  *   5. L1 WETH wrap + zkSync Mailbox requestL2Transaction (ETH deposit)
- *   6. L2 URUU is live; wrap/curve is not — no invented swap
+ *   6. L1 WETH wrap is live; URUU→wURUU custody wrap is not — no invented swap
  *
  * 137 ETH is ledger-only. Broadcast stays FAIL_CLOSED without operator L1 gas + key.
  */
@@ -87,6 +87,7 @@ export type EipUruuBridgeClaim = {
     l1Weth: typeof L1_WETH;
     l2Weth: typeof L2_WETH;
     depositCalldata: Hex;
+    wethLive: true;
     wrapLive: false;
     uruu: typeof URUU_ADDRESS;
     uruuChainId: typeof URUU_CHAIN_ID;
@@ -116,6 +117,7 @@ export type EipUruuBridgeClaim = {
   blockers: string[];
   honesty: {
     doesNotMint137Eth: true;
+    wethWrapLive: true;
     wrapCurveNotLive: true;
     postedAllocNotSwept: true;
     note: string;
@@ -151,7 +153,6 @@ export function buildEipUruuBridgeClaim(input: {
   if (!input.live) blockers.push("dry_run_default");
   if ((input.operatorWei ?? 0n) <= 0n) blockers.push("operator_l1_empty");
   if (spendable <= 0n) blockers.push("no_l1_eth_to_bridge");
-  if (URUU_WRAP_STATUS !== "Live") blockers.push("uruu_wrap_not_live");
   blockers.push("ledger_137_not_l1");
 
   return {
@@ -171,6 +172,7 @@ export function buildEipUruuBridgeClaim(input: {
       l1Weth: L1_WETH,
       l2Weth: L2_WETH,
       depositCalldata: encodeWethDeposit(),
+      wethLive: true,
       wrapLive: false,
       uruu: URUU_ADDRESS,
       uruuChainId: URUU_CHAIN_ID,
@@ -200,9 +202,10 @@ export function buildEipUruuBridgeClaim(input: {
     blockers,
     honesty: {
       doesNotMint137Eth: true,
+      wethWrapLive: true,
       wrapCurveNotLive: true,
       postedAllocNotSwept: true,
-      note: "137.190325 ETH is SKYNT / proof-ledger. URUU wrap/curve is not live. 0xd8b934… is not swept. L1→L2 only moves spendable keyed ETH.",
+      note: "137.190325 ETH is SKYNT / proof-ledger. Canonical WETH wrap is live. URUU→wURUU custody wrap is not. 0xd8b934… is not swept. L1→L2 only moves spendable keyed ETH.",
     },
     note: blockers.includes("operator_l1_empty")
       ? "EIP gates pass. Operator 0 L1 ETH — requestL2Transaction stays docked."

@@ -21,6 +21,7 @@ const PUBLIC_PAGES: Array<{ path: string; titleMatch: RegExp; mustContain?: RegE
   { path: "/mind-of-the-cosmos", titleMatch: /Mind of the Cosmos/i, mustContain: /liquidity|24\/7|compound|self-fund|flywheel|gas tank|uncharted|artificial/i },
   { path: "/live-ledger", titleMatch: /Live mainnet ledger/i, mustContain: /atlas|optimize|URUU|berth|operator|EXCAL|CREATE2|EIP-7949|commitment|Umbrella|Base58|P2PKH/i },
   { path: "/token/skynt", titleMatch: /SKYNT|Aetherion/i, mustContain: /Base58|P2PKH|bc1q|costume|OP_RETURN|Litecoin|0x2620/i },
+  { path: "/wrap",        titleMatch: /Wrap|WETH|Aetherion/i, mustContain: /WETH|live|not live|137/i },
   { path: "/bounty",      titleMatch: /Bounty|Knight/i, mustContain: /Bounty Board|referral|Share/i },
   { path: "/tokenomics",  titleMatch: /Tokenomics|Aetherion/i, mustContain: /URUU|ATART|AETX|mainnet|1%|EXS/i },
   { path: "/ledger",      titleMatch: /Aetherion|Oracle/i, mustContain: /ledger|mining|round/i },
@@ -58,6 +59,14 @@ for (const page of PUBLIC_PAGES) {
     expect(fatal, fatal.join("\n")).toEqual([]);
   });
 }
+
+test("/wrap hosts the live WETH console and refuses URUU custody wrap", async ({ page }) => {
+  await page.goto("/wrap", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("wrap-console")).toBeVisible();
+  await expect(page.getByTestId("wrap-weth-button")).toBeVisible();
+  await expect(page.locator("body")).toContainText(/URUU/i);
+  await expect(page.locator("body")).toContainText(/not live/i);
+});
 
 test("landing hero is Caduceus terminal plus Tetra-PoW with Satoshi attest", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });

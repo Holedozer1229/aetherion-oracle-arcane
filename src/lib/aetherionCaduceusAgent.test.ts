@@ -44,6 +44,14 @@ describe("aetherionCaduceusAgent", () => {
     expect(peg.text).toMatch(/not a peg/i);
   });
 
+  it("says WETH wrap is live and URUU custody wrap is not", () => {
+    const turn = runCaduceusAgent("wrap weth");
+    expect(turn.tools.map((t) => t.id)).toContain("wrap");
+    expect(turn.text).toMatch(/WETH wrap is Live/i);
+    expect(turn.text).toMatch(/Not live/i);
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("routes tetra / mine to the local lattice, not an outside model", () => {
     const tetra = runCaduceusAgent("tetra-pow");
     expect(tetra.tools.map((t) => t.id)).toContain("tetra");

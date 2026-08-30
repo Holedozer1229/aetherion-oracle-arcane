@@ -18,6 +18,7 @@ import {
   buildQuantumNodes,
   satoshiAttestation,
 } from "./tetraPow";
+import { WETH_WRAP_STATUS, buildWrapLiveView } from "./wrapLive";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -31,7 +32,8 @@ export type AgentToolId =
   | "honest"
   | "tetra"
   | "satoshi"
-  | "mine";
+  | "mine"
+  | "wrap";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -51,7 +53,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · reflect <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · honest",
+  "commands: help · reflect <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · honest",
   "plain speech is reflected through the twin staff, then translated by v4.",
 ].join("\n");
 
@@ -82,6 +84,7 @@ function route(prompt: string): AgentToolId[] {
   }
   if (/^\/?mine\b/.test(p) || /\bcpu.?mine|mine excal\b/.test(p)) return ["mine"];
   if (/^\/?tetra\b/.test(p) || /\btetra-?pow|quantum state node/.test(p)) return ["tetra"];
+  if (/^\/?wrap\b/.test(p) || /\bweth\b|wuruu|custody wrap/.test(p)) return ["wrap"];
   if (/^\/?helm\b/.test(p) || /\bpipeline|vacuum|flywheel|dashboard\b/.test(p)) return ["helm"];
   if (/^\/?skynt\b/.test(p) || /\bl2\b|\bltc\b|litecoin|bitcoin cash|\bbch\b|0x2620/.test(p)) {
     return ["skynt"];
@@ -127,6 +130,14 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
         id === "mine"
           ? `Mine ${TETRA_TICK} on CPU in the Tetra-PoW card below. Four-lane SHA-256. Ledger tick on this origin — not the undeployed L1 ERC-20, not BTC. Guest node 0 is ${SATOSHI_GENESIS_ADDRESS}. ${EXCAL_NOT_BTC}`
           : `Tetra-PoW is a CPU-mineable ${TETRA_TICK} lattice. P2P is origin gossip + tab mesh. Quantum nodes: ${nodes.map((n) => n.id).join(" · ")}. Not a global miner WAN. ${EXCAL_NOT_BTC}`,
+      );
+      continue;
+    }
+    if (id === "wrap") {
+      const w = buildWrapLiveView();
+      tools.push({ id, detail: `WETH ${WETH_WRAP_STATUS} · URUU wrap ${w.uruu.wrapStatus}` });
+      parts.push(
+        `WETH wrap is ${WETH_WRAP_STATUS} at ${w.weth.l1}. Open /wrap and sign deposit with your wallet. URUU → wURUU custody wrap is ${w.uruu.wrapStatus} — no lock, no 1:1 Solana mint. Does not mint 137 ETH.`,
       );
       continue;
     }

@@ -128,6 +128,7 @@ export default function SiteFooter({ className = "" }: Props) {
             <li><Link to="/lattice/caduceus" className="text-foreground/90 hover:text-primary">Quantum Caduceus</Link></li>
             <li><Link to="/mining" className="text-foreground/90 hover:text-primary">Mining ritual</Link></li>
             <li><Link to="/exs" className="text-foreground/90 hover:text-primary">EXS Tetra-PoW</Link></li>
+            <li><Link to="/wrap" className="text-foreground/90 hover:text-primary">WETH wrap</Link></li>
             <li><Link to="/camelot-fair" className="text-foreground/90 hover:text-primary">Camelot Fair</Link></li>
             <li><Link to="/war-chest" className="text-foreground/90 hover:text-primary">War Chest</Link></li>
             <li><Link to="/bounty" className="text-foreground/90 hover:text-primary">Bounty Board</Link></li>

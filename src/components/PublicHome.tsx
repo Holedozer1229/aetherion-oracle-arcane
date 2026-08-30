@@ -21,6 +21,7 @@ import UruuShowcase from "@/components/UruuShowcase";
 import HelmDashboard from "@/components/helm/HelmDashboard";
 import AetherionChatTerminal from "@/components/AetherionChatTerminal";
 import TetraPowMiner from "@/components/TetraPowMiner";
+import WrapConsole from "@/components/WrapConsole";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
@@ -180,6 +181,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/verify" className="hover:text-foreground">Verify</Link>
           <a href="/#helm" className="hover:text-foreground">Dashboard</a>
           <Link to="/live-ledger" className="hover:text-foreground">Ledger</Link>
+          <Link to="/wrap" className="hover:text-foreground">Wrap</Link>
           <Link to="/mind-of-the-cosmos" className="hover:text-foreground">Helm</Link>
           <Link to="/token/uruu" className="hover:text-foreground">URUU</Link>
           <Link to="/token/aetx" className="hover:text-foreground">Tokens</Link>
@@ -254,6 +256,15 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           className="mt-10 w-full"
         >
           <TetraPowMiner compact />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.07 }}
+          className="mt-10 w-full"
+        >
+          <WrapConsole compact />
         </motion.div>
 
         <motion.div
