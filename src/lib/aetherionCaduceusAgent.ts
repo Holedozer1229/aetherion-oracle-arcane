@@ -19,7 +19,7 @@ import {
   satoshiAttestation,
 } from "./tetraPow";
 import { WETH_WRAP_STATUS, buildWrapLiveView } from "./wrapLive";
-import { SATOSHI_JUICE_NOTE, buildSurpriseSeal } from "./surpriseSeal";
+import { GENESIS_UNSPENDABLE_NOTE, SATOSHI_JUICE_NOTE, buildSurpriseSeal } from "./surpriseSeal";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -132,7 +132,7 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       const s = buildSurpriseSeal(prompt);
       tools.push({ id, detail: `${s.card} · ${s.seal.slice(0, 12)}` });
       parts.push(
-        `${s.rhyme.note} ${SATOSHI_JUICE_NOTE} Card ${s.card}. Seal ${s.seal}. Public juice ${s.guests.juicePublic}. Guests: Satoshi ${s.guests.satoshi} · WETH ${s.guests.weth} · SKYNT ${s.guests.skyntEvm}. Open /surprise. Never sweep. Not 1-to-1 BTC.`,
+        `${s.rhyme.note} ${SATOSHI_JUICE_NOTE} ${GENESIS_UNSPENDABLE_NOTE} Card ${s.card}. Seal ${s.seal}. Public juice ${s.guests.juicePublic}. Guests: Satoshi ${s.guests.satoshi} · WETH ${s.guests.weth} · SKYNT ${s.guests.skyntEvm}. Open /surprise. Never sweep. Not 1-to-1 BTC.`,
       );
       continue;
     }

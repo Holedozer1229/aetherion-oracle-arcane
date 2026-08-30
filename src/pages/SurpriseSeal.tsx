@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
@@ -5,10 +6,25 @@ import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import { AETHERION } from "@/lib/brand";
 import { siteUrl } from "@/lib/site";
-import { buildSurpriseSeal } from "@/lib/surpriseSeal";
+import {
+  GENESIS_UNSPENDABLE_NOTE,
+  buildSurpriseSeal,
+  fetchGenesisTribute,
+  type GenesisTribute,
+} from "@/lib/surpriseSeal";
 
 export default function SurpriseSealPage() {
   const seal = buildSurpriseSeal("surprise me");
+  const [tribute, setTribute] = useState<GenesisTribute | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetchGenesisTribute().then((t) => {
+      if (alive) setTribute(t);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   return (
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
@@ -69,6 +85,13 @@ export default function SurpriseSealPage() {
             <p className="break-all font-mono text-[11px]">
               seal · {seal.seal}
             </p>
+            <p data-testid="surprise-unspendable">{GENESIS_UNSPENDABLE_NOTE}</p>
+            {tribute && (
+              <p className="font-mono text-[11px] text-[#1a1408]/80" data-testid="surprise-tribute">
+                live tribute · {tribute.receivedBtc.toFixed(2)} BTC received in {tribute.deposits.toLocaleString()}{" "}
+                deposits · outputs ever spent: {tribute.spentOutputs}
+              </p>
+            )}
             <p className="text-xs">{seal.honesty.note}</p>
           </div>
         </div>

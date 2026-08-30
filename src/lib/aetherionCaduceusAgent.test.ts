@@ -58,6 +58,7 @@ describe("aetherionCaduceusAgent", () => {
     expect(turn.tools.map((t) => t.id)).toContain("surprise");
     expect(turn.text).toMatch(/03678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb6/);
     expect(turn.text).toMatch(/not a private key/i);
+    expect(turn.text).toMatch(/unspendable by consensus/i);
     expect(turn.text).toMatch(/never sweep/i);
     expect(turn.outsideAi).toBe(false);
   });

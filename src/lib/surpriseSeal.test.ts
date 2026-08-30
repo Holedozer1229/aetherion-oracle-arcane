@@ -21,6 +21,8 @@ describe("surpriseSeal", () => {
     expect(a.guests.juicePublic).toBe(SATOSHI_JUICE_PUBLIC);
     expect(a.rhyme.note).toMatch(/echo, not a peg/i);
     expect(a.honesty.note).toMatch(/not a private key/i);
+    expect(a.honesty.genesisCoinbaseUnspendableByConsensus).toBe(true);
+    expect(a.honesty.note).toMatch(/unspendable by consensus/i);
   });
 
   it("changes the seal when the seed changes", () => {
