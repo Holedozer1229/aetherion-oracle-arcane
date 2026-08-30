@@ -36,31 +36,31 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     // Separate .map files bloat dist (~14MB) and slow deploys; omit in prod.
-    // Use `sourcemap: "hidden"` locally if you need CI stack traces without serving maps.
     sourcemap: false,
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 700,
+    // Do not modulepreload heavy chain vendors on every HTML navigation —
+    // they only load when a route actually imports them.
+    modulePreload: {
+      resolveDependencies(filename, deps) {
+        return deps.filter(
+          (dep) =>
+            !dep.includes("solana-vendor") &&
+            !dep.includes("viem-vendor") &&
+            !dep.includes("pdf-vendor") &&
+            !dep.includes("motion-vendor"),
+        );
+      },
+    },
     rollupOptions: {
       output: {
-        // Keep heavy / rarely-changing vendors out of the app + landing chunks.
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-          if (id.includes("react-dom") || id.includes("/react/") || id.includes("react-router")) {
-            return "react-vendor";
-          }
-          if (id.includes("@tanstack/react-query") || id.includes("@tanstack/query-core")) {
-            return "query-vendor";
-          }
-          if (id.includes("@supabase")) return "supabase-vendor";
-          if (id.includes("framer-motion")) return "motion-vendor";
-          if (id.includes("/viem") || id.includes("@wagmi") || id.includes("abitype")) {
-            return "viem-vendor";
-          }
-          if (id.includes("@solana") || id.includes("bs58") || id.includes("borsh")) {
-            return "solana-vendor";
-          }
-          if (id.includes("jspdf") || id.includes("html2canvas") || id.includes("canvg")) {
-            return "pdf-vendor";
-          }
+        // Only split packages the entry already depends on. Putting async-only
+        // libs (viem/solana/jspdf/framer) into manualChunks causes Rollup to
+        // park Vite's __vitePreload helper inside that chunk — then the entry
+        // statically imports it and every visitor downloads hundreds of KB.
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          "query-vendor": ["@tanstack/react-query"],
+          "supabase-vendor": ["@supabase/supabase-js"],
         },
       },
     },

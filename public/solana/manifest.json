@@ -3,7 +3,7 @@
   "description": "Fair lattice bonding curve + referral attributes — hosted by Aetherion React server",
   "version": "0.1.0",
   "hosted": true,
-  "generatedAt": "2026-08-30T05:08:25Z",
+  "generatedAt": "2026-08-30T05:56:48Z",
   "idl": "/solana/fair_lattice.json",
   "programBinary": "/solana/fair_lattice.so",
   "programBinarySha256": "6c0e01bc77ccd2ec9a8a197d8b58ebaba35f80cd451a67b176bfa803983b127e",
