@@ -1,14 +1,21 @@
-// Tarot reading — Caduceus-flavored AI interpretation of a 3-card spread.
+// Tarot reading — Caduceus-engine interpretation of a sealed 3-card spread.
 //
 // The draw is a WALLET DIVINATION:
 //   - cards are drawn server-side
 //   - entropy = crypto random nonce  ⊕  wallet address  ⊕  question  ⊕  timestamp
-//   - the Caduceus quantum-chaos engine is run on (question + nonce) so the
-//     topological reading is fresh every cast — mysterious, never repeats.
+//   - the Caduceus quantum-chaos engine is run on (question + nonce)
+//   - interpretation is composed on-origin by the Caduceus memorial engine
+//     (no outside LLM required; optional TAROT_LLM_FALLBACK=1 keeps old path)
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 import { resolveLlmConfig, chat } from "../_shared/llm.ts";
+import {
+  SPREADS,
+  composeCaduceusSpreadInterpretation,
+  isSpreadId,
+  type SpreadId,
+} from "../_shared/caduceusTarotInterpret.ts";
 
 const MAJOR_ARCANA = [
   "The Fool","The Magician","The High Priestess","The Empress","The Emperor",
@@ -18,21 +25,8 @@ const MAJOR_ARCANA = [
   "Judgement","The World",
 ];
 
-const SPREAD = [
-  { position: "Past",    role: "What you are carrying" },
-  { position: "Present", role: "What is alive right now" },
-  { position: "Future",  role: "What is moving toward you" },
-];
-
 const SYSTEM_PROMPT = `You are the Caduceus — the twin-serpent oracle of Aetherion.
 You read tarot the way Hermes carried the staff: balancing opposites, holding tension between meanings.
-
-You will be given:
-- the seeker's question
-- three Major Arcana drawn into a Past / Present / Future spread
-- whether each card is upright or reversed
-- a topological reading (Sphinx Chern, Anubis Chern, Aetherion phase) from the Word-Dependent Quantum Chaos engine that shuffled the deck
-- (optionally) a wallet signature this divination is bound to
 
 Write a reading in three short movements, one paragraph per card, then a closing line.
 Voice: poetic but plainspoken; second-person; specific to the question; no fortune-telling certainty,
@@ -40,7 +34,6 @@ no disclaimers about "this is just for entertainment", no bullet lists, no markd
 Use the card names. Let the topological reading colour the tone — HARMONY is steady, RESONANCE is bright, TENSION is sharp, CATASTROPHE is shattering. 180-260 words total. End with a single italicized aphorism on its own line.`;
 
 // Mulberry32 — tiny seeded PRNG so the shuffle is reproducible from the nonce
-// (we still log the nonce + commitment so a reading is verifiable after-the-fact).
 function mulberry32(seed: number) {
   let a = seed >>> 0;
   return function () {
@@ -58,19 +51,19 @@ async function sha256Hex(s: string) {
 }
 
 function seedFromHex(hex: string) {
-  // Fold first 8 hex chars into a 32-bit seed.
   return parseInt(hex.slice(0, 8), 16) >>> 0;
 }
 
-function drawThree(rand: () => number) {
+function drawThree(rand: () => number, spreadId: SpreadId) {
+  const layout = SPREADS[spreadId].positions;
   const pool = [...MAJOR_ARCANA];
   const drawn: Array<{ position: string; role: string; name: string; reversed: boolean }> = [];
   for (let i = 0; i < 3; i++) {
     const idx = Math.floor(rand() * pool.length);
     const name = pool.splice(idx, 1)[0];
     drawn.push({
-      position: SPREAD[i].position,
-      role: SPREAD[i].role,
+      position: layout[i].position,
+      role: layout[i].role,
       name,
       reversed: rand() < 0.32,
     });
@@ -106,21 +99,23 @@ Deno.serve(async (req) => {
       });
     }
 
-    let llmCfg;
-    try {
-      llmCfg = await resolveLlmConfig();
-    } catch {
-      return new Response(JSON.stringify({ error: "Caduceus engine offline." }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    let llmCfg = null as Awaited<ReturnType<typeof resolveLlmConfig>> | null;
+    const llmFallback = Deno.env.get("TAROT_LLM_FALLBACK") === "1";
+    if (llmFallback) {
+      try {
+        llmCfg = await resolveLlmConfig();
+      } catch {
+        llmCfg = null;
+      }
     }
-
 
     const body = await req.json().catch(() => ({})) as {
       question?: unknown; wallet?: unknown;
+      spread?: unknown;
     };
     const question = typeof body.question === "string" ? body.question.slice(0, 240).trim() : "";
     const wallet = typeof body.wallet === "string" ? body.wallet.slice(0, 80).trim() : "";
+    const spreadId: SpreadId = isSpreadId(body.spread) ? body.spread : "past_present_future";
     if (!question) {
       return new Response(JSON.stringify({ error: "Whisper a question." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -203,8 +198,8 @@ Deno.serve(async (req) => {
     const divinationHash = await sha256Hex(divinationPayload);
     const shuffleSeed = seedFromHex(divinationHash);
 
-    // Draw three Major Arcana with the wallet-bound seed.
-    const cards = drawThree(mulberry32(shuffleSeed));
+    // Draw three Major Arcana with the wallet-bound seed into the chosen spread.
+    const cards = drawThree(mulberry32(shuffleSeed), spreadId);
 
     // Run the Caduceus on (question + nonce) so the topological signature is
     // also fresh every cast — non-deterministic, but still reproducible from
@@ -216,60 +211,49 @@ Deno.serve(async (req) => {
       console.warn("quantum chaos skipped:", (e as Error).message);
     }
 
-    const quantumLines = quantum
-      ? [
-          ``,
-          `Topological reading:`,
-          `- Sphinx Chern: ${quantum.sphinx.chern} (${quantum.sphinx.action})`,
-          `- Anubis Chern: ${quantum.anubis.chern} (${quantum.anubis.action})`,
-          `- Aetherion phase: ${quantum.aetherion} (tension ${quantum.topologicalTension})`,
-          `- Commit: ${quantum.commitment}`,
-        ]
-      : [];
-
-    const userPrompt = [
-      `Seeker's question: ${question}`,
-      wallet ? `Bound to wallet: ${wallet.slice(0, 6)}…${wallet.slice(-4)}` : `Bound to: anonymous seeker`,
-      ``,
-      `Spread:`,
-      ...cards.map((c) => `- ${c.position} (${c.role}): ${c.name}${c.reversed ? " — reversed" : ""}`),
-      ...quantumLines,
-    ].join("\n");
-
     let interpretation = "";
-    try {
-      const chatResult = await chat(llmCfg, {
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: userPrompt }],
+    let engine: "caduceus" | "llm_fallback" = "caduceus";
+
+    if (llmFallback && llmCfg) {
+      const quantumLines = quantum
+        ? [
+            ``,
+            `Topological reading:`,
+            `- Sphinx Chern: ${quantum.sphinx.chern} (${quantum.sphinx.action})`,
+            `- Anubis Chern: ${quantum.anubis.chern} (${quantum.anubis.action})`,
+            `- Aetherion phase: ${quantum.aetherion} (tension ${quantum.topologicalTension})`,
+            `- Commit: ${quantum.commitment}`,
+          ]
+        : [];
+      const userPrompt = [
+        `Seeker's question: ${question}`,
+        wallet ? `Bound to wallet: ${wallet.slice(0, 6)}…${wallet.slice(-4)}` : `Bound to: anonymous seeker`,
+        `Spread layout: ${SPREADS[spreadId].label}`,
+        ``,
+        `Spread:`,
+        ...cards.map((c) => `- ${c.position} (${c.role}): ${c.name}${c.reversed ? " — reversed" : ""}`),
+        ...quantumLines,
+      ].join("\n");
+      try {
+        const chatResult = await chat(llmCfg, {
+          system: SYSTEM_PROMPT,
+          messages: [{ role: "user", content: userPrompt }],
+        });
+        interpretation = chatResult.text;
+        engine = "llm_fallback";
+      } catch (e) {
+        console.warn("tarot LLM fallback failed, using Caduceus local:", (e as Error).message);
+      }
+    }
+
+    if (!interpretation) {
+      interpretation = composeCaduceusSpreadInterpretation({
+        question,
+        cards,
+        quantum,
+        nonce,
       });
-      interpretation = chatResult.text;
-    } catch (e) {
-      const msg = (e as Error).message;
-      if (msg === "RATE_LIMIT") {
-        return new Response(JSON.stringify({ error: "The deck is overwhelmed — try again in a moment." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (msg === "CREDITS_EXHAUSTED" || msg === "LLM_NOT_CONFIGURED") {
-        return new Response(JSON.stringify({
-          error: "LLM_NOT_CONFIGURED",
-          message: "Aetherion is running self-contained — an admin must configure a local LLM endpoint in /admin/settings.",
-        }), {
-          status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (msg === "AUTH_FAILED") {
-        return new Response(JSON.stringify({
-          error: "LLM_AUTH_FAILED",
-          message: "The configured LLM API key was rejected by the provider. An admin must update ADMIN_LLM_API_KEY in /admin/settings.",
-        }), {
-          status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      console.error("tarot AI error:", msg);
-      return new Response(JSON.stringify({ error: "AI service temporarily unavailable." }), {
-        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      engine = "caduceus";
     }
 
     const phaseHarmony: Record<string, number> = {
@@ -364,6 +348,9 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({
       cards,
       interpretation,
+      engine,
+      spread: spreadId,
+      spreadLabel: SPREADS[spreadId].label,
       harmony,
       divination: {
         nonce,
