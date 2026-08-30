@@ -43,9 +43,22 @@ import {
   getGateDetail,
   getGatesG1G3,
 } from "@/lib/qai/gateProgress";
+import {
+  KILL_SCENARIOS,
+  MOAT_LAYERS,
+  UNSTOPPABLE_FORCE,
+  combinedMoatSuperpowerIndex,
+  compoundingFlywheelTraceLines,
+  quantumMoatTraceLines,
+  unstoppableForceTraceLines,
+} from "@/lib/qai/quantumMoat";
 
 type LabFocus =
   | "superpower"
+  | "moat"
+  | "unstoppable"
+  | "flywheel"
+  | "moatindex"
   | "paradigm"
   | "market"
   | "score"
@@ -70,6 +83,10 @@ type LabFocus =
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
+  { id: "moat", label: "Run quantum moat", hint: "Seven layers · caduceus.seal.v1 · live vs roadmap" },
+  { id: "unstoppable", label: "Run unstoppable force", hint: "Thesis · checklist · honesty rails" },
+  { id: "flywheel", label: "Run compounding flywheel", hint: "Adopt → prove → freeze → silicon → compound" },
+  { id: "moatindex", label: "Run moat + superpower index", hint: "Combined category + moat score" },
   { id: "paradigm", label: "Run 8 axioms", hint: "Why AQAI owns the class" },
   { id: "market", label: "Run market kill-map", hint: "GPU · TPU · neuro · annealer" },
   { id: "score", label: "Run superpower index", hint: "Category axes — not FLOPs" },
@@ -122,6 +139,22 @@ export default function QaiChipset() {
     }
     if (id === "superpower") {
       setTrace(superpowerThesisLines());
+      return;
+    }
+    if (id === "moat") {
+      setTrace(quantumMoatTraceLines());
+      return;
+    }
+    if (id === "unstoppable") {
+      setTrace(unstoppableForceTraceLines());
+      return;
+    }
+    if (id === "flywheel") {
+      setTrace(compoundingFlywheelTraceLines());
+      return;
+    }
+    if (id === "moatindex") {
+      setTrace(combinedMoatSuperpowerIndex().lines);
       return;
     }
     if (id === "capital") {
@@ -246,7 +279,10 @@ export default function QaiChipset() {
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
                 <Button asChild size="sm" variant="outline">
-                  <a href="/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md" target="_blank" rel="noreferrer">Manifesto</a>
+                  <a href="/docs/QUANTUM-MOAT.md" target="_blank" rel="noreferrer">Quantum moat</a>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <a href="/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md" target="_blank" rel="noreferrer">Superpower</a>
                 </Button>
                 <Button asChild size="sm" variant="outline">
                   <a href="/chipset/pitch-deck.html" target="_blank" rel="noreferrer">Investor deck</a>
@@ -279,6 +315,51 @@ export default function QaiChipset() {
             </Button>
           ))}
         </div>
+
+        {(focus === "moat" || focus === "unstoppable" || focus === "flywheel" || focus === "moatindex") && (
+          <section className="mb-8 space-y-4 border border-violet-500/30 bg-background/50 p-4">
+            <h2 className="font-display text-sm uppercase tracking-widest text-violet-200">
+              Quantum moat · seven layers
+            </h2>
+            <p className="text-sm text-muted-foreground">{UNSTOPPABLE_FORCE.tagline}</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {MOAT_LAYERS.map((l) => (
+                <div key={l.id} className="border-l-2 border-violet-500/40 pl-3 text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] text-violet-200">L{l.layer}</span>
+                    <Badge
+                      variant="outline"
+                      className={
+                        l.status === "live"
+                          ? "border-cyan-500/50 text-cyan-200 text-[9px]"
+                          : "border-amber-500/40 text-amber-200/80 text-[9px]"
+                      }
+                    >
+                      {l.status}
+                    </Badge>
+                  </div>
+                  <div className="font-saga text-foreground">{l.name}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground">{l.anchor}</div>
+                </div>
+              ))}
+            </div>
+            {focus === "moatindex" && (
+              <p className="font-mono text-[11px] text-amber-200/80">
+                Combined index {combinedMoatSuperpowerIndex().combinedScore} · superpower margin +
+                {combinedMoatSuperpowerIndex().superpower.margin} · moat{" "}
+                {combinedMoatSuperpowerIndex().moat.liveScore}/{combinedMoatSuperpowerIndex().moat.maxScore}
+              </p>
+            )}
+            <div className="text-[11px] text-muted-foreground">
+              Kill scenarios (honest): {KILL_SCENARIOS.map((k) => k.id).join(" · ")}
+            </div>
+            <Button asChild size="sm" variant="outline">
+              <a href="/docs/QUANTUM-MOAT.md" target="_blank" rel="noreferrer">
+                Full manifesto <ArrowRight className="ml-1 h-3.5 w-3.5" />
+              </a>
+            </Button>
+          </section>
+        )}
 
         {focus === "superpower" && (
           <section className="mb-8 space-y-4 border border-violet-500/30 bg-background/50 p-4">

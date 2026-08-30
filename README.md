@@ -2,7 +2,13 @@
 
 **Aetherion is the Quantum AI superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Not another FLOPs race; a different machine class that **proves what it ran**.
 
-→ Strategic thesis: [`docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`](./docs/AETHERION-QUANTUM-AI-SUPERPOWER.md) · Live lab: [/chipset](https://www.excaliburcrypto.com/chipset)
+→ Strategic thesis: [`docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`](./docs/AETHERION-QUANTUM-AI-SUPERPOWER.md) · **The Quantum Moat:** [`docs/QUANTUM-MOAT.md`](./docs/QUANTUM-MOAT.md) · Live lab: [/chipset](https://www.excaliburcrypto.com/chipset)
+
+## The Quantum Moat
+
+Seven compounding layers — receipt format (`caduceus.seal.v1`), ISA Soft→Hard continuity, NH/EP physics hierarchy, live Caduceus product, patent pipeline, sovereign wedge, and time — form **the unstoppable force**. Architectural + compounding; not "we already won."
+
+→ Full manifesto: [`docs/QUANTUM-MOAT.md`](./docs/QUANTUM-MOAT.md) · Run in lab: `/chipset` → Run quantum moat
 
 Vite + React lattice app for **Aetherion Oracle**, hosted on Vercel at
 **[www.excaliburcrypto.com](https://www.excaliburcrypto.com)** and merged with the

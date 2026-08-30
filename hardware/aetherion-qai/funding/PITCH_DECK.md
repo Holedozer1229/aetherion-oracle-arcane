@@ -2,7 +2,7 @@
 
 **One-liner:** Aetherion = **Quantum AI Superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Soft Silicon ships today; fabless hardware follows.
 
-**Manifesto:** `docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`
+**Manifesto:** `docs/AETHERION-QUANTUM-AI-SUPERPOWER.md` · **Quantum Moat:** `docs/QUANTUM-MOAT.md`
 
 **Ask (illustrative pre-seed):** $1.5M SAFE · 18–24 month runway to FPGA + first MPW  
 **Use of funds:** 40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal
@@ -62,8 +62,26 @@ Category: **Verified Cognition Silicon (VCS)**
 Beachhead: sealed oracles + audit AI + sovereign pilots  
 Expand: edge agents → cloud sealed inference → sovereign packages
 
-## Slide 8 — Moat
+## Slide 8 — Moat (summary)
 Receipt format · ISA continuity · physics hierarchy (skin/EP) · Caduceus brand · fabless chiplet path
+
+## Slide 14 — The Quantum Moat (7 layers)
+1. Receipt format lock-in (`caduceus.seal.v1`) — **live**
+2. ISA binary continuity Soft→Hard — **live** (G0)
+3. Physics hierarchy (NH skin + EP) — non-portable to CUDA — **live**
+4. Caduceus brand + live product (tarot, lattice, agents) — **live**
+5. Patent pipeline (`legal/patent/`) — **roadmap**
+6. Founder network / sovereign wedge — **roadmap**
+7. Time — early Soft Silicon adopters never rewrite — **live**
+
+Honest: competitors CAN catch up with ground-up rebuild — bet is they won't in time.
+
+## Slide 15 — The Unstoppable Force
+Compounding flywheel: Adopt → Prove → Freeze → Silicon → Sovereign → Compound → back to Adopt.
+
+Why incumbents can't bolt on: seal extension ≠ twin-pipe + NH skin + EP + PoM + ISA continuity. Full machine-class rebuild required.
+
+Honesty rails: no fabricated die · no fake customers · no 137 ETH · quantum-class = EP/NH/octonion, not room-temp qubits.
 
 ## Slide 9 — Business model
 1. Soft Silicon / API seats  
