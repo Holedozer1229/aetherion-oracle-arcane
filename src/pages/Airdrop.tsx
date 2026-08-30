@@ -9,6 +9,7 @@ import {
   Sparkles,
   Bitcoin,
   Droplets,
+  Link2,
 } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
@@ -20,6 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AETHERION, SPHINX_OS } from "@/lib/brand";
 import { FOUNDER_ECONOMICS, founderAuthHref } from "@/lib/founderEconomics";
+import { URUU_CHAIN, URUU_TICK, uruuShort } from "@/lib/uruu";
 
 const SITE = "https://www.excaliburcrypto.com";
 const FOUNDER_SEATS = FOUNDER_ECONOMICS.seatCap;
@@ -64,6 +66,7 @@ const STREAMS = [
       "Founder seats unlock AETX airdrop eligibility. Mining rounds mint AETX as round seals — claim when your balance is ready.",
     href: "/claim/aetx",
     accent: "text-primary",
+    cta: "Claim AETX",
   },
   {
     tick: "ATART",
@@ -73,6 +76,21 @@ const STREAMS = [
       "Every verified tarot reading accrues +1 ATART. Claim anytime to inscribe receipts you already earned — not a speculative drop.",
     href: "/claim/tart",
     accent: "text-gold",
+    cta: "Claim ATART",
+  },
+];
+
+/** zkSync lattice asset — buy / fair lattice path, not a free spray. */
+const PROTOCOL_MESH = [
+  {
+    tick: URUU_TICK,
+    title: "Lattice bridge asset",
+    chain: `${URUU_CHAIN} · ERC-20 · Camelot liquidity`,
+    blurb: `Live mainnet token at ${uruuShort}. No free URUU spray — acquire via the fair lattice calculator or on-chain liquidity. Wrap and curve are calculators only.`,
+    href: "/token/uruu",
+    buyHref: "/buy/uruu",
+    latticeHref: "/token/lattice",
+    accent: "text-accent",
   },
 ];
 
@@ -80,6 +98,7 @@ const RULES = [
   "No purchase required to cast a free sealed reading from the homepage.",
   "Founder pricing (first 50 — $5.99 first month, then $49.99/mo) includes AETX airdrop eligibility — not a guaranteed allocation amount.",
   "ATART is earned only by verified readings; AETX by mining rounds / founder eligibility.",
+  "URUU is live on zkSync Era — not a Bitcoin airdrop. No free URUU allocation; use /buy/uruu and the fair lattice for on-chain paths.",
   "Claims inscribe to your BTC address. Wrong address = lost inscription.",
   "Aetherion makes no price, revenue, or return claims. This is practice accounting, not an investment.",
 ];
@@ -98,8 +117,12 @@ const FAQS = [
     a: "AETX → /claim/aetx. ATART → /claim/tart. Both require sign-in and a Bitcoin address you control.",
   },
   {
+    q: "Is URUU part of the airdrop?",
+    a: `No free URUU spray. URUU is a live ERC-20 on ${URUU_CHAIN} (${uruuShort}) — the lattice bridge asset with Camelot liquidity. Buy or quote via /buy/uruu and /token/lattice; see /token/uruu for contract facts.`,
+  },
+  {
     q: "What about Solana / zkEVM faucets?",
-    a: "SphinxOS Faucet lab funds testnets (Cardona, zkSync Sepolia, Solana Devnet) so you can dry-run the lattice bridge. That is not the Bitcoin airdrop.",
+    a: "SphinxOS Faucet lab funds testnets (Cardona, zkSync Sepolia, Solana Devnet) so you can dry-run the lattice bridge. That is not the Bitcoin airdrop and does not mint free URUU.",
   },
 ];
 
@@ -115,10 +138,10 @@ const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: "Aetherion Airdrop — AETX Founder Eligibility & ATART Claims",
+    name: "Aetherion Airdrop — AETX Founder Eligibility, ATART Claims & URUU Lattice",
     url: `${SITE}/airdrop`,
     description:
-      "Claim Aetherion airdrop paths: founder AETX eligibility, ATART practice receipts, and SphinxOS faucet lab for zkEVM↔Solana dry runs.",
+      "Claim Aetherion airdrop paths: founder AETX eligibility, ATART practice receipts, live URUU on zkSync Era (buy / fair lattice), and SphinxOS faucet lab for zkEVM↔Solana dry runs.",
   },
   {
     "@context": "https://schema.org",
@@ -136,8 +159,8 @@ export default function Airdrop() {
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
       <PageHead
-        title="Airdrop — AETX Founder Eligibility & ATART Claims | Aetherion"
-        description={`Aetherion airdrop: first ${FOUNDER_SEATS} founder seats for AETX eligibility, ATART from tarot readings, claim on Bitcoin. SphinxOS faucet lab optional.`}
+        title="Airdrop — AETX, ATART & URUU Lattice | Aetherion"
+        description={`Aetherion airdrop: first ${FOUNDER_SEATS} founder seats for AETX eligibility, ATART from tarot readings, claim on Bitcoin. Live URUU on ${URUU_CHAIN} via buy / fair lattice — no free spray.`}
         path="/airdrop"
         ogType="website"
         jsonLd={jsonLd}
@@ -168,8 +191,9 @@ export default function Airdrop() {
           <p className="text-lg text-muted-foreground">
             Two Bitcoin claim streams — <strong className="text-foreground">AETX</strong> founder
             eligibility and <strong className="text-foreground">ATART</strong> practice receipts —
-            plus an optional {SPHINX_OS} faucet lab for lattice wallet dry-runs. No team pre-mine.
-            No price promises.
+            plus live <strong className="text-foreground">URUU</strong> on {URUU_CHAIN} (buy / fair
+            lattice, not a free drop) and an optional {SPHINX_OS} faucet lab for lattice wallet
+            dry-runs. No team pre-mine. No price promises.
           </p>
         </header>
 
@@ -202,13 +226,61 @@ export default function Airdrop() {
                 <p className="text-sm text-muted-foreground">{s.blurb}</p>
                 <Button asChild variant="outline" size="sm" className="w-full justify-between">
                   <Link to={s.href}>
-                    Claim {s.tick}
+                    {s.cta}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </Button>
               </CardContent>
             </Card>
           ))}
+        </section>
+
+        <section className="mb-10">
+          <h2 className="mb-4 flex items-center gap-2 font-display text-xl uppercase tracking-widest text-accent">
+            <Link2 className="h-5 w-5" />
+            Protocol mesh · {URUU_CHAIN}
+          </h2>
+          <p className="mb-4 text-sm text-muted-foreground">
+            URUU is the zkSync-side lattice asset — not a Bitcoin airdrop. No guaranteed free
+            allocation; acquire on-chain or quote the fair lattice.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-1">
+            {PROTOCOL_MESH.map((m) => (
+              <Card key={m.tick} className="bg-card/60 backdrop-blur-sm">
+                <CardContent className="space-y-3 p-5">
+                  <div className="flex items-center gap-2">
+                    <Link2 className={`h-4 w-4 ${m.accent}`} />
+                    <span className={`font-mono text-lg ${m.accent}`}>{m.tick}</span>
+                  </div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    {m.chain}
+                  </p>
+                  <h3 className="font-display text-sm uppercase tracking-widest">{m.title}</h3>
+                  <p className="text-sm text-muted-foreground">{m.blurb}</p>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button asChild variant="outline" size="sm" className="flex-1 justify-between">
+                      <Link to={m.buyHref}>
+                        Buy URUU
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </Button>
+                    <Button asChild variant="secondary" size="sm" className="flex-1 justify-between">
+                      <Link to={m.href}>
+                        Token page
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </Button>
+                    <Button asChild variant="ghost" size="sm" className="flex-1 justify-between">
+                      <Link to={m.latticeHref}>
+                        Fair lattice
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </section>
 
         <section className="mb-10 space-y-4">
@@ -275,6 +347,12 @@ export default function Airdrop() {
           </Button>
           <Button asChild size="lg" variant="outline" className="gap-2">
             <Link to="/claim/tart">Claim ATART</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="gap-2">
+            <Link to="/buy/uruu">
+              <Link2 className="h-4 w-4" />
+              Buy URUU
+            </Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="gap-2">
             <Link to="/bridge?mode=faucet-lab">
