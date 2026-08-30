@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Flame, Sword, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/funnel";
 import { CAMELOT_FAIR_SUBTITLE } from "@/lib/camelotFair";
+import { FOUNDER_ECONOMICS, fetchFounderSeatStatus, founderAuthHref } from "@/lib/founderEconomics";
 import { formatRaidCountdown, secondsUntilUtcMidnight } from "@/lib/overnightVelocity";
 
 const DISMISS_KEY = "ae_fair_loot_siren_dismissed";
-const FOUNDER_SEATS = 500;
+const FOUNDER_SEATS = FOUNDER_ECONOMICS.seatCap;
 
 export default function FairLootSiren() {
   const [hidden, setHidden] = useState(true);
@@ -30,17 +30,8 @@ export default function FairLootSiren() {
     setHidden(false);
 
     (async () => {
-      try {
-        const { count } = await supabase
-          .from("subscribers")
-          .select("*", { count: "exact", head: true })
-          .eq("subscribed", true);
-        if (typeof count === "number") {
-          setSeatsLeft(Math.max(0, FOUNDER_SEATS - count));
-        }
-      } catch {
-        /* noop */
-      }
+      const status = await fetchFounderSeatStatus();
+      if (status) setSeatsLeft(status.remaining);
     })();
   }, []);
 
@@ -86,11 +77,11 @@ export default function FairLootSiren() {
           </Link>
           <span className="text-muted-foreground">·</span>
           <Link
-            to="/war-chest"
+            to={founderAuthHref("fair_siren")}
             onClick={() => void trackEvent("founder_strip_click", { via: "fair_siren" })}
             className="text-amber-200 underline-offset-4 hover:underline"
           >
-            War Chest
+            Founder {FOUNDER_ECONOMICS.labelFirst}
           </Link>
           {seatsLeft !== null && seatsLeft > 0 && (
             <>

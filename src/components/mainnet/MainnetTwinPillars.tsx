@@ -8,8 +8,12 @@ import { ArrowRight, Coins, Crown, ExternalLink, Flame } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/funnel";
+import {
+  FOUNDER_ECONOMICS,
+  founderAuthHref,
+  fetchFounderSeatStatus,
+} from "@/lib/founderEconomics";
 import {
   URUU_BLOCKSCOUT_API,
   URUU_CHAIN,
@@ -21,7 +25,7 @@ import {
 } from "@/lib/uruu";
 import { MAX_PROTOCOL_FEE_PERCENT } from "@/lib/fairLattice";
 
-const FOUNDER_SEATS = 500;
+const FOUNDER_SEATS = FOUNDER_ECONOMICS.seatCap;
 
 type Props = {
   className?: string;
@@ -41,16 +45,11 @@ export default function MainnetTwinPillars({
   useEffect(() => {
     (async () => {
       try {
-        const [{ count }, res] = await Promise.all([
-          supabase
-            .from("subscribers")
-            .select("*", { count: "exact", head: true })
-            .eq("subscribed", true),
+        const [seatStatus, res] = await Promise.all([
+          fetchFounderSeatStatus(),
           fetch(URUU_BLOCKSCOUT_API).catch(() => null),
         ]);
-        if (typeof count === "number") {
-          setSeatsLeft(Math.max(0, FOUNDER_SEATS - count));
-        }
+        if (seatStatus) setSeatsLeft(seatStatus.remaining);
         if (res?.ok) {
           const json = await res.json();
           setHolders(parseUruuTokenMeta(json).holdersCount);
@@ -86,8 +85,8 @@ export default function MainnetTwinPillars({
               </Badge>
             </div>
             <p className="mb-4 flex-1 text-sm text-muted-foreground">
-              $5.99/mo founder pricing (was $49.99). Unlimited sealed readings, AETX airdrop
-              eligibility, Oracle Pro — recurring revenue rail #1.
+              {FOUNDER_ECONOMICS.labelFirst} first month (then {FOUNDER_ECONOMICS.labelRenew}/mo). Unlimited sealed readings, AETX airdrop
+              eligibility, Oracle Pro — only real $0-capital cash rail.
             </p>
             {seatsLeft !== null && seatsLeft > 0 && (
               <p className="mb-3 flex items-center gap-1.5 text-xs text-violet-200/90">
@@ -98,7 +97,7 @@ export default function MainnetTwinPillars({
             <div className="flex flex-wrap gap-2">
               <Button asChild size="sm" className="gap-1">
                 <Link
-                  to="/auth?from=mainnet_revenue"
+                  to={founderAuthHref("mainnet_revenue")}
                   onClick={() => void trackEvent("founder_strip_click", { via: "twin_pillar_revenue" })}
                 >
                   Claim founder seat

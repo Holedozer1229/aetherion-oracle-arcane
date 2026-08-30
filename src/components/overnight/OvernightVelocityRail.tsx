@@ -8,8 +8,8 @@ import { ArrowRight, Clock, Crown, Coins, Flame, Share2, Zap } from "lucide-reac
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/funnel";
+import { fetchFounderSeatStatus, FOUNDER_ECONOMICS } from "@/lib/founderEconomics";
 import {
   FOUNDER_SEATS_CAP,
   OVERNIGHT_RAILS,
@@ -44,17 +44,8 @@ export default function OvernightVelocityRail({ className = "", compact = false 
 
   useEffect(() => {
     (async () => {
-      try {
-        const { count } = await supabase
-          .from("subscribers")
-          .select("*", { count: "exact", head: true })
-          .eq("subscribed", true);
-        if (typeof count === "number") {
-          setSeatsLeft(Math.max(0, FOUNDER_SEATS_CAP - count));
-        }
-      } catch {
-        /* noop */
-      }
+      const status = await fetchFounderSeatStatus();
+      if (status) setSeatsLeft(status.remaining);
     })();
   }, []);
 
@@ -190,7 +181,7 @@ export default function OvernightVelocityRail({ className = "", compact = false 
       {seatsLeft !== null && seatsLeft > 0 && (
         <p className="text-center text-xs text-amber-200/90">
           <Flame className="mr-1 inline h-3 w-3" />
-          {seatsLeft} of {FOUNDER_SEATS_CAP} founder seats remain at ${5.99}/mo
+          {seatsLeft} of {FOUNDER_SEATS_CAP} founder seats remain at {FOUNDER_ECONOMICS.labelFirst} first month
         </p>
       )}
 

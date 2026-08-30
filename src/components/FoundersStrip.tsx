@@ -1,29 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Flame } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/funnel";
+import {
+  FOUNDER_ECONOMICS,
+  founderAuthHref,
+  fetchFounderSeatStatus,
+} from "@/lib/founderEconomics";
 
-const FOUNDER_SEATS_TOTAL = 500;
-const FULL_PRICE = 49.99;
-const FOUNDER_PRICE = 5.99;
+const FOUNDER_SEATS_TOTAL = FOUNDER_ECONOMICS.seatCap;
 
 export default function FoundersStrip() {
   const [seatsRemaining, setSeatsRemaining] = useState<number | null>(null);
 
   useEffect(() => {
     (async () => {
-      try {
-        const { count } = await supabase
-          .from("subscribers")
-          .select("*", { count: "exact", head: true })
-          .eq("subscribed", true);
-        if (typeof count === "number") {
-          setSeatsRemaining(Math.max(0, FOUNDER_SEATS_TOTAL - count));
-        }
-      } catch {
-        /* noop */
-      }
+      const status = await fetchFounderSeatStatus();
+      if (status) setSeatsRemaining(status.remaining);
     })();
   }, []);
 
@@ -44,10 +37,12 @@ export default function FoundersStrip() {
         <div className="flex flex-wrap items-center justify-center gap-2 text-sm sm:justify-start">
           <Flame className="h-4 w-4 text-fuchsia-300" />
           <span className="font-display text-xs uppercase tracking-[0.2em] text-violet-100">
-            Founder seats · 88% off
+            Founder seats · first {FOUNDER_SEATS_TOTAL}
           </span>
-          <span className="text-muted-foreground line-through">${FULL_PRICE}</span>
-          <span className="font-mono font-semibold text-fuchsia-200">${FOUNDER_PRICE}/mo</span>
+          <span className="text-muted-foreground line-through">{FOUNDER_ECONOMICS.labelRenew}</span>
+          <span className="font-mono font-semibold text-fuchsia-200">
+            {FOUNDER_ECONOMICS.labelFirst} first mo
+          </span>
           {claimed !== null && (
             <span className="text-xs text-muted-foreground">
               · {claimed}/{FOUNDER_SEATS_TOTAL} claimed · {remaining} left
@@ -55,7 +50,7 @@ export default function FoundersStrip() {
           )}
         </div>
         <Link
-          to="/auth?from=founder_strip"
+          to={founderAuthHref("founder_strip")}
           onClick={() =>
             void trackEvent("founder_strip_click", {
               seats_remaining: seatsRemaining ?? undefined,

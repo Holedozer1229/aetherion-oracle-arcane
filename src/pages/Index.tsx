@@ -259,18 +259,29 @@ const Index = () => {
     return () => { cancelled = true; };
   }, [session]);
 
-  // Deep-link: open the upgrade modal when the URL says ?open=upgrade.
-  // Used by PaywallCTA across the app to funnel into checkout.
+  // Deep-link: open the upgrade modal when the URL says ?open=upgrade|founder.
+  // Used by PaywallCTA and founder auth funnel (Stripe Founders coupon).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("open") === "upgrade") {
+    const open = params.get("open");
+    if (open === "upgrade" || open === "founder") {
       setUpgradeOpen(true);
       params.delete("open");
-      // keep tier/interval/src for the modal/analytics if present
+      try {
+        sessionStorage.removeItem("ae_founder_checkout");
+      } catch { /* noop */ }
       const qs = params.toString();
       const clean = window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash;
       window.history.replaceState({}, "", clean);
+      return;
     }
+    // OAuth return lands on / with intent stashed — open founder checkout.
+    try {
+      if (sessionStorage.getItem("ae_founder_checkout") === "1") {
+        sessionStorage.removeItem("ae_founder_checkout");
+        setUpgradeOpen(true);
+      }
+    } catch { /* noop */ }
   }, []);
 
   // Handle Stripe checkout return (?upgrade=success|cancelled). Polls tier

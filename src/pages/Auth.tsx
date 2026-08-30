@@ -9,6 +9,12 @@ import logo from "@/assets/unicornos-logo.webp";
 import { PageHead } from "@/components/PageHead";
 import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";
+import {
+  FOUNDER_ECONOMICS,
+  founderPitch,
+  postAuthDestination,
+  rememberFounderCheckoutIntent,
+} from "@/lib/founderEconomics";
 
 
 // Live ticker of Words of Power — what people will screenshot.
@@ -37,8 +43,14 @@ const Auth = () => {
   // Capture UTM on landing + fire auth_started on first visit.
   useUtm("auth_started");
 
+  // Persist founder checkout intent before OAuth / email redirects drop the query.
+  useEffect(() => {
+    rememberFounderCheckoutIntent();
+  }, []);
+
   // Redirect if already signed in + record referral attribution + fire funnel events
   useEffect(() => {
+    const goHome = () => navigate(postAuthDestination(), { replace: true });
     const recordRef = async () => {
       try {
         const url = new URL(window.location.href);
@@ -53,13 +65,13 @@ const Auth = () => {
       } catch { /* ignore */ }
     };
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) navigate("/", { replace: true });
+      if (session) goHome();
     });
     const { data: sub } = supabase.auth.onAuthStateChange((evt, session) => {
       if (session) {
         if (evt === "SIGNED_IN") void trackEvent("auth_completed");
         recordRef();
-        navigate("/", { replace: true });
+        goHome();
       }
     });
     return () => sub.subscription.unsubscribe();
@@ -79,7 +91,7 @@ const Auth = () => {
         if (error) throw error;
         if (data.session) {
           toast.success("Construct awake — free access is open.");
-          navigate("/", { replace: true });
+          navigate(postAuthDestination(), { replace: true });
           return;
         }
         // Confirmations may be required; inbox delivery depends on the auth email hook.
@@ -262,15 +274,15 @@ const Auth = () => {
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-3">
-              <span className="font-saga text-3xl text-foreground sm:text-4xl">$5.99</span>
-              <span className="font-mono text-xs text-muted-foreground">first month</span>
-              <span className="ml-auto font-mono text-[11px] text-muted-foreground/70 line-through">$49.99/mo</span>
+              <span className="font-saga text-3xl text-foreground sm:text-4xl">{FOUNDER_ECONOMICS.labelFirst}</span>
+              <span className="font-mono text-xs text-muted-foreground">{FOUNDER_ECONOMICS.labelInterval}</span>
+              <span className="ml-auto font-mono text-[11px] text-muted-foreground/70 line-through">{FOUNDER_ECONOMICS.labelRenew}/mo</span>
             </div>
             <p className="mt-1.5 text-left font-crt text-[12px] leading-snug text-foreground/80">
-              Full <span className="text-[hsl(var(--neon-magenta))]">Oracle Pro</span> — unlimited tarot, dreams, petitions &amp; the Caduceus voice. Lock the founder price the moment you awaken your construct.
+              Full <span className="text-[hsl(var(--neon-magenta))]">Oracle Pro</span> — unlimited tarot, dreams, petitions &amp; the Caduceus voice. {founderPitch()}
             </p>
             <div className="mt-3 font-display text-[10px] uppercase tracking-[0.3em] text-[hsl(var(--neon-cyan))]">
-              Sign up free → claim seat after first reading →
+              Sign in → Stripe checkout opens → first of {FOUNDER_ECONOMICS.seatCap} seats →
             </div>
           </a>
 

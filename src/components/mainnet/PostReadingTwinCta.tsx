@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/funnel";
 import { URUU_CHAIN, URUU_TICK } from "@/lib/uruu";
+import { FOUNDER_ECONOMICS, founderAuthHref } from "@/lib/founderEconomics";
 
 export default function PostReadingTwinCta() {
   return (
@@ -16,11 +17,11 @@ export default function PostReadingTwinCta() {
             <span className="font-display text-xs uppercase tracking-widest">Revenue rail</span>
           </div>
           <p className="text-sm text-muted-foreground">
-            Lock founder pricing — unlimited casts + AETX eligibility.
+            {FOUNDER_ECONOMICS.labelFirst} first month → {FOUNDER_ECONOMICS.labelRenew}/mo. Unlimited casts + AETX eligibility.
           </p>
           <Button asChild size="sm" variant="secondary" className="gap-1">
             <Link
-              to="/auth?from=post_reading_revenue"
+              to={founderAuthHref("post_reading_revenue")}
               onClick={() => void trackEvent("post_reading_signup_clicked", { via: "twin_cta_revenue" })}
             >
               Founder seat

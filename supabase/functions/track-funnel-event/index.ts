@@ -38,6 +38,13 @@ const ALLOWED_EVENTS = new Set([
   "deliberation_seal_completed",
   "rollup_strip_click",
   "rollup_visit",
+  "overnight_rail_click",
+  "black_pearl_plunder",
+  "buy_uruu_visit",
+  "curve_visit",
+  "curve_embed_view",
+  "curve_referral_link_copied",
+  "curve_embed_copied",
 ]);
 
 const trim = (v: unknown, max = 200) =>

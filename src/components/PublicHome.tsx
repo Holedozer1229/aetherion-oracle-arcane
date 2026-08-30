@@ -21,9 +21,14 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
+import {
+  FOUNDER_ECONOMICS,
+  founderAuthHref,
+  fetchFounderSeatStatus,
+} from "@/lib/founderEconomics";
 
 const SITE = "https://www.excaliburcrypto.com";
-const FOUNDER_SEATS_TOTAL = 500;
+const FOUNDER_SEATS_TOTAL = FOUNDER_ECONOMICS.seatCap;
 
 interface PublicHomeProps {
   hasSession: boolean;
@@ -42,20 +47,15 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
       try {
         const since = new Date();
         since.setUTCHours(0, 0, 0, 0);
-        const [{ count: casts }, { count: paid }] = await Promise.all([
+        const [{ count: casts }, seatStatus] = await Promise.all([
           supabase
             .from("divination_receipts")
             .select("*", { count: "exact", head: true })
             .gte("issued_at", since.toISOString()),
-          supabase
-            .from("subscribers")
-            .select("*", { count: "exact", head: true })
-            .eq("subscribed", true),
+          fetchFounderSeatStatus(),
         ]);
         if (typeof casts === "number") setCastsToday(casts);
-        if (typeof paid === "number") {
-          setSeatsRemaining(Math.max(0, FOUNDER_SEATS_TOTAL - paid));
-        }
+        if (seatStatus) setSeatsRemaining(seatStatus.remaining);
       } catch { /* noop */ }
     })();
   }, []);
@@ -105,13 +105,13 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             },
             {
               "@type": "Offer",
-              name: "Founder seat — first 500",
+              name: `Founder seat — first ${FOUNDER_SEATS_TOTAL}`,
               price: "5.99",
               priceCurrency: "USD",
               availability: seatsRemaining !== null && seatsRemaining > 0
                 ? "https://schema.org/LimitedAvailability"
                 : "https://schema.org/SoldOut",
-              url: `${SITE}/auth`,
+              url: `${SITE}${founderAuthHref("founder_schema")}`,
             },
           ],
         })}</script>
@@ -313,16 +313,16 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         <section className="border-t border-primary/15 py-20">
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-tech text-[10px] tracking-[0.28em] text-accent">
-              First 500 · Founder price
+              First {FOUNDER_SEATS_TOTAL} · Founder price
             </p>
             <h2 className="font-saga mt-4 text-3xl tracking-wider sm:text-4xl">
-              <span className="text-muted-foreground/50 line-through">$49.99</span>{" "}
-              <span className="gradient-neon-text">$5.99 / mo</span>
+              <span className="text-muted-foreground/50 line-through">{FOUNDER_ECONOMICS.labelRenew}</span>{" "}
+              <span className="gradient-neon-text">{FOUNDER_ECONOMICS.labelFirst} first month</span>
             </h2>
             <p className="mx-auto mt-4 max-w-md text-sm text-muted-foreground">
-              Unlimited sealed readings, AETX airdrop eligibility, premium seal, lifetime founder price.
+              Unlimited sealed readings, AETX airdrop eligibility, premium seal. Then {FOUNDER_ECONOMICS.labelRenew}/mo — Stripe, cancel anytime.
               {seatsRemaining !== null && seatsRemaining > 0
-                ? ` ${seatsRemaining} seats remain.`
+                ? ` ${seatsRemaining} of ${FOUNDER_SEATS_TOTAL} seats remain.`
                 : ""}
             </p>
             <Button
@@ -331,7 +331,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
               className="mt-8 h-12 bg-accent font-display text-xs tracking-[0.2em] text-accent-foreground hover:bg-accent/90"
             >
               <Link
-                to="/auth?from=founder_card"
+                to={hasSession ? "/?open=founder" : founderAuthHref("founder_card")}
                 onClick={() => void trackEvent("founder_card_click", { seats_remaining: seatsRemaining ?? undefined })}
               >
                 Claim founder seat <ArrowRight className="ml-2 h-4 w-4" />
@@ -415,12 +415,12 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
       {seatsRemaining !== null && seatsRemaining > 0 && !hasSession && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-accent/30 bg-background/92 px-4 py-2.5 backdrop-blur-md sm:hidden">
           <Link
-            to="/auth?from=founder_sticky"
+            to={founderAuthHref("founder_sticky")}
             onClick={() => void trackEvent("founder_strip_click", { seats_remaining: seatsRemaining, via: "sticky_mobile" })}
             className="flex items-center justify-between gap-3 bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground"
           >
             <span className="flex items-center gap-2 font-display text-[10px] tracking-[0.16em]">
-              <Flame className="h-4 w-4" /> Founder $5.99
+              <Flame className="h-4 w-4" /> Founder {FOUNDER_ECONOMICS.labelFirst}
             </span>
             <span className="flex items-center gap-1 font-mono text-xs">
               {seatsRemaining} left <ArrowRight className="h-3.5 w-3.5" />

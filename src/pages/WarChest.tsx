@@ -34,9 +34,10 @@ import {
 } from "@/lib/lootEngine";
 import OvernightVelocityRail from "@/components/overnight/OvernightVelocityRail";
 import { siteUrl } from "@/lib/site";
+import { FOUNDER_ECONOMICS, founderAuthHref } from "@/lib/founderEconomics";
 
 const LOOT_RAILS = [
-  { label: "Founder seat · $5.99/mo", href: "/auth?from=war_chest", icon: Crown, tag: "Revenue" },
+  { label: `Founder seat · ${FOUNDER_ECONOMICS.labelFirst} first mo`, href: founderAuthHref("war_chest"), icon: Crown, tag: "Revenue" },
   { label: "Buy URUU · zkSync Era", href: "/buy/uruu", icon: Coins, tag: "URUU" },
   { label: "Fair lattice · 1% cap", href: "/token/lattice", icon: Coins, tag: "URUU" },
   { label: "SphinxOS Mainnet bridge", href: "/bridge?mode=mainnet", icon: Coins, tag: "URUU" },
