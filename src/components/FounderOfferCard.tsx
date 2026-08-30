@@ -6,6 +6,7 @@ import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe";
 import { trackEvent } from "@/lib/funnel";
+import { FOUNDER_ECONOMICS } from "@/lib/founderEconomics";
 
 interface Status {
   remaining: number;
@@ -52,13 +53,18 @@ export const FounderOfferCard = ({ currentTier }: Props) => {
   if (!status) return null;
 
   const percent = Math.round(((status.max - status.remaining) / status.max) * 100);
+  const firstLabel = FOUNDER_ECONOMICS.labelFirst;
+  const renewLabel = FOUNDER_ECONOMICS.labelRenew;
+  const seatCap = FOUNDER_ECONOMICS.seatCap;
 
   const startCheckout = async () => {
     if (!isPaymentsConfigured()) {
       toast.error("Payments aren't configured yet.");
       return;
     }
-    void trackEvent("founder_checkout_started", { price_cents: status?.price_cents ?? 599 });
+    void trackEvent("founder_checkout_started", {
+      price_cents: status?.price_cents ?? FOUNDER_ECONOMICS.firstMonthCents,
+    });
     setBusy(true);
     try {
       const { data: sess } = await supabase.auth.getSession();
@@ -98,10 +104,10 @@ export const FounderOfferCard = ({ currentTier }: Props) => {
           <Flame className="w-5 h-5 text-muted-foreground" />
           <div>
             <div className="font-display uppercase tracking-[0.25em] text-[11px] text-muted-foreground">
-              Founders 50 — Sold Out
+              Founders {seatCap} — Sold Out
             </div>
             <div className="text-[11px] font-mono text-muted-foreground/70">
-              50 / 50 claimed · thank you, founders
+              {seatCap} / {seatCap} claimed · thank you, founders
             </div>
           </div>
         </div>
@@ -118,7 +124,7 @@ export const FounderOfferCard = ({ currentTier }: Props) => {
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-magenta animate-pulse" />
           <span className="font-display uppercase tracking-[0.32em] text-[11px] text-magenta">
-            Founders 50 · Limited
+            Founders {seatCap} · Fastest real cash
           </span>
         </div>
         <span className="px-2 py-0.5 rounded-sm border border-accent/60 bg-accent/15 text-magenta font-mono text-[10px] tracking-widest">
@@ -127,16 +133,16 @@ export const FounderOfferCard = ({ currentTier }: Props) => {
       </div>
 
       <div className="flex items-baseline gap-3 mb-2">
-        <span className="font-display text-3xl text-foreground">$5.99</span>
+        <span className="font-display text-3xl text-foreground">{firstLabel}</span>
         <span className="font-mono text-xs text-muted-foreground">first month</span>
         <span className="font-mono text-[11px] line-through text-muted-foreground/70 ml-auto">
-          $49.99/mo
+          {renewLabel}/mo
         </span>
       </div>
       <p className="text-[12px] font-serif text-foreground/80 leading-snug mb-3">
         Full <span className="text-magenta">Oracle Pro</span> access — unlimited tarot, dreams,
-        petitions, and the Caduceus voice. After month one, your subscription renews at the
-        standard <span className="text-foreground">$49.99/mo</span>. Cancel anytime.
+        petitions, and the Caduceus voice. After month one, renews at{" "}
+        <span className="text-foreground">{renewLabel}/mo</span>. Stripe only — not L1 ETH, not BTC. Cancel anytime.
       </p>
 
       <div className="h-1.5 rounded-full bg-background/60 overflow-hidden mb-3">
@@ -152,7 +158,7 @@ export const FounderOfferCard = ({ currentTier }: Props) => {
         className="w-full px-4 py-2.5 rounded-sm font-display uppercase tracking-widest text-xs border border-accent/70 bg-accent/20 text-magenta hover:bg-accent/35 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
       >
         {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CreditCard className="w-3 h-3" />}
-        Claim founder seat — $5.99
+        Claim founder seat — {firstLabel}
       </button>
     </div>
   );

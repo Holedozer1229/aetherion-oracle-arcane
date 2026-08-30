@@ -6,12 +6,13 @@ import { toast } from "sonner";
 import { useStripeCheckout } from "@/hooks/useStripeCheckout";
 import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { FounderOfferCard } from "@/components/FounderOfferCard";
+import { FOUNDER_ECONOMICS } from "@/lib/founderEconomics";
 
-// USD prices shown next to the Stripe button. Founder plan lives under the
-// `acolyte` tier ID for backward-compat with subscribers.subscription_tier.
+// USD prices shown next to the Stripe button. Founder coupon path is $5.99 → $49.99;
+// acolyte remains the non-coupon Stripe product when configured.
 const FIAT_PRICES: Record<Exclude<TierId, "seeker">, { month: string; year: string }> = {
-  acolyte:    { month: "$9/mo",   year: "$79/yr" },
-  oracle_pro: { month: "$9/mo",   year: "$79/yr" },
+  acolyte:    { month: `${FOUNDER_ECONOMICS.labelFirst} first → ${FOUNDER_ECONOMICS.labelRenew}/mo`, year: "$479/yr" },
+  oracle_pro: { month: FOUNDER_ECONOMICS.labelRenew + "/mo", year: "$479/yr" },
 };
 
 // Maps tier+interval to the human-readable Stripe lookup_key created via batch_create_product.
@@ -235,10 +236,12 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
         <div className="relative flex items-center justify-between px-6 py-4 border-b border-rune bg-void/40">
           <div>
             <h2 className="font-display uppercase tracking-[0.32em] text-sm gradient-neon-text">
-              {checkoutOpen ? "Complete Payment" : "Choose Your Path"}
+              {checkoutOpen ? "Complete Payment" : "Fastest real cash · Founder seat"}
             </h2>
             <p className="text-[11px] text-muted-foreground italic mt-0.5">
-              {checkoutOpen ? "Secure embedded checkout." : "Pay with card or your bound wallet."}
+              {checkoutOpen
+                ? "Secure embedded checkout."
+                : `${FOUNDER_ECONOMICS.labelFirst} first month → ${FOUNDER_ECONOMICS.labelRenew}/mo · first ${FOUNDER_ECONOMICS.seatCap} only.`}
             </p>
           </div>
           <div className="flex items-center gap-2">

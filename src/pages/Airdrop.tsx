@@ -19,17 +19,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AETHERION, SPHINX_OS } from "@/lib/brand";
+import { FOUNDER_ECONOMICS, founderAuthHref } from "@/lib/founderEconomics";
 
 const SITE = "https://www.excaliburcrypto.com";
-const FOUNDER_SEATS = 500;
+const FOUNDER_SEATS = FOUNDER_ECONOMICS.seatCap;
 
 const STEPS = [
   {
     n: "1",
     title: "Claim a founder seat",
-    body: `First ${FOUNDER_SEATS} subscribers lock founder pricing and AETX airdrop eligibility. Sign in to start.`,
-    href: "/auth?from=airdrop",
-    cta: "Sign in / join",
+    body: `First ${FOUNDER_SEATS} Stripe founder seats lock ${FOUNDER_ECONOMICS.labelFirst} first month → ${FOUNDER_ECONOMICS.labelRenew}/mo and AETX airdrop eligibility. Sign in to start.`,
+    href: founderAuthHref("airdrop"),
+    cta: "Claim founder seat",
   },
   {
     n: "2",
@@ -77,7 +78,7 @@ const STREAMS = [
 
 const RULES = [
   "No purchase required to cast a free sealed reading from the homepage.",
-  "Founder pricing (first 500) includes AETX airdrop eligibility — not a guaranteed allocation amount.",
+  "Founder pricing (first 50 — $5.99 first month, then $49.99/mo) includes AETX airdrop eligibility — not a guaranteed allocation amount.",
   "ATART is earned only by verified readings; AETX by mining rounds / founder eligibility.",
   "Claims inscribe to your BTC address. Wrong address = lost inscription.",
   "Aetherion makes no price, revenue, or return claims. This is practice accounting, not an investment.",
@@ -90,7 +91,7 @@ const FAQS = [
   },
   {
     q: "How many founder seats exist?",
-    a: `The first ${FOUNDER_SEATS} founder seats lock lifetime founder pricing and AETX airdrop eligibility. After that, regular subscription pricing applies without the founder lock.`,
+    a: `The first ${FOUNDER_SEATS} founder seats get ${FOUNDER_ECONOMICS.labelFirst} the first month, then ${FOUNDER_ECONOMICS.labelRenew}/mo via Stripe, plus AETX airdrop eligibility. After seats fill, standard Oracle Pro pricing applies without the coupon.`,
   },
   {
     q: "Where do I claim?",

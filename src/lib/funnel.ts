@@ -118,7 +118,9 @@ export type FunnelEvent =
   | "deliberation_seal_started"
   | "deliberation_seal_completed"
   | "rollup_strip_click"
-  | "rollup_visit";
+  | "rollup_visit"
+  | "overnight_rail_click"
+  | "black_pearl_plunder";
 
 /**
  * Fire-and-forget event. Never throws — funnel tracking must not block UX.

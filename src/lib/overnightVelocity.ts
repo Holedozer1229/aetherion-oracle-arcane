@@ -1,11 +1,15 @@
 /**
  * Overnight velocity rails — operator math + raid window (UTC).
  * Aggressive UX, honest numbers. Not financial advice.
+ *
+ * Only real $0-capital cash path: Stripe Founders → Oracle Pro.
  */
 
-export const FOUNDER_PRICE_USD = 5.99;
-export const FOUNDER_SEATS_CAP = 500;
-export const FOUNDER_FULL_PRICE_USD = 49.99;
+import { FOUNDER_ECONOMICS, founderAuthHref } from "@/lib/founderEconomics";
+
+export const FOUNDER_PRICE_USD = FOUNDER_ECONOMICS.firstMonthCents / 100;
+export const FOUNDER_SEATS_CAP = FOUNDER_ECONOMICS.seatCap;
+export const FOUNDER_FULL_PRICE_USD = FOUNDER_ECONOMICS.renewCents / 100;
 
 export type OvernightRail = {
   id: string;
@@ -21,16 +25,16 @@ export const OVERNIGHT_RAILS: OvernightRail[] = [
   {
     id: "founder",
     title: "Founder MRR",
-    hook: "Lock $5.99/mo before 500 seats sell out. Stripe recurring — live today.",
-    href: "/auth?from=overnight_founder",
-    metric: `$${FOUNDER_PRICE_USD}/mo × seats`,
+    hook: `Lock ${FOUNDER_ECONOMICS.labelFirst} first month before ${FOUNDER_SEATS_CAP} seats sell out — then ${FOUNDER_ECONOMICS.labelRenew}/mo. Stripe recurring — live today.`,
+    href: founderAuthHref("overnight_founder"),
+    metric: `${FOUNDER_ECONOMICS.labelFirst} → ${FOUNDER_ECONOMICS.labelRenew}/mo`,
     cta: "Claim founder seat",
     tag: "revenue",
   },
   {
     id: "uruu",
     title: "URUU · zkEVM",
-    hook: "Live ERC-20 on zkSync Era. Route wallets through SphinxOS bridge + buy page.",
+    hook: "Live ERC-20 on zkSync Era. Route wallets through SphinxOS bridge + buy page. Not SaaS cash.",
     href: "/bridge?mode=mainnet",
     metric: "Chain 324 + 1101",
     cta: "Engage zkEVM",
@@ -39,7 +43,7 @@ export const OVERNIGHT_RAILS: OvernightRail[] = [
   {
     id: "bounty",
     title: "Bounty blast",
-    hook: "Copy your ref link once, share twice, compound quest streak multipliers.",
+    hook: "Copy your ref link once, share twice, compound quest streak multipliers into founder seats.",
     href: "/bounty",
     metric: "Viral × retention",
     cta: "Open bounty board",
@@ -61,7 +65,7 @@ export function formatRaidCountdown(totalSeconds: number): string {
   return `${h}h ${m}m ${s}s`;
 }
 
-/** Operator-side MRR if `seats` founders subscribe tonight. */
+/** Operator-side first-month cash if `seats` founders subscribe tonight. */
 export function founderMrrProjection(seats: number): number {
   return Math.round(seats * FOUNDER_PRICE_USD * 100) / 100;
 }

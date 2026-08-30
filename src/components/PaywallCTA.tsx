@@ -1,6 +1,6 @@
 // Reusable paywall CTA. Hidden for users who already have an active
-// subscription. Clicking deep-links to "/?open=upgrade" which Index
-// auto-opens the UpgradeModal on mount.
+// subscription. Clicking deep-links to "/?open=founder" which Index
+// auto-opens the UpgradeModal (FounderOfferCard) on mount.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, Lock, Crown, ArrowRight, Check } from "lucide-react";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { FOUNDER_ECONOMICS } from "@/lib/founderEconomics";
 
 type Variant = "banner" | "card" | "inline" | "locked-feature";
 
@@ -29,15 +30,15 @@ interface Props {
 }
 
 const TIER_LABEL = {
-  acolyte: "Acolyte",
+  acolyte: "Founder",
   oracle_pro: "Oracle Pro",
 };
 
 const TIER_BULLETS: Record<"acolyte" | "oracle_pro", string[]> = {
   acolyte: [
-    "1,000 oracle responses / month",
-    "Web-augmented divination",
-    "Consciousness-level analysis",
+    "Unlimited oracle responses",
+    "Full tarot, dreams & Caduceus",
+    `${FOUNDER_ECONOMICS.labelFirst} first month → ${FOUNDER_ECONOMICS.labelRenew}/mo`,
   ],
   oracle_pro: [
     "10,000 oracle responses / month",
@@ -48,8 +49,8 @@ const TIER_BULLETS: Record<"acolyte" | "oracle_pro", string[]> = {
 };
 
 const TIER_PRICE: Record<"acolyte" | "oracle_pro", string> = {
-  acolyte: "$9.99 / mo",
-  oracle_pro: "$49.99 / mo",
+  acolyte: `${FOUNDER_ECONOMICS.labelFirst} first → ${FOUNDER_ECONOMICS.labelRenew}/mo`,
+  oracle_pro: `${FOUNDER_ECONOMICS.labelRenew} / mo`,
 };
 
 const PaywallCTA = ({
@@ -98,7 +99,7 @@ const PaywallCTA = ({
 
   if (!checked || hidden) return null;
 
-  const href = `/?open=upgrade&tier=${tier}&interval=${interval}&src=${encodeURIComponent(source)}`;
+  const href = `/?open=founder&tier=${tier}&interval=${interval}&src=${encodeURIComponent(source)}`;
   const label = TIER_LABEL[tier];
   const price = TIER_PRICE[tier];
 
