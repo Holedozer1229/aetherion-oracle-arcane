@@ -1,35 +1,40 @@
-// /lattice/nh — interactive non-Hermitian lattice lab.
-// NH-SSH bands, Hatano-Nelson skin effect, PT exceptional points, EP braiding.
-// All computed analytically in the browser. Presentational physics — no funds.
+// /lattice/nh — non-Hermitian lattice lab.
+// Static poster paints first; interactive canvases opt-in (no main-thread tax on load).
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
-import { Atom, ArrowRight, ChevronRight } from "lucide-react";
+import { Atom, ArrowRight, ChevronRight, Play } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
-import NHLatticeLab from "@/components/NHLatticeLab";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-const SITE = "https://aetherion-oracle.com";
+const NHLatticeLab = lazy(() => import("@/components/NHLatticeLab"));
+
+const SITE = "https://www.excaliburcrypto.com";
+const POSTER = "/physics/nh-lattice-poster.webp";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "LearningResource",
   name: "Non-Hermitian Lattice Lab",
   description:
-    "Interactive non-Hermitian topological physics: the non-reciprocal SSH model, the Hatano-Nelson skin effect, PT-symmetric exceptional points, and eigenvalue braiding — all computed analytically in the browser.",
+    "Interactive non-Hermitian topological physics: the non-reciprocal SSH model, the Hatano-Nelson skin effect, PT-symmetric exceptional points, and eigenvalue braiding — computed analytically in the browser on demand.",
   url: `${SITE}/lattice/nh`,
   educationalLevel: "advanced",
   learningResourceType: "interactive simulation",
+  image: `${SITE}${POSTER}`,
 };
 
 export default function NonHermitianLattice() {
+  const [live, setLive] = useState(false);
+
   return (
     <div className="relative min-h-screen text-foreground">
-      <GalacticBackground />
+      <GalacticBackground mode="lite" />
       <PageHead
         title="Non-Hermitian Lattice Lab — Skin Effect & Exceptional Points | Aetherion"
-        description="An interactive lab for non-Hermitian topological physics: non-reciprocal SSH bands, the Hatano-Nelson skin effect, PT-symmetric exceptional points, and eigenvalue braiding. Drag the sliders and watch the spectra go complex."
+        description="An interactive lab for non-Hermitian topological physics: non-reciprocal SSH bands, the Hatano-Nelson skin effect, PT-symmetric exceptional points, and eigenvalue braiding. Poster-first; live canvases on demand."
         path="/lattice/nh"
         ogType="article"
         jsonLd={jsonLd}
@@ -44,75 +49,95 @@ export default function NonHermitianLattice() {
 
         <header className="mb-8 text-center">
           <Badge variant="outline" className="mb-3 border-amber-300/40 text-amber-200">
-            <Atom className="mr-1 h-3 w-3" /> Interactive · analytic · 60fps
+            <Atom className="mr-1 h-3 w-3" /> Poster-first · analytic · on-demand
           </Badge>
           <h1 className="font-display text-3xl uppercase tracking-widest sm:text-5xl">
             Non-Hermitian <span className="gradient-neon-text">Lattice Lab</span>
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
             When a lattice can gain and lose energy — or hop more easily one way than
-            the other — its Hamiltonian stops being Hermitian and the rules bend.
-            Energies go complex, every bulk state can pile up at an edge, and two
-            bands can fuse at a single point. Drag the sliders; the spectra respond live.
+            the other — its Hamiltonian stops being Hermitian. Energies go complex,
+            bulk states pile at an edge, and bands fuse at exceptional points.
           </p>
         </header>
 
-        <NHLatticeLab />
+        {/* Static figure — instant paint, no canvas / no nhLattice JS until opted in */}
+        {!live && (
+          <figure className="mb-8 overflow-hidden rounded-sm border border-amber-500/30 bg-black/40">
+            <img
+              src={POSTER}
+              alt="Non-Hermitian condensed matter panels: NH-SSH bands, Hatano-Nelson skin effect, exceptional points, phase diagram, IPR"
+              width={1600}
+              height={1423}
+              decoding="async"
+              fetchPriority="high"
+              className="h-auto w-full"
+            />
+            <figcaption className="flex flex-col items-center gap-3 border-t border-amber-500/20 px-4 py-4 text-center sm:flex-row sm:justify-between">
+              <p className="text-[11px] text-muted-foreground">
+                Reference panels a–i · SSH · Hatano-Nelson · EP braiding
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                className="gap-1.5 font-display text-[10px] uppercase tracking-widest"
+                onClick={() => setLive(true)}
+              >
+                <Play className="h-3.5 w-3.5" />
+                Compute live
+              </Button>
+            </figcaption>
+          </figure>
+        )}
+
+        {live && (
+          <Suspense
+            fallback={
+              <div className="mb-8 h-64 animate-pulse rounded-sm border border-amber-500/20 bg-amber-500/5" />
+            }
+          >
+            <NHLatticeLab />
+          </Suspense>
+        )}
 
         <article className="mt-10 space-y-6 text-sm leading-relaxed text-muted-foreground">
           <section>
             <h2 className="mb-2 font-display text-xl uppercase tracking-widest text-amber-200">The non-reciprocal SSH chain</h2>
             <p>
               The SSH model is a dimerized chain: strong bond <span className="font-mono text-foreground">t₁</span> inside a
-              cell, weak bond <span className="font-mono text-foreground">t₂</span> between cells (or vice-versa). When
-              <span className="font-mono text-foreground"> t₂ &gt; t₁</span> the chain is topological and carries protected
-              zero-energy edge states. Add non-reciprocity <span className="font-mono text-foreground">γ</span> — hopping
-              right ≠ hopping left — and the two Bloch factors <span className="font-mono text-foreground">a(k)</span> and
-              <span className="font-mono text-foreground"> b(k)</span> stop being conjugates. The bands
-              <span className="font-mono text-foreground"> E±(k) = ±√(a·b)</span> lift off the real axis, and a whole
-              region of the phase diagram becomes PT-broken.
+              cell, weak bond <span className="font-mono text-foreground">t₂</span> between cells. Non-reciprocity{" "}
+              <span className="font-mono text-foreground">γ</span> lifts bands off the real axis; a region of the phase
+              diagram becomes PT-broken.
             </p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-xl uppercase tracking-widest text-amber-200">The Hatano-Nelson skin effect</h2>
             <p>
-              A single band with asymmetric hopping (<span className="font-mono text-foreground">t_R = t + γ/2</span>,
-              <span className="font-mono text-foreground"> t_L = t − γ/2</span>) does something startling: under periodic
-              boundaries its spectrum is a complex ellipse that <em>winds</em> around the interior, but the moment you cut the
-              ring open, all N eigenvalues collapse onto the real line and every eigenstate piles up at one edge. That nonzero
-              winding number is the topological invariant that <em>predicts</em> the skin effect — the sharpest example of
-              non-Hermitian bulk-boundary correspondence.
+              Asymmetric hopping collapses the PBC ellipse onto a real OBC line and piles every eigenstate at one edge —
+              non-Hermitian bulk-boundary correspondence driven by winding number.
             </p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-xl uppercase tracking-widest text-amber-200">Exceptional points</h2>
             <p>
-              At an exceptional point two eigenvalues <em>and</em> their eigenvectors merge — a degeneracy with no Hermitian
-              analogue. The PT dimer <span className="font-mono text-foreground">H = [[iγ, κ], [κ, −iγ]]</span> has
-              <span className="font-mono text-foreground"> E± = ±√(κ² − γ²)</span>: real and PT-symmetric below the EP,
-              purely imaginary above it, fused at <span className="font-mono text-foreground">γ = κ</span>. Encircle that
-              point in parameter space and the two eigenvalues <em>swap</em> — a topological braid you can watch loop in the
-              last panel.
+              At an EP eigenvalues <em>and</em> eigenvectors merge. Encircling the EP braids the two sheets — closed-form
+              in the browser, no solver.
             </p>
           </section>
-          <p className="text-foreground/70">
-            Every curve here is a closed-form evaluation — no solver, no fitted data, nothing to send anywhere. Just the
-            mathematics of open quantum lattices, drawn as fast as you can move a slider.
-          </p>
         </article>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-3">
-          <Button asChild size="lg" className="bg-amber-500 text-black hover:bg-amber-400">
-            <Link to="/lattice/caduceus">Quantum Caduceus</Link>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/token/lattice">
+              Fair lattice <ArrowRight className="ml-1 h-3.5 w-3.5" />
+            </Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link to="/lattice/loop">Regal Loop</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link to="/lattice/force">Force Oracle</Link>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/">Home</Link>
           </Button>
         </div>
       </main>
+
       <SiteFooter />
     </div>
   );

@@ -1,30 +1,45 @@
 /**
- * Deferred below-fold loader — mounts children after idle / short timeout
- * so the hero paints first.
+ * Deferred below-fold loader — mounts children only when near the viewport
+ * so the hero paints first and heavy widgets never wake the main thread early.
  */
-import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from "react";
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, MessageSquareQuote } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-function useDeferredMount(ms = 200) {
-  const [ready, setReady] = useState(false);
+function useNearViewport(rootMargin = "120px") {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+
   useEffect(() => {
-    let cancelled = false;
-    const go = () => {
-      if (!cancelled) setReady(true);
-    };
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(go, { timeout: ms + 400 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(id);
-      };
+    const el = ref.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
     }
-    const t = setTimeout(go, ms);
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, [ms]);
-  return ready;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin, threshold: 0.01 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near, rootMargin]);
+
+  return { ref, near };
 }
 
 function SoftFallback({ h = "12rem" }: { h?: string }) {
@@ -40,59 +55,74 @@ function SoftFallback({ h = "12rem" }: { h?: string }) {
 function DeferredChunk({
   loader,
   height = "12rem",
-  delayMs = 120,
+  rootMargin = "160px",
 }: {
   loader: () => Promise<{ default: ComponentType<any> }>;
   height?: string;
-  delayMs?: number;
+  rootMargin?: string;
 }) {
-  const ready = useDeferredMount(delayMs);
+  const { ref, near } = useNearViewport(rootMargin);
   const Comp = useState(() => lazy(loader))[0];
-  if (!ready) return <SoftFallback h={height} />;
   return (
-    <Suspense fallback={<SoftFallback h={height} />}>
-      <Comp />
-    </Suspense>
+    <div ref={ref}>
+      {!near ? (
+        <SoftFallback h={height} />
+      ) : (
+        <Suspense fallback={<SoftFallback h={height} />}>
+          <Comp />
+        </Suspense>
+      )}
+    </div>
   );
 }
 
+/** Landing Caduceus — link out; do not mount the chat bundle on `/`. */
 export function DeferredTerminal() {
   return (
-    <DeferredChunk
-      delayMs={0}
-      height="28rem"
-      loader={() => import("@/components/AetherionChatTerminal")}
-    />
+    <div className="mx-auto max-w-xl text-center">
+      <Button
+        asChild
+        size="lg"
+        className="h-12 bg-primary font-display text-xs tracking-[0.18em] text-primary-foreground hover:bg-primary/90"
+      >
+        <Link to="/chat">
+          <MessageSquareQuote className="mr-2 h-4 w-4" />
+          Open Caduceus
+          <ArrowRight className="ml-2 h-4 w-4" />
+        </Link>
+      </Button>
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        Terminal loads on /chat only — keeps the landing paint light.
+      </p>
+    </div>
   );
 }
 
 export function DeferredTetra() {
-  const ready = useDeferredMount(180);
-  const Comp = useState(() => lazy(() => import("@/components/TetraPowMiner")))[0];
-  if (!ready) return <SoftFallback h="10rem" />;
   return (
-    <Suspense fallback={<SoftFallback h="10rem" />}>
-      <Comp compact />
-    </Suspense>
+    <DeferredChunk
+      height="10rem"
+      rootMargin="80px"
+      loader={() => import("@/components/TetraPowMiner").then((m) => ({ default: () => <m.default compact /> }))}
+    />
   );
 }
 
 export function DeferredWrap() {
-  const ready = useDeferredMount(220);
-  const Comp = useState(() => lazy(() => import("@/components/WrapConsole")))[0];
-  if (!ready) return <SoftFallback h="10rem" />;
   return (
-    <Suspense fallback={<SoftFallback h="10rem" />}>
-      <Comp compact />
-    </Suspense>
+    <DeferredChunk
+      height="10rem"
+      rootMargin="80px"
+      loader={() => import("@/components/WrapConsole").then((m) => ({ default: () => <m.default compact /> }))}
+    />
   );
 }
 
 export function DeferredHelm() {
   return (
     <DeferredChunk
-      delayMs={280}
       height="16rem"
+      rootMargin="60px"
       loader={() => import("@/components/helm/HelmDashboard")}
     />
   );
@@ -101,35 +131,35 @@ export function DeferredHelm() {
 export function DeferredUruu() {
   return (
     <DeferredChunk
-      delayMs={320}
       height="14rem"
+      rootMargin="60px"
       loader={() => import("@/components/UruuShowcase")}
     />
   );
 }
 
+/** CSS-only nebula for landing — no canvas matrix rain. */
 export function DeferredGalactic({ children }: { children?: ReactNode }) {
-  const ready = useDeferredMount(400);
-  const Comp = useState(() => lazy(() => import("@/components/GalacticBackground")))[0];
-  if (!ready) {
-    return (
+  return (
+    <>
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_hsl(270_40%_12%)_0%,_hsl(260_50%_4%)_55%,_#040308_100%)]"
-      />
-    );
-  }
-  return (
-    <Suspense
-      fallback={
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
         <div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_hsl(270_40%_12%)_0%,_hsl(260_50%_4%)_55%,_#040308_100%)]"
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 20% 30%, hsl(186 100% 50% / 0.10), transparent 55%)," +
+              "radial-gradient(ellipse at 80% 20%, hsl(320 100% 55% / 0.10), transparent 55%)," +
+              "radial-gradient(ellipse at 50% 90%, hsl(278 100% 55% / 0.12), transparent 60%)," +
+              "radial-gradient(ellipse at 50% 50%, hsl(260 60% 4% / 0.55), hsl(260 60% 2% / 0.95) 80%)",
+          }}
         />
-      }
-    >
-      <Comp />
+        <div className="absolute -top-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-[hsl(186_100%_50%/0.08)] blur-[120px]" />
+        <div className="absolute top-1/3 -right-48 h-[32rem] w-[32rem] rounded-full bg-[hsl(320_100%_55%/0.08)] blur-[120px]" />
+      </div>
       {children}
-    </Suspense>
+    </>
   );
 }

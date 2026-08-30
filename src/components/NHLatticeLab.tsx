@@ -107,22 +107,27 @@ function BandPanel({ t1, t2, gamma }: { t1: number; t2: number; gamma: number })
   useEffect(() => {
     const ctx = ctxRef.current;
     if (!ctx) return;
-    frame(ctx, W, H, "a · NH-SSH bands  E(k)");
-    const bands = nhSSHBands({ t1, t2, gamma }, 400);
-    const ymax = Math.max(1e-3, ...bands.flatMap((b) => [Math.abs(b.plus.re), Math.abs(b.plus.im)])) * 1.15;
-    const { X, Y } = axes(ctx, W, H, [0, 2 * Math.PI], [-ymax, ymax]);
-    const map = (arr: Cx[]) => bands.map((b, i) => ({ x: X(b.k), y: Y(arr[i].re) }));
-    const mapIm = (arr: Cx[]) => bands.map((b, i) => ({ x: X(b.k), y: Y(arr[i].im) }));
-    polyline(ctx, map(bands.map((b) => b.plus)), GOLD, 2);
-    polyline(ctx, map(bands.map((b) => b.minus)), ROSE, 2);
-    polyline(ctx, mapIm(bands.map((b) => b.plus)), CYAN, 1.5, true);
-    polyline(ctx, mapIm(bands.map((b) => b.minus)), VIOLET, 1.5, true);
-    ctx.fillStyle = "rgba(200,200,210,0.7)";
-    ctx.font = "9px ui-monospace, monospace";
-    ctx.textAlign = "right";
-    ctx.fillText("Re solid · Im dashed", W - 8, H - 14);
+    let cancelled = false;
+    const id = requestAnimationFrame(() => {
+      if (cancelled) return;
+      frame(ctx, W, H, "a · NH-SSH bands  E(k)");
+      const bands = nhSSHBands({ t1, t2, gamma }, 180);
+      const ymax = Math.max(1e-3, ...bands.flatMap((b) => [Math.abs(b.plus.re), Math.abs(b.plus.im)])) * 1.15;
+      const { X, Y } = axes(ctx, W, H, [0, 2 * Math.PI], [-ymax, ymax]);
+      const map = (arr: Cx[]) => bands.map((b, i) => ({ x: X(b.k), y: Y(arr[i].re) }));
+      const mapIm = (arr: Cx[]) => bands.map((b, i) => ({ x: X(b.k), y: Y(arr[i].im) }));
+      polyline(ctx, map(bands.map((b) => b.plus)), GOLD, 2);
+      polyline(ctx, map(bands.map((b) => b.minus)), ROSE, 2);
+      polyline(ctx, mapIm(bands.map((b) => b.plus)), CYAN, 1.5, true);
+      polyline(ctx, mapIm(bands.map((b) => b.minus)), VIOLET, 1.5, true);
+      ctx.fillStyle = "rgba(200,200,210,0.7)";
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(id);
+    };
   }, [t1, t2, gamma, ctxRef]);
-  return <canvas ref={ref} style={{ width: W, height: H }} className="w-full rounded-md" />;
+  return <canvas ref={ref} className="w-full max-w-[300px] rounded-sm" style={{ width: W, height: H }} />;
 }
 
 /** Panel 2 — Hatano-Nelson PBC ellipse vs OBC line + winding. */
@@ -135,8 +140,8 @@ function HatanoPanel({ t, gamma }: { t: number; gamma: number }) {
     const ctx = ctxRef.current;
     if (!ctx) return;
     frame(ctx, W, H, "b · Hatano-Nelson  PBC vs OBC");
-    const pbc = hatanoNelsonPBC({ t, gamma }, 400);
-    const obc = hatanoNelsonOBC({ t, gamma }, 60);
+    const pbc = hatanoNelsonPBC({ t, gamma }, 160);
+    const obc = hatanoNelsonOBC({ t, gamma }, 40);
     const R = Math.max(2 * Math.abs(t), Math.abs(gamma), 0.5) * 1.2;
     const { X, Y } = axes(ctx, W, H, [-R, R], [-R, R]);
     polyline(ctx, pbc.map((p) => ({ x: X(p.re), y: Y(p.im) })), GOLD, 2);
@@ -256,7 +261,7 @@ function BraidPanel() {
     const ctx = ctxRef.current;
     if (!ctx) return;
     frame(ctx, W, H, "e · Encircle an EP  (braid)");
-    const path = encircleEP(1, 400);
+    const path = encircleEP(1, 120);
     const { X, Y } = axes(ctx, W, H, [-1.3, 1.3], [-1.3, 1.3]);
     polyline(ctx, path.map((p) => ({ x: X(p.plus.re), y: Y(p.plus.im) })), "rgba(212,175,55,0.5)", 1.5);
     polyline(ctx, path.map((p) => ({ x: X(p.minus.re), y: Y(p.minus.im) })), "rgba(251,113,133,0.5)", 1.5);

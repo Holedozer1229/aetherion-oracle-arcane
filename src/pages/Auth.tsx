@@ -4,8 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { authCallbackUrl, useNativeGoogleOAuth } from "@/lib/authRedirect";
-import AuroraBackground from "@/components/AuroraBackground";
-import MatrixRain from "@/components/MatrixRain";
+import GalacticBackground from "@/components/GalacticBackground";
 import logo from "@/assets/unicornos-logo.webp";
 import { PageHead } from "@/components/PageHead";
 import { trackEvent } from "@/lib/funnel";
@@ -172,8 +171,7 @@ const Auth = () => {
         path="/auth"
       />
 
-      <AuroraBackground />
-      <MatrixRain opacity={0.32} />
+      <GalacticBackground mode="lite" intensity={0.75} />
 
       <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-5 pt-10 pb-16 sm:pt-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-24">
         {/* ───── Hero column ───── */}

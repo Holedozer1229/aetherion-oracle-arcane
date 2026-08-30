@@ -13,10 +13,6 @@ import { Input } from "@/components/ui/input";
 import {
   DeferredGalactic,
   DeferredTerminal,
-  DeferredTetra,
-  DeferredWrap,
-  DeferredHelm,
-  DeferredUruu,
 } from "@/components/DeferredLanding";
 import { supabase } from "@/integrations/supabase/client";
 import { useUtm } from "@/hooks/useUtm";
@@ -340,18 +336,32 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
         </section>
 
-        {/* Live instruments — deferred */}
+        {/* Live instruments — links only; heavy widgets stay off the landing bundle */}
         <section className="border-t border-primary/15 py-16">
-          <h2 className="font-saga mb-8 text-center text-xl tracking-wider text-muted-foreground sm:text-2xl">
+          <h2 className="font-saga mb-3 text-center text-xl tracking-wider text-muted-foreground sm:text-2xl">
             Live on this origin
           </h2>
-          <div className="space-y-10">
-            <DeferredTetra />
-            <DeferredWrap />
-            <div id="helm">
-              <DeferredHelm />
-            </div>
-            <DeferredUruu />
+          <p className="mx-auto mb-8 max-w-md text-center text-sm text-muted-foreground">
+            Heavy miners and dashboards load on their own routes — not on first paint.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { to: "/exs", label: "EXS Tetra-PoW", body: "Host-chain forge" },
+              { to: "/wrap", label: "Wrap console", body: "Bridge tooling" },
+              { to: "/helm", label: "Helm", body: "Operator dashboard" },
+              { to: "/buy/uruu", label: "URUU", body: "zkSync liquidity" },
+              { to: "/lattice/nh", label: "NH lattice", body: "Skin effect · EPs" },
+              { to: "/chat", label: "Caduceus", body: "On-origin LLM" },
+            ].map((r) => (
+              <Link
+                key={r.to}
+                to={r.to}
+                className="group block border-l-2 border-primary/40 pl-4 transition hover:border-primary"
+              >
+                <div className="font-saga text-base tracking-wide">{r.label}</div>
+                <p className="mt-1 text-xs text-muted-foreground group-hover:text-foreground/80">{r.body} →</p>
+              </Link>
+            ))}
           </div>
         </section>
 
