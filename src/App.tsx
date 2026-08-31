@@ -93,6 +93,8 @@ const QaiChipset = lazy(() => import("./pages/QaiChipset.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
+const Windfall = lazy(() => import("./pages/Windfall.tsx"));
+const FounderBootstrap = lazy(() => import("./pages/FounderBootstrap.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -206,6 +208,8 @@ const App = () => (
             <Route path="/lattice/nh" element={<NonHermitianLattice />} />
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
             <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
+            <Route path="/windfall" element={<Windfall />} />
+            <Route path="/founder-bootstrap" element={<FounderBootstrap />} />
             <Route path="/chipset" element={<QaiChipset />} />
             <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
             <Route path="/lattice/bit" element={<WheelerBit />} />

@@ -2,10 +2,12 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
+import { Button } from "@/components/ui/button";
 import DevnetRollupStrip from "@/components/DevnetRollupStrip";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import SphinxOSBridgePanel from "@/components/SphinxOSBridgePanel";
+import { FounderBootstrapButton } from "@/components/FounderBootstrapButton";
 import { AETHERION_X_SPHINX, SPHINX_OS } from "@/lib/brand";
 
 const SITE = "https://www.excaliburcrypto.com";
@@ -51,6 +53,13 @@ export default function SphinxOSBridge() {
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">SphinxOS zkEVM Bridge</span>
         </nav>
+
+        <div className="mb-6 flex flex-wrap gap-3">
+          <FounderBootstrapButton via="bridge" />
+          <Button variant="outline" asChild>
+            <Link to="/windfall">Windfall · Chronoloan</Link>
+          </Button>
+        </div>
 
         <SphinxOSBridgePanel />
       </main>

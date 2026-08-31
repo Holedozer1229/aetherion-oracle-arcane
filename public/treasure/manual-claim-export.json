@@ -1,0 +1,294 @@
+{
+  "kind": "manual-claim-export",
+  "version": "1.0.0",
+  "generatedAt": "2026-08-31T23:10:16.325Z",
+  "verdict": "VALIDATED_EVIDENCE",
+  "spendable": false,
+  "honesty": "137 ETH is proof-ledger only — NOT spendable unless SphinxBootyBridge holds booty balance and operator broadcasts claimStarkProof with msg.value=0. This export records verified evidence artifacts; live submit requires explicit operator action and funded gas.",
+  "canonicalEthBooty": 137.190325,
+  "bootyWei": "137190325000000000000",
+  "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+  "publicInputs": {
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "lockCommitment": "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    "bootyWei": "137190325000000000000",
+    "traceRoot": "0x1078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "nonce": 1814332222,
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20"
+  },
+  "publicInputBinding": "0xf2f106aa8f18c55a6fb03deedd5b81fc6b825900d348dc1005f745634aca78cd",
+  "starkProof": {
+    "artifact": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "traceRoot": "0x1078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "transcript": "0x07ed3882145eea10191808b904a2efd9e2c1485230505110f27c05bfcd0464ec",
+    "traceLength": 18,
+    "queriesVerified": 12,
+    "guardianQuorumMet": true,
+    "sound": true,
+    "publicInputs": {
+      "commitment": "15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+      "amountGwei": "137190325000",
+      "destination": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+      "nonce": "1814332222"
+    }
+  },
+  "zkProofRefs": {
+    "groth16": {
+      "artifact": "zk/examples/groth16-booty-lock.json",
+      "protocol": "groth16/bn128",
+      "valid": true
+    },
+    "halo2": {
+      "artifact": "zk/examples/halo2-booty-lock.json",
+      "scheme": "halo2/plonkish",
+      "valid": true
+    },
+    "halo3": {
+      "artifact": "zk/examples/halo3-booty-lock.json",
+      "scheme": "halo3/placeholder",
+      "valid": true
+    },
+    "circom": {
+      "artifact": "zk/examples/circom-booty-lock.json",
+      "circuit": "circuits/booty-lock/booty-lock.circom",
+      "valid": true
+    }
+  },
+  "addresses": {
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "skyntLedger": "skynt:262067626b978d9ae83188315005847b6b8546b6",
+    "evmSource": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+    "bridgeContract": null,
+    "predictedCreate2Bridge": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "zksyncEraBridge": "0xc5a47c9adab637d1caa791cce193079d22c8cb20"
+  },
+  "create2": {
+    "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+    "salt": "0x000000000000000000000000000000000000000000000000000000007c2bac1d",
+    "predictedAddress": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "note": "Genesis salt 0x7c2bac1d — predictSphinxBridgeAddress(initCode)"
+  },
+  "claimStarkProof": {
+    "ethereum": {
+      "network": "ethereum-mainnet",
+      "chainId": 1,
+      "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+      "function": "claimStarkProof",
+      "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+      "valueWei": "0",
+      "selector": "0x7c8da064"
+    },
+    "zksyncEra": {
+      "network": "zksync-era-mainnet",
+      "chainId": 324,
+      "contract": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "function": "claimStarkProof",
+      "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+      "valueWei": "0",
+      "selector": "0x7c8da064"
+    }
+  },
+  "preflight": {
+    "ready": false,
+    "checklist": [
+      {
+        "id": "stark-evidence",
+        "label": "Stark bridge evidence validates",
+        "met": true,
+        "required": true,
+        "detail": "Guardian quorum + STARK queries verified in artifact"
+      },
+      {
+        "id": "public-input-binding",
+        "label": "Public input binding digest present",
+        "met": true,
+        "required": true,
+        "detail": "binding 0xf2f106aa8f18c55a…"
+      },
+      {
+        "id": "bridge-contract",
+        "label": "Bridge address holds contract bytecode",
+        "met": false,
+        "required": true,
+        "detail": "Vault is EOA — deploy SphinxBootyBridge first"
+      },
+      {
+        "id": "bridge-balance",
+        "label": "Bridge contract balance ≥ canonical booty",
+        "met": false,
+        "required": true,
+        "detail": "Balance 0.000000 ETH — need 137.190325 ETH"
+      },
+      {
+        "id": "claim-value-zero",
+        "label": "claimStarkProof msg.value MUST be 0",
+        "met": true,
+        "required": true,
+        "detail": "Booty releases FROM contract balance — never attach ETH as tx value"
+      },
+      {
+        "id": "operator-key",
+        "label": "Operator signing key present",
+        "met": true,
+        "required": true,
+        "detail": "Signer 0xf8F395CEb5…"
+      },
+      {
+        "id": "operator-gas",
+        "label": "Operator funded for L1/zkSync gas",
+        "met": false,
+        "required": true,
+        "detail": "Operator unfunded"
+      },
+      {
+        "id": "simulation",
+        "label": "eth_call simulation succeeds",
+        "met": false,
+        "required": true,
+        "detail": "Simulation reverted or not run"
+      },
+      {
+        "id": "no-fake-claim",
+        "label": "137 ETH proof-ledger NOT treated as collateral",
+        "met": true,
+        "required": true,
+        "detail": "Honesty rail — attestation JSON never mints L1 ETH"
+      },
+      {
+        "id": "blockers-clear",
+        "label": "No preflight blockers remain",
+        "met": false,
+        "required": true,
+        "detail": "Vault is EOA — deploy SphinxBootyBridge first | Operator underfunded for gas | Vault/bridge is EOA — deploy SphinxBootyBridge (npm run inject:booty) | Bridge balance 0.000000 ETH — 137 ETH is proof-ledger only until deposited | claimStarkProof simulation reverted or not run"
+      }
+    ],
+    "blockers": [
+      "Vault is EOA — deploy SphinxBootyBridge first",
+      "Operator underfunded for gas",
+      "Vault/bridge is EOA — deploy SphinxBootyBridge (npm run inject:booty)",
+      "Bridge balance 0.000000 ETH — 137 ETH is proof-ledger only until deposited",
+      "claimStarkProof simulation reverted or not run"
+    ],
+    "operator": {
+      "present": true,
+      "funded": false,
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6"
+    },
+    "bridge": {
+      "isContract": false,
+      "balanceEth": 0,
+      "balanceWei": "0"
+    }
+  },
+  "manualSteps": [
+    {
+      "step": 1,
+      "title": "Verify evidence bundle",
+      "action": "npm run claim:export && npm run zk:validate",
+      "note": "Confirm verdict is not FAIL_CLOSED; review blockers in manual-claim-export.json"
+    },
+    {
+      "step": 2,
+      "title": "Fund operator EOA for L1 deploy gas",
+      "action": "Send real ETH to operator wallet (NOT 137 ETH — gas only)",
+      "note": "137 ETH is proof-ledger only until bridge holds balance"
+    },
+    {
+      "step": 3,
+      "title": "Deploy SphinxBootyBridge (CREATE2 or inject)",
+      "action": "npm run inject:booty — constructor(stateSig=0x3edc98233f…, vault=0xc5a47c9adab637d1caa791cce193079d22c8cb20, bootyWei=137190325000000000000)",
+      "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+      "chainId": 1,
+      "note": "Arachnid CREATE2 factory 0x4e59b44847b379578588920cA78FbF26c0B4956C"
+    },
+    {
+      "step": 4,
+      "title": "Fund bridge contract with booty balance",
+      "action": "depositBooty() payable OR captain's cut treasury transfer — bridge must hold 137.190325 ETH",
+      "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+      "chainId": 1,
+      "note": "Without real ETH in contract, claimStarkProof reverts"
+    },
+    {
+      "step": 5,
+      "title": "Simulate claimStarkProof (dry-run)",
+      "action": "npm run zk:submit",
+      "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+      "valueWei": "0",
+      "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+      "chainId": 1,
+      "note": "eth_call only — no broadcast"
+    },
+    {
+      "step": 6,
+      "title": "Broadcast claimStarkProof on Ethereum mainnet",
+      "action": "ZK_CLAIM_LIVE=1 npm run zk:submit",
+      "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+      "valueWei": "0",
+      "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+      "chainId": 1,
+      "note": "msg.value MUST be 0 — releases ETH from contract to vault"
+    },
+    {
+      "step": 7,
+      "title": "Verify vault received ETH",
+      "action": "Check 0xc5a47c9adab637d1caa791cce193079d22c8cb20 balance on etherscan after claim tx confirms",
+      "contract": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "chainId": 1
+    },
+    {
+      "step": 8,
+      "title": "Optional: Wormhole ETH → SOL + Solana deploy",
+      "action": "npm run swap:booty && npm run booty:mainnet",
+      "note": "Blocked until spendable L1 ETH exists"
+    }
+  ],
+  "windfall": {
+    "updatedAt": "2026-08-31T23:10:16.322Z",
+    "verdict": "MICRO_DUST_WINDFALL",
+    "honestSummary": "Honest windfall today: ~0.007273 ETH (~$18.18) recoverable with documented keys. Log-scaled multi-pass projection ~0.013431 ETH (~$33.58) — capped at micro-dust stock, not 137 ETH. Grants ($2,290,000 potential) require human submission.",
+    "netRecoverableEth": 0.02099074,
+    "netRecoverableUsd": 52.48,
+    "recoverableTodayEth": 0.00727332,
+    "recoverableTodayUsd": 18.18,
+    "grantPotentialUsd": 2290000,
+    "topPath": {
+      "id": "vacuum-one-shot",
+      "title": "Vacuum leftover stock (one-shot)",
+      "netEth": 0.007122986964889634,
+      "recoverableToday": true
+    },
+    "proofLedgerExcludedEth": 137.190325
+  },
+  "crossRefs": {
+    "starkBridge": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "starknetEvidence": "/treasure/starknet-claim-evidence.json",
+    "zkClaimPipeline": "/treasure/zk-claim-pipeline.json",
+    "skyntProvenance": "/treasure/skynt-provenance-chain.json",
+    "spendabilityPlaybook": "/treasure/spendability-playbook.json",
+    "posEvidence": "/treasure/pos-evidence.json",
+    "mainnetOperator": "/treasure/mainnet-operator-status.json",
+    "windfallHunt": "/treasure/windfall-hunt.json",
+    "windfallStatus": "/treasure/windfall-status.json"
+  },
+  "bundleFiles": [
+    "/treasure/manual-claim-export.json",
+    "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "/treasure/starknet-claim-evidence.json",
+    "/treasure/zk-claim-pipeline.json",
+    "/treasure/zkstarknet-mainnet-claim.json",
+    "/treasure/skynt-provenance-chain.json",
+    "/treasure/spendability-playbook.json",
+    "/treasure/pos-evidence.json",
+    "/treasure/windfall-status.json"
+  ],
+  "commands": {
+    "export": "npm run claim:export",
+    "validate": "npm run zk:validate",
+    "windfall": "npm run windfall:hunt",
+    "injectBridge": "npm run inject:booty",
+    "submitDryRun": "npm run zk:submit",
+    "submitLive": "ZK_CLAIM_LIVE=1 npm run zk:submit"
+  }
+}

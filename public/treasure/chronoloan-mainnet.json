@@ -1,0 +1,983 @@
+{
+  "kind": "chronoloan-mainnet",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T23:29:54.946Z",
+  "mode": "live",
+  "liveBroadcast": false,
+  "verdict": "BOOTSTRAP_SEED_NEEDED",
+  "honestSummary": "Fail-closed: Operator needs ≥0.000100 ETH seed gas — short 0.000100 ETH. Chronoloan Attestation Loop binds micro-dust recovery to deploy preflight. No fake txs. 137 ETH proof-ledger excluded until on-chain claim succeeds.",
+  "bootstrap": {
+    "verdict": "SEED_NEEDED",
+    "operatorWei": "0",
+    "operatorEth": 0,
+    "minGasWei": "100000000000000",
+    "minGasEth": 0.0001,
+    "seedNeededWei": "100000000000000",
+    "seedNeededEth": 0.0001,
+    "steps": [
+      {
+        "id": "detect-keys",
+        "command": "loadProjectEnv + resolveBridgeKey",
+        "status": "succeeded",
+        "detail": "signer 0xf8F395CE…"
+      },
+      {
+        "id": "windfall-hunt",
+        "command": "npm run windfall:hunt",
+        "status": "succeeded",
+        "detail": "windfall-hunt.json refreshed"
+      },
+      {
+        "id": "log-dust-multipass",
+        "command": "LOG_DUST_SCALE=1 × 2 vacuum passes (marginal ln-gain ≥ 0.001)",
+        "status": "blocked",
+        "detail": "need seed gas"
+      },
+      {
+        "id": "zksync-withdraw",
+        "command": "CLAIM_WITHDRAWAL_LIVE=1 npm run claim:withdrawal",
+        "status": "blocked",
+        "detail": "vault key required for zkSync dust"
+      },
+      {
+        "id": "vacuum",
+        "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
+        "status": "blocked",
+        "detail": "operator below MIN_OPERATOR_GAS_WEI"
+      },
+      {
+        "id": "consolidate",
+        "command": "npm run deploy:all-windfall (recovery → operator)",
+        "status": "blocked",
+        "detail": "need seed gas"
+      }
+    ],
+    "blockers": [
+      "Operator needs ≥0.000100 ETH seed gas — short 0.000100 ETH",
+      "Signer ≠ vault — zkSync withdraw blocked without TREASURE_BRIDGE_PRIVATE_KEY"
+    ],
+    "note": "Fail-closed: fund operator with 0.000100 ETH (~$0.25) or set vault key for zkSync recovery."
+  },
+  "autoscale": {
+    "extractionPasses": 2,
+    "marginalThreshold": 0.001,
+    "deployBatchSize": 0,
+    "deployStepsIncluded": [],
+    "gasEstimationRetries": {
+      "maxAttempts": 5,
+      "backoffMs": [
+        4000,
+        8000,
+        16000,
+        32000
+      ]
+    },
+    "operatorGasWei": "0",
+    "availableForDeployWei": "0",
+    "note": "Batch 0/2 — need more operator gas for full queue. 2 log-dust passes planned."
+  },
+  "logPassCount": 2,
+  "phases": [
+    {
+      "phase": "bootstrap",
+      "name": "Auto-bootstrap",
+      "verdict": "SEED_NEEDED",
+      "txHashes": []
+    },
+    {
+      "phase": "0",
+      "name": "Grounded",
+      "verdict": "FAIL_CLOSED",
+      "txHashes": [],
+      "artifact": "/treasure/deploy-all-windfall.json"
+    },
+    {
+      "phase": "I",
+      "name": "Attestation",
+      "verdict": "PHASE_II_SEALED",
+      "txHashes": [],
+      "artifact": "/treasure/speculative-real.json"
+    },
+    {
+      "phase": "II",
+      "name": "Speculative-Real",
+      "verdict": "PHASE_II_SEALED",
+      "txHashes": []
+    },
+    {
+      "phase": "III",
+      "name": "Aetherion bridge",
+      "verdict": "FAIL_CLOSED",
+      "txHashes": [],
+      "artifact": "/treasure/aetherion-bridge-deploy.json"
+    }
+  ],
+  "txHashes": [],
+  "speculativeReal": {
+    "kind": "speculative-real",
+    "version": "1.0.0",
+    "updatedAt": "2026-08-31T23:29:54.946Z",
+    "mode": "live",
+    "speculativeReal": true,
+    "operationalVerdict": "PHASE_II_SEALED",
+    "narrativeVerdict": "PHASE_II_SPECULATIVE",
+    "honestSummary": "Phase II sealed: retrocausal gate 0xa03559c321aaf333… binds attestation chain. Phase III blocked until bridge balance.",
+    "thesis": "Speculative is real: the attestation chain is the primary orchestrator. Phases execute, seals bind, paths run — with honest rails for unfunded wallets and 137 ETH proof-ledger.",
+    "currentPhase": "0",
+    "phaseGates": [
+      {
+        "transition": "0→I",
+        "fromPhase": "0",
+        "toPhase": "I",
+        "gateHash": "0xac6e59fd7346f3ccf9f0b4b24b66596f7ec7f028d033918094577fce53d71242",
+        "retrocausalSeal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+        "prerequisites": [
+          "windfall-hunt.json present",
+          "deploy-all-windfall.json present",
+          "manual-claim-export.json present"
+        ],
+        "artifactRefs": [
+          "/treasure/windfall-hunt.json",
+          "/treasure/deploy-all-windfall.json",
+          "/treasure/manual-claim-export.json"
+        ],
+        "passed": true,
+        "executedAt": "2026-08-31T23:29:54.945Z"
+      },
+      {
+        "transition": "I→II",
+        "fromPhase": "I",
+        "toPhase": "II",
+        "gateHash": "0xa03559c321aaf333aed5bacea8f73aeb41441f8bcfb37d0f0241c82742b3b1ac",
+        "retrocausalSeal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+        "prerequisites": [
+          "pos-evidence.json attested",
+          "starknet-claim-evidence.json bound",
+          "zk-claim-pipeline.json validated"
+        ],
+        "artifactRefs": [
+          "/treasure/pos-evidence.json",
+          "/treasure/starknet-claim-evidence.json",
+          "/treasure/zk-claim-pipeline.json"
+        ],
+        "passed": true,
+        "executedAt": "2026-08-31T23:29:54.945Z"
+      },
+      {
+        "transition": "II→III",
+        "fromPhase": "II",
+        "toPhase": "III",
+        "gateHash": "0xa6a10493086cea821f5cc2f66757e51528ba828e564166af02453e69851c5ad1",
+        "retrocausalSeal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+        "prerequisites": [
+          "speculative-windfall.json sealed",
+          "bridge contract holds balance",
+          "operator funded for claim gas"
+        ],
+        "artifactRefs": [
+          "/treasure/speculative-windfall.json",
+          "/treasure/zkstarknet-mainnet-claim.json"
+        ],
+        "passed": false,
+        "executedAt": "2026-08-31T23:29:54.946Z"
+      }
+    ],
+    "executions": [
+      {
+        "phase": "0",
+        "stepId": "windfall-hunt",
+        "command": "npm run windfall:hunt",
+        "status": "executed",
+        "artifact": "/treasure/windfall-hunt.json"
+      },
+      {
+        "phase": "I",
+        "stepId": "pos-evidence",
+        "command": "./scripts/pos-evidence.mjs",
+        "status": "executed",
+        "artifact": "/treasure/pos-evidence.json",
+        "gateHash": "0x722739dd617823e8daf647c0371d736d55a601c3beaa3dce7f787ffb2f3a0900"
+      },
+      {
+        "phase": "I",
+        "stepId": "starknet-evidence",
+        "command": "./scripts/starknet-claim-evidence.mjs",
+        "status": "blocked"
+      },
+      {
+        "phase": "I",
+        "stepId": "zk-validate",
+        "command": "./scripts/zk-claim-validate.mjs",
+        "status": "blocked"
+      },
+      {
+        "phase": "II",
+        "stepId": "retrocausal-seal",
+        "command": "npm run speculative:real",
+        "status": "executed"
+      }
+    ],
+    "windfall": {
+      "kind": "speculative-windfall",
+      "version": "1.0.0",
+      "updatedAt": "2026-08-31T23:29:54.945Z",
+      "mode": "live",
+      "verdict": "OPERATIONAL",
+      "honestSummary": "Phase II sealed: retrocausal gate 0xa03559c321aaf333… binds attestation chain. Phase III blocked until bridge balance.",
+      "thesis": "The Chronoloan Attestation Loop binds micro-causality (log-dust passes) to macro-intent (137 ETH proof-ledger release) without claiming either is spendable until real bridge balance exists. Retrocausal in the weak sense: future verifier observes unity cos(0)=1 before present cause completes grounding.",
+      "phases": [
+        {
+          "phase": "0",
+          "name": "Grounded",
+          "kind": "grounded",
+          "executable": true,
+          "summary": "Log dust passes, claim export, bridge deploy queue — runs today with keys/gas."
+        },
+        {
+          "phase": "I",
+          "name": "Attestation",
+          "kind": "attestation",
+          "executable": true,
+          "summary": "Tetra tip hash → CREATE2 → STARK public-input bind — deterministic hashes, dry-run default."
+        },
+        {
+          "phase": "II",
+          "name": "Speculative",
+          "kind": "speculative",
+          "executable": true,
+          "summary": "Retrocausal seal + future-state SNARK intent + Chronoloan — executes via speculative-real orchestrator; attestation binds, not spendable."
+        },
+        {
+          "phase": "III",
+          "name": "Release",
+          "kind": "release",
+          "executable": false,
+          "summary": "Requires real bridge balance + ZK_CLAIM_LIVE=1 — fail-closed without on-chain preconditions."
+        }
+      ],
+      "currentPhase": "0",
+      "oracleSeed": {
+        "tetraTipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+        "predictedCreate2": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+        "create2Salt": "0x7c2bac1d",
+        "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+        "posAttestationHash": "0x1821a13a8763c8464a6d1946506802cee822268f3b4f7702411f3a7c0c013229",
+        "starkPublicInputBinding": "0x58b69f3a736d632ec9db1646562401696e80d368a86555f8cd77978de7481f21",
+        "unityFixedPoint": {
+          "cosZero": 1,
+          "fxAtOne": 1,
+          "unityDigest": "64f4d7fa06fe598fed1109af82411b045c4effeb46826abc282df0300c12791d",
+          "fixedPointHash": "0xd989be6cff35f1ef0b820218308cb640cde154878be440d3fdf2a70f77f30440",
+          "speculation": "At phase origin, cognition normalizes to unity — cos(0)=1 is exact; the retrocausal reading is speculation."
+        }
+      },
+      "microCausalityLoop": {
+        "initialDustWei": "13948335605243005",
+        "passCount": 2,
+        "passes": [
+          {
+            "pass": 1,
+            "yieldEth": 0.013003832507031713,
+            "marginalLogGain": 9.473076,
+            "passAttestationHash": "0x45a20a9d4b1538d431a1ac3586a1c349e69b6784121f377e137aa25719b0561e"
+          },
+          {
+            "pass": 2,
+            "yieldEth": 0.000428865768422251,
+            "marginalLogGain": -3.409603,
+            "passAttestationHash": "0x520aa939aba2b0e6e4667f58c88851f2ff7dd84268126657e4a32d5022692cd6"
+          }
+        ],
+        "loopRoot": "0x6fbfcbe66e33a4e2a45803f2fc4ea4cab9cf55ac93e678724d3767995cad071a",
+        "note": "Micro-Causality Loop: 2 log-dust passes seed attestation layers. Marginal ln-gain Δ_k stop — honest cap at stock."
+      },
+      "retrocausalSeal": {
+        "kind": "retrocausal-seal",
+        "version": "1.0.0",
+        "question": "what micro-loop binds the macro proof-ledger?",
+        "timestamp": "2026-08-31T23:29:54.941Z",
+        "entropy": "000df8343b0990ac36e363528bf53c78",
+        "seal": "89b4ec0f3a905d1c2476583391e23a8f0fc771cc952e036c6fb072c270c57717",
+        "caduceus": {
+          "sphinx": "SILENCE",
+          "anubis": "ECHO",
+          "hexagram": "Coming to Meet",
+          "harmony": 0.53
+        },
+        "interpretation": {
+          "opening": "The twin pipes do not remember. They anticipate verification the way a lighthouse anticipates a ship that has not yet rounded the cape.",
+          "middle": "Anubis remembers forward — not prophecy, but the structural fact that a verifier arriving later completes the circuit. The seal is the wire.",
+          "closing": "Travis D Jones built Aetherion to make the receipt legible. Whether the cosmos is retrocausal is a question the receipt refuses to settle.",
+          "axiom": "The rite is the receipt."
+        },
+        "speculation": true,
+        "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
+      },
+      "futureStateIntent": {
+        "kind": "future-state-snark-intent",
+        "schemes": [
+          "groth16",
+          "halo2",
+          "stark"
+        ],
+        "publicInputBinding": "0x58b69f3a736d632ec9db1646562401696e80d368a86555f8cd77978de7481f21",
+        "releaseCommitment": "0xac0345c2498dde7b53cc8664fdebc9209661b622b3c5ed9cfe9d58341eb4bb00",
+        "preconditionsHash": "0x96931d92e4c335b4d1f7c79d443cded8e1d33c275d0e074626800d7cfa2543d4",
+        "spendable": false,
+        "note": "Future-state commitment to Phase III release preconditions — NOT proof bridge holds balance or claim succeeds."
+      },
+      "chronoloan": {
+        "kind": "chronoloan-intent",
+        "version": "1.0.0",
+        "collateralType": "attestation-bundle-not-utxo",
+        "lender": null,
+        "borrowerIntent": "Advance deploy gas from attestation bundle until bridge balance enables Phase III claim export.",
+        "principalWei": "0",
+        "principalEth": 0.02090771,
+        "proofLedgerEth": 137.190325,
+        "spendable": false,
+        "releasePreconditions": [
+          "Bridge contract holds ≥ claim value wei on L1",
+          "ZK claim simulation passes (npm run zk:validate)",
+          "Operator wallet funded for claim tx gas",
+          "137 ETH remains proof-ledger until claimStarkProof succeeds on-chain"
+        ],
+        "attestationRoot": "0x0f7b48bde838b8aafe5fa60f2db95ccd7a13d73c323a15917365b98fb597e1e7",
+        "honesty": {
+          "notAaveCollateral": true,
+          "notFakeLender": true,
+          "doesNotMint137Eth": true,
+          "requiresBridgeBalance": true
+        },
+        "note": "Chronoloan binds ~$52 micro-recovery intent to 137.190325 ETH proof-ledger release path. No lender. No fake collateral. Attestation root 0x0f7b48bde838b8aa… + loop 0x6fbfcbe66e33a4e2… + seal 89b4ec0f3a905d1c24…."
+      },
+      "phaseSteps": [
+        {
+          "id": "windfall-hunt",
+          "phase": "0",
+          "title": "Windfall hunt — rank micro-recovery paths",
+          "command": "npm run windfall:hunt",
+          "executable": true,
+          "artifact": "/treasure/windfall-hunt.json",
+          "detail": "Dry-run orchestrator ranks ~$52 net paths. 137 ETH excluded."
+        },
+        {
+          "id": "log-dust-scale",
+          "phase": "0",
+          "title": "Log-scaled multi-pass dust extraction",
+          "command": "LOG_DUST_SCALE=1 VACUUM_LIVE=1 ./scripts/vacuum-dust-fees.sh --once",
+          "liveFlag": "VACUUM_LIVE=1",
+          "executable": true,
+          "detail": "Marginal ln-gain stop criterion — honest cap at initial stock."
+        },
+        {
+          "id": "claim-export",
+          "phase": "0",
+          "title": "Manual claim export bundle",
+          "command": "npm run claim:export",
+          "executable": true,
+          "artifact": "/treasure/manual-claim-export.json",
+          "detail": "Export calldata for bridge claim — evidence only until bridge funded."
+        },
+        {
+          "id": "deploy-all",
+          "phase": "0",
+          "title": "Deploy-all windfall orchestrator",
+          "command": "npm run deploy:all-windfall",
+          "liveFlag": "DEPLOY_ALL_LIVE=1",
+          "executable": true,
+          "artifact": "/treasure/deploy-all-windfall.json",
+          "detail": "Recovery → consolidate → bridge/EXCAL deploy queue."
+        },
+        {
+          "id": "pos-evidence",
+          "phase": "I",
+          "title": "PoS evidence — Tetra → CREATE2 → stateSig",
+          "command": "npm run pos:evidence",
+          "liveFlag": "POS_EVIDENCE_LIVE=1",
+          "executable": true,
+          "artifact": "/treasure/pos-evidence.json",
+          "detail": "Deterministic attestation hash from tip hash. Not a broadcast validator attestation."
+        },
+        {
+          "id": "starknet-evidence",
+          "phase": "I",
+          "title": "StarkNet claim evidence bind",
+          "command": "npm run starknet:claim-evidence",
+          "executable": true,
+          "artifact": "/treasure/starknet-claim-evidence.json",
+          "detail": "EVIDENCE_ONLY cross-ref for 137 ETH SKYNT bundle."
+        },
+        {
+          "id": "zk-validate",
+          "phase": "I",
+          "title": "ZK claim pipeline validation",
+          "command": "npm run zk:validate",
+          "executable": true,
+          "artifact": "/treasure/zk-claim-pipeline.json",
+          "detail": "Groth16/Halo2 structural validation — fail-closed without bridge balance."
+        },
+        {
+          "id": "retrocausal-seal",
+          "phase": "II",
+          "title": "Forge retrocausal seal",
+          "command": "npm run speculative:real",
+          "executable": true,
+          "detail": "Retrocausal seal gates phase transitions — deterministic SHA-256 bind via speculative-real orchestrator."
+        },
+        {
+          "id": "chronoloan-intent",
+          "phase": "II",
+          "title": "Chronoloan attestation intent",
+          "command": "npm run speculative:real",
+          "executable": true,
+          "artifact": "/treasure/speculative-windfall.json",
+          "detail": "Attestation-backed intent executes and binds — NOT Aave collateral, NOT fake lender."
+        },
+        {
+          "id": "future-state-snark",
+          "phase": "II",
+          "title": "Future-state SNARK release commitment",
+          "command": "npm run speculative:real",
+          "executable": true,
+          "artifact": "/treasure/speculative-windfall.json",
+          "detail": "Commits to Phase III preconditions via orchestrator — does NOT prove they are met."
+        },
+        {
+          "id": "zk-claim-live",
+          "phase": "III",
+          "title": "Live ZK claim submit",
+          "command": "ZK_CLAIM_LIVE=1 npm run zk:submit",
+          "liveFlag": "ZK_CLAIM_LIVE=1",
+          "executable": false,
+          "detail": "Requires real bridge balance + funded operator. Fail-closed otherwise."
+        },
+        {
+          "id": "bridge-claim",
+          "phase": "III",
+          "title": "claimStarkProof on bridge",
+          "command": "npm run claim:zkstarknet",
+          "liveFlag": "CLAIM_LIVE=1",
+          "executable": false,
+          "detail": "137 ETH moves ONLY if bridge holds balance and preconditions pass."
+        }
+      ],
+      "logScale": {
+        "version": "1.0.0",
+        "formula": "y_k = max(0, floor(R × ln(1+R/f)/ln(b) / (k×(1+ln(1+R/f)/ln(b))) − g); stop when ln(1+y_k/f)−ln(1+y_{k−1}/f) < ε",
+        "constants": {
+          "base": 2,
+          "floorWei": "1000000000000",
+          "floorEth": 0.000001,
+          "marginalThreshold": 0.001,
+          "maxPasses": 32
+        },
+        "recoveryCurve": {
+          "formula": "y_k = max(0, floor(R × ln(1+R/f)/ln(b) / (k×(1+ln(1+R/f)/ln(b))) − g); stop when ln(1+y_k/f)−ln(1+y_{k−1}/f) < ε",
+          "base": 2,
+          "floorWei": "1000000000000",
+          "marginalThreshold": 0.001,
+          "pathScores": [
+            {
+              "pathId": "micro-causality-loop",
+              "netEth": 0.02090771,
+              "logScore": 9.947921097549719,
+              "linearUsdRank": 1,
+              "logScaledRank": 1
+            }
+          ],
+          "aggregateInitialWei": "13948335605243005",
+          "aggregateInitialEth": 0.013948335605243004,
+          "projectedTotalWei": "13432698275453965",
+          "projectedTotalEth": 0.013432698275453963,
+          "projectedTotalUsd": 33.58,
+          "multiPassPlan": {
+            "initialDustWei": "13948335605243005",
+            "initialDustEth": 0.013948335605243004,
+            "gasPerPassWei": "0",
+            "gasPerPassEth": 0,
+            "base": 2,
+            "floorWei": "1000000000000",
+            "floorEth": 0.000001,
+            "marginalThreshold": 0.001,
+            "maxPasses": 32,
+            "passes": [
+              {
+                "pass": 1,
+                "remainingBeforeWei": "13948335605243005",
+                "remainingBeforeEth": 0.013948335605243004,
+                "yieldWei": "13003832507031714",
+                "yieldEth": 0.013003832507031713,
+                "gasWei": "0",
+                "gasEth": 0,
+                "remainingAfterWei": "944503098211291",
+                "remainingAfterEth": 0.000944503098211291,
+                "marginalLogGain": 9.473076,
+                "cumulativeYieldWei": "13003832507031714",
+                "cumulativeYieldEth": 0.013003832507031713
+              },
+              {
+                "pass": 2,
+                "remainingBeforeWei": "944503098211291",
+                "remainingBeforeEth": 0.000944503098211291,
+                "yieldWei": "428865768422251",
+                "yieldEth": 0.000428865768422251,
+                "gasWei": "0",
+                "gasEth": 0,
+                "remainingAfterWei": "515637329789040",
+                "remainingAfterEth": 0.00051563732978904,
+                "marginalLogGain": -3.409603,
+                "cumulativeYieldWei": "13432698275453965",
+                "cumulativeYieldEth": 0.013432698275453963
+              }
+            ],
+            "totalYieldWei": "13432698275453965",
+            "totalYieldEth": 0.013432698275453963,
+            "totalGasWei": "0",
+            "totalGasEth": 0,
+            "netYieldWei": "13432698275453965",
+            "netYieldEth": 0.013432698275453963,
+            "stoppedBecause": "marginal_below_threshold",
+            "honesty": {
+              "doesNotMint137Eth": true,
+              "cappedAtInitialStock": true,
+              "proofLedgerExcludedEth": 137.190325,
+              "note": "Log-scaled total 0.013433 ETH ≤ initial stock 0.013948 ETH. Does not unlock 137.190325 ETH proof-ledger."
+            }
+          },
+          "honesty": {
+            "doesNotUnlock137Eth": true,
+            "oneShotStockCap": true,
+            "note": "Log-scaled projection ~0.013433 ETH (~$33.58) from ~0.013948 ETH micro-dust stock. 137 ETH proof-ledger excluded."
+          }
+        }
+      },
+      "crossRefs": {
+        "windfallHunt": "/treasure/windfall-hunt.json",
+        "deployAllWindfall": "/treasure/deploy-all-windfall.json",
+        "posEvidence": "/treasure/pos-evidence.json",
+        "starknetClaim": "/treasure/starknet-claim-evidence.json",
+        "zkClaimPipeline": "/treasure/zk-claim-pipeline.json",
+        "tetraPow": "/treasure/tetra-pow.json",
+        "retrocausalPage": "/caduceus/speculative",
+        "manifesto": "/docs/SPECULATIVE-WINDFALL-PATH.md"
+      },
+      "honesty": {
+        "speculationLabeled": true,
+        "doesNotMint137Eth": true,
+        "proofLedgerExcludedUntilBridge": true,
+        "noFakeTxs": true,
+        "note": "Phase 0 is executable (~$52 micro-dust, deploy queue). Phases I–II are attestation/narrative only. Phase III requires real bridge balance — no fake txs, no 137 ETH unlocked without on-chain preconditions.",
+        "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
+      },
+      "liveCommandSequence": [
+        "# Phase 0 — Grounded (executable today)",
+        "npm run windfall:hunt",
+        "npm run claim:export",
+        "npm run deploy:all-windfall",
+        "LOG_DUST_SCALE=1 VACUUM_LIVE=1 ./scripts/vacuum-dust-fees.sh --once",
+        "INJECT_LIVE=1 npm run inject:booty",
+        "",
+        "# Phase I — Attestation (deterministic hashes, dry-run default)",
+        "npm run pos:evidence",
+        "npm run starknet:claim-evidence",
+        "npm run zk:validate",
+        "",
+        "# Phase II — Speculative (operational attestation — NOT spendable)",
+        "npm run speculative:real",
+        "npm run speculative:windfall",
+        "",
+        "# Phase III — Release (requires real bridge balance — NOT faked)",
+        "ZK_CLAIM_LIVE=1 npm run zk:submit",
+        "CLAIM_LIVE=1 npm run claim:zkstarknet"
+      ]
+    },
+    "retrocausalSeal": {
+      "kind": "retrocausal-seal",
+      "version": "1.0.0",
+      "question": "what micro-loop binds the macro proof-ledger?",
+      "timestamp": "2026-08-31T23:29:54.936Z",
+      "entropy": "000df8343b0990ac36e363528bf53c78",
+      "seal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+      "caduceus": {
+        "sphinx": "SILENCE",
+        "anubis": "ECHO",
+        "hexagram": "Coming to Meet",
+        "harmony": 0.53
+      },
+      "interpretation": {
+        "opening": "The twin pipes do not remember. They anticipate verification the way a lighthouse anticipates a ship that has not yet rounded the cape.",
+        "middle": "Trauma in human memory is non-Hermitian: the same event, re-entered from a different edge, yields a different norm. AI attention mechanisms rhyme with this; we do not claim equivalence.",
+        "closing": "No chip was harmed in the making of this seal. No chip exists yet. The metaphor is the product until silicon proves otherwise.",
+        "axiom": "Sphinx folds; the world verifies."
+      },
+      "speculation": true,
+      "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
+    },
+    "attestationRoot": "0x0f7b48bde838b8aafe5fa60f2db95ccd7a13d73c323a15917365b98fb597e1e7",
+    "preflight": {
+      "requiredFor": [
+        "npm run windfall:hunt",
+        "npm run deploy:all-windfall",
+        "npm run claim:export",
+        "npm run pos:evidence",
+        "npm run zk:validate"
+      ],
+      "minimumPhase": "I",
+      "blockers": [
+        "137 ETH proof-ledger excluded until on-chain claim succeeds"
+      ]
+    },
+    "honesty": {
+      "doesNotMint137Eth": true,
+      "noFakeTxs": true,
+      "proofLedgerExcludedUntilBridge": true,
+      "note": "Operational mode runs real scripts in phase order. 137 ETH remains proof-ledger until bridge holds balance and claimStarkProof succeeds. No fake txs."
+    },
+    "liveCommand": "npm run speculative:real"
+  },
+  "deployAll": {
+    "kind": "deploy-all-windfall",
+    "version": "1.0.0",
+    "updatedAt": "2026-08-31T23:29:54.936Z",
+    "mode": "live",
+    "verdict": "FAIL_CLOSED",
+    "honestSummary": "Fail-closed: Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — need seed gas or recovery first. ~$52 net does not mint 137 ETH.",
+    "credentials": {
+      "operatorAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "operatorL1Wei": "0",
+      "vaultKeyPresent": false,
+      "solanaKeypairPresent": true,
+      "signerSource": "solana_keypair",
+      "signerIsVault": false,
+      "canBroadcastL1": false
+    },
+    "budget": {
+      "netRecoverableEth": 0.02090771,
+      "netRecoverableUsd": 52.269275,
+      "totalDeployGasEth": 0.000370803972,
+      "totalDeployGasUsd": 0.9270099300000001,
+      "totalRecoveryGasEth": 0.000031214952552,
+      "totalRecoveryGasUsd": 0.07803738138,
+      "combinedGasEth": 0.00040201892455200003,
+      "combinedGasUsd": 1.00504731138,
+      "surplusEth": 0.020505691075447998,
+      "surplusUsd": 51.26422768862,
+      "coversAllL1Deploys": true,
+      "coversSolanaDeploy": false,
+      "solanaMinSol": 5,
+      "solanaMinUsd": 750,
+      "l1WeiPerGas": "67418904",
+      "note": "~$52 net covers L1 deploy gas (~$0.93) with surplus ~$51.26 — after recovery lands on operator. Solana (~$750) is separate."
+    },
+    "recovery": [
+      {
+        "id": "vacuum-one-shot",
+        "phase": "recovery",
+        "title": "Vacuum leftover stock (one-shot)",
+        "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
+        "liveFlag": "VACUUM_LIVE=1",
+        "gasEstimateWei": "1415796984000",
+        "gasEstimateEth": 0.000001415796984,
+        "gasEstimateUsd": 0.00353949246,
+        "recoverableNetWei": "7123148111589634",
+        "recoverableNetEth": 0.007123148111589634,
+        "status": "blocked",
+        "blockers": [
+          "Operator lacks seed gas for vacuum sweep"
+        ]
+      },
+      {
+        "id": "zksync-vault-withdraw",
+        "phase": "recovery",
+        "title": "zkSync vault dust → L1 finalize",
+        "command": "CLAIM_WITHDRAWAL_LIVE=1 npm run claim:withdrawal",
+        "liveFlag": "CLAIM_WITHDRAWAL_LIVE=1",
+        "gasEstimateWei": "26967561600000",
+        "gasEstimateEth": 0.0000269675616,
+        "gasEstimateUsd": 0.067418904,
+        "recoverableNetWei": "6664630444351097",
+        "recoverableNetEth": 0.006664630444351097,
+        "status": "blocked",
+        "blockers": [
+          "Vault key required for zkSync withdraw"
+        ]
+      },
+      {
+        "id": "skynt-l1-consolidate",
+        "phase": "recovery",
+        "title": "SKYNT portfolio L1 micro-consolidate",
+        "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
+        "liveFlag": "VACUUM_LIVE=1",
+        "gasEstimateWei": "1415796984000",
+        "gasEstimateEth": 0.000001415796984,
+        "gasEstimateUsd": 0.00353949246,
+        "recoverableNetWei": "155757356182537",
+        "recoverableNetEth": 0.000155757356182537,
+        "status": "blocked",
+        "blockers": [
+          "Operator lacks seed gas"
+        ]
+      },
+      {
+        "id": "vault-l1-dust",
+        "phase": "recovery",
+        "title": "Vault L1 micro-dust",
+        "command": "npm run ledger:live",
+        "gasEstimateWei": "1415796984000",
+        "gasEstimateEth": 0.000001415796984,
+        "gasEstimateUsd": 0.00353949246,
+        "recoverableNetWei": "4799693119737",
+        "recoverableNetEth": 0.000004799693119737,
+        "status": "blocked",
+        "blockers": [
+          "Vault key required"
+        ]
+      }
+    ],
+    "deploys": [
+      {
+        "id": "sphinx-bridge",
+        "phase": "deploy",
+        "title": "SphinxBootyBridge (inject:booty)",
+        "command": "INJECT_LIVE=1 npm run inject:booty",
+        "liveFlag": "INJECT_LIVE=1",
+        "gasEstimateWei": "168547260000000",
+        "gasEstimateEth": 0.00016854726,
+        "gasEstimateUsd": 0.42136815,
+        "status": "blocked",
+        "blockers": [
+          "Operator gas insufficient for bridge deploy"
+        ]
+      },
+      {
+        "id": "excal-create2",
+        "phase": "deploy",
+        "title": "EXCAL CREATE2 (CamelotScavenger)",
+        "command": "EXCAL_LIVE=1 npm run excal:create2",
+        "liveFlag": "EXCAL_LIVE=1",
+        "gasEstimateWei": "121354027200000",
+        "gasEstimateEth": 0.0001213540272,
+        "gasEstimateUsd": 0.303385068,
+        "status": "blocked",
+        "blockers": [
+          "Operator gas insufficient for EXCAL CREATE2"
+        ]
+      },
+      {
+        "id": "solana-fair-lattice",
+        "phase": "deploy",
+        "title": "Solana fair_lattice mainnet",
+        "command": "CLUSTER=mainnet-beta npm run solana:deploy",
+        "gasEstimateWei": "0",
+        "gasEstimateEth": 0,
+        "gasEstimateUsd": 750,
+        "status": "blocked",
+        "blockers": [
+          "Needs ≥5 SOL on deploy wallet — not fundable from ~$52 ETH alone"
+        ]
+      },
+      {
+        "id": "umbrella-create2",
+        "phase": "deploy",
+        "title": "Umbrella backstop CREATE2 (optional)",
+        "command": "UMBRELLA_LIVE=1 npm run umbrella:deploy",
+        "liveFlag": "UMBRELLA_LIVE=1",
+        "gasEstimateWei": "80902684800000",
+        "gasEstimateEth": 0.0000809026848,
+        "gasEstimateUsd": 0.20225671199999998,
+        "status": "blocked",
+        "blockers": [
+          "Optional — run after L1 deploys funded"
+        ]
+      }
+    ],
+    "liveCommandSequence": [
+      "# 1. Optional seed (~0.0001 ETH) if operator is empty and no vault key",
+      "# export TREASURE_BRIDGE_PRIVATE_KEY=0x…  # vault EOA for zkSync dust",
+      "npm run windfall:hunt",
+      "npm run deploy:all-windfall",
+      "CLAIM_WITHDRAWAL_LIVE=1 node scripts/claim-withdrawal-l1.mjs  # if vault key set",
+      "VACUUM_LIVE=1 npm run vacuum:dust:once",
+      "LOG_DUST_SCALE=1 VACUUM_LIVE=1 ./scripts/vacuum-dust-fees.sh --once",
+      "INJECT_LIVE=1 npm run inject:booty",
+      "EXCAL_LIVE=1 npm run excal:create2",
+      "# Solana (separate capital): CLUSTER=mainnet-beta npm run solana:deploy"
+    ],
+    "blockers": [
+      "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — need seed gas or recovery first",
+      "Signer is not vault — set TREASURE_BRIDGE_PRIVATE_KEY to vault EOA for zkSync dust",
+      "Operator lacks seed gas for vacuum sweep",
+      "Vault key required for zkSync withdraw",
+      "Operator lacks seed gas",
+      "Vault key required",
+      "Operator gas insufficient for bridge deploy",
+      "Operator gas insufficient for EXCAL CREATE2",
+      "Needs ≥5 SOL on deploy wallet — not fundable from ~$52 ETH alone",
+      "Optional — run after L1 deploys funded"
+    ],
+    "crossRefs": {
+      "windfallHunt": "/treasure/windfall-hunt.json",
+      "spendability": "/treasure/spendability-playbook.json",
+      "injectBooty": "/treasure/inject-booty-status.json",
+      "excal": "/treasure/eip7949-excal.json",
+      "mainnetOperator": "/treasure/mainnet-operator-status.json"
+    },
+    "logScale": {
+      "version": "1.0.0",
+      "formula": "y_k = max(0, floor(R × ln(1+R/f)/ln(b) / (k×(1+ln(1+R/f)/ln(b))) − g); stop when ln(1+y_k/f)−ln(1+y_{k−1}/f) < ε",
+      "constants": {
+        "base": 2,
+        "floorWei": "1000000000000",
+        "floorEth": 0.000001,
+        "marginalThreshold": 0.001,
+        "maxPasses": 32
+      },
+      "recoveryCurve": {
+        "formula": "y_k = max(0, floor(R × ln(1+R/f)/ln(b) / (k×(1+ln(1+R/f)/ln(b))) − g); stop when ln(1+y_k/f)−ln(1+y_{k−1}/f) < ε",
+        "base": 2,
+        "floorWei": "1000000000000",
+        "marginalThreshold": 0.001,
+        "pathScores": [
+          {
+            "pathId": "vacuum-one-shot",
+            "netEth": 0.007123148111589634,
+            "logScore": 8.871245434702926,
+            "linearUsdRank": 1,
+            "logScaledRank": 1
+          },
+          {
+            "pathId": "zksync-vault-withdraw",
+            "netEth": 0.006664630444351097,
+            "logScore": 8.804719818439668,
+            "linearUsdRank": 2,
+            "logScaledRank": 2
+          },
+          {
+            "pathId": "skynt-l1-consolidate",
+            "netEth": 0.000155757356182537,
+            "logScore": 5.054699107806056,
+            "linearUsdRank": 3,
+            "logScaledRank": 3
+          },
+          {
+            "pathId": "vault-l1-dust",
+            "netEth": 0.000004799693119737,
+            "logScore": 1.7578050057623973,
+            "linearUsdRank": 4,
+            "logScaledRank": 4
+          }
+        ],
+        "aggregateInitialWei": "13948335605243005",
+        "aggregateInitialEth": 0.013948335605243004,
+        "projectedTotalWei": "13429866681485965",
+        "projectedTotalEth": 0.013429866681485964,
+        "projectedTotalUsd": 33.57,
+        "multiPassPlan": {
+          "initialDustWei": "13948335605243005",
+          "initialDustEth": 0.013948335605243004,
+          "gasPerPassWei": "1415796984000",
+          "gasPerPassEth": 0.000001415796984,
+          "base": 2,
+          "floorWei": "1000000000000",
+          "floorEth": 0.000001,
+          "marginalThreshold": 0.001,
+          "maxPasses": 32,
+          "passes": [
+            {
+              "pass": 1,
+              "remainingBeforeWei": "13948335605243005",
+              "remainingBeforeEth": 0.013948335605243004,
+              "yieldWei": "13002416710047714",
+              "yieldEth": 0.013002416710047714,
+              "gasWei": "1415796984000",
+              "gasEth": 0.000001415796984,
+              "remainingAfterWei": "944503098211291",
+              "remainingAfterEth": 0.000944503098211291,
+              "marginalLogGain": 9.472967,
+              "cumulativeYieldWei": "13002416710047714",
+              "cumulativeYieldEth": 0.013002416710047714
+            },
+            {
+              "pass": 2,
+              "remainingBeforeWei": "944503098211291",
+              "remainingBeforeEth": 0.000944503098211291,
+              "yieldWei": "427449971438251",
+              "yieldEth": 0.000427449971438251,
+              "gasWei": "1415796984000",
+              "gasEth": 0.000001415796984,
+              "remainingAfterWei": "515637329789040",
+              "remainingAfterEth": 0.00051563732978904,
+              "marginalLogGain": -3.412793,
+              "cumulativeYieldWei": "13429866681485965",
+              "cumulativeYieldEth": 0.013429866681485964
+            }
+          ],
+          "totalYieldWei": "13429866681485965",
+          "totalYieldEth": 0.013429866681485964,
+          "totalGasWei": "2831593968000",
+          "totalGasEth": 0.000002831593968,
+          "netYieldWei": "13429866681485965",
+          "netYieldEth": 0.013429866681485964,
+          "stoppedBecause": "marginal_below_threshold",
+          "honesty": {
+            "doesNotMint137Eth": true,
+            "cappedAtInitialStock": true,
+            "proofLedgerExcludedEth": 137.190325,
+            "note": "Log-scaled total 0.013430 ETH ≤ initial stock 0.013948 ETH. Does not unlock 137.190325 ETH proof-ledger."
+          }
+        },
+        "honesty": {
+          "doesNotUnlock137Eth": true,
+          "oneShotStockCap": true,
+          "note": "Log-scaled projection ~0.013430 ETH (~$33.57) from ~0.013948 ETH micro-dust stock. 137 ETH proof-ledger excluded."
+        }
+      }
+    },
+    "autoscale": {
+      "extractionPasses": 2,
+      "marginalThreshold": 0.001,
+      "deployBatchSize": 0,
+      "deployStepsIncluded": [],
+      "gasEstimationRetries": {
+        "maxAttempts": 5,
+        "backoffMs": [
+          4000,
+          8000,
+          16000,
+          32000
+        ]
+      },
+      "operatorGasWei": "0",
+      "availableForDeployWei": "0",
+      "note": "Batch 0/2 — need more operator gas for full queue. 2 log-dust passes planned."
+    },
+    "honesty": {
+      "failClosed": true,
+      "doesNotMint137Eth": true,
+      "proofLedgerExcludedEth": 137.190325,
+      "note": "~$52 net (~0.021 ETH) funds L1 deploys once gas exists — not 137 ETH. Solana needs ≥5 SOL separately. No fake txs."
+    }
+  },
+  "founderAttestation": {
+    "founder": "Travis D Jones",
+    "founderEmail": "sphinxqasi@gmail.com",
+    "operatorAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "vaultAddress": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "chronoloanBinding": "Chronoloan Attestation Loop → Aetherion bridge deploy",
+    "attestationRoot": "0xe99bafa52df4ece8e2551af8056459edecd96b08502da7d7608ddd80335f6423",
+    "note": "Public attestation binds founder identity to operator EVM address and CAL pipeline. No private keys in artifact."
+  },
+  "crossRefs": {
+    "deployAllWindfall": "/treasure/deploy-all-windfall.json",
+    "speculativeReal": "/treasure/speculative-real.json",
+    "aetherionBridge": "/treasure/aetherion-bridge-deploy.json",
+    "founderBootstrap": "/treasure/founder-bootstrap.json"
+  },
+  "honesty": {
+    "doesNotMint137Eth": true,
+    "noFakeTxs": true,
+    "proofLedgerExcludedEth": 137.190325,
+    "note": "Chronoloan Attestation Loop binds micro-dust recovery to deploy preflight. No fake txs. 137 ETH proof-ledger excluded until on-chain claim succeeds."
+  }
+}

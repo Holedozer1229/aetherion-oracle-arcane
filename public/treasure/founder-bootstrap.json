@@ -1,0 +1,68 @@
+{
+  "kind": "founder-bootstrap",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T23:29:54.946Z",
+  "personalizedFor": "Travis D Jones · AETHERION QAI founder",
+  "verdict": "SEED_NEEDED",
+  "honestSummary": "Operator 0xf8F3…47d6 has 0 ETH on L1. Send ≥0.01 ETH to fund Chronoloan + bridge deploy on your behalf. No fake txs.",
+  "attestation": {
+    "founder": "Travis D Jones",
+    "founderEmail": "sphinxqasi@gmail.com",
+    "operatorAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "vaultAddress": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "chronoloanBinding": "Chronoloan Attestation Loop → Aetherion bridge deploy",
+    "attestationRoot": "0xe99bafa52df4ece8e2551af8056459edecd96b08502da7d7608ddd80335f6423",
+    "note": "Public attestation binds founder identity to operator EVM address and CAL pipeline. No private keys in artifact."
+  },
+  "deposits": [
+    {
+      "role": "operator",
+      "label": "Send ETH to me (operator)",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "chain": "ethereum-mainnet",
+      "minEth": 0.0001,
+      "recommendedEth": 0.01,
+      "minWei": "100000000000000",
+      "recommendedWei": "10000000000000000",
+      "purpose": "L1 gas for Chronoloan bootstrap, vacuum sweeps, and Aetherion bridge CREATE2",
+      "ethereumUri": "ethereum:0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6?value=10000000000000000",
+      "qrDataUri": "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=ethereum%3A0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6%3Fvalue%3D10000000000000000"
+    },
+    {
+      "role": "vault",
+      "label": "Treasure vault (recovery target — do NOT fund for gas)",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "chain": "ethereum-mainnet",
+      "minEth": 0,
+      "recommendedEth": 0,
+      "minWei": "0",
+      "recommendedWei": "0",
+      "purpose": "zkSync/L1 recovery destination — requires TREASURE_BRIDGE_PRIVATE_KEY to sign withdraws",
+      "ethereumUri": "ethereum:0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "qrDataUri": "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=ethereum%3A0xc5a47c9adab637d1caa791cce193079d22c8cb20"
+    }
+  ],
+  "afterSeedCommand": "CHRONOLOAN_LIVE=1 CHRONOLOAN_BOOTSTRAP=1 npm run chronoloan:mainnet",
+  "envAudit": {
+    "treasureBridgePrivateKey": "absent",
+    "solanaKeypairDerived": true,
+    "signerMatchesVault": false
+  },
+  "operatorBalance": {
+    "l1Eth": 0,
+    "l1Wei": "0",
+    "seedNeededEth": 0.0001,
+    "seedNeededWei": "100000000000000"
+  },
+  "crossRefs": {
+    "chronoloan": "/treasure/chronoloan-mainnet.json",
+    "mainnetLiveRun": "/treasure/mainnet-live-run.json",
+    "windfall": "/windfall",
+    "bridge": "/bridge"
+  },
+  "honesty": {
+    "noFakeTxs": true,
+    "doesNotMint137Eth": true,
+    "note": "137 ETH proof-ledger excluded. ~$25 seed gas unlocks live deploy — not collateral."
+  }
+}

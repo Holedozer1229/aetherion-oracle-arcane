@@ -1,0 +1,183 @@
+{
+  "kind": "starknet-claim-evidence",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T22:19:24.703Z",
+  "mode": "dry-run",
+  "verdict": "EVIDENCE_ONLY",
+  "honestSummary": "Stark/SKYNT proof artifacts validate and cross-reference Tetra-PoW → CREATE2 → stateSig → 137.190325 ETH proof ledger. Vault is EOA / contract unfunded — claimStarkProof NOT live-viable. 6/11 preconditions met.",
+  "posEvidence": {
+    "artifact": "/treasure/pos-evidence.json",
+    "verdict": "EVIDENCE_ONLY",
+    "attestationHash": "0x1821a13a8763c8464a6d1946506802cee822268f3b4f7702411f3a7c0c013229",
+    "tipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+    "create2Address": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+    "excalNodeMatchesCreate2": true
+  },
+  "caduceusSeal": {
+    "prefix": "caduceus.seal.v1",
+    "sealHash": "0xc0aa4b912c8ed40e8f30bbad7afcbb98ee50ca46c52067669141c7c794c8a3e0",
+    "binds": [
+      "tetra-pos-v1",
+      "caduceus.seal.v1",
+      "claimStarkProof",
+      "137.190325"
+    ],
+    "note": "Caduceus seal binds PoS attestation to Stark claim preconditions — evidence only unless all required checks pass."
+  },
+  "tetraPow": {
+    "artifact": "/treasure/tetra-pow.json",
+    "tipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+    "predictedL1": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2"
+  },
+  "predictedL1": {
+    "create2Address": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+    "hasCode": false,
+    "wei": "0"
+  },
+  "skyntProvenance": {
+    "artifact": "/treasure/skynt-provenance-chain.json",
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "skyntLedger": "skynt:262067626b978d9ae83188315005847b6b8546b6",
+    "onChainL1TxFound": 0,
+    "provenanceVerdict": "PROOF-LOCKED — BTC/ETH genesis → SKYNT wallet → stateSig → 137 ETH; L1 release still required.",
+    "linkCount": 8
+  },
+  "starkClaim": {
+    "artifact": "/treasure/zkstarknet-mainnet-claim.json",
+    "starkBridgeArtifact": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "amountEth": 137.190325,
+    "contract": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "chainId": 324,
+    "function": "claimStarkProof",
+    "valueWei": "0",
+    "calldataPresent": true,
+    "guardianQuorumMet": true,
+    "queriesVerified": 12,
+    "starkProofValid": true,
+    "vaultIsEoa": true,
+    "vaultHasContractCode": false,
+    "contractBalanceEth": 0.006664630444351097,
+    "claimStatus": "READY_TO_BROADCAST"
+  },
+  "spendabilityCrossRef": {
+    "artifact": "/treasure/spendability-playbook.json",
+    "playbookVerdict": "NOT_SPENDABLE",
+    "starkBridgePathFeasibility": "blocked",
+    "pathSummary": {
+      "total": 11,
+      "viableWithRealFunds": 3,
+      "microDustOnly": 3,
+      "attestationOnly": 1,
+      "blocked": 2,
+      "refused": 2
+    }
+  },
+  "preconditions": [
+    {
+      "id": "stark-proof-valid",
+      "label": "Stark bridge proof validates (guardian quorum + queries)",
+      "met": true,
+      "required": true,
+      "detail": "12 queries verified; guardian quorum met",
+      "spendabilityPathId": "stark-bridge-claim",
+      "artifact": "/treasure/stark-bridge-claim-1814332222_88b0.json"
+    },
+    {
+      "id": "statesig-provenance",
+      "label": "stateSig matches SKYNT provenance chain",
+      "met": true,
+      "required": true,
+      "detail": "Unified stateSig 0x3edc98233f564b97… verified",
+      "artifact": "/treasure/skynt-provenance-chain.json"
+    },
+    {
+      "id": "vault-is-contract",
+      "label": "Vault address holds bridge contract code (not bare EOA)",
+      "met": false,
+      "required": true,
+      "detail": "0xc5a47c9adab637d1caa791cce193079d22c8cb20 is EOA — claimStarkProof reverts without deployed bridge",
+      "spendabilityPathId": "stark-bridge-claim"
+    },
+    {
+      "id": "contract-holds-137",
+      "label": "Bridge contract balance ≥ 137.190325 ETH",
+      "met": false,
+      "required": true,
+      "detail": "Vault L1 0.000005 ETH; zkSync 0.006665 ETH — need 137.190325 ETH in contract",
+      "spendabilityPathId": "stark-bridge-claim"
+    },
+    {
+      "id": "claim-calldata-ready",
+      "label": "claimStarkProof calldata generated (valueWei=0)",
+      "met": true,
+      "required": true,
+      "detail": "Calldata ready; valueWei=0 — release FROM contract balance",
+      "artifact": "/treasure/zkstarknet-mainnet-claim.json"
+    },
+    {
+      "id": "operator-gas",
+      "label": "Operator EOA funded for zkSync Era tx gas",
+      "met": false,
+      "required": true,
+      "detail": "Operator unfunded — dry-run only",
+      "spendabilityPathId": "external-operator-funding"
+    },
+    {
+      "id": "pos-crossref",
+      "label": "PoS evidence cross-ref (Tetra tip → CREATE2 → stateSig)",
+      "met": true,
+      "required": false,
+      "detail": "PoS verdict EVIDENCE_ONLY; 4 links verified",
+      "artifact": "/treasure/pos-evidence.json"
+    },
+    {
+      "id": "create2-anchor",
+      "label": "EXCAL CREATE2 L1 anchor deployed",
+      "met": false,
+      "required": false,
+      "detail": "CREATE2 predicted address has no code — evidence anchor only",
+      "spendabilityPathId": "excal-create2-deploy"
+    },
+    {
+      "id": "simulation-pass",
+      "label": "eth_call simulation of claimStarkProof succeeds",
+      "met": false,
+      "required": true,
+      "detail": "Simulation not run (dry-run default)"
+    },
+    {
+      "id": "proof-ledger-not-collateral",
+      "label": "137 ETH proof-ledger NOT accepted as on-chain collateral",
+      "met": true,
+      "required": true,
+      "detail": "Honesty rail — attestation JSON is never DeFi collateral",
+      "spendabilityPathId": "proof-ledger-as-collateral"
+    },
+    {
+      "id": "no-genesis-sweep",
+      "label": "Bitcoin genesis attestation only — never sweep",
+      "met": true,
+      "required": true,
+      "detail": "1A1zP1… is unspendable by consensus; BIP-322 attestation only",
+      "spendabilityPathId": "bitcoin-genesis-sweep"
+    }
+  ],
+  "preconditionsMet": 6,
+  "preconditionsRequired": 9,
+  "honesty": {
+    "doesNotMint137Eth": true,
+    "notSpendableL1Eth": true,
+    "proofLedgerOnly": true,
+    "bitcoinGenesisAttestationOnly": true,
+    "noFakeSuccessfulClaim": true,
+    "note": "137.190325 ETH is documented in proof artifacts only. claimStarkProof releases FROM contract balance (valueWei=0). Vault EOA + zero contract balance = NOT_SPENDABLE on L1."
+  },
+  "next": [
+    "npm run starknet:claim-evidence — refresh canonical bundle",
+    "npm run spendability:audit — refresh L1 path rankings",
+    "npm run pos:evidence — refresh PoS cross-reference",
+    "npm run claim:zkstarknet — simulate claim (dry-run default)",
+    "Fund operator + deploy bridge (npm run inject:booty) before any live claim",
+    "Do NOT sweep Bitcoin genesis — attestation only"
+  ]
+}

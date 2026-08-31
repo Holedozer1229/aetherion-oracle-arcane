@@ -1,0 +1,137 @@
+{
+  "kind": "mainnet-live-run",
+  "version": "1.1.0",
+  "updatedAt": "2026-08-31T23:29:54.947Z",
+  "branch": "cursor/founder-bootstrap-7402",
+  "verdict": "BOOTSTRAP_SEED_NEEDED",
+  "liveBroadcast": false,
+  "txHashes": [],
+  "honestSummary": "Fail-closed: Operator needs ≥0.000100 ETH seed gas — short 0.000100 ETH. Chronoloan Attestation Loop binds micro-dust recovery to deploy preflight. No fake txs. 137 ETH proof-ledger excluded until on-chain claim succeeds.",
+  "chronoloan": "/treasure/chronoloan-mainnet.json",
+  "bootstrap": {
+    "verdict": "SEED_NEEDED",
+    "operatorWei": "0",
+    "operatorEth": 0,
+    "minGasWei": "100000000000000",
+    "minGasEth": 0.0001,
+    "seedNeededWei": "100000000000000",
+    "seedNeededEth": 0.0001,
+    "steps": [
+      {
+        "id": "detect-keys",
+        "command": "loadProjectEnv + resolveBridgeKey",
+        "status": "succeeded",
+        "detail": "signer 0xf8F395CE…"
+      },
+      {
+        "id": "windfall-hunt",
+        "command": "npm run windfall:hunt",
+        "status": "succeeded",
+        "detail": "windfall-hunt.json refreshed"
+      },
+      {
+        "id": "log-dust-multipass",
+        "command": "LOG_DUST_SCALE=1 × 2 vacuum passes (marginal ln-gain ≥ 0.001)",
+        "status": "blocked",
+        "detail": "need seed gas"
+      },
+      {
+        "id": "zksync-withdraw",
+        "command": "CLAIM_WITHDRAWAL_LIVE=1 npm run claim:withdrawal",
+        "status": "blocked",
+        "detail": "vault key required for zkSync dust"
+      },
+      {
+        "id": "vacuum",
+        "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
+        "status": "blocked",
+        "detail": "operator below MIN_OPERATOR_GAS_WEI"
+      },
+      {
+        "id": "consolidate",
+        "command": "npm run deploy:all-windfall (recovery → operator)",
+        "status": "blocked",
+        "detail": "need seed gas"
+      }
+    ],
+    "blockers": [
+      "Operator needs ≥0.000100 ETH seed gas — short 0.000100 ETH",
+      "Signer ≠ vault — zkSync withdraw blocked without TREASURE_BRIDGE_PRIVATE_KEY"
+    ],
+    "note": "Fail-closed: fund operator with 0.000100 ETH (~$0.25) or set vault key for zkSync recovery."
+  },
+  "autoscale": {
+    "extractionPasses": 2,
+    "marginalThreshold": 0.001,
+    "deployBatchSize": 0,
+    "deployStepsIncluded": [],
+    "gasEstimationRetries": {
+      "maxAttempts": 5,
+      "backoffMs": [
+        4000,
+        8000,
+        16000,
+        32000
+      ]
+    },
+    "operatorGasWei": "0",
+    "availableForDeployWei": "0",
+    "note": "Batch 0/2 — need more operator gas for full queue. 2 log-dust passes planned."
+  },
+  "phases": [
+    {
+      "phase": "bootstrap",
+      "name": "Auto-bootstrap",
+      "verdict": "SEED_NEEDED",
+      "txHashes": []
+    },
+    {
+      "phase": "0",
+      "name": "Grounded",
+      "verdict": "FAIL_CLOSED",
+      "txHashes": [],
+      "artifact": "/treasure/deploy-all-windfall.json"
+    },
+    {
+      "phase": "I",
+      "name": "Attestation",
+      "verdict": "PHASE_II_SEALED",
+      "txHashes": [],
+      "artifact": "/treasure/speculative-real.json"
+    },
+    {
+      "phase": "II",
+      "name": "Speculative-Real",
+      "verdict": "PHASE_II_SEALED",
+      "txHashes": []
+    },
+    {
+      "phase": "III",
+      "name": "Aetherion bridge",
+      "verdict": "FAIL_CLOSED",
+      "txHashes": [],
+      "artifact": "/treasure/aetherion-bridge-deploy.json"
+    }
+  ],
+  "envAudit": {
+    "loadProjectEnvFiles": [
+      ".env",
+      ".env.local"
+    ],
+    "treasureBridgePrivateKey": "absent",
+    "signerSource": "solana_keypair",
+    "signerAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "signerMatchesVault": false
+  },
+  "balancesAfter": {
+    "operator": {
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "l1Eth": "0"
+    },
+    "vault": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "l1Eth": "0.000004799693119737",
+      "zkSyncEth": "0.006664630444351097"
+    }
+  }
+}
