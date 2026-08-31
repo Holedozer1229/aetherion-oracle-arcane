@@ -242,6 +242,9 @@ export default function RetrocausalSealPage() {
             </a>
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs">
+            <Link to="/caduceus/speculative/transmutation" className="text-[#a89fb8] hover:text-[#e8e4dc]">
+              Transmute 137
+            </Link>
             <Link to="/chipset" className="text-[#a89fb8] hover:text-[#e8e4dc]">
               AQAI chipset lab
             </Link>

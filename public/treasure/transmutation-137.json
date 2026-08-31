@@ -1,0 +1,266 @@
+{
+  "kind": "transmutation-137",
+  "version": "1.0.0",
+  "generatedAt": "2026-08-31T23:25:51.915Z",
+  "canonicalEth": 137.190325,
+  "verdict": "BLOCKED",
+  "honesty": "137.190325 ETH is SKYNT/stark-bridge proof-ledger only — NOT_SPENDABLE until real L1 ETH funds AetherionBridge and claimStarkProof succeeds on-chain. Grey paths (IOU, attestation, chronoloan) offer hope and audit trail, not automatic L1 mint.",
+  "theories": [
+    {
+      "rank": 1,
+      "id": "stark-claim",
+      "name": "STARK proof → claimStarkProof",
+      "label": "PROVEN",
+      "feasibility": 95,
+      "summary": "On-chain legal path when AetherionBridge is deployed, funded with real L1 ETH, and STARK preconditions pass.",
+      "requirement": "Bridge deployed + ≥137 ETH deposited + valid stateSig/traceRoot/tetraAttestation",
+      "honestLimit": "Proof-ledger alone does NOT fund bridge balance."
+    },
+    {
+      "rank": 2,
+      "id": "chronoloan",
+      "name": "Chronoloan attestation → intent-backed deposit commitment",
+      "label": "GREY",
+      "feasibility": 72,
+      "summary": "Time-sealed intent bundle binding future treasury deposit to lockCommitment — audit trail for counterparties.",
+      "requirement": "Signed chronoloan seal + external treasury willing to depositLock",
+      "honestLimit": "Intent is not collateral; someone must still send real ETH."
+    },
+    {
+      "rank": 3,
+      "id": "tetra-create2",
+      "name": "Tetra-PoW → CREATE2 EXCAL anchor → state transition",
+      "label": "GREY",
+      "feasibility": 68,
+      "summary": "Bind Tetra tip hash to Aetherion constructor tetraAttestationRoot; EXCAL CREATE2 as lattice anchor.",
+      "requirement": "Tetra artifact live + bridge deploy with attestation root",
+      "honestLimit": "Ledger EXCAL ≠ L1 ETH; anchor is binding metadata only."
+    },
+    {
+      "rank": 4,
+      "id": "proof-ledger-iou",
+      "name": "Proof-ledger ERC-20 claim receipt (PLR137)",
+      "label": "GREY",
+      "feasibility": 65,
+      "summary": "Mint tradeable IOU representing claim on 137 ETH — clearly NOT native ETH.",
+      "requirement": "Deploy ProofLedgerReceipt.sol + attestation root match",
+      "honestLimit": "IOU is not L1 ETH; redemption requires funded bridge or counterparty."
+    },
+    {
+      "rank": 5,
+      "id": "bip322-narrative",
+      "name": "BIP-322 genesis attestation → narrative bridge",
+      "label": "GREY",
+      "feasibility": 58,
+      "summary": "Genesis attestation bundle as memorial guest — never sweep, narrative binding only.",
+      "requirement": "Conformant BIP-322 bundle + genesis loan READY",
+      "honestLimit": "Never sweeps 1A1zP1…; attestation is structure, not UTXO control."
+    },
+    {
+      "rank": 6,
+      "id": "legal-ein",
+      "name": "Legal entity EIN attestation → treasury letter of intent",
+      "label": "GREY",
+      "feasibility": 55,
+      "summary": "Off-chain corporate treasury commitment referencing attestation roots — grey legal path.",
+      "requirement": "Entity EIN + signed LOI referencing transmutation seal",
+      "honestLimit": "Off-chain; enforceability depends on counsel and counterparty."
+    },
+    {
+      "rank": 7,
+      "id": "zksync-dust-seed",
+      "name": "zkSync vault dust compound → bridge seed",
+      "label": "PROVEN",
+      "feasibility": 45,
+      "summary": "Micro L1 seed from real signer dust — funds deploy gas, not 137 ETH release.",
+      "requirement": "Operator wallet with real ETH on L1/zkSync",
+      "honestLimit": "Micro only — cannot compound proof-ledger into 137 ETH."
+    },
+    {
+      "rank": 8,
+      "id": "retrocausal-seal",
+      "name": "Retrocausal seal → pre-commit future vault balance",
+      "label": "SPECULATIVE",
+      "feasibility": 40,
+      "summary": "Hash-only obligation binding future verifier to witness funded vault — receipt-causality metaphor.",
+      "requirement": "Sealed question + attestation root in transmutation bundle",
+      "honestLimit": "Hash does not create balance; pre-commit is narrative only."
+    },
+    {
+      "rank": 9,
+      "id": "aave-kelp-receipt",
+      "name": "Aave/Kelp restaking receipt tokenization",
+      "label": "SPECULATIVE",
+      "feasibility": 25,
+      "summary": "Wrap attestation bundle as restaking receipt narrative — unproven, no live integration.",
+      "requirement": "External DeFi protocol + attestation bundle",
+      "honestLimit": "No live Aave/Kelp integration; speculative packaging only."
+    },
+    {
+      "rank": 10,
+      "id": "unity-cos0",
+      "name": "Quantum moat / unity seal cos(0) precondition",
+      "label": "SPECULATIVE",
+      "feasibility": 20,
+      "summary": "cos(0)=1 fixed-point as verification precondition — exact math, speculative metaphysics.",
+      "requirement": "unityDigest matches attestation bundle",
+      "honestLimit": "Math is exact; retrocausal reading is speculation."
+    },
+    {
+      "rank": 11,
+      "id": "phase-iii-blocked",
+      "name": "Phase III direct SKYNT sweep",
+      "label": "BLOCKED",
+      "feasibility": 0,
+      "summary": "Prior audits: NOT_SPENDABLE, EVIDENCE_ONLY, Phase III blocked.",
+      "requirement": "N/A — blocked by consensus and prior audit",
+      "honestLimit": "Cannot transmute proof-ledger to L1 without real bridge funding."
+    }
+  ],
+  "bestGreyPath": {
+    "name": "Orchestrated A→E playbook (STARK + chronoloan + retrocausal audit)",
+    "phases": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "note": "Maximizes eventual L1 release chance when external treasury funds bridge. Grey phases D add audit trail, not balance."
+  },
+  "phases": [
+    {
+      "id": "A",
+      "name": "Deploy Aetherion bridge",
+      "label": "PROVEN",
+      "status": "pending",
+      "action": "Wallet-signed CREATE2 deploy on Ethereum mainnet with real gas.",
+      "command": "npm run bridge:aetherion:deploy",
+      "blockers": [
+        "Bridge not deployed — operator L1 gas required."
+      ],
+      "outputs": [
+        "aetherion-bridge-deploy.json",
+        "predicted CREATE2 address"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "depositLock with stateSig commitment",
+      "label": "PROVEN",
+      "status": "blocked",
+      "action": "depositLock(0x15be724a…, vault) with msg.value ≥ 137.190325 ETH.",
+      "command": "External treasury must send real L1 ETH to bridge.",
+      "blockers": [
+        "137.190325 ETH proof-ledger does NOT fund depositLock.",
+        "Someone must send real L1 ETH to bridge contract."
+      ],
+      "outputs": [
+        "LockDeposited event",
+        "lockBalance ≥ booty wei"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "STARK claim calldata ready",
+      "label": "PROVEN",
+      "status": "blocked",
+      "action": "claimStarkProof calldata encoded; msg.value MUST be 0.",
+      "command": "npm run claim:zkstarknet",
+      "blockers": [
+        "Bridge unfunded — claim would revert."
+      ],
+      "outputs": [
+        "claimStarkProof calldata",
+        "simulation result"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Chronoloan + retrocausal audit trail",
+      "label": "GREY",
+      "status": "ready",
+      "action": "Seal chronoloan intent + retrocausal receipt for legal/audit counterparties.",
+      "command": "npm run transmute:137",
+      "blockers": [],
+      "outputs": [
+        "chronoloanSeal",
+        "retrocausalSeal",
+        "attestationBundleRoot"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "External treasury deposit requirement",
+      "label": "PROVEN",
+      "status": "blocked",
+      "action": "Honest gate: treasury, investor, or operator must deposit ≥137 ETH to bridge.",
+      "blockers": [
+        "No on-chain L1 ETH at bridge — transmutation to L1 impossible without this."
+      ],
+      "outputs": [
+        "BridgeFunded events",
+        "TRANSMUTED_L1 verdict when claim succeeds"
+      ]
+    }
+  ],
+  "attestationRoots": {
+    "transmutationSeal": "b0fcfa604274b795849ce0a33a5a0edbe6c0396fe294a4a3ab7d4e35f84c482d",
+    "starkStateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "lockCommitment": "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    "traceRoot": "0x1078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "chronoloanSeal": "2e74dd8aa9e6fc30eed28d76c2090ad2166ce8d3c17b52f84f3e0860215a9954",
+    "retrocausalSeal": "8d47cab86669447e2e65e9dd87aec41b4462eb5465d3082f10435f42aaa1597b",
+    "unityDigest": "2a28253ce9c082ba01403ad4b3e57db3cfe484ee7266c9f93542748efe8d4df8",
+    "genesisLoanSeal": "499f784bcc1ad30adc645535b73ebf3ccab44eaf03aab0df83acd1295025a9d6",
+    "tetraAttestationRoot": "0x63629157c0fd41e88a2396028b44a3156e3f667968c16cebd4448ea5d503fce9",
+    "attestationBundleRoot": "0x45d56dea47523854584eb4b8e71f1ee7580889d71349db412d6f31a614e552da"
+  },
+  "iou": {
+    "symbol": "PLR137",
+    "name": "Proof Ledger 137 Claim Receipt",
+    "decimals": 18,
+    "totalSupplyWei": "137190324999999995904",
+    "totalSupplyEth": 137.190325,
+    "backingClaimEth": 137.190325,
+    "backingRatio": 0,
+    "isNativeEth": false,
+    "disclaimer": "PLR137 is a claim receipt IOU — NOT native ETH. Redemption requires funded AetherionBridge or willing counterparty.",
+    "redemptionNote": "1 PLR137 wei-claim maps 1:1 to proof-ledger ETH claim — but only redeemable when bridge holds real L1 ETH."
+  },
+  "claimCalldata": {
+    "function": "claimStarkProof",
+    "valueWei": "0",
+    "calldataPreview": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "note": "msg.value MUST be 0 — 137 ETH released FROM bridge balance, not attached as tx value."
+  },
+  "depositLockCalldata": {
+    "function": "depositLock",
+    "lockCommitment": "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    "vaultRoute": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "requiredDepositWei": "137190324999999995904",
+    "note": "Treasury must send real L1 ETH — proof-ledger cannot fund this call."
+  },
+  "blockers": [
+    "137.190325 ETH is proof-ledger only — NOT spendable without real L1 bridge funding.",
+    "Phase III SKYNT sweep blocked by prior audits (NOT_SPENDABLE, EVIDENCE_ONLY).",
+    "AetherionBridge not deployed on L1.",
+    "Bridge balance < 137 ETH — external treasury deposit required."
+  ],
+  "next": [
+    "npm run transmute:137",
+    "npm run bridge:aetherion:deploy",
+    "Review /treasure/transmutation-137.json",
+    "Phase D: share attestation bundle with treasury counterparties",
+    "Phase E: external party deposits ≥137 ETH to bridge",
+    "Execute claimStarkProof when bridge funded"
+  ],
+  "crossRefs": {
+    "starkBridge": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "aetherionDeploy": "/treasure/aetherion-bridge-deploy.json",
+    "genesisLoan": "/treasure/genesis-loan-status.json",
+    "tetraPow": "/treasure/tetra-pow.json",
+    "retrocausal": "/caduceus/speculative",
+    "proofLedgerReceipt": "contracts/ProofLedgerReceipt.sol"
+  }
+}
