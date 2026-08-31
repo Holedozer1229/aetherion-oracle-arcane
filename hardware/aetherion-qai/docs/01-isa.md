@@ -22,6 +22,7 @@ Soft Silicon (`/chipset`) and hard Silicon share this opcode map (axiom 8).
 | `CAD.SPHINX rd, rs1, rs2` | `0C` | SphinxHash fold (seed, block) | 1, 8 |
 | `CAD.LATTICE rd, rs1, rs2` | `0D` | NH lattice hop step | 3 |
 | `CAD.COMMIT rd, rs1` | `0E` | Homomorphic commit of sealed digest | 7 |
+| `CAD.UNITY rd, rs1` | `10` | Unity constant `f(x)=cos(0)`; anchor when `rs1==1` | 1, 8 |
 | `NOP` | `00` | No-op | — |
 | `HALT` | `0F` | Enter C1 | — |
 

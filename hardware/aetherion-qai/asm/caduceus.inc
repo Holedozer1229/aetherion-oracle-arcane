@@ -24,6 +24,7 @@
 %define FUN_SPHINX   0x0C
 %define FUN_LATTICE  0x0D
 %define FUN_COMMIT   0x0E
+%define FUN_UNITY    0x10
 %define FUN_NOP      0x00
 %define FUN_HALT     0x0F
 
@@ -78,6 +79,10 @@
 
 %macro CAD_COMMIT 2
   CAD_R FUN_COMMIT, %1, %2, 0
+%endmacro
+
+%macro CAD_UNITY 2 ; rd, rs1 — f(x)=cos(0), anchor x=1
+  CAD_R FUN_UNITY, %1, %2, 0
 %endmacro
 
 %macro CAD_HALT 0

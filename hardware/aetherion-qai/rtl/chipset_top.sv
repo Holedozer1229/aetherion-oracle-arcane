@@ -24,7 +24,9 @@ module chipset_top (
   output logic        pt_broken,
   output logic [63:0] seal_digest,
   output logic        seal_ok,
-  output logic [63:0] sphinx_digest
+  output logic [63:0] sphinx_digest,
+  output logic [63:0] unity_out,
+  output logic        unity_at_x1
 );
   logic [63:0] core_rd;
   logic        seal_sealed;
@@ -56,6 +58,9 @@ module chipset_top (
     .clk(clk), .rst_n(rst_n),
     .start(sphinx_start), .seed(rs1), .block(rs2),
     .digest(sphinx_digest), .done(sphinx_done)
+  );
+  unity_gate u_unity (
+    .x_in(rs1), .unity_out(unity_out), .at_x1(unity_at_x1)
   );
   assign rd = core_rd;
 endmodule

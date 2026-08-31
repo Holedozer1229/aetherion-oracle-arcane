@@ -32,6 +32,7 @@ module qai_core (
         8'h0C: rd_data <= (rs1_data * 64'hC2B2AE3D27D4EB4F) ^ (rs2_data + 64'h165667B19E3779F9); // SPHINX
         8'h0D: rd_data <= rs1_data + rs2_data;                            // LATTICE
         8'h0E: rd_data <= rs1_data ^ 64'hAETHER10N0000001;               // COMMIT
+        8'h10: rd_data <= 64'd1;                                         // UNITY cos(0) stub
         8'h0F: begin rd_data <= rd_data; halt <= 1'b1; end
         default: rd_data <= rs1_data;
       endcase

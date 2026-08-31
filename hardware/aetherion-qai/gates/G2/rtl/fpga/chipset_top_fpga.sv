@@ -22,6 +22,8 @@ module chipset_top_fpga (
   logic [63:0] seal_digest;
   logic        seal_ok;
   logic [63:0] sphinx_digest;
+  logic [63:0] unity_out;
+  logic        unity_at_x1;
 
   logic        seal_commit, seal_verify;
   logic [63:0] seal_expected;
@@ -52,7 +54,8 @@ module chipset_top_fpga (
     .braid_probe(braid_probe), .edge_metric(edge_metric),
     .at_ep(at_ep), .pt_broken(pt_broken),
     .seal_digest(seal_digest), .seal_ok(seal_ok),
-    .sphinx_digest(sphinx_digest)
+    .sphinx_digest(sphinx_digest),
+    .unity_out(unity_out), .unity_at_x1(unity_at_x1)
   );
 
   uart_seal_demo u_uart (

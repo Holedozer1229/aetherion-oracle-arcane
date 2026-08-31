@@ -59,6 +59,7 @@ import {
   buildRetrocausalSeal,
 } from "@/lib/retrocausalSeal";
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
+import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 
 type LabFocus =
   | "superpower"
@@ -88,7 +89,8 @@ type LabFocus =
   | "pom"
   | "bios"
   | "profound"
-  | "unity";
+  | "unity"
+  | "chipfuse";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -119,6 +121,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "bios", label: "Run BIOS map", hint: "Caduceus POST · phase lock" },
   { id: "profound", label: "Run speculative profound", hint: "8 axioms as cosmology · retrocausal seal" },
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
+  { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
 ];
 
 export default function QaiChipset() {
@@ -271,6 +274,10 @@ export default function QaiChipset() {
     }
     if (id === "unity") {
       setTrace(await unitySealTraceLines("aqai-chipset-lab"));
+      return;
+    }
+    if (id === "chipfuse") {
+      setTrace(await unityChipFuseTraceLines("aqai-chipset-lab"));
       return;
     }
     setTrace([]);

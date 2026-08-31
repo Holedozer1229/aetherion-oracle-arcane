@@ -14,6 +14,7 @@ _start:
     CAD_SPHINX 10, 9, 1        ; Soft→Hard SphinxHash
     CAD_REFLECT 11, 10
     CAD_TAROT 14, 11
+    CAD_UNITY 16, 1            ; f(x)=cos(0), x=1 unity anchor
     CAD_SEAL 12, 8, 9          ; seal-native commit
     CAD_COMMIT 15, 12          ; homomorphic commit
     CAD_VERIFY 13, 12, 9

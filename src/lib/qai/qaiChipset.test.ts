@@ -14,11 +14,12 @@ import {
 } from "./qaiChipset";
 
 describe("qaiChipset paradigm ISA", () => {
-  it("round-trips CAD.BRAID, SKIN, EP, SPHINX", () => {
+  it("round-trips CAD.BRAID, SKIN, EP, SPHINX, UNITY", () => {
     expect(decodeInstr(encodeCadR(0x01, 1, 2, 3)).mnem).toBe("CAD.BRAID");
     expect(decodeInstr(encodeCadR(0x08, 5, 4, 0)).mnem).toBe("CAD.SKIN");
     expect(decodeInstr(encodeCadR(0x09, 6, 7, 8)).mnem).toBe("CAD.EP");
     expect(decodeInstr(encodeCadR(0x0c, 10, 9, 1)).mnem).toBe("CAD.SPHINX");
+    expect(decodeInstr(encodeCadR(0x10, 16, 1, 0)).mnem).toBe("CAD.UNITY");
   });
 
   it("skin-localizes mass to the high-hop edge", () => {

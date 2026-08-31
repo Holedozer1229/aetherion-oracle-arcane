@@ -131,6 +131,7 @@ export const AQAI_OPCODES = [
   { mnem: "CAD.SPHINX", fun: 0x0c, hint: "SphinxHash fold lane", axiom: 8 },
   { mnem: "CAD.LATTICE", fun: 0x0d, hint: "NH lattice hop step", axiom: 3 },
   { mnem: "CAD.COMMIT", fun: 0x0e, hint: "Homomorphic commit", axiom: 7 },
+  { mnem: "CAD.UNITY", fun: 0x10, hint: "f(x)=cos(0), anchor x=1", axiom: 1 },
   { mnem: "HALT", fun: 0x0f, hint: "Enter C1", axiom: 0 },
 ] as const;
 
@@ -168,6 +169,11 @@ export function decodeInstr(word: number): {
     rs2,
     mnem: opc === OPC_CAD ? (hit?.mnem ?? `CAD.0x${fun.toString(16)}`) : `OPC_${opc}`,
   };
+}
+
+/** Unity Seal gate — f(x)=cos(0); at_x1 when rs1 == 1 (RTL unity_gate.sv mirror). */
+export function unityGate(x: bigint): { out: bigint; atX1: boolean } {
+  return { out: 1n, atX1: x === 1n };
 }
 
 /** Twin-pipe braid — Caduceus ALU shadow (axioms 2 · 6). */
@@ -323,6 +329,7 @@ export const SAMPLE_PROGRAM = [
   { label: "CAD.EP r6, r7, r8", word: () => encodeCadR(0x09, 6, 7, 8) },
   { label: "CAD.POM r9, r5", word: () => encodeCadR(0x0a, 9, 5, 0) },
   { label: "CAD.SPHINX r10, r9, r1", word: () => encodeCadR(0x0c, 10, 9, 1) },
+  { label: "CAD.UNITY r16, r1", word: () => encodeCadR(0x10, 16, 1, 0) },
   { label: "CAD.SEAL r12, r8, r9", word: () => encodeCadR(0x03, 12, 8, 9) },
   { label: "CAD.COMMIT r11, r12", word: () => encodeCadR(0x0e, 11, 12, 0) },
   { label: "CAD.VERIFY r13, r12, r9", word: () => encodeCadR(0x0b, 13, 12, 9) },

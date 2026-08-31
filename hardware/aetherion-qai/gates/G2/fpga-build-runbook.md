@@ -20,6 +20,7 @@ cd hardware/aetherion-qai
 |------|------|
 | `rtl/chipset_top.sv` | Soft→Hard reference top |
 | `rtl/seal_ioc.sv` | Seal commit/verify |
+| `rtl/unity_gate.sv` | Unity Seal lane f(x)=cos(0), x=1 |
 | `rtl/skin_memory.sv` | Skin profile |
 | `rtl/ep_gate.sv` | EP scan |
 | `rtl/qai_core.sv` | Core decode |
