@@ -61,6 +61,12 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
+import {
+  buildChronoloanBtc500Evidence,
+  chronoloanBtc500TraceLines,
+  CHRONOLOAN_BTC500_PAGE,
+} from "@/lib/qai/chronoloanBtc500";
+import { UNIFIED_STATE_SIG } from "@/lib/skyntProvenance";
 
 type LabFocus =
   | "superpower"
@@ -92,7 +98,8 @@ type LabFocus =
   | "profound"
   | "unity"
   | "chipfuse"
-  | "physicaldesign";
+  | "physicaldesign"
+  | "chronoloanbtc500";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -125,6 +132,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
+  { id: "chronoloanbtc500", label: "Run Chronoloan 500 BTC evidence", hint: "Attestation root · guardian quorum · NOT disbursed" },
 ];
 
 export default function QaiChipset() {
@@ -285,6 +293,22 @@ export default function QaiChipset() {
     }
     if (id === "physicaldesign") {
       setTrace(physicalDesignTraceLines());
+      return;
+    }
+    if (id === "chronoloanbtc500") {
+      const report = buildChronoloanBtc500Evidence({
+        tetraTipHash: "0x000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+        stateSig: UNIFIED_STATE_SIG,
+        guardianQuorumMet: true,
+        updatedAt: "2026-08-31T00:00:00.000Z",
+        question: "chipset-lab-chronoloan-500-btc",
+      });
+      setTrace([
+        ...chronoloanBtc500TraceLines(report),
+        "",
+        `npm run chronoloan:btc500`,
+        `surprise → ${CHRONOLOAN_BTC500_PAGE}`,
+      ]);
       return;
     }
     setTrace([]);
