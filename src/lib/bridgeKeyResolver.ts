@@ -2,6 +2,10 @@
  * Resolve EVM signing key — env or Solana keypair seed (first 32 bytes).
  */
 
+import { loadProjectEnv } from "./loadEnv.ts";
+
+loadProjectEnv();
+
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
