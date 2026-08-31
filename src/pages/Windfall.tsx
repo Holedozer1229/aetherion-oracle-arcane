@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Sparkles, Coins, ScrollText, Zap } from "lucide-react";
+import { ChevronRight, Sparkles, Coins, ScrollText, Zap, Rocket } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -16,6 +16,11 @@ import {
 } from "@/lib/windfallHunt";
 import { WINDFALL_STATUS_PATH, type WindfallStatusSummary } from "@/lib/qai/manualClaimExport";
 import { ManualClaimExportPanel } from "@/components/bridge/ManualClaimExportPanel";
+import {
+  DEPLOY_ALL_WINDFALL_PATH,
+  DEPLOY_ALL_HONESTY,
+  type DeployAllWindfall,
+} from "@/lib/deployAllWindfall";
 
 function ConfettiBurst({ active }: { active: boolean }) {
   if (!active) return null;
@@ -51,6 +56,7 @@ function formatUsd(n: number): string {
 export default function Windfall() {
   const [hunt, setHunt] = useState<WindfallHunt | null>(null);
   const [status, setStatus] = useState<WindfallStatusSummary | null>(null);
+  const [deployAll, setDeployAll] = useState<DeployAllWindfall | null>(null);
   const [loading, setLoading] = useState(false);
   const [confetti, setConfetti] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +77,14 @@ export default function Windfall() {
         }
       } catch {
         /* status optional */
+      }
+      try {
+        const deployRes = await fetch(DEPLOY_ALL_WINDFALL_PATH);
+        if (deployRes.ok) {
+          setDeployAll((await deployRes.json()) as DeployAllWindfall);
+        }
+      } catch {
+        /* deploy-all optional */
       }
       if (json.totals.recoverableTodayEth > 0 || json.totals.netRecoverableEth > 0) {
         setConfetti(true);
@@ -187,6 +201,46 @@ export default function Windfall() {
 
         <ManualClaimExportPanel className="mb-6" compact />
 
+        {deployAll && (
+          <section
+            className="mb-6 rounded-xl border border-cyan-400/25 bg-cyan-950/20 p-5"
+            data-testid="deploy-all-windfall"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="mb-1 inline-flex items-center gap-2 text-xs text-cyan-300/80">
+                  <Rocket className="h-3.5 w-3.5" />
+                  Deploy all with recovered dust
+                </div>
+                <h2 className="font-serif text-lg text-cyan-100">Recovery → deploy queue</h2>
+              </div>
+              <Badge variant="outline" className="border-cyan-400/40 text-cyan-200">
+                {deployAll.verdict}
+              </Badge>
+            </div>
+            <p className="mt-2 text-sm text-cyan-100/80">{deployAll.honestSummary}</p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-3 text-center text-xs">
+              <div className="rounded border border-cyan-400/15 bg-black/20 p-2">
+                <p className="text-cyan-300/70">Net recoverable</p>
+                <p className="font-mono text-sm">${deployAll.budget.netRecoverableUsd.toFixed(0)}</p>
+              </div>
+              <div className="rounded border border-cyan-400/15 bg-black/20 p-2">
+                <p className="text-cyan-300/70">L1 deploy gas</p>
+                <p className="font-mono text-sm">${deployAll.budget.totalDeployGasUsd.toFixed(2)}</p>
+              </div>
+              <div className="rounded border border-cyan-400/15 bg-black/20 p-2">
+                <p className="text-cyan-300/70">L1 budget OK</p>
+                <p className="font-mono text-sm">{deployAll.budget.coversAllL1Deploys ? "yes" : "no"}</p>
+              </div>
+            </div>
+            <pre className="mt-4 overflow-x-auto rounded bg-black/40 p-3 font-mono text-[10px] text-cyan-200/90">
+              npm run deploy:all-windfall{"\n"}
+              DEPLOY_ALL_LIVE=1 npm run deploy:all-windfall
+            </pre>
+            <p className="mt-2 text-[10px] text-muted-foreground">{DEPLOY_ALL_HONESTY}</p>
+          </section>
+        )}
+
         <div className="mb-6 flex flex-wrap gap-3">
           <Button onClick={loadHunt} disabled={loading} data-testid="windfall-hunt-btn">
             {loading ? "Hunting…" : "One-click dry-run hunt"}
@@ -197,6 +251,11 @@ export default function Windfall() {
           <Button variant="outline" asChild>
             <a href={WINDFALL_HUNT_PATH} target="_blank" rel="noreferrer">
               JSON artifact
+            </a>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href={DEPLOY_ALL_WINDFALL_PATH} target="_blank" rel="noreferrer">
+              Deploy-all artifact
             </a>
           </Button>
         </div>
