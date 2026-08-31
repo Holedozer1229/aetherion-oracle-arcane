@@ -24,15 +24,30 @@
 3. **FPGA reference board** — prove skin + EP + seal path before tape-out.  
 4. **Foundry engagement** — after ISA freeze + formal seal proofs.  
 
+## Complete physical design pack
+
+Full die documentation — **everything on chip**, not CORE stub only:
+
+| Artifact | Path |
+|----------|------|
+| Master PD doc | [docs/09-physical-design-complete.md](09-physical-design-complete.md) |
+| Floorplan ASCII + diagram | [pd/floorplan-aqai-chipset.md](../pd/floorplan-aqai-chipset.md) |
+| Block inventory (YAML) | [pd/block-inventory.yaml](../pd/block-inventory.yaml) |
+| Pad / bump ring spec | [pd/pad-ring.md](../pd/pad-ring.md) |
+| Lab loader | `src/lib/qai/physicalDesign.ts` → `/chipset` **Run physical design** |
+
+Covers: eight axioms · full ISA · Newform verification fusion (doc 08) · G2 FPGA mapping · G3 EDGE subset context · SOVEREIGN full die. Area/power are **stubs** until PDK bind.
+
 ## Checklist
 
 - [x] Eight-axiom manifesto + Soft→Hard continuity  
 - [x] Paradigm ISA v0.3  
-- [x] RTL stubs: core, alu, skin, ep, seal_ioc, sphinx_hash, chipset_top  
+- [x] RTL stubs: core, alu, skin, ep, seal_ioc, sphinx_hash, unity_gate, chipset_top  
 - [x] `/chipset` live demos + funding lab  
 - [x] Capital verdict + pitch deck + grants/investor pack  
+- [x] **Complete PD pack** — floorplan, inventory, pad ring, lab integration  
 - [ ] Formal verification of seal path  
 - [ ] FPGA prototype  
 - [ ] MPW tape-out  
 
-**Honesty:** Market dominance is the *architectural* thesis. Fabricated AQAI silicon is not claimed shipping in this repo.
+**Honesty:** Market dominance is the *architectural* thesis. Fabricated AQAI silicon is not claimed shipping in this repo. PD numbers are design estimates until shuttle signoff.

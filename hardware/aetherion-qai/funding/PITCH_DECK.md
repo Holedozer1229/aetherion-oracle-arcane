@@ -40,6 +40,14 @@ World map: AI market · quantum-class market · sovereign compute (honest G0–G
 ## Slide 5 — Architecture
 Twin-staff Caduceus pipeline (Sphinx ∥ Anubis) · clock domains · die blocks (CORE-Ω, NPU-33, SKIN, EPX, IOC, SPHINX, BIOS, CHIPSET).
 
+## Slide 5b — Complete physical design
+**Everything on die** — full SOVEREIGN floorplan (~142 mm² stub), not CORE-only stub.
+
+- 39-block inventory: CORE-Ω · NPU-33 · SKIN · EPX · IOC · unity_gate · seal_ioc · sphinx_hash · caduceus_alu · BIOS · PCIe/CXL ring · Newform fuse
+- Power domains: PD_CORE · PD_SKIN · PD_IOC · PD_EPX · PD_IO · PD_ALWAYS_ON
+- SKUs: EDGE (~48 mm²) · CLOUD (~98 mm²) · SOVEREIGN (full die)
+- Honesty: area/power stubs until PDK · G3 MPW targets EDGE subset · pack at `hardware/aetherion-qai/pd/`
+
 ## Slide 6 — Seal receipt
 **caduceus.seal.v1** schema + verify flow · live on Caduceus product · maps to CAD.SEAL → CAD.COMMIT → CAD.VERIFY on die.
 
