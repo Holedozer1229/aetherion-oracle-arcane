@@ -1,0 +1,112 @@
+{
+  "kind": "zk-claim-pipeline",
+  "version": "1.0.0",
+  "generatedAt": "2026-08-31T22:32:21.717Z",
+  "verdict": "VALIDATED_EVIDENCE",
+  "honesty": "137 ETH is proof-ledger only — NOT spendable unless SphinxBootyBridge holds booty balance, stateSig matches, and operator broadcasts claimStarkProof with value 0. Groth16/Halo2/Circom validators bind public inputs only; L1 bridge accepts STARK path today.",
+  "spendable": false,
+  "canonicalEthBooty": 137.190325,
+  "bootyWei": "137190325000000000000",
+  "publicInputs": {
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "lockCommitment": "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    "bootyWei": "137190325000000000000",
+    "traceRoot": "0x1078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "nonce": 1814332222,
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20"
+  },
+  "publicInputBinding": "0xf2f106aa8f18c55a6fb03deedd5b81fc6b825900d348dc1005f745634aca78cd",
+  "starknetEvidence": {
+    "path": "/treasure/starknet-claim-evidence.json",
+    "verdict": "EVIDENCE_ONLY"
+  },
+  "schemes": [
+    {
+      "scheme": "stark",
+      "valid": true,
+      "structuralOk": true,
+      "publicInputBound": true,
+      "errors": [],
+      "notes": [
+        "STARK path is the on-chain claimStarkProof gate — Groth16/Halo2 are evidence-only binders today."
+      ]
+    },
+    {
+      "scheme": "groth16",
+      "valid": true,
+      "structuralOk": true,
+      "publicInputBound": true,
+      "errors": [],
+      "notes": [
+        "Structural Groth16 validation only — no trusted setup / verifying key in repo."
+      ]
+    },
+    {
+      "scheme": "halo2",
+      "valid": true,
+      "structuralOk": true,
+      "publicInputBound": true,
+      "errors": [],
+      "notes": [
+        "Halo2 PLONKish — no trusted setup for proving; structural format check only."
+      ]
+    },
+    {
+      "scheme": "halo3",
+      "valid": true,
+      "structuralOk": true,
+      "publicInputBound": true,
+      "errors": [],
+      "notes": [
+        "Halo3: no distinct prover in repo — validated as Halo2-compatible placeholder.",
+        "Upstream Halo2 IP evolution (PSE/Zcash); swap prover when a stable Halo3 crate ships.",
+        "Halo2 PLONKish — no trusted setup for proving; structural format check only."
+      ]
+    },
+    {
+      "scheme": "circom",
+      "valid": true,
+      "structuralOk": true,
+      "publicInputBound": true,
+      "errors": [],
+      "notes": [
+        "Structural Groth16 validation only — no trusted setup / verifying key in repo.",
+        "Circom → snarkjs Groth16 export path."
+      ]
+    }
+  ],
+  "claimCalldata": {
+    "network": "ethereum-mainnet",
+    "chainId": 1,
+    "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "function": "claimStarkProof",
+    "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "valueWei": "0"
+  },
+  "preflight": {
+    "signerPresent": true,
+    "signerAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "signerFunded": false,
+    "bridgeIsContract": false,
+    "bridgeBalanceWei": "0",
+    "bridgeBalanceEth": 0,
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "claimValueWei": "0",
+    "simulationOk": false,
+    "blockers": [
+      "Vault is EOA — deploy SphinxBootyBridge first"
+    ]
+  },
+  "crossRefs": {
+    "starkBridge": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "skyntProvenance": "/treasure/skynt-provenance-chain.json",
+    "tetraPow": "/treasure/tetra-pow.json",
+    "mainnetOperator": "/treasure/mainnet-operator-status.json",
+    "spendabilityPlaybook": "/treasure/spendability-playbook.json"
+  },
+  "commands": {
+    "validate": "npm run zk:validate",
+    "submitDryRun": "node scripts/zk-claim-submit.mjs",
+    "submitLive": "ZK_CLAIM_LIVE=1 node scripts/zk-claim-submit.mjs"
+  }
+}

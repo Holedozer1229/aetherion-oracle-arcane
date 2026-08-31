@@ -6,6 +6,7 @@ import DevnetRollupStrip from "@/components/DevnetRollupStrip";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import SphinxOSBridgePanel from "@/components/SphinxOSBridgePanel";
+import { ManualClaimExportPanel } from "@/components/bridge/ManualClaimExportPanel";
 import { AETHERION_X_SPHINX, SPHINX_OS } from "@/lib/brand";
 
 const SITE = "https://www.excaliburcrypto.com";
@@ -53,6 +54,7 @@ export default function SphinxOSBridge() {
         </nav>
 
         <SphinxOSBridgePanel />
+        <ManualClaimExportPanel className="mt-8" />
       </main>
       <SiteFooter />
     </div>
