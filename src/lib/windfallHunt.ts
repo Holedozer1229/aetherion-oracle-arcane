@@ -27,6 +27,11 @@ import { EXCAL_CREATE2_PREDICTED } from "./eip7949Excal";
 import { ATTESTATION_CREDIT_CAP_EXCAL } from "./genesisLoanMechanisms";
 import { TETRA_POW_PATH, TETRA_REWARD, TETRA_TICK } from "./tetraPow";
 import { GRANT_TARGETS, OUTREACH_SEQUENCE } from "./qai/fundingPlaybook";
+import {
+  buildLogScaleSection,
+  logExpectedValueScore,
+  type LogScaleSection,
+} from "./logDustScale";
 
 export const SPENDABILITY_PLAYBOOK_PATH = "/treasure/spendability-playbook.json";
 
@@ -136,6 +141,7 @@ export type WindfallHunt = {
     tetraPow: typeof TETRA_POW_PATH;
     aqaiFunding: "/treasure/aqai-funding-outreach.json";
   };
+  logScale: LogScaleSection;
   honesty: {
     failClosed: true;
     doesNotMint137Eth: true;
@@ -542,13 +548,14 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
     .sort((a, b) => {
       const score = (p: WindfallPath) => {
         if (p.id === "proof-ledger-137") return -1;
+        const logScore = logExpectedValueScore(p.netEth);
         if (p.recoverableToday && (p.category === "l1_eth" || p.category === "l2_eth")) {
-          return 10_000 + p.netUsd;
+          return 10_000 + logScore * 100 + p.netUsd * 0.01;
         }
-        if (p.category === "l1_eth" || p.category === "l2_eth") return 1_000 + p.netUsd;
-        if (p.category === "ledger_excal" || p.category === "attestation") return 100 + p.netUsd;
+        if (p.category === "l1_eth" || p.category === "l2_eth") return 1_000 + logScore * 100 + p.netUsd * 0.01;
+        if (p.category === "ledger_excal" || p.category === "attestation") return 100 + logScore;
         if (p.category === "grant_potential") return 10 + p.netUsd * 0.0001;
-        return p.netUsd;
+        return logScore;
       };
       return score(b) - score(a);
     })
@@ -596,10 +603,29 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
   const verdict: WindfallHunt["verdict"] =
     todayEth > 0 ? "MICRO_DUST_WINDFALL" : netEth > 0 ? "MICRO_DUST_WINDFALL" : "EVIDENCE_ONLY";
 
+  const l1TransferGas = (input.l1WeiPerGas ?? FALLBACK_L1_WEI_PER_GAS) * ENGINE_GAS.l1Transfer;
+  const aggregateDustWei =
+    (input.vacuumStockWei ?? parseWei(LAST_VACUUM_NET_WEI)) +
+    input.vaultZkWei +
+    input.skyntPortfolioL1Wei +
+    input.vaultL1Wei;
+
+  const logScale = buildLogScaleSection({
+    paths: paths.map((p) => ({
+      id: p.id,
+      netEth: p.netEth,
+      recoverableToday: p.recoverableToday,
+      category: p.category,
+    })),
+    aggregateDustWei,
+    gasPerPassWei: l1TransferGas,
+    ethUsd,
+  });
+
   const honestSummary =
     todayEth > 0
-      ? `Honest windfall today: ~${todayEth.toFixed(6)} ETH (~$${ethToUsd(todayEth, ethUsd)}) recoverable with documented keys. 137 ETH proof-ledger excluded. Grants ($${grantUsd.toLocaleString()} potential) require human submission.`
-      : `No L1 windfall without vault key or operator gas. Documented micro-dust ~${netEth.toFixed(6)} ETH (~$${ethToUsd(netEth, ethUsd)}). 137 ETH remains proof-ledger only. Grant pipeline is the real upside.`;
+      ? `Honest windfall today: ~${todayEth.toFixed(6)} ETH (~$${ethToUsd(todayEth, ethUsd)}) recoverable with documented keys. Log-scaled multi-pass projection ~${logScale.recoveryCurve.projectedTotalEth.toFixed(6)} ETH (~$${logScale.recoveryCurve.projectedTotalUsd}) — capped at micro-dust stock, not 137 ETH. Grants ($${grantUsd.toLocaleString()} potential) require human submission.`
+      : `No L1 windfall without vault key or operator gas. Documented micro-dust ~${netEth.toFixed(6)} ETH (~$${ethToUsd(netEth, ethUsd)}). Log-scaled cap ~${logScale.recoveryCurve.projectedTotalEth.toFixed(6)} ETH. 137 ETH remains proof-ledger only. Grant pipeline is the real upside.`;
 
   return {
     kind: "windfall-hunt",
@@ -642,6 +668,7 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
       tetraPow: TETRA_POW_PATH,
       aqaiFunding: "/treasure/aqai-funding-outreach.json",
     },
+    logScale,
     honesty: {
       failClosed: true,
       doesNotMint137Eth: true,
@@ -664,6 +691,7 @@ export function windfallTraceLines(hunt: WindfallHunt): string[] {
     `Seal · ${hunt.oracle.seal}`,
     "",
     `Net L1/L2 recoverable: ${hunt.totals.netRecoverableEth} ETH ($${hunt.totals.netRecoverableUsd})`,
+    `Log-scaled projection: ${hunt.logScale.recoveryCurve.projectedTotalEth} ETH ($${hunt.logScale.recoveryCurve.projectedTotalUsd}) — ${hunt.logScale.recoveryCurve.multiPassPlan.passes.length} passes`,
     `Recoverable TODAY: ${hunt.totals.recoverableTodayEth} ETH ($${hunt.totals.recoverableTodayUsd})`,
     `Grant potential: $${hunt.totals.grantPotentialUsd.toLocaleString()} (not on-chain)`,
     `137 ETH proof-ledger: EXCLUDED ($${ethToUsd(CANONICAL_BOOTY_ETH, ETH_USD_ORACLE)} attestation only)`,

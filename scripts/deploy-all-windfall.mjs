@@ -236,6 +236,7 @@ async function main() {
   console.log(`Operator:    ${operatorAddress}  ${formatEther(BigInt(report.credentials.operatorL1Wei))} ETH`);
   console.log(`Vault L1/zk: ${formatEther(vaultL1)} / ${formatEther(vaultZk)} ETH`);
   console.log(`Net recover: ${report.budget.netRecoverableEth.toFixed(6)} ETH ($${report.budget.netRecoverableUsd.toFixed(2)})`);
+  console.log(`Log-scaled:  ${report.logScale.recoveryCurve.projectedTotalEth.toFixed(6)} ETH ($${report.logScale.recoveryCurve.projectedTotalUsd.toFixed(2)}) — ${report.logScale.recoveryCurve.multiPassPlan.passes.length} passes (${report.logScale.recoveryCurve.multiPassPlan.stoppedBecause})`);
   console.log(`Deploy gas:  ${report.budget.totalDeployGasEth.toFixed(6)} ETH ($${report.budget.totalDeployGasUsd.toFixed(2)})`);
   console.log(`Surplus:     ${report.budget.surplusEth.toFixed(6)} ETH ($${report.budget.surplusUsd.toFixed(2)})`);
   console.log(`L1 budget:   ${report.budget.coversAllL1Deploys ? "YES (after recovery)" : "NO"}`);

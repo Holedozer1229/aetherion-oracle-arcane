@@ -233,11 +233,64 @@ export default function Windfall() {
                 <p className="font-mono text-sm">{deployAll.budget.coversAllL1Deploys ? "yes" : "no"}</p>
               </div>
             </div>
+            {deployAll.logScale && (
+              <div className="mt-4 rounded border border-violet-400/20 bg-violet-950/20 p-3" data-testid="log-scale-plan">
+                <p className="text-[10px] uppercase tracking-wider text-violet-300/70">Log-scaled extraction plan</p>
+                <p className="mt-1 font-mono text-xs text-violet-100">
+                  {deployAll.logScale.recoveryCurve.multiPassPlan.passes.length} passes →{" "}
+                  {deployAll.logScale.recoveryCurve.projectedTotalEth.toFixed(6)} ETH (~$
+                  {deployAll.logScale.recoveryCurve.projectedTotalUsd.toFixed(2)})
+                </p>
+                <p className="mt-1 text-[10px] text-violet-300/60">{deployAll.logScale.formula}</p>
+                <div className="mt-2 max-h-32 overflow-y-auto">
+                  {deployAll.logScale.recoveryCurve.multiPassPlan.passes.slice(0, 8).map((p) => (
+                    <div key={p.pass} className="flex justify-between font-mono text-[10px] text-violet-200/80">
+                      <span>pass {p.pass}</span>
+                      <span>{p.yieldEth.toFixed(6)} ETH</span>
+                      <span className="text-violet-400/60">Δ={p.marginalLogGain.toFixed(4)}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-2 text-[10px] text-muted-foreground">
+                  {deployAll.logScale.recoveryCurve.honesty.note}
+                </p>
+              </div>
+            )}
             <pre className="mt-4 overflow-x-auto rounded bg-black/40 p-3 font-mono text-[10px] text-cyan-200/90">
               npm run deploy:all-windfall{"\n"}
               DEPLOY_ALL_LIVE=1 npm run deploy:all-windfall
             </pre>
             <p className="mt-2 text-[10px] text-muted-foreground">{DEPLOY_ALL_HONESTY}</p>
+          </section>
+        )}
+
+        {hunt?.logScale && (
+          <section
+            className="mb-6 rounded-xl border border-violet-400/25 bg-violet-950/20 p-5"
+            data-testid="log-scale-curve"
+          >
+            <p className="text-[10px] uppercase tracking-[0.3em] text-violet-300/80">Log-scaled recovery curve</p>
+            <p className="mt-2 font-mono text-sm text-violet-100">
+              Projection: {hunt.logScale.recoveryCurve.projectedTotalEth.toFixed(6)} ETH (~$
+              {hunt.logScale.recoveryCurve.projectedTotalUsd.toFixed(2)}) from{" "}
+              {hunt.logScale.recoveryCurve.aggregateInitialEth.toFixed(6)} ETH stock
+            </p>
+            <p className="mt-1 text-xs text-violet-200/70">{hunt.logScale.formula}</p>
+            <div className="mt-3 flex items-end gap-0.5 h-16" aria-hidden>
+              {hunt.logScale.recoveryCurve.multiPassPlan.passes.slice(0, 12).map((p) => {
+                const max = hunt.logScale.recoveryCurve.multiPassPlan.passes[0]?.yieldEth ?? 1;
+                const h = Math.max(4, (p.yieldEth / max) * 100);
+                return (
+                  <div
+                    key={p.pass}
+                    className="flex-1 rounded-t bg-violet-500/60"
+                    style={{ height: `${h}%` }}
+                    title={`pass ${p.pass}: ${p.yieldEth.toFixed(6)} ETH`}
+                  />
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[10px] text-muted-foreground">{hunt.logScale.recoveryCurve.honesty.note}</p>
           </section>
         )}
 

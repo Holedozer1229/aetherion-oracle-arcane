@@ -17,6 +17,7 @@ import { predictSphinxBridgeAddress, SPHINX_BOOTY_BRIDGE_BYTECODE_PATH } from ".
 import { SOLANA_DERIVED_EVM } from "./liveMainnetLedger";
 import { WINDFALL_HUNT_PATH } from "./windfallHunt";
 import { SPENDABILITY_PLAYBOOK_PATH } from "./qai/spendabilityPlaybook";
+import { buildLogExtractionPlan, buildLogScaleSection, type LogScaleSection } from "./logDustScale";
 
 export const DEPLOY_ALL_WINDFALL_PATH = "/treasure/deploy-all-windfall.json";
 
@@ -107,6 +108,7 @@ export type DeployAllWindfall = {
     excal: "/treasure/eip7949-excal.json";
     mainnetOperator: "/treasure/mainnet-operator-status.json";
   };
+  logScale: LogScaleSection;
   honesty: {
     failClosed: true;
     doesNotMint137Eth: true;
@@ -418,14 +420,31 @@ export function buildDeployAllWindfall(input: DeployAllInput): DeployAllWindfall
     "npm run deploy:all-windfall",
     "CLAIM_WITHDRAWAL_LIVE=1 node scripts/claim-withdrawal-l1.mjs  # if vault key set",
     "VACUUM_LIVE=1 npm run vacuum:dust:once",
+    "# Log-scaled multi-pass: repeat vacuum until marginal ln-gain < ε",
+    "LOG_DUST_SCALE=1 VACUUM_LIVE=1 ./scripts/vacuum-dust-fees.sh --once",
     "INJECT_LIVE=1 npm run inject:booty",
     "EXCAL_LIVE=1 npm run excal:create2",
     "# Solana (separate capital): CLUSTER=mainnet-beta npm run solana:deploy",
   ];
 
+  const aggregateDustWei =
+    input.vacuumStockWei + input.vaultZkWei + input.skyntL1Wei + input.vaultL1Wei;
+  const vacuumGasWei = gasCostWei(DEPLOY_GAS_UNITS.vacuumSweep, input.l1WeiPerGas);
+
+  const logScale = buildLogScaleSection({
+    paths: recovery.map((r) => ({
+      id: r.id,
+      netEth: r.recoverableNetEth ?? 0,
+      recoverableToday: r.status !== "blocked" && r.status !== "skipped",
+      category: "l1_eth",
+    })),
+    aggregateDustWei,
+    gasPerPassWei: vacuumGasWei,
+  });
+
   let honestSummary: string;
   if (input.mode === "dry-run") {
-    honestSummary = `Dry-run: ~${input.netRecoverableEth.toFixed(6)} ETH (~$${ethUsd(input.netRecoverableEth).toFixed(0)}) net recoverable. L1 deploy gas ~${totalDeployGasEth.toFixed(6)} ETH — ${coversAllL1Deploys ? "within budget once recovered" : "may exceed net"}. Operator ${canBroadcastL1 ? "funded" : "unfunded"}. 137 ETH excluded.`;
+    honestSummary = `Dry-run: ~${input.netRecoverableEth.toFixed(6)} ETH (~$${ethUsd(input.netRecoverableEth).toFixed(0)}) net recoverable. Log-scaled ${logScale.recoveryCurve.multiPassPlan.passes.length}-pass plan yields ~${logScale.recoveryCurve.projectedTotalEth.toFixed(6)} ETH (~$${logScale.recoveryCurve.projectedTotalUsd.toFixed(2)}) — capped at stock. L1 deploy gas ~${totalDeployGasEth.toFixed(6)} ETH — ${coversAllL1Deploys ? "within budget once recovered" : "may exceed net"}. Operator ${canBroadcastL1 ? "funded" : "unfunded"}. 137 ETH excluded.`;
   } else if (verdict === "DEPLOYED_PARTIAL") {
     honestSummary = "Live run completed partial deploys — see steps for tx hashes. 137 ETH remains proof-ledger.";
   } else {
@@ -460,6 +479,7 @@ export function buildDeployAllWindfall(input: DeployAllInput): DeployAllWindfall
       excal: "/treasure/eip7949-excal.json",
       mainnetOperator: "/treasure/mainnet-operator-status.json",
     },
+    logScale,
     honesty: {
       failClosed: true,
       doesNotMint137Eth: true,
@@ -484,3 +504,4 @@ export function bridgePredictedFromBytecode(bytecodeHex: string): `0x${string}` 
 }
 
 export { EXCAL_CREATE2_PREDICTED, SPHINX_BOOTY_BRIDGE_BYTECODE_PATH, SOLANA_DERIVED_EVM, TREASURE_VAULT, LAST_VACUUM_NET_WEI };
+export { buildLogExtractionPlan };

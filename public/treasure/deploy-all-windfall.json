@@ -1,10 +1,10 @@
 {
   "kind": "deploy-all-windfall",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T22:50:43.450Z",
-  "mode": "live",
-  "verdict": "FAIL_CLOSED",
-  "honestSummary": "Fail-closed: Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — need seed gas or recovery first. ~$52 net does not mint 137 ETH.",
+  "updatedAt": "2026-08-31T22:56:38.336Z",
+  "mode": "dry-run",
+  "verdict": "DRY_RUN",
+  "honestSummary": "Dry-run: ~0.020982 ETH (~$52) net recoverable. Log-scaled 2-pass plan yields ~0.013431 ETH (~$33.58) — capped at stock. L1 deploy gas ~0.000275 ETH — within budget once recovered. Operator unfunded. 137 ETH excluded.",
   "credentials": {
     "operatorAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
     "operatorL1Wei": "0",
@@ -15,22 +15,22 @@
     "canBroadcastL1": false
   },
   "budget": {
-    "netRecoverableEth": 0.020963529999999998,
-    "netRecoverableUsd": 52.40882499999999,
-    "totalDeployGasEth": 0.0003325691765,
-    "totalDeployGasUsd": 0.83142294125,
-    "totalRecoveryGasEth": 0.000027996277949000005,
-    "totalRecoveryGasUsd": 0.06999069487250001,
-    "combinedGasEth": 0.000360565454449,
-    "combinedGasUsd": 0.9014136361225,
-    "surplusEth": 0.020602964545550998,
-    "surplusUsd": 51.507411363877495,
+    "netRecoverableEth": 0.02098216,
+    "netRecoverableUsd": 52.4554,
+    "totalDeployGasEth": 0.000275,
+    "totalDeployGasUsd": 0.6875,
+    "totalRecoveryGasEth": 0.000023149999999999997,
+    "totalRecoveryGasUsd": 0.05787499999999999,
+    "combinedGasEth": 0.00029815,
+    "combinedGasUsd": 0.745375,
+    "surplusEth": 0.02068401,
+    "surplusUsd": 51.710024999999995,
     "coversAllL1Deploys": true,
     "coversSolanaDeploy": false,
     "solanaMinSol": 5,
     "solanaMinUsd": 750,
-    "l1WeiPerGas": "60467123",
-    "note": "~$52 net covers L1 deploy gas (~$0.83) with surplus ~$51.51 — after recovery lands on operator. Solana (~$750) is separate."
+    "l1WeiPerGas": "50000000",
+    "note": "~$52 net covers L1 deploy gas (~$0.69) with surplus ~$51.71 — after recovery lands on operator. Solana (~$750) is separate."
   },
   "recovery": [
     {
@@ -39,9 +39,9 @@
       "title": "Vacuum leftover stock (one-shot)",
       "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
       "liveFlag": "VACUUM_LIVE=1",
-      "gasEstimateWei": "1269809583000",
-      "gasEstimateEth": 0.000001269809583,
-      "gasEstimateUsd": 0.0031745239575,
+      "gasEstimateWei": "1050000000000",
+      "gasEstimateEth": 0.00000105,
+      "gasEstimateUsd": 0.0026249999999999997,
       "recoverableNetWei": "7123148111589634",
       "recoverableNetEth": 0.007123148111589634,
       "status": "blocked",
@@ -55,9 +55,9 @@
       "title": "zkSync vault dust → L1 finalize",
       "command": "CLAIM_WITHDRAWAL_LIVE=1 npm run claim:withdrawal",
       "liveFlag": "CLAIM_WITHDRAWAL_LIVE=1",
-      "gasEstimateWei": "24186849200000",
-      "gasEstimateEth": 0.0000241868492,
-      "gasEstimateUsd": 0.060467123000000005,
+      "gasEstimateWei": "20000000000000",
+      "gasEstimateEth": 0.00002,
+      "gasEstimateUsd": 0.05,
       "recoverableNetWei": "6664630444351097",
       "recoverableNetEth": 0.006664630444351097,
       "status": "blocked",
@@ -71,9 +71,9 @@
       "title": "SKYNT portfolio L1 micro-consolidate",
       "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
       "liveFlag": "VACUUM_LIVE=1",
-      "gasEstimateWei": "1269809583000",
-      "gasEstimateEth": 0.000001269809583,
-      "gasEstimateUsd": 0.0031745239575,
+      "gasEstimateWei": "1050000000000",
+      "gasEstimateEth": 0.00000105,
+      "gasEstimateUsd": 0.0026249999999999997,
       "recoverableNetWei": "155757356182537",
       "recoverableNetEth": 0.000155757356182537,
       "status": "blocked",
@@ -86,9 +86,9 @@
       "phase": "recovery",
       "title": "Vault L1 micro-dust",
       "command": "npm run ledger:live",
-      "gasEstimateWei": "1269809583000",
-      "gasEstimateEth": 0.000001269809583,
-      "gasEstimateUsd": 0.0031745239575,
+      "gasEstimateWei": "1050000000000",
+      "gasEstimateEth": 0.00000105,
+      "gasEstimateUsd": 0.0026249999999999997,
       "recoverableNetWei": "4799693119737",
       "recoverableNetEth": 0.000004799693119737,
       "status": "blocked",
@@ -104,9 +104,9 @@
       "title": "SphinxBootyBridge (inject:booty)",
       "command": "INJECT_LIVE=1 npm run inject:booty",
       "liveFlag": "INJECT_LIVE=1",
-      "gasEstimateWei": "151167807500000",
-      "gasEstimateEth": 0.0001511678075,
-      "gasEstimateUsd": 0.37791951875,
+      "gasEstimateWei": "125000000000000",
+      "gasEstimateEth": 0.000125,
+      "gasEstimateUsd": 0.3125,
       "status": "blocked",
       "blockers": [
         "Operator gas insufficient for bridge deploy"
@@ -118,9 +118,9 @@
       "title": "EXCAL CREATE2 (CamelotScavenger)",
       "command": "EXCAL_LIVE=1 npm run excal:create2",
       "liveFlag": "EXCAL_LIVE=1",
-      "gasEstimateWei": "108840821400000",
-      "gasEstimateEth": 0.0001088408214,
-      "gasEstimateUsd": 0.2721020535,
+      "gasEstimateWei": "90000000000000",
+      "gasEstimateEth": 0.00009,
+      "gasEstimateUsd": 0.225,
       "status": "blocked",
       "blockers": [
         "Operator gas insufficient for EXCAL CREATE2"
@@ -145,9 +145,9 @@
       "title": "Umbrella backstop CREATE2 (optional)",
       "command": "UMBRELLA_LIVE=1 npm run umbrella:deploy",
       "liveFlag": "UMBRELLA_LIVE=1",
-      "gasEstimateWei": "72560547600000",
-      "gasEstimateEth": 0.0000725605476,
-      "gasEstimateUsd": 0.18140136899999998,
+      "gasEstimateWei": "60000000000000",
+      "gasEstimateEth": 0.00006,
+      "gasEstimateUsd": 0.15,
       "status": "blocked",
       "blockers": [
         "Optional — run after L1 deploys funded"
@@ -161,6 +161,8 @@
     "npm run deploy:all-windfall",
     "CLAIM_WITHDRAWAL_LIVE=1 node scripts/claim-withdrawal-l1.mjs  # if vault key set",
     "VACUUM_LIVE=1 npm run vacuum:dust:once",
+    "# Log-scaled multi-pass: repeat vacuum until marginal ln-gain < ε",
+    "LOG_DUST_SCALE=1 VACUUM_LIVE=1 ./scripts/vacuum-dust-fees.sh --once",
     "INJECT_LIVE=1 npm run inject:booty",
     "EXCAL_LIVE=1 npm run excal:create2",
     "# Solana (separate capital): CLUSTER=mainnet-beta npm run solana:deploy"
@@ -183,6 +185,117 @@
     "injectBooty": "/treasure/inject-booty-status.json",
     "excal": "/treasure/eip7949-excal.json",
     "mainnetOperator": "/treasure/mainnet-operator-status.json"
+  },
+  "logScale": {
+    "version": "1.0.0",
+    "formula": "y_k = max(0, floor(R × ln(1+R/f)/ln(b) / (k×(1+ln(1+R/f)/ln(b))) − g); stop when ln(1+y_k/f)−ln(1+y_{k−1}/f) < ε",
+    "constants": {
+      "base": 2,
+      "floorWei": "1000000000000",
+      "floorEth": 0.000001,
+      "marginalThreshold": 0.001,
+      "maxPasses": 32
+    },
+    "recoveryCurve": {
+      "formula": "y_k = max(0, floor(R × ln(1+R/f)/ln(b) / (k×(1+ln(1+R/f)/ln(b))) − g); stop when ln(1+y_k/f)−ln(1+y_{k−1}/f) < ε",
+      "base": 2,
+      "floorWei": "1000000000000",
+      "marginalThreshold": 0.001,
+      "pathScores": [
+        {
+          "pathId": "vacuum-one-shot",
+          "netEth": 0.007123148111589634,
+          "logScore": 8.871245434702926,
+          "linearUsdRank": 1,
+          "logScaledRank": 1
+        },
+        {
+          "pathId": "zksync-vault-withdraw",
+          "netEth": 0.006664630444351097,
+          "logScore": 8.804719818439668,
+          "linearUsdRank": 2,
+          "logScaledRank": 2
+        },
+        {
+          "pathId": "skynt-l1-consolidate",
+          "netEth": 0.000155757356182537,
+          "logScore": 5.054699107806056,
+          "linearUsdRank": 3,
+          "logScaledRank": 3
+        },
+        {
+          "pathId": "vault-l1-dust",
+          "netEth": 0.000004799693119737,
+          "logScore": 1.7578050057623973,
+          "linearUsdRank": 4,
+          "logScaledRank": 4
+        }
+      ],
+      "aggregateInitialWei": "13948335605243005",
+      "aggregateInitialEth": 0.013948335605243004,
+      "projectedTotalWei": "13430598275453965",
+      "projectedTotalEth": 0.013430598275453964,
+      "projectedTotalUsd": 33.58,
+      "multiPassPlan": {
+        "initialDustWei": "13948335605243005",
+        "initialDustEth": 0.013948335605243004,
+        "gasPerPassWei": "1050000000000",
+        "gasPerPassEth": 0.00000105,
+        "base": 2,
+        "floorWei": "1000000000000",
+        "floorEth": 0.000001,
+        "marginalThreshold": 0.001,
+        "maxPasses": 32,
+        "passes": [
+          {
+            "pass": 1,
+            "remainingBeforeWei": "13948335605243005",
+            "remainingBeforeEth": 0.013948335605243004,
+            "yieldWei": "13002782507031714",
+            "yieldEth": 0.013002782507031714,
+            "gasWei": "1050000000000",
+            "gasEth": 0.00000105,
+            "remainingAfterWei": "944503098211291",
+            "remainingAfterEth": 0.000944503098211291,
+            "marginalLogGain": 9.472996,
+            "cumulativeYieldWei": "13002782507031714",
+            "cumulativeYieldEth": 0.013002782507031714
+          },
+          {
+            "pass": 2,
+            "remainingBeforeWei": "944503098211291",
+            "remainingBeforeEth": 0.000944503098211291,
+            "yieldWei": "427815768422251",
+            "yieldEth": 0.000427815768422251,
+            "gasWei": "1050000000000",
+            "gasEth": 0.00000105,
+            "remainingAfterWei": "515637329789040",
+            "remainingAfterEth": 0.00051563732978904,
+            "marginalLogGain": -3.411968,
+            "cumulativeYieldWei": "13430598275453965",
+            "cumulativeYieldEth": 0.013430598275453964
+          }
+        ],
+        "totalYieldWei": "13430598275453965",
+        "totalYieldEth": 0.013430598275453964,
+        "totalGasWei": "2100000000000",
+        "totalGasEth": 0.0000021,
+        "netYieldWei": "13430598275453965",
+        "netYieldEth": 0.013430598275453964,
+        "stoppedBecause": "marginal_below_threshold",
+        "honesty": {
+          "doesNotMint137Eth": true,
+          "cappedAtInitialStock": true,
+          "proofLedgerExcludedEth": 137.190325,
+          "note": "Log-scaled total 0.013431 ETH ≤ initial stock 0.013948 ETH. Does not unlock 137.190325 ETH proof-ledger."
+        }
+      },
+      "honesty": {
+        "doesNotUnlock137Eth": true,
+        "oneShotStockCap": true,
+        "note": "Log-scaled projection ~0.013431 ETH (~$33.58) from ~0.013948 ETH micro-dust stock. 137 ETH proof-ledger excluded."
+      }
+    }
   },
   "honesty": {
     "failClosed": true,

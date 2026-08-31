@@ -22,6 +22,7 @@ echo ""
 echo "RPC:       ${ETHEREUM_RPC}"
 echo "Interval:  ${VACUUM_INTERVAL_MS} ms"
 echo "Live:      ${VACUUM_LIVE:-0}   revoke: ${VACUUM_REVOKE:-0}"
+echo "Log scale: ${LOG_DUST_SCALE:-0}  (multi-pass until marginal ln-gain < ε)"
 echo ""
 
 if [[ "${VACUUM_SKIP_TESTS:-0}" != "1" ]]; then

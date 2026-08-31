@@ -98,4 +98,21 @@ describe("windfallHunt", () => {
     const proof = hunt.paths.find((p) => p.id === "proof-ledger-137");
     expect(proof?.blockers.some((b) => b.includes("NOT_SPENDABLE"))).toBe(true);
   });
+
+  it("includes logScale section with honest projection", () => {
+    const hunt = buildWindfallHunt(baseProbe);
+    expect(hunt.logScale.version).toBe("1.0.0");
+    expect(hunt.logScale.formula).toMatch(/ln\(1\+R\/f\)/);
+    expect(hunt.logScale.recoveryCurve.projectedTotalEth).toBeLessThan(0.1);
+    expect(hunt.logScale.recoveryCurve.honesty.doesNotUnlock137Eth).toBe(true);
+    expect(hunt.logScale.recoveryCurve.multiPassPlan.passes.length).toBeGreaterThan(0);
+  });
+
+  it("ranks paths using log expected value", () => {
+    const paths = buildWindfallPaths({ ...baseProbe, signerIsVault: true, signerPresent: true });
+    const vacuum = paths.find((p) => p.id === "vacuum-one-shot");
+    const zk = paths.find((p) => p.id === "zksync-vault-withdraw");
+    expect(vacuum!.rank).toBeLessThanOrEqual(3);
+    expect(zk!.rank).toBeLessThanOrEqual(3);
+  });
 });

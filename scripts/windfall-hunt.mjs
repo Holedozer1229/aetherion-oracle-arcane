@@ -141,6 +141,7 @@ async function main() {
   console.log(`Signer:      ${signerPresent ? (signerIsVault ? "vault key" : "non-vault") : "absent"}`);
   console.log("");
   console.log(`Net recoverable:  ${hunt.totals.netRecoverableEth} ETH ($${hunt.totals.netRecoverableUsd})`);
+  console.log(`Log-scaled plan:  ${hunt.logScale.recoveryCurve.projectedTotalEth} ETH ($${hunt.logScale.recoveryCurve.projectedTotalUsd}) — ${hunt.logScale.recoveryCurve.multiPassPlan.passes.length} passes`);
   console.log(`Today (keys+gas): ${hunt.totals.recoverableTodayEth} ETH ($${hunt.totals.recoverableTodayUsd})`);
   console.log(`Grant potential:  $${hunt.totals.grantPotentialUsd.toLocaleString()}`);
   console.log(`137 ETH:          EXCLUDED (proof-ledger)`);

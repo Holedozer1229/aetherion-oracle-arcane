@@ -60,4 +60,13 @@ describe("deployAllWindfall", () => {
     expect(r.honesty.doesNotMint137Eth).toBe(true);
     expect(r.honesty.proofLedgerExcludedEth).toBe(137.190325);
   });
+
+  it("includes logScale multi-pass extraction plan", () => {
+    const r = buildDeployAllWindfall(base);
+    expect(r.logScale.version).toBe("1.0.0");
+    expect(r.logScale.recoveryCurve.multiPassPlan.passes.length).toBeGreaterThan(0);
+    expect(r.logScale.recoveryCurve.projectedTotalEth).toBeLessThan(0.1);
+    expect(r.logScale.recoveryCurve.honesty.doesNotUnlock137Eth).toBe(true);
+    expect(r.honestSummary).toMatch(/Log-scaled/i);
+  });
 });
