@@ -242,6 +242,12 @@ export default function RetrocausalSealPage() {
             </a>
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs">
+            <Link to="/caduceus/speculative/windfall" className="text-violet-400 hover:text-violet-300" data-testid="windfall-path-link">
+              Speculative Windfall Path
+            </Link>
+            <Link to="/windfall" className="text-[#a89fb8] hover:text-[#e8e4dc]">
+              Windfall Oracle
+            </Link>
             <Link to="/chipset" className="text-[#a89fb8] hover:text-[#e8e4dc]">
               AQAI chipset lab
             </Link>

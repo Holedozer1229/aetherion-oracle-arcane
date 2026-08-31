@@ -21,6 +21,11 @@ import {
   DEPLOY_ALL_HONESTY,
   type DeployAllWindfall,
 } from "@/lib/deployAllWindfall";
+import {
+  SPECULATIVE_WINDFALL_PATH,
+  SPECULATIVE_WINDFALL_PAGE,
+  type SpeculativeWindfall,
+} from "@/lib/qai/speculativeWindfall";
 
 function ConfettiBurst({ active }: { active: boolean }) {
   if (!active) return null;
@@ -57,6 +62,7 @@ export default function Windfall() {
   const [hunt, setHunt] = useState<WindfallHunt | null>(null);
   const [status, setStatus] = useState<WindfallStatusSummary | null>(null);
   const [deployAll, setDeployAll] = useState<DeployAllWindfall | null>(null);
+  const [speculative, setSpeculative] = useState<SpeculativeWindfall | null>(null);
   const [loading, setLoading] = useState(false);
   const [confetti, setConfetti] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +91,14 @@ export default function Windfall() {
         }
       } catch {
         /* deploy-all optional */
+      }
+      try {
+        const specRes = await fetch(SPECULATIVE_WINDFALL_PATH);
+        if (specRes.ok) {
+          setSpeculative((await specRes.json()) as SpeculativeWindfall);
+        }
+      } catch {
+        /* speculative optional */
       }
       if (json.totals.recoverableTodayEth > 0 || json.totals.netRecoverableEth > 0) {
         setConfetti(true);
@@ -309,6 +323,14 @@ export default function Windfall() {
           <Button variant="outline" asChild>
             <a href={DEPLOY_ALL_WINDFALL_PATH} target="_blank" rel="noreferrer">
               Deploy-all artifact
+            </a>
+          </Button>
+          <Button variant="outline" asChild data-testid="windfall-speculative-path-btn">
+            <Link to={SPECULATIVE_WINDFALL_PAGE}>Run speculative path</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href={SPECULATIVE_WINDFALL_PATH} target="_blank" rel="noreferrer">
+              Speculative artifact
             </a>
           </Button>
         </div>

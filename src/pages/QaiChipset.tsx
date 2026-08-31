@@ -61,6 +61,11 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
+import {
+  buildSpeculativeWindfall,
+  speculativeWindfallTraceLines,
+} from "@/lib/qai/speculativeWindfall";
+import { LAST_VACUUM_NET_WEI } from "@/lib/engineSelfFund";
 import { ManualClaimExportPanel } from "@/components/bridge/ManualClaimExportPanel";
 
 type LabFocus =
@@ -93,7 +98,8 @@ type LabFocus =
   | "profound"
   | "unity"
   | "chipfuse"
-  | "physicaldesign";
+  | "physicaldesign"
+  | "speculative-windfall";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -123,6 +129,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "pom", label: "Run Proof-of-Memory", hint: "Retention as compute cost" },
   { id: "bios", label: "Run BIOS map", hint: "Caduceus POST · phase lock" },
   { id: "profound", label: "Run speculative profound", hint: "8 axioms as cosmology · retrocausal seal" },
+  { id: "speculative-windfall", label: "Run speculative path", hint: "CAL · MCL · Chronoloan · Phase 0–III" },
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
@@ -274,6 +281,15 @@ export default function QaiChipset() {
         "",
         "We might be wrong about all of this. The seal still holds.",
       ]);
+      return;
+    }
+    if (id === "speculative-windfall") {
+      const demo = buildSpeculativeWindfall({
+        tetraTipHash: "0x" + "ab".repeat(32),
+        aggregateDustWei: BigInt(LAST_VACUUM_NET_WEI),
+        netRecoverableEth: 0.021,
+      });
+      setTrace(speculativeWindfallTraceLines(demo));
       return;
     }
     if (id === "unity") {
@@ -740,6 +756,9 @@ export default function QaiChipset() {
           </Button>
           <Button asChild variant="outline" size="sm" data-testid="chipset-speculative-link">
             <Link to="/caduceus/speculative">Retrocausal Seal</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" data-testid="chipset-speculative-windfall-link">
+            <Link to="/caduceus/speculative/windfall">Speculative Windfall Path</Link>
           </Button>
         </div>
 

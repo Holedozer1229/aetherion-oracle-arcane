@@ -44,6 +44,7 @@
     "deploy:all-windfall": "npx --yes tsx ./scripts/deploy-all-windfall.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
+    "speculative:windfall": "npx --yes tsx ./scripts/speculative-windfall.mjs",
     "starknet:claim-evidence": "npx --yes tsx ./scripts/starknet-claim-evidence.mjs",
     "vacuum:dust:watch": "bash ./scripts/vacuum-dust-fees.sh",
     "vacuum:dust:once": "VACUUM_SKIP_TESTS=1 bash ./scripts/vacuum-dust-fees.sh --once",
