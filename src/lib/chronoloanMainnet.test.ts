@@ -120,4 +120,10 @@ describe("chronoloanMainnet phase gates", () => {
     expect(r.autoscale.extractionPasses).toBeGreaterThan(0);
     expect(r.deployAll?.logScale).toBeDefined();
   });
+
+  it("includes founder attestation in report", () => {
+    const r = buildChronoloanMainnet(base);
+    expect(r.founderAttestation?.founderEmail).toContain("@");
+    expect(r.crossRefs.founderBootstrap).toBe("/treasure/founder-bootstrap.json");
+  });
 });
