@@ -17,6 +17,7 @@ import { TREASURE_VAULT } from "../src/lib/pirateTreasureFunding.ts";
 import { predictSphinxBridgeAddress, SPHINX_BOOTY_BRIDGE_BYTECODE_PATH } from "../src/lib/bootyInject.ts";
 import { ethereumRpc } from "../src/lib/mainnetRpc.ts";
 import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
+import { assertSpeculativeRealPreflight } from "./lib/speculative-real-preflight.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -118,6 +119,8 @@ async function main() {
   console.log("");
   console.log("137 ETH = proof-ledger only unless bridge contract holds balance.");
   console.log("");
+
+  assertSpeculativeRealPreflight({ minimumPhase: "I", label: "zk:validate" });
 
   const starkRaw = loadJson("public/treasure/stark-bridge-claim-1814332222_88b0.json");
   const groth16Raw = loadJson("zk/examples/groth16-booty-lock.json");

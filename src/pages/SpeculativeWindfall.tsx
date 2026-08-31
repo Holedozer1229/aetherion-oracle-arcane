@@ -17,6 +17,8 @@ import {
   PHASE_LABELS,
   type SpeculativeWindfall,
 } from "@/lib/qai/speculativeWindfall";
+import { SPECULATIVE_REAL_THESIS } from "@/lib/qai/speculativeReal";
+import { SpeculativeRealToggle, useSpeculativeRealUi } from "@/components/SpeculativeRealToggle";
 import { SPECULATION_DISCLAIMER } from "@/lib/retrocausalSeal";
 
 function PhaseBadge({ kind }: { kind: "grounded" | "attestation" | "speculative" | "release" }) {
@@ -37,6 +39,7 @@ export default function SpeculativeWindfallPage() {
   const [report, setReport] = useState<SpeculativeWindfall | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const speculativeRealOn = useSpeculativeRealUi();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -91,16 +94,19 @@ export default function SpeculativeWindfallPage() {
         <header className="mb-10 border-b border-[#2a2438]/80 pb-8">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="border-violet-500/50 text-[9px] uppercase tracking-[0.28em] text-violet-300">
-              speculation
+              {speculativeRealOn ? "operational" : "speculation"}
             </Badge>
             <Badge variant="outline" className="border-emerald-500/50 text-[9px] uppercase tracking-[0.28em] text-emerald-300">
-              Phase 0 executable
+              Phase 0–II execute
             </Badge>
           </div>
+          <SpeculativeRealToggle className="mb-4" />
           <h1 className="font-serif text-3xl font-light tracking-tight text-[#f5f0e6] md:text-4xl" data-testid="sw-title">
             Chronoloan Attestation Loop
           </h1>
-          <p className="mt-4 font-serif text-base leading-relaxed text-[#a89fb8] italic">{SPECULATIVE_WINDFALL_THESIS}</p>
+          <p className="mt-4 font-serif text-base leading-relaxed text-[#a89fb8] italic">
+            {speculativeRealOn ? SPECULATIVE_REAL_THESIS : SPECULATIVE_WINDFALL_THESIS}
+          </p>
           <p className="mt-4 rounded border border-amber-900/40 bg-amber-950/20 px-4 py-3 font-mono text-[11px] text-amber-200/90">
             {SPECULATION_DISCLAIMER}
           </p>
@@ -126,7 +132,7 @@ export default function SpeculativeWindfallPage() {
 
         <div className="mb-8 flex flex-wrap gap-3">
           <Button onClick={load} disabled={loading} data-testid="speculative-windfall-run-btn">
-            {loading ? "Loading…" : "Run speculative path"}
+            {loading ? "Loading…" : speculativeRealOn ? "Load operational artifact" : "Run speculative path"}
           </Button>
           <Button variant="outline" asChild>
             <Link to="/windfall">Windfall Oracle</Link>
@@ -143,7 +149,7 @@ export default function SpeculativeWindfallPage() {
 
         {error && (
           <p className="mb-4 text-sm text-red-400" data-testid="sw-error">
-            Artifact missing — run <code className="text-xs">npm run speculative:windfall</code> ({error})
+            Artifact missing — run <code className="text-xs">npm run speculative:real</code> ({error})
           </p>
         )}
 

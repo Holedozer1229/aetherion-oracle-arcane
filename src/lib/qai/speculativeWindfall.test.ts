@@ -141,7 +141,17 @@ describe("speculativeWindfall", () => {
     ).toBe("I");
   });
 
-  it("buildSpeculativeWindfall defaults to Phase 0 ready", () => {
+  it("buildSpeculativeWindfall with speculativeReal yields OPERATIONAL verdict", () => {
+    const r = buildSpeculativeWindfall({ ...baseInput, speculativeReal: true });
+    expect(r.currentPhase).toBe("0");
+    expect(r.verdict).toBe("OPERATIONAL");
+    expect(r.honesty.doesNotMint137Eth).toBe(true);
+    expect(r.honesty.noFakeTxs).toBe(true);
+    expect(r.chronoloan.spendable).toBe(false);
+    expect(r.futureStateIntent.spendable).toBe(false);
+  });
+
+  it("buildSpeculativeWindfall defaults to Phase 0 ready narrative mode", () => {
     const r = buildSpeculativeWindfall(baseInput);
     expect(r.currentPhase).toBe("0");
     expect(r.verdict).toBe("PHASE_II_SPECULATIVE");
@@ -172,8 +182,9 @@ describe("speculativeWindfall", () => {
 
   it("has four honest phase labels", () => {
     expect(PHASE_LABELS).toHaveLength(4);
-    expect(PHASE_LABELS.filter((p) => p.executable)).toHaveLength(2);
+    expect(PHASE_LABELS.filter((p) => p.executable)).toHaveLength(3);
     expect(PHASE_LABELS.find((p) => p.phase === "II")?.kind).toBe("speculative");
+    expect(PHASE_LABELS.find((p) => p.phase === "II")?.executable).toBe(true);
     expect(PHASE_LABELS.find((p) => p.phase === "III")?.executable).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 {
   "kind": "manual-claim-export",
   "version": "1.0.0",
-  "generatedAt": "2026-08-31T22:32:21.715Z",
+  "generatedAt": "2026-08-31T23:10:16.325Z",
   "verdict": "VALIDATED_EVIDENCE",
   "spendable": false,
   "honesty": "137 ETH is proof-ledger only — NOT spendable unless SphinxBootyBridge holds booty balance and operator broadcasts claimStarkProof with msg.value=0. This export records verified evidence artifacts; live submit requires explicit operator action and funded gas.",
@@ -245,9 +245,9 @@
     }
   ],
   "windfall": {
-    "updatedAt": "2026-08-31T22:32:21.709Z",
+    "updatedAt": "2026-08-31T23:10:16.322Z",
     "verdict": "MICRO_DUST_WINDFALL",
-    "honestSummary": "Honest windfall today: ~0.007273 ETH (~$18.18) recoverable with documented keys. 137 ETH proof-ledger excluded. Grants ($2,290,000 potential) require human submission.",
+    "honestSummary": "Honest windfall today: ~0.007273 ETH (~$18.18) recoverable with documented keys. Log-scaled multi-pass projection ~0.013431 ETH (~$33.58) — capped at micro-dust stock, not 137 ETH. Grants ($2,290,000 potential) require human submission.",
     "netRecoverableEth": 0.02099074,
     "netRecoverableUsd": 52.48,
     "recoverableTodayEth": 0.00727332,

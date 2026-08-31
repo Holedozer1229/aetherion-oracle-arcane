@@ -13,6 +13,7 @@ import { execSync } from "node:child_process";
 import { createPublicClient, http } from "viem";
 import { mainnet } from "viem/chains";
 import { buildPosEvidence } from "../src/lib/qai/posEvidence.ts";
+import { assertSpeculativeRealPreflight } from "./lib/speculative-real-preflight.mjs";
 import { EXCAL_CREATE2_PREDICTED } from "../src/lib/eip7949Excal.ts";
 import { resolveBridgeKey } from "../src/lib/bridgeKeyResolver.ts";
 import { SOLANA_DERIVED_EVM } from "../src/lib/liveMainnetLedger.ts";
@@ -33,6 +34,8 @@ async function main() {
   console.log("║  PoS EVIDENCE — Tetra-PoW tip → L1 anchor → 137 ETH ledger     ║");
   console.log("╚══════════════════════════════════════════════════════════════╝");
   console.log("");
+
+  assertSpeculativeRealPreflight({ minimumPhase: "0", label: "pos:evidence" });
 
   if (process.env.TETRA_REMINE === "1") {
     console.log("==> Re-mining Tetra-PoW origin ledger…");

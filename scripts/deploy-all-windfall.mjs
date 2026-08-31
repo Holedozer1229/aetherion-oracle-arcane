@@ -26,6 +26,7 @@ import {
   serializeDeployAllWindfall,
   DEPLOY_ALL_WINDFALL_PATH,
 } from "../src/lib/deployAllWindfall.ts";
+import { assertSpeculativeRealPreflight } from "./lib/speculative-real-preflight.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public", DEPLOY_ALL_WINDFALL_PATH.replace(/^\//, ""));
@@ -66,6 +67,8 @@ async function main() {
   console.log(`Mode: ${LIVE ? "LIVE (fail-closed)" : "dry-run"}`);
   console.log("137 ETH proof-ledger: EXCLUDED");
   console.log("");
+
+  assertSpeculativeRealPreflight({ minimumPhase: "0", label: "deploy:all-windfall", bootstrap: true });
 
   // Refresh windfall artifact when stale or missing
   if (!existsSync(WINDFALL)) {

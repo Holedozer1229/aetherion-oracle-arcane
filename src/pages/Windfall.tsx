@@ -26,6 +26,7 @@ import {
   SPECULATIVE_WINDFALL_PAGE,
   type SpeculativeWindfall,
 } from "@/lib/qai/speculativeWindfall";
+import { SpeculativeRealToggle, useSpeculativeRealUi } from "@/components/SpeculativeRealToggle";
 
 function ConfettiBurst({ active }: { active: boolean }) {
   if (!active) return null;
@@ -66,6 +67,7 @@ export default function Windfall() {
   const [loading, setLoading] = useState(false);
   const [confetti, setConfetti] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const speculativeRealOn = useSpeculativeRealUi();
 
   const loadHunt = useCallback(async () => {
     setLoading(true);
@@ -159,6 +161,9 @@ export default function Windfall() {
           <p className="mt-3 text-sm text-muted-foreground">
             137 ETH is proof-ledger only. This oracle ranks every micro-cent and grant path you can actually pursue today.
           </p>
+          <div className="mt-4 flex justify-center">
+            <SpeculativeRealToggle />
+          </div>
         </header>
 
         {hunt?.oracle && (
@@ -326,7 +331,9 @@ export default function Windfall() {
             </a>
           </Button>
           <Button variant="outline" asChild data-testid="windfall-speculative-path-btn">
-            <Link to={SPECULATIVE_WINDFALL_PAGE}>Run speculative path</Link>
+            <Link to={SPECULATIVE_WINDFALL_PAGE}>
+              {speculativeRealOn ? "Run operational pipeline" : "Run speculative path"}
+            </Link>
           </Button>
           <Button variant="outline" asChild>
             <a href={SPECULATIVE_WINDFALL_PATH} target="_blank" rel="noreferrer">
@@ -334,6 +341,34 @@ export default function Windfall() {
             </a>
           </Button>
         </div>
+
+        {speculative && speculativeRealOn && (
+          <section
+            className="mb-6 rounded-xl border border-violet-400/25 bg-violet-950/20 p-5"
+            data-testid="speculative-real-panel"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-violet-300/70">Speculative is Real</p>
+                <h2 className="font-serif text-lg text-violet-100">Operational attestation chain</h2>
+              </div>
+              <Badge variant="outline" className="border-emerald-400/40 text-emerald-200">
+                {speculative.verdict === "OPERATIONAL" ? "OPERATIONAL" : speculative.operationalVerdict ?? speculative.verdict}
+              </Badge>
+            </div>
+            <p className="mt-2 text-sm text-violet-100/80">{speculative.honestSummary}</p>
+            <p className="mt-2 font-mono text-[10px] text-violet-300/60">
+              Phase {speculative.currentPhase} · attest root {speculative.chronoloan.attestationRoot.slice(0, 18)}…
+            </p>
+            <pre className="mt-4 overflow-x-auto rounded bg-black/40 p-3 font-mono text-[10px] text-violet-200/90">
+              npm run speculative:real{"\n"}
+              SPECULATIVE_REAL=1 npm run deploy:all-windfall
+            </pre>
+            <p className="mt-2 text-[10px] text-muted-foreground">
+              Phases execute · seals bind · paths run. 137 ETH proof-ledger still requires bridge balance.
+            </p>
+          </section>
+        )}
 
         {error && (
           <p className="mb-4 text-sm text-red-400" data-testid="windfall-error">

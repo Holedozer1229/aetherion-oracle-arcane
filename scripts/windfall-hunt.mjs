@@ -24,6 +24,7 @@ import { SOLANA_DERIVED_EVM } from "../src/lib/liveMainnetLedger.ts";
 import { LAST_VACUUM_NET_WEI } from "../src/lib/engineSelfFund.ts";
 import { SOLANA_DEPLOY_WALLET } from "../src/lib/wormholeEventHorizon.ts";
 import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
+import { assertSpeculativeRealPreflight } from "./lib/speculative-real-preflight.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public/treasure/windfall-hunt.json");
@@ -67,6 +68,8 @@ async function main() {
   console.log(`Mode: ${LIVE ? "live RPC probe" : "dry-run"}`);
   console.log("137 ETH proof-ledger: EXCLUDED from recoverable totals");
   console.log("");
+
+  assertSpeculativeRealPreflight({ minimumPhase: "0", label: "windfall:hunt", bootstrap: true });
 
   const ethClient = createPublicClient({
     chain: mainnet,

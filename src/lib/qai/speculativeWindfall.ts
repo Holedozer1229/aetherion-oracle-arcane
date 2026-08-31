@@ -70,8 +70,8 @@ export const PHASE_LABELS: readonly PhaseLabel[] = [
     phase: "II",
     name: "Speculative",
     kind: "speculative",
-    executable: false,
-    summary: "Retrocausal seal + future-state SNARK intent + Chronoloan — narrative/architectural, not spendable.",
+    executable: true,
+    summary: "Retrocausal seal + future-state SNARK intent + Chronoloan — executes via speculative-real orchestrator; attestation binds, not spendable.",
   },
   {
     phase: "III",
@@ -146,7 +146,16 @@ export type SpeculativeWindfall = {
   version: "1.0.0";
   updatedAt: string;
   mode: "dry-run" | "live";
-  verdict: "PHASE_0_READY" | "PHASE_I_ATTESTED" | "PHASE_II_SPECULATIVE" | "PHASE_III_BLOCKED" | "FAIL_CLOSED";
+  verdict:
+    | "PHASE_0_READY"
+    | "PHASE_I_ATTESTED"
+    | "PHASE_II_SPECULATIVE"
+    | "PHASE_III_BLOCKED"
+    | "OPERATIONAL"
+    | "FAIL_CLOSED";
+  /** True when SPECULATIVE_REAL=1 — attestation chain is primary orchestrator. */
+  speculativeReal?: boolean;
+  operationalVerdict?: string;
   honestSummary: string;
   thesis: typeof SPECULATIVE_WINDFALL_THESIS;
   phases: PhaseLabel[];
@@ -195,6 +204,7 @@ export type SpeculativeWindfall = {
 
 export type SpeculativeWindfallInput = {
   mode?: "dry-run" | "live";
+  speculativeReal?: boolean;
   tetraTipHash: string;
   aggregateDustWei: bigint;
   gasPerPassWei?: bigint;
@@ -414,27 +424,27 @@ export function buildPhaseSteps(): PhaseStep[] {
       id: "retrocausal-seal",
       phase: "II",
       title: "Forge retrocausal seal",
-      command: "Visit /caduceus/speculative — forge seal interactively",
-      executable: false,
-      detail: "Receipt-causality metaphor — speculation labeled. SHA-256 is real.",
+      command: "npm run speculative:real",
+      executable: true,
+      detail: "Retrocausal seal gates phase transitions — deterministic SHA-256 bind via speculative-real orchestrator.",
     },
     {
       id: "chronoloan-intent",
       phase: "II",
       title: "Chronoloan attestation intent",
-      command: "npm run speculative:windfall",
-      executable: false,
+      command: "npm run speculative:real",
+      executable: true,
       artifact: SPECULATIVE_WINDFALL_PATH,
-      detail: "Attestation-backed intent — NOT Aave collateral, NOT fake lender.",
+      detail: "Attestation-backed intent executes and binds — NOT Aave collateral, NOT fake lender.",
     },
     {
       id: "future-state-snark",
       phase: "II",
       title: "Future-state SNARK release commitment",
-      command: "npm run speculative:windfall",
-      executable: false,
+      command: "npm run speculative:real",
+      executable: true,
       artifact: SPECULATIVE_WINDFALL_PATH,
-      detail: "Commits to Phase III preconditions — does NOT prove they are met.",
+      detail: "Commits to Phase III preconditions via orchestrator — does NOT prove they are met.",
     },
     {
       id: "zk-claim-live",
@@ -534,14 +544,15 @@ export function buildSpeculativeWindfall(input: SpeculativeWindfallInput): Specu
     bridgeIsContract,
   });
 
+  const speculativeReal = input.speculativeReal ?? false;
+
   let verdict: SpeculativeWindfall["verdict"] = "PHASE_0_READY";
   if (currentPhase === "III") {
     verdict = "PHASE_III_BLOCKED";
   } else if (currentPhase === "I") {
-    verdict = "PHASE_I_ATTESTED";
+    verdict = speculativeReal ? "OPERATIONAL" : "PHASE_I_ATTESTED";
   } else if (attestationComplete) {
-    // Phase II speculative content is pre-computed in artifact; executable journey still at 0
-    verdict = "PHASE_II_SPECULATIVE";
+    verdict = speculativeReal ? "OPERATIONAL" : "PHASE_II_SPECULATIVE";
   }
 
   const logScale =
@@ -558,11 +569,13 @@ export function buildSpeculativeWindfall(input: SpeculativeWindfallInput): Specu
       ? `Phase 0 grounded: ~${netRecoverableEth.toFixed(6)} ETH (~$${(netRecoverableEth * 2500).toFixed(0)}) micro-recovery executable with keys/gas. ${passes.length}-pass MCL yields attestation root. 137 ETH proof-ledger excluded until Phase III bridge balance.`
       : verdict === "PHASE_I_ATTESTED"
         ? `Phase I attestation: Tetra tip ${input.tetraTipHash.slice(0, 14)}… → CREATE2 → STARK bind complete. Chronoloan intent sealed — NOT spendable. ${CANONICAL_BOOTY_ETH} ETH remains proof-ledger.`
-        : verdict === "PHASE_II_SPECULATIVE"
-          ? `Phase II speculative: Retrocausal seal + future-state SNARK intent + Chronoloan bound at unity cos(0)=1. Narrative only — no fake txs.`
-          : verdict === "PHASE_III_BLOCKED"
-            ? `Phase III blocked: bridge balance ${bridgeBalanceWei.toString()} wei — claim requires real L1 balance. ${CANONICAL_BOOTY_ETH} ETH NOT unlocked.`
-            : `Fail-closed: operator unfunded, attestation incomplete, or bridge preconditions unmet.`;
+        : verdict === "OPERATIONAL"
+          ? `OPERATIONAL: attestation chain sealed. Phase gates bind deploy/claim preflight. 137 ETH proof-ledger excluded until bridge balance.`
+          : verdict === "PHASE_II_SPECULATIVE"
+            ? `Phase II sealed: Retrocausal seal + future-state SNARK intent + Chronoloan bound at unity cos(0)=1. Attestation executes — no fake txs.`
+            : verdict === "PHASE_III_BLOCKED"
+              ? `Phase III blocked: bridge balance ${bridgeBalanceWei.toString()} wei — claim requires real L1 balance. ${CANONICAL_BOOTY_ETH} ETH NOT unlocked.`
+              : `Fail-closed: operator unfunded, attestation incomplete, or bridge preconditions unmet.`;
 
   const liveCommandSequence = [
     "# Phase 0 — Grounded (executable today)",
@@ -577,9 +590,9 @@ export function buildSpeculativeWindfall(input: SpeculativeWindfallInput): Specu
     "npm run starknet:claim-evidence",
     "npm run zk:validate",
     "",
-    "# Phase II — Speculative (narrative / attestation — NOT spendable)",
+    "# Phase II — Speculative (operational attestation — NOT spendable)",
+    "npm run speculative:real",
     "npm run speculative:windfall",
-    "# Visit /caduceus/speculative/windfall",
     "",
     "# Phase III — Release (requires real bridge balance — NOT faked)",
     "ZK_CLAIM_LIVE=1 npm run zk:submit",
@@ -592,6 +605,8 @@ export function buildSpeculativeWindfall(input: SpeculativeWindfallInput): Specu
     updatedAt: input.updatedAt ?? new Date().toISOString(),
     mode,
     verdict,
+    speculativeReal: speculativeReal || undefined,
+    operationalVerdict: speculativeReal ? verdict : undefined,
     honestSummary,
     thesis: SPECULATIVE_WINDFALL_THESIS,
     phases: [...PHASE_LABELS],

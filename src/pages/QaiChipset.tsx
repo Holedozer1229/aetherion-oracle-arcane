@@ -65,6 +65,10 @@ import {
   buildSpeculativeWindfall,
   speculativeWindfallTraceLines,
 } from "@/lib/qai/speculativeWindfall";
+import {
+  buildSpeculativeReal,
+  speculativeRealTraceLines,
+} from "@/lib/qai/speculativeReal";
 import { LAST_VACUUM_NET_WEI } from "@/lib/engineSelfFund";
 import { ManualClaimExportPanel } from "@/components/bridge/ManualClaimExportPanel";
 
@@ -99,7 +103,8 @@ type LabFocus =
   | "unity"
   | "chipfuse"
   | "physicaldesign"
-  | "speculative-windfall";
+  | "speculative-windfall"
+  | "speculative-real";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -130,6 +135,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "bios", label: "Run BIOS map", hint: "Caduceus POST · phase lock" },
   { id: "profound", label: "Run speculative profound", hint: "8 axioms as cosmology · retrocausal seal" },
   { id: "speculative-windfall", label: "Run speculative path", hint: "CAL · MCL · Chronoloan · Phase 0–III" },
+  { id: "speculative-real", label: "Run speculative-real pipeline", hint: "Phase 0→II orchestrator · retrocausal gates · npm run speculative:real" },
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
@@ -290,6 +296,27 @@ export default function QaiChipset() {
         netRecoverableEth: 0.021,
       });
       setTrace(speculativeWindfallTraceLines(demo));
+      return;
+    }
+    if (id === "speculative-real") {
+      const demo = buildSpeculativeReal({
+        tetraTipHash: "0x" + "ab".repeat(32),
+        aggregateDustWei: BigInt(LAST_VACUUM_NET_WEI),
+        netRecoverableEth: 0.021,
+        executions: [
+          { phase: "0", stepId: "windfall-hunt", command: "npm run windfall:hunt", status: "executed" },
+          { phase: "0", stepId: "deploy-all", command: "npm run deploy:all-windfall", status: "executed" },
+          { phase: "I", stepId: "pos-evidence", command: "npm run pos:evidence", status: "executed" },
+          { phase: "I", stepId: "zk-validate", command: "npm run zk:validate", status: "executed" },
+          { phase: "II", stepId: "retrocausal-seal", command: "npm run speculative:real", status: "executed" },
+        ],
+      });
+      setTrace([
+        "CHIPSET LAB — speculative-real pipeline (dry-run demo trace)",
+        "Execute full pipeline: npm run speculative:real",
+        "",
+        ...speculativeRealTraceLines(demo),
+      ]);
       return;
     }
     if (id === "unity") {
@@ -760,7 +787,13 @@ export default function QaiChipset() {
           <Button asChild variant="outline" size="sm" data-testid="chipset-speculative-windfall-link">
             <Link to="/caduceus/speculative/windfall">Speculative Windfall Path</Link>
           </Button>
+          <Button asChild variant="default" size="sm" data-testid="chipset-speculative-real-btn">
+            <Link to="/caduceus/speculative/windfall">Run speculative-real pipeline</Link>
+          </Button>
         </div>
+        <p className="mt-3 text-center font-mono text-[10px] text-muted-foreground" data-testid="chipset-speculative-real-cmd">
+          npm run speculative:real · SPECULATIVE_REAL=1 gates deploy/claim preflight
+        </p>
 
         <ManualClaimExportPanel className="mt-8" />
       </main>

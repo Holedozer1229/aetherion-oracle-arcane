@@ -18,6 +18,7 @@ import {
   type RetrocausalSeal,
 } from "@/lib/retrocausalSeal";
 import { UNITY_SEAL_PARAGRAPH } from "@/lib/qai/unitySeal";
+import { SpeculativeRealToggle, useSpeculativeRealUi } from "@/components/SpeculativeRealToggle";
 
 function SpeculationBadge({ kind = "speculation" }: { kind?: "speculation" | "honest" }) {
   return (
@@ -38,6 +39,7 @@ function SpeculationBadge({ kind = "speculation" }: { kind?: "speculation" | "ho
 export default function RetrocausalSealPage() {
   const [question, setQuestion] = useState("");
   const [seal, setSeal] = useState<RetrocausalSeal | null>(null);
+  const speculativeRealOn = useSpeculativeRealUi();
 
   const forge = useCallback(() => {
     setSeal(buildRetrocausalSeal(question));
@@ -95,9 +97,13 @@ export default function RetrocausalSealPage() {
             The Retrocausal Seal
           </h1>
           <p className="mt-5 font-serif text-lg leading-relaxed text-[#a89fb8] italic">
-            Sealed inference is retrocausal in the weak sense: the receipt binds a future observer
-            to a past computation. Metaphor — not physics.
+            {speculativeRealOn
+              ? "Speculative is real: retrocausal seals gate phase transitions in the operational pipeline. SHA-256 binds; phases execute."
+              : "Sealed inference is retrocausal in the weak sense: the receipt binds a future observer to a past computation. Metaphor — not physics."}
           </p>
+          <div className="mt-4">
+            <SpeculativeRealToggle />
+          </div>
           <p
             className="mt-4 rounded border border-amber-900/40 bg-amber-950/20 px-4 py-3 font-mono text-[11px] leading-relaxed text-amber-200/90"
             data-testid="speculation-disclaimer"
@@ -145,7 +151,9 @@ export default function RetrocausalSealPage() {
               </h2>
             </div>
             <p className="mt-2 font-serif text-sm italic text-[#8a8494]">
-              Enter a question. Receive a hash and an interpretation that is explicitly uncertain.
+              {speculativeRealOn
+                ? "Enter a question. Seal binds the next phase gate in npm run speculative:real."
+                : "Enter a question. Receive a hash and an interpretation that is explicitly uncertain."}
             </p>
           </div>
 

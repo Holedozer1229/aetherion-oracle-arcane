@@ -40,6 +40,7 @@ import { LAST_VACUUM_NET_WEI } from "../src/lib/engineSelfFund.ts";
 import { SOLANA_DEPLOY_WALLET } from "../src/lib/wormholeEventHorizon.ts";
 import { ethereumRpc } from "../src/lib/mainnetRpc.ts";
 import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
+import { assertSpeculativeRealPreflight } from "./lib/speculative-real-preflight.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public/treasure/manual-claim-export.json");
@@ -204,6 +205,8 @@ async function main() {
   console.log(`Mode: ${LIVE ? "live RPC probe" : "dry-run"}`);
   console.log("137 ETH = proof-ledger only unless bridge contract holds balance.");
   console.log("");
+
+  assertSpeculativeRealPreflight({ minimumPhase: "0", label: "claim:export", bootstrap: true });
 
   ensure("public/treasure/spendability-playbook.json", "npx --yes tsx ./scripts/spendability-audit.mjs", "spendability-playbook.json");
   ensure("public/treasure/pos-evidence.json", "npx --yes tsx ./scripts/pos-evidence.mjs", "pos-evidence.json");
