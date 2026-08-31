@@ -1,7 +1,7 @@
 {
   "kind": "mainnet-operator-status",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T18:17:39.237Z",
+  "updatedAt": "2026-08-31T18:18:14.561Z",
   "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
   "canonicalEthBooty": 137.190325,
   "onChain": {
