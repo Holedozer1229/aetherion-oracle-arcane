@@ -1,13 +1,14 @@
 {
   "kind": "mainnet-live-run",
   "version": "1.1.0",
-  "updatedAt": "2026-08-31T23:29:54.947Z",
+  "updatedAt": "2026-08-31T23:30:39.944Z",
   "branch": "cursor/founder-bootstrap-7402",
   "verdict": "BOOTSTRAP_SEED_NEEDED",
   "liveBroadcast": false,
   "txHashes": [],
   "honestSummary": "Fail-closed: Operator needs ≥0.000100 ETH seed gas — short 0.000100 ETH. Chronoloan Attestation Loop binds micro-dust recovery to deploy preflight. No fake txs. 137 ETH proof-ledger excluded until on-chain claim succeeds.",
   "chronoloan": "/treasure/chronoloan-mainnet.json",
+  "founderBootstrap": "/treasure/founder-bootstrap.json",
   "bootstrap": {
     "verdict": "SEED_NEEDED",
     "operatorWei": "0",

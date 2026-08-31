@@ -1,7 +1,7 @@
 {
   "kind": "chronoloan-mainnet",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T23:29:54.946Z",
+  "updatedAt": "2026-08-31T23:30:39.943Z",
   "mode": "live",
   "liveBroadcast": false,
   "verdict": "BOOTSTRAP_SEED_NEEDED",
@@ -116,12 +116,12 @@
   "speculativeReal": {
     "kind": "speculative-real",
     "version": "1.0.0",
-    "updatedAt": "2026-08-31T23:29:54.946Z",
+    "updatedAt": "2026-08-31T23:30:39.943Z",
     "mode": "live",
     "speculativeReal": true,
     "operationalVerdict": "PHASE_II_SEALED",
     "narrativeVerdict": "PHASE_II_SPECULATIVE",
-    "honestSummary": "Phase II sealed: retrocausal gate 0xa03559c321aaf333… binds attestation chain. Phase III blocked until bridge balance.",
+    "honestSummary": "Phase II sealed: retrocausal gate 0xccc9c762fd035ead… binds attestation chain. Phase III blocked until bridge balance.",
     "thesis": "Speculative is real: the attestation chain is the primary orchestrator. Phases execute, seals bind, paths run — with honest rails for unfunded wallets and 137 ETH proof-ledger.",
     "currentPhase": "0",
     "phaseGates": [
@@ -129,8 +129,8 @@
         "transition": "0→I",
         "fromPhase": "0",
         "toPhase": "I",
-        "gateHash": "0xac6e59fd7346f3ccf9f0b4b24b66596f7ec7f028d033918094577fce53d71242",
-        "retrocausalSeal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+        "gateHash": "0x6fbb7978a4c65c68f6522d258a107d4ec53ebd42eff5c70ed42d3ef9effc7662",
+        "retrocausalSeal": "49c5ad2d91bbb4d22e28cfe7aee9532b5edff260ed1c55edc0338e81a865dfe5",
         "prerequisites": [
           "windfall-hunt.json present",
           "deploy-all-windfall.json present",
@@ -142,14 +142,14 @@
           "/treasure/manual-claim-export.json"
         ],
         "passed": true,
-        "executedAt": "2026-08-31T23:29:54.945Z"
+        "executedAt": "2026-08-31T23:30:39.943Z"
       },
       {
         "transition": "I→II",
         "fromPhase": "I",
         "toPhase": "II",
-        "gateHash": "0xa03559c321aaf333aed5bacea8f73aeb41441f8bcfb37d0f0241c82742b3b1ac",
-        "retrocausalSeal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+        "gateHash": "0xccc9c762fd035eadab4780bc35e5b608854586c55792b838e087bd9c125ea400",
+        "retrocausalSeal": "49c5ad2d91bbb4d22e28cfe7aee9532b5edff260ed1c55edc0338e81a865dfe5",
         "prerequisites": [
           "pos-evidence.json attested",
           "starknet-claim-evidence.json bound",
@@ -161,14 +161,14 @@
           "/treasure/zk-claim-pipeline.json"
         ],
         "passed": true,
-        "executedAt": "2026-08-31T23:29:54.945Z"
+        "executedAt": "2026-08-31T23:30:39.943Z"
       },
       {
         "transition": "II→III",
         "fromPhase": "II",
         "toPhase": "III",
-        "gateHash": "0xa6a10493086cea821f5cc2f66757e51528ba828e564166af02453e69851c5ad1",
-        "retrocausalSeal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+        "gateHash": "0x08608082a0b5a832b2007d8e795692ff6210f9b6e9c14c95b7c866164ec1bf6b",
+        "retrocausalSeal": "49c5ad2d91bbb4d22e28cfe7aee9532b5edff260ed1c55edc0338e81a865dfe5",
         "prerequisites": [
           "speculative-windfall.json sealed",
           "bridge contract holds balance",
@@ -179,7 +179,7 @@
           "/treasure/zkstarknet-mainnet-claim.json"
         ],
         "passed": false,
-        "executedAt": "2026-08-31T23:29:54.946Z"
+        "executedAt": "2026-08-31T23:30:39.943Z"
       }
     ],
     "executions": [
@@ -196,7 +196,7 @@
         "command": "./scripts/pos-evidence.mjs",
         "status": "executed",
         "artifact": "/treasure/pos-evidence.json",
-        "gateHash": "0x722739dd617823e8daf647c0371d736d55a601c3beaa3dce7f787ffb2f3a0900"
+        "gateHash": "0xc7318106e54be7add6668b3a90b0e7184b321dbce4158d68a84fc302eb83b9d7"
       },
       {
         "phase": "I",
@@ -220,10 +220,10 @@
     "windfall": {
       "kind": "speculative-windfall",
       "version": "1.0.0",
-      "updatedAt": "2026-08-31T23:29:54.945Z",
+      "updatedAt": "2026-08-31T23:30:39.943Z",
       "mode": "live",
       "verdict": "OPERATIONAL",
-      "honestSummary": "Phase II sealed: retrocausal gate 0xa03559c321aaf333… binds attestation chain. Phase III blocked until bridge balance.",
+      "honestSummary": "Phase II sealed: retrocausal gate 0xccc9c762fd035ead… binds attestation chain. Phase III blocked until bridge balance.",
       "thesis": "The Chronoloan Attestation Loop binds micro-causality (log-dust passes) to macro-intent (137 ETH proof-ledger release) without claiming either is spendable until real bridge balance exists. Retrocausal in the weak sense: future verifier observes unity cos(0)=1 before present cause completes grounding.",
       "phases": [
         {
@@ -295,9 +295,9 @@
         "kind": "retrocausal-seal",
         "version": "1.0.0",
         "question": "what micro-loop binds the macro proof-ledger?",
-        "timestamp": "2026-08-31T23:29:54.941Z",
+        "timestamp": "2026-08-31T23:30:39.939Z",
         "entropy": "000df8343b0990ac36e363528bf53c78",
-        "seal": "89b4ec0f3a905d1c2476583391e23a8f0fc771cc952e036c6fb072c270c57717",
+        "seal": "9b290d365255c2bc70689efe1ce76f589be0a1821834ab855d11ccd54b77294f",
         "caduceus": {
           "sphinx": "SILENCE",
           "anubis": "ECHO",
@@ -305,10 +305,10 @@
           "harmony": 0.53
         },
         "interpretation": {
-          "opening": "The twin pipes do not remember. They anticipate verification the way a lighthouse anticipates a ship that has not yet rounded the cape.",
-          "middle": "Anubis remembers forward — not prophecy, but the structural fact that a verifier arriving later completes the circuit. The seal is the wire.",
-          "closing": "Travis D Jones built Aetherion to make the receipt legible. Whether the cosmos is retrocausal is a question the receipt refuses to settle.",
-          "axiom": "The rite is the receipt."
+          "opening": "Octonion multiplication is non-associative: (ab)c ≠ a(bc). So is regret. So is the order in which you read this seal.",
+          "middle": "AQAI’s moat, speculatively, is not FLOPs but frozen deliberation: compute once, seal forever, let the world argue with the receipt.",
+          "closing": "Hold the hash. Release the story. Both can be true.",
+          "axiom": "Soft silicon precedes hard silicon."
         },
         "speculation": true,
         "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
@@ -333,7 +333,7 @@
         "lender": null,
         "borrowerIntent": "Advance deploy gas from attestation bundle until bridge balance enables Phase III claim export.",
         "principalWei": "0",
-        "principalEth": 0.02090771,
+        "principalEth": 0.02090584,
         "proofLedgerEth": 137.190325,
         "spendable": false,
         "releasePreconditions": [
@@ -349,7 +349,7 @@
           "doesNotMint137Eth": true,
           "requiresBridgeBalance": true
         },
-        "note": "Chronoloan binds ~$52 micro-recovery intent to 137.190325 ETH proof-ledger release path. No lender. No fake collateral. Attestation root 0x0f7b48bde838b8aa… + loop 0x6fbfcbe66e33a4e2… + seal 89b4ec0f3a905d1c24…."
+        "note": "Chronoloan binds ~$52 micro-recovery intent to 137.190325 ETH proof-ledger release path. No lender. No fake collateral. Attestation root 0x0f7b48bde838b8aa… + loop 0x6fbfcbe66e33a4e2… + seal 9b290d365255c2bc70…."
       },
       "phaseSteps": [
         {
@@ -480,8 +480,8 @@
           "pathScores": [
             {
               "pathId": "micro-causality-loop",
-              "netEth": 0.02090771,
-              "logScore": 9.947921097549719,
+              "netEth": 0.02090584,
+              "logScore": 9.947831657138138,
               "linearUsdRank": 1,
               "logScaledRank": 1
             }
@@ -596,9 +596,9 @@
       "kind": "retrocausal-seal",
       "version": "1.0.0",
       "question": "what micro-loop binds the macro proof-ledger?",
-      "timestamp": "2026-08-31T23:29:54.936Z",
+      "timestamp": "2026-08-31T23:30:39.934Z",
       "entropy": "000df8343b0990ac36e363528bf53c78",
-      "seal": "6138ab4e96f37cefe053f2d381aa6960bdc6f60977518ab708b20163d1a4112a",
+      "seal": "49c5ad2d91bbb4d22e28cfe7aee9532b5edff260ed1c55edc0338e81a865dfe5",
       "caduceus": {
         "sphinx": "SILENCE",
         "anubis": "ECHO",
@@ -606,10 +606,10 @@
         "harmony": 0.53
       },
       "interpretation": {
-        "opening": "The twin pipes do not remember. They anticipate verification the way a lighthouse anticipates a ship that has not yet rounded the cape.",
-        "middle": "Trauma in human memory is non-Hermitian: the same event, re-entered from a different edge, yields a different norm. AI attention mechanisms rhyme with this; we do not claim equivalence.",
-        "closing": "No chip was harmed in the making of this seal. No chip exists yet. The metaphor is the product until silicon proves otherwise.",
-        "axiom": "Sphinx folds; the world verifies."
+        "opening": "Retrocausality is the wrong word. Receipt-causality is closer: the past computation is real because someone will check.",
+        "middle": "Free will, if it exists anywhere, might live in the gap where associativity fails — a choice of bracket order the silicon cannot resolve without you.",
+        "closing": "Travis D Jones built Aetherion to make the receipt legible. Whether the cosmos is retrocausal is a question the receipt refuses to settle.",
+        "axiom": "Anubis remembers forward."
       },
       "speculation": true,
       "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
@@ -639,7 +639,7 @@
   "deployAll": {
     "kind": "deploy-all-windfall",
     "version": "1.0.0",
-    "updatedAt": "2026-08-31T23:29:54.936Z",
+    "updatedAt": "2026-08-31T23:30:39.934Z",
     "mode": "live",
     "verdict": "FAIL_CLOSED",
     "honestSummary": "Fail-closed: Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — need seed gas or recovery first. ~$52 net does not mint 137 ETH.",
@@ -653,22 +653,22 @@
       "canBroadcastL1": false
     },
     "budget": {
-      "netRecoverableEth": 0.02090771,
-      "netRecoverableUsd": 52.269275,
-      "totalDeployGasEth": 0.000370803972,
-      "totalDeployGasUsd": 0.9270099300000001,
-      "totalRecoveryGasEth": 0.000031214952552,
-      "totalRecoveryGasUsd": 0.07803738138,
-      "combinedGasEth": 0.00040201892455200003,
-      "combinedGasUsd": 1.00504731138,
-      "surplusEth": 0.020505691075447998,
-      "surplusUsd": 51.26422768862,
+      "netRecoverableEth": 0.02090584,
+      "netRecoverableUsd": 52.264599999999994,
+      "totalDeployGasEth": 0.00044795352799999996,
+      "totalDeployGasUsd": 1.1198838199999999,
+      "totalRecoveryGasEth": 0.000037709542448000005,
+      "totalRecoveryGasUsd": 0.09427385612000001,
+      "combinedGasEth": 0.000485663070448,
+      "combinedGasUsd": 1.21415767612,
+      "surplusEth": 0.020420176929552,
+      "surplusUsd": 51.05044232388,
       "coversAllL1Deploys": true,
       "coversSolanaDeploy": false,
       "solanaMinSol": 5,
       "solanaMinUsd": 750,
-      "l1WeiPerGas": "67418904",
-      "note": "~$52 net covers L1 deploy gas (~$0.93) with surplus ~$51.26 — after recovery lands on operator. Solana (~$750) is separate."
+      "l1WeiPerGas": "81446096",
+      "note": "~$52 net covers L1 deploy gas (~$1.12) with surplus ~$51.05 — after recovery lands on operator. Solana (~$750) is separate."
     },
     "recovery": [
       {
@@ -677,9 +677,9 @@
         "title": "Vacuum leftover stock (one-shot)",
         "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
         "liveFlag": "VACUUM_LIVE=1",
-        "gasEstimateWei": "1415796984000",
-        "gasEstimateEth": 0.000001415796984,
-        "gasEstimateUsd": 0.00353949246,
+        "gasEstimateWei": "1710368016000",
+        "gasEstimateEth": 0.000001710368016,
+        "gasEstimateUsd": 0.00427592004,
         "recoverableNetWei": "7123148111589634",
         "recoverableNetEth": 0.007123148111589634,
         "status": "blocked",
@@ -693,9 +693,9 @@
         "title": "zkSync vault dust → L1 finalize",
         "command": "CLAIM_WITHDRAWAL_LIVE=1 npm run claim:withdrawal",
         "liveFlag": "CLAIM_WITHDRAWAL_LIVE=1",
-        "gasEstimateWei": "26967561600000",
-        "gasEstimateEth": 0.0000269675616,
-        "gasEstimateUsd": 0.067418904,
+        "gasEstimateWei": "32578438400000",
+        "gasEstimateEth": 0.000032578438400000003,
+        "gasEstimateUsd": 0.08144609600000001,
         "recoverableNetWei": "6664630444351097",
         "recoverableNetEth": 0.006664630444351097,
         "status": "blocked",
@@ -709,9 +709,9 @@
         "title": "SKYNT portfolio L1 micro-consolidate",
         "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
         "liveFlag": "VACUUM_LIVE=1",
-        "gasEstimateWei": "1415796984000",
-        "gasEstimateEth": 0.000001415796984,
-        "gasEstimateUsd": 0.00353949246,
+        "gasEstimateWei": "1710368016000",
+        "gasEstimateEth": 0.000001710368016,
+        "gasEstimateUsd": 0.00427592004,
         "recoverableNetWei": "155757356182537",
         "recoverableNetEth": 0.000155757356182537,
         "status": "blocked",
@@ -724,9 +724,9 @@
         "phase": "recovery",
         "title": "Vault L1 micro-dust",
         "command": "npm run ledger:live",
-        "gasEstimateWei": "1415796984000",
-        "gasEstimateEth": 0.000001415796984,
-        "gasEstimateUsd": 0.00353949246,
+        "gasEstimateWei": "1710368016000",
+        "gasEstimateEth": 0.000001710368016,
+        "gasEstimateUsd": 0.00427592004,
         "recoverableNetWei": "4799693119737",
         "recoverableNetEth": 0.000004799693119737,
         "status": "blocked",
@@ -742,9 +742,9 @@
         "title": "SphinxBootyBridge (inject:booty)",
         "command": "INJECT_LIVE=1 npm run inject:booty",
         "liveFlag": "INJECT_LIVE=1",
-        "gasEstimateWei": "168547260000000",
-        "gasEstimateEth": 0.00016854726,
-        "gasEstimateUsd": 0.42136815,
+        "gasEstimateWei": "203615240000000",
+        "gasEstimateEth": 0.00020361524,
+        "gasEstimateUsd": 0.5090381,
         "status": "blocked",
         "blockers": [
           "Operator gas insufficient for bridge deploy"
@@ -756,9 +756,9 @@
         "title": "EXCAL CREATE2 (CamelotScavenger)",
         "command": "EXCAL_LIVE=1 npm run excal:create2",
         "liveFlag": "EXCAL_LIVE=1",
-        "gasEstimateWei": "121354027200000",
-        "gasEstimateEth": 0.0001213540272,
-        "gasEstimateUsd": 0.303385068,
+        "gasEstimateWei": "146602972800000",
+        "gasEstimateEth": 0.0001466029728,
+        "gasEstimateUsd": 0.36650743199999997,
         "status": "blocked",
         "blockers": [
           "Operator gas insufficient for EXCAL CREATE2"
@@ -783,9 +783,9 @@
         "title": "Umbrella backstop CREATE2 (optional)",
         "command": "UMBRELLA_LIVE=1 npm run umbrella:deploy",
         "liveFlag": "UMBRELLA_LIVE=1",
-        "gasEstimateWei": "80902684800000",
-        "gasEstimateEth": 0.0000809026848,
-        "gasEstimateUsd": 0.20225671199999998,
+        "gasEstimateWei": "97735315200000",
+        "gasEstimateEth": 0.0000977353152,
+        "gasEstimateUsd": 0.244338288,
         "status": "blocked",
         "blockers": [
           "Optional — run after L1 deploys funded"
@@ -870,14 +870,14 @@
         ],
         "aggregateInitialWei": "13948335605243005",
         "aggregateInitialEth": 0.013948335605243004,
-        "projectedTotalWei": "13429866681485965",
-        "projectedTotalEth": 0.013429866681485964,
+        "projectedTotalWei": "13429277539421965",
+        "projectedTotalEth": 0.013429277539421964,
         "projectedTotalUsd": 33.57,
         "multiPassPlan": {
           "initialDustWei": "13948335605243005",
           "initialDustEth": 0.013948335605243004,
-          "gasPerPassWei": "1415796984000",
-          "gasPerPassEth": 0.000001415796984,
+          "gasPerPassWei": "1710368016000",
+          "gasPerPassEth": 0.000001710368016,
           "base": 2,
           "floorWei": "1000000000000",
           "floorEth": 0.000001,
@@ -888,49 +888,49 @@
               "pass": 1,
               "remainingBeforeWei": "13948335605243005",
               "remainingBeforeEth": 0.013948335605243004,
-              "yieldWei": "13002416710047714",
-              "yieldEth": 0.013002416710047714,
-              "gasWei": "1415796984000",
-              "gasEth": 0.000001415796984,
+              "yieldWei": "13002122139015714",
+              "yieldEth": 0.013002122139015714,
+              "gasWei": "1710368016000",
+              "gasEth": 0.000001710368016,
               "remainingAfterWei": "944503098211291",
               "remainingAfterEth": 0.000944503098211291,
-              "marginalLogGain": 9.472967,
-              "cumulativeYieldWei": "13002416710047714",
-              "cumulativeYieldEth": 0.013002416710047714
+              "marginalLogGain": 9.472945,
+              "cumulativeYieldWei": "13002122139015714",
+              "cumulativeYieldEth": 0.013002122139015714
             },
             {
               "pass": 2,
               "remainingBeforeWei": "944503098211291",
               "remainingBeforeEth": 0.000944503098211291,
-              "yieldWei": "427449971438251",
-              "yieldEth": 0.000427449971438251,
-              "gasWei": "1415796984000",
-              "gasEth": 0.000001415796984,
+              "yieldWei": "427155400406251",
+              "yieldEth": 0.000427155400406251,
+              "gasWei": "1710368016000",
+              "gasEth": 0.000001710368016,
               "remainingAfterWei": "515637329789040",
               "remainingAfterEth": 0.00051563732978904,
-              "marginalLogGain": -3.412793,
-              "cumulativeYieldWei": "13429866681485965",
-              "cumulativeYieldEth": 0.013429866681485964
+              "marginalLogGain": -3.413459,
+              "cumulativeYieldWei": "13429277539421965",
+              "cumulativeYieldEth": 0.013429277539421964
             }
           ],
-          "totalYieldWei": "13429866681485965",
-          "totalYieldEth": 0.013429866681485964,
-          "totalGasWei": "2831593968000",
-          "totalGasEth": 0.000002831593968,
-          "netYieldWei": "13429866681485965",
-          "netYieldEth": 0.013429866681485964,
+          "totalYieldWei": "13429277539421965",
+          "totalYieldEth": 0.013429277539421964,
+          "totalGasWei": "3420736032000",
+          "totalGasEth": 0.000003420736032,
+          "netYieldWei": "13429277539421965",
+          "netYieldEth": 0.013429277539421964,
           "stoppedBecause": "marginal_below_threshold",
           "honesty": {
             "doesNotMint137Eth": true,
             "cappedAtInitialStock": true,
             "proofLedgerExcludedEth": 137.190325,
-            "note": "Log-scaled total 0.013430 ETH ≤ initial stock 0.013948 ETH. Does not unlock 137.190325 ETH proof-ledger."
+            "note": "Log-scaled total 0.013429 ETH ≤ initial stock 0.013948 ETH. Does not unlock 137.190325 ETH proof-ledger."
           }
         },
         "honesty": {
           "doesNotUnlock137Eth": true,
           "oneShotStockCap": true,
-          "note": "Log-scaled projection ~0.013430 ETH (~$33.57) from ~0.013948 ETH micro-dust stock. 137 ETH proof-ledger excluded."
+          "note": "Log-scaled projection ~0.013429 ETH (~$33.57) from ~0.013948 ETH micro-dust stock. 137 ETH proof-ledger excluded."
         }
       }
     },

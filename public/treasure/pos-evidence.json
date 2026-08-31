@@ -1,7 +1,7 @@
 {
   "kind": "pos-evidence",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T23:29:52.016Z",
+  "updatedAt": "2026-08-31T23:30:37.043Z",
   "mode": "live",
   "verdict": "EVIDENCE_ONLY",
   "honestSummary": "Cross-reference binds Tetra-PoW tip 000df8343b0990ac… → CREATE2 0x1E4529cF… → stateSig → 137.190325 ETH proof ledger. No PoS block mined; CREATE2 not live.",
@@ -18,10 +18,10 @@
     "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
     "hasCode": false,
     "wei": "0",
-    "predictedBeaconSlot": 25885473,
-    "predictedExecutionBlock": 25879402,
-    "predictedAttestationHash": "0xe858d0b6748b251c50c93c04ee6358decc02beb28a143952711fe903d3cd2103",
-    "liveExecutionBlock": 25878552
+    "predictedBeaconSlot": 25885477,
+    "predictedExecutionBlock": 25879406,
+    "predictedAttestationHash": "0xef5917d89b8655f94cb66a3cf77b938433c1c56735f8ad26a572966ff9150acd",
+    "liveExecutionBlock": 25878556
   },
   "booty137": {
     "canonicalEth": 137.190325,
