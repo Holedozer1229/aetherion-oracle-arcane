@@ -1,7 +1,7 @@
 {
   "kind": "zk-claim-pipeline",
   "version": "1.0.0",
-  "generatedAt": "2026-08-31T23:10:22.123Z",
+  "generatedAt": "2026-08-31T23:26:16.501Z",
   "verdict": "VALIDATED_EVIDENCE",
   "honesty": "137 ETH is proof-ledger only — NOT spendable unless SphinxBootyBridge holds booty balance, stateSig matches, and operator broadcasts claimStarkProof with value 0. Groth16/Halo2/Circom validators bind public inputs only; L1 bridge accepts STARK path today.",
   "spendable": false,

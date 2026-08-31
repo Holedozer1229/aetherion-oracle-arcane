@@ -1,8 +1,8 @@
 {
   "kind": "pos-evidence",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T23:10:19.435Z",
-  "mode": "dry-run",
+  "updatedAt": "2026-08-31T23:26:13.780Z",
+  "mode": "live",
   "verdict": "EVIDENCE_ONLY",
   "honestSummary": "Cross-reference binds Tetra-PoW tip 000df8343b0990ac… → CREATE2 0x1E4529cF… → stateSig → 137.190325 ETH proof ledger. No PoS block mined; CREATE2 not live.",
   "tetraPow": {
@@ -18,10 +18,10 @@
     "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
     "hasCode": false,
     "wei": "0",
-    "predictedBeaconSlot": 25885376,
-    "predictedExecutionBlock": 25879305,
-    "predictedAttestationHash": "0xdb78078ef1b6c0f73bc1270bb0f6d70be4e970d02fb8a775b04c7f57cb239e3e",
-    "liveExecutionBlock": 25878455
+    "predictedBeaconSlot": 25885456,
+    "predictedExecutionBlock": 25879385,
+    "predictedAttestationHash": "0xe34cc5f93f0ad762818dc7a289aa4446367bdbaac84b000d513fd89e23f62a21",
+    "liveExecutionBlock": 25878535
   },
   "booty137": {
     "canonicalEth": 137.190325,
@@ -99,7 +99,6 @@
     "npm run pos:evidence — refresh cross-reference artifact",
     "npm run tetra:mine — advance Tetra-PoW origin ledger",
     "npm run excal:create2 — probe CREATE2 (dry-run default)",
-    "Fund operator L1 wallet with real ETH for gas before EXCAL_LIVE=1 CREATE2 broadcast.",
-    "Set POS_EVIDENCE_LIVE=1 to attempt live anchor probe (still fail-closed without gas)."
+    "Fund operator L1 wallet with real ETH for gas before EXCAL_LIVE=1 CREATE2 broadcast."
   ]
 }

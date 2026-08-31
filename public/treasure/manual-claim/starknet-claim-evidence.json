@@ -1,7 +1,7 @@
 {
   "kind": "starknet-claim-evidence",
   "version": "1.0.0",
-  "generatedAt": "2026-08-31T23:10:16.325Z",
+  "generatedAt": "2026-08-31T23:26:10.400Z",
   "verdict": "EVIDENCE_ONLY",
   "spendable": false,
   "honesty": "137 ETH is proof-ledger only — NOT spendable unless SphinxBootyBridge is deployed with booty balance and operator broadcasts claimStarkProof (value 0).",

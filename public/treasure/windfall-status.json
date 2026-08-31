@@ -1,7 +1,7 @@
 {
   "kind": "windfall-status",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T23:10:16.322Z",
+  "updatedAt": "2026-08-31T23:26:10.397Z",
   "verdict": "MICRO_DUST_WINDFALL",
   "honestSummary": "Honest windfall today: ~0.007273 ETH (~$18.18) recoverable with documented keys. Log-scaled multi-pass projection ~0.013431 ETH (~$33.58) — capped at micro-dust stock, not 137 ETH. Grants ($2,290,000 potential) require human submission.",
   "netRecoverableEth": 0.02099074,

@@ -42,6 +42,7 @@
     "zk:submit": "npx --yes tsx ./scripts/zk-claim-submit.mjs",
     "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "deploy:all-windfall": "npx --yes tsx ./scripts/deploy-all-windfall.mjs",
+    "bridge:aetherion:deploy": "npx --yes tsx ./scripts/deploy-aetherion-bridge.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "speculative:windfall": "npx --yes tsx ./scripts/speculative-windfall.mjs",

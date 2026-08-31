@@ -1,0 +1,133 @@
+{
+  "kind": "mainnet-live-run",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T23:28:00.000Z",
+  "branch": "cursor/mainnet-live-7402",
+  "verdict": "FAIL_CLOSED",
+  "liveBroadcast": false,
+  "txHashes": [],
+  "honestSummary": "Full live mainnet pipeline attempted 2026-08-31. Zero L1 broadcasts — operator 0xf8F395CE… has 0 ETH; Solana-derived signer ≠ vault 0xc5a47…cb20; TREASURE_BRIDGE_PRIVATE_KEY absent from .env. Attestation/orchestration phases ran; on-chain deploys fail-closed.",
+  "envAudit": {
+    "loadProjectEnvFiles": [".env"],
+    "envKeysPresent": [
+      "VITE_SUPABASE_PROJECT_ID",
+      "VITE_SUPABASE_PUBLISHABLE_KEY",
+      "VITE_SUPABASE_URL"
+    ],
+    "treasureBridgePrivateKey": "absent",
+    "privateKey": "absent",
+    "solanaIdJson": "/home/ubuntu/.config/solana/id.json",
+    "signerSource": "solana_keypair",
+    "signerAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "signerMatchesVault": false
+  },
+  "balancesBefore": {
+    "vault": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "l1Eth": "0.000004799693119737",
+      "zkSyncEth": "0.006664630444351097"
+    },
+    "skyntPortfolio": {
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "l1Eth": "0.000155757356182537",
+      "zkSyncEth": "0"
+    },
+    "operator": {
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "l1Eth": "0",
+      "zkSyncEth": "0"
+    }
+  },
+  "balancesAfter": {
+    "vault": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "l1Eth": "0.000004799693119737",
+      "zkSyncEth": "0.006664630444351097"
+    },
+    "skyntPortfolio": {
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "l1Eth": "0.000155757356182537",
+      "zkSyncEth": "0"
+    },
+    "operator": {
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "l1Eth": "0",
+      "zkSyncEth": "0"
+    }
+  },
+  "pipelineSteps": [
+    {
+      "step": "windfall:hunt",
+      "flags": "WINDFALL_LIVE=1",
+      "verdict": "MICRO_DUST_WINDFALL",
+      "txHash": null,
+      "artifact": "/treasure/windfall-hunt.json"
+    },
+    {
+      "step": "deploy:all-windfall",
+      "flags": "DEPLOY_ALL_LIVE=1",
+      "verdict": "FAIL_CLOSED",
+      "txHash": null,
+      "artifact": "/treasure/deploy-all-windfall.json"
+    },
+    {
+      "step": "bridge:aetherion:deploy",
+      "flags": "AETHERION_CREATE2=1",
+      "verdict": "FAIL_CLOSED",
+      "txHash": null,
+      "predictedCreate2": "0x5C491065CC59f9103C08208f820Fc29766c35C59",
+      "artifact": "/treasure/aetherion-bridge-deploy.json"
+    },
+    {
+      "step": "excal:create2",
+      "flags": "EXCAL_LIVE=1",
+      "verdict": "FAIL_CLOSED",
+      "txHash": null,
+      "predictedCreate2": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+      "artifact": "/treasure/eip7949-excal.json"
+    },
+    {
+      "step": "speculative:real",
+      "flags": "SPECULATIVE_REAL=1 SPECULATIVE_REAL_LIVE=1",
+      "verdict": "PHASE_II_SEALED",
+      "txHash": null,
+      "artifact": "/treasure/speculative-real.json"
+    }
+  ],
+  "onChainVerification": {
+    "rpc": "https://ethereum.publicnode.com",
+    "addresses": [
+      {
+        "label": "AetherionBridge CREATE2",
+        "address": "0x5C491065CC59f9103C08208f820Fc29766c35C59",
+        "hasCode": false
+      },
+      {
+        "label": "EXCAL CREATE2",
+        "address": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+        "hasCode": false
+      },
+      {
+        "label": "Treasure vault EOA",
+        "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+        "hasCode": false
+      },
+      {
+        "label": "Arachnid CREATE2 factory",
+        "address": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+        "hasCode": true
+      }
+    ]
+  },
+  "blockers": [
+    "Operator 0xf8F395CE… has 0 ETH on L1 — cannot broadcast any deploy or vacuum sweep",
+    "TREASURE_BRIDGE_PRIVATE_KEY absent — cannot sign as vault 0xc5a47…cb20 for zkSync withdraw (~0.006665 ETH)",
+    "Solana id.json derives operator ≠ vault — L2 withdraw blocked without vault key",
+    "137 ETH remains proof-ledger only — not spendable on L1"
+  ],
+  "userActions": [
+    "Fund operator 0xf8F395CE… with ≥0.01 ETH L1 seed gas OR set TREASURE_BRIDGE_PRIVATE_KEY for vault 0xc5a47…cb20 in .env",
+    "With vault key: CLAIM_WITHDRAWAL_LIVE=1 npm run claim:withdrawal to pull zkSync dust to L1",
+    "Re-run: DEPLOY_ALL_LIVE=1 npm run deploy:all-windfall && AETHERION_CREATE2=1 npm run bridge:aetherion:deploy && EXCAL_LIVE=1 npm run excal:create2"
+  ]
+}
