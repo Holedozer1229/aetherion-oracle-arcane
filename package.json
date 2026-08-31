@@ -56,7 +56,10 @@
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
-    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
+    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
+    "zk:validate": "npx --yes tsx ./scripts/zk-claim-validate.mjs",
+    "zk:submit": "npx --yes tsx ./scripts/zk-claim-submit.mjs",
+    "zk:submit:live": "ZK_CLAIM_LIVE=1 npx --yes tsx ./scripts/zk-claim-submit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

@@ -61,6 +61,10 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
+import {
+  zkClaimPipelineTraceLines,
+  type ZkClaimPipelineArtifact,
+} from "@/lib/qai/zkClaimPipeline";
 
 type LabFocus =
   | "superpower"
@@ -92,7 +96,8 @@ type LabFocus =
   | "profound"
   | "unity"
   | "chipfuse"
-  | "physicaldesign";
+  | "physicaldesign"
+  | "zkclaim";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -125,6 +130,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
+  { id: "zkclaim", label: "Run ZK claim pipeline", hint: "Groth16 · Halo2 · Circom · STARK · 137 ETH evidence-only" },
 ];
 
 export default function QaiChipset() {
@@ -285,6 +291,25 @@ export default function QaiChipset() {
     }
     if (id === "physicaldesign") {
       setTrace(physicalDesignTraceLines());
+      return;
+    }
+    if (id === "zkclaim") {
+      try {
+        const res = await fetch("/treasure/zk-claim-pipeline.json");
+        if (res.ok) {
+          const pipeline = (await res.json()) as ZkClaimPipelineArtifact;
+          setTrace(zkClaimPipelineTraceLines(pipeline));
+          return;
+        }
+      } catch {
+        /* fall through */
+      }
+      setTrace([
+        "ZK CLAIM PIPELINE — artifact missing",
+        "Run: npm run zk:validate",
+        "137 ETH proof-ledger only — Groth16/Halo2/Circom bind public inputs; STARK gates claimStarkProof.",
+        "Live submit: ZK_CLAIM_LIVE=1 npm run zk:submit",
+      ]);
       return;
     }
     setTrace([]);
