@@ -15,6 +15,7 @@ import {
   fetchTetraTipHash,
   ZERO_ATTESTATION,
 } from "../aetherionBridge";
+import { buildGlobalStandardsMetadata, type GlobalStandardsMetadata } from "../globalStandardsRegistry";
 
 export const AETHERION_CLAIM_ARTIFACT_PATH = "/treasure/aetherion-claim-pipeline.json";
 
@@ -68,6 +69,7 @@ export type AetherionClaimArtifact = {
     validate: string;
     submitLive: string;
   };
+  globalStandards: GlobalStandardsMetadata;
 };
 
 export const AETHERION_CLAIM_HONESTY =
@@ -177,6 +179,7 @@ export async function buildAetherionClaimArtifact(input: {
       validate: "npm run bridge:aetherion:deploy -- --dry-run",
       submitLive: "AETHERION_BRIDGE=1 ZK_CLAIM_LIVE=1 npm run zk:submit",
     },
+    globalStandards: buildGlobalStandardsMetadata({ verifyingContract: bridgeContract }),
   };
 }
 

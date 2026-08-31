@@ -2,7 +2,7 @@
 /**
  * Deploy AetherionBridge on Ethereum mainnet — wallet-signed or keyed, real gas only.
  *
- * Env:
+ * Env (loaded via loadProjectEnv from .env):
  *   TREASURE_BRIDGE_PRIVATE_KEY — optional deploy signer (or Solana id.json via resolveBridgeKey)
  *   ETHEREUM_RPC — default publicnode
  *   DEPOSIT_WEI — optional ETH to depositLock after deploy
@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, formatEther, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { mainnet } from "viem/chains";
+import { loadProjectEnv } from "./lib/load-project-env.mjs";
 import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
 import {
   AETHERION_BRIDGE_ABI,
@@ -31,7 +32,11 @@ import {
   fetchTetraTipHash,
   predictAetherionBridgeAddress,
   ZERO_ATTESTATION,
+  MIN_AETHERION_DEPLOY_GAS_WEI,
 } from "../src/lib/aetherionBridge.ts";
+import { buildGlobalStandardsAudit } from "../src/lib/globalStandardsRegistry.ts";
+
+loadProjectEnv();
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -109,24 +114,58 @@ async function main() {
   console.log("");
 
   const pk = resolveBridgeKey();
+  let estimatedDeployGasWei = null;
+
+  if (pk) {
+    const account = privateKeyToAccount(pk.privateKey);
+    try {
+      const gas = await ethClient.estimateGas({
+        account: account.address,
+        data: initCode,
+      });
+      estimatedDeployGasWei = gas.toString();
+      const gasPrice = await ethClient.getGasPrice();
+      const costWei = gas * gasPrice;
+      console.log(`Gas estimate:  ${gas.toString()} units (~${formatEther(costWei)} ETH @ current gas price)`);
+      console.log(`Min required:  ${formatEther(MIN_AETHERION_DEPLOY_GAS_WEI)} ETH (floor)`);
+    } catch (err) {
+      console.log(`Gas estimate:  unavailable (${(err?.message ?? String(err)).slice(0, 80)})`);
+    }
+  }
+
+  const standardsAudit = buildGlobalStandardsAudit({
+    bridgeDeployed: false,
+    operatorKeyPresent: !!pk,
+    operatorFunded: false,
+  });
+
   if (!pk || DRY_RUN) {
+    const blockers = pk
+      ? ["Dry-run mode — pass --no-dry-run or unset AETHERION_DRY_RUN to broadcast"]
+      : [
+          "No signing key — set TREASURE_BRIDGE_PRIVATE_KEY in .env or connect wallet at /bridge/aetherion",
+          "137 ETH is proof-ledger only until bridge is deployed + funded on L1.",
+        ];
+    if (estimatedDeployGasWei) {
+      blockers.push(`Estimated deploy gas: ${estimatedDeployGasWei} units — fund signer with real L1 ETH`);
+    }
     const artifact = defaultAetherionDeployArtifact({
-      status: "DESIGNED_ONLY",
+      status: pk ? "DESIGNED_ONLY" : "FAIL_CLOSED",
       stateSig,
       tetraAttestationRoot,
       defaultVault,
       maxReleaseWei: maxReleaseWei.toString(),
       predictedCreate2,
-      blockers: pk
-        ? ["Dry-run mode — pass --no-dry-run or unset AETHERION_DRY_RUN to broadcast"]
-        : [
-            "No signing key — set TREASURE_BRIDGE_PRIVATE_KEY or connect wallet at /bridge/aetherion",
-            "137 ETH is proof-ledger only until bridge is deployed + funded on L1.",
-          ],
+      estimatedDeployGasWei,
+      blockers,
     });
-    writeFileSync(STATUS_PATH, JSON.stringify(artifact, null, 2));
+    writeFileSync(
+      STATUS_PATH,
+      JSON.stringify({ ...artifact, standardsAudit: { verdict: standardsAudit.verdict, blockers: standardsAudit.blockers } }, null, 2),
+    );
     console.log("⊘ Preflight complete — no broadcast.");
     console.log(`  Artifact: public${AETHERION_DEPLOY_ARTIFACT_PATH}`);
+    console.log(`  Standards: ${standardsAudit.verdict} (${standardsAudit.activeCount} active)`);
     console.log(`  UI deploy: /bridge/aetherion`);
     process.exit(pk && DRY_RUN ? 0 : 1);
   }
@@ -138,14 +177,37 @@ async function main() {
 
   if (signerBal === 0n) {
     const artifact = defaultAetherionDeployArtifact({
+      status: "FAIL_CLOSED",
       stateSig,
       tetraAttestationRoot,
       defaultVault,
       maxReleaseWei: maxReleaseWei.toString(),
       predictedCreate2,
-      blockers: [`Fund ${account.address} with L1 ETH for gas`],
+      deployer: account.address,
+      estimatedDeployGasWei,
+      blockers: [
+        `Fund ${account.address} with L1 ETH for gas (balance 0 ETH)`,
+        estimatedDeployGasWei
+          ? `Estimated deploy gas: ${estimatedDeployGasWei} units (~${formatEther(BigInt(estimatedDeployGasWei) * (await ethClient.getGasPrice()))} ETH)`
+          : `Minimum floor: ${formatEther(MIN_AETHERION_DEPLOY_GAS_WEI)} ETH`,
+        "137 ETH proof-ledger does NOT fund deploy.",
+      ],
     });
-    writeFileSync(STATUS_PATH, JSON.stringify(artifact, null, 2));
+    writeFileSync(
+      STATUS_PATH,
+      JSON.stringify(
+        {
+          ...artifact,
+          standardsAudit: buildGlobalStandardsAudit({
+            bridgeDeployed: false,
+            operatorKeyPresent: true,
+            operatorFunded: false,
+          }),
+        },
+        null,
+        2,
+      ),
+    );
     console.log("⚠ Signer has 0 ETH — fund for gas before deploy.");
     process.exit(1);
   }
@@ -256,7 +318,19 @@ async function main() {
 
   writeFileSync(
     STATUS_PATH,
-    JSON.stringify({ ...artifact, claimCalldataPreview: claimCalldata }, null, 2),
+    JSON.stringify(
+      {
+        ...artifact,
+        claimCalldataPreview: claimCalldata,
+        standardsAudit: buildGlobalStandardsAudit({
+          bridgeDeployed: true,
+          operatorKeyPresent: true,
+          operatorFunded: signerBal > 0n,
+        }),
+      },
+      null,
+      2,
+    ),
   );
 
   console.log("");

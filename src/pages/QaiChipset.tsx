@@ -61,6 +61,7 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
+import GlobalStandardsPanel from "@/components/standards/GlobalStandardsPanel";
 
 type LabFocus =
   | "superpower"
@@ -741,6 +742,8 @@ export default function QaiChipset() {
             <Link to="/caduceus/speculative">Retrocausal Seal</Link>
           </Button>
         </div>
+
+        <GlobalStandardsPanel surface="chipset" className="mt-8 max-w-2xl" />
       </main>
       <SiteFooter />
     </div>

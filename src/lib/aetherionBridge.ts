@@ -18,6 +18,7 @@ import { CANONICAL_BOOTY_ETH, TREASURE_VAULT } from "./pirateTreasureFunding";
 import { CREATE2_FACTORY } from "./bootyInject";
 import { STARK_BRIDGE_CLAIM_PATH } from "./zkStarknetClaim";
 import { TETRA_POW_PATH } from "./tetraPow";
+import { buildGlobalStandardsMetadata, type GlobalStandardsMetadata } from "./globalStandardsRegistry";
 
 export const AETHERION_BRIDGE_BYTECODE_PATH =
   "build/contracts/contracts_AetherionBridge_sol_AetherionBridge.bin";
@@ -181,6 +182,8 @@ export type AetherionBridgeDeployArtifact = {
     submitDryRun: string;
     submitLive: string;
   };
+  globalStandards?: GlobalStandardsMetadata;
+  estimatedDeployGasWei?: string | null;
 };
 
 export type StoredAetherionDeploy = {
@@ -355,6 +358,9 @@ export function defaultAetherionDeployArtifact(
       submitDryRun: "npm run zk:validate",
       submitLive: "ZK_CLAIM_LIVE=1 AETHERION_BRIDGE=1 npm run zk:submit",
     },
+    globalStandards: buildGlobalStandardsMetadata({
+      verifyingContract: partial.bridgeAddress ?? partial.predictedCreate2 ?? null,
+    }),
     ...partial,
   };
 }

@@ -1,11 +1,11 @@
 {
   "kind": "aetherion-bridge-deploy",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T23:13:32.222Z",
+  "updatedAt": "2026-08-31T23:20:57.235Z",
   "network": "ethereum-mainnet",
   "chainId": 1,
-  "status": "DESIGNED_ONLY",
-  "deployer": null,
+  "status": "FAIL_CLOSED",
+  "deployer": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
   "bridgeAddress": null,
   "deployTxHash": null,
   "deployMode": null,
@@ -17,7 +17,9 @@
   "bytecodeHash": null,
   "honesty": "137 ETH is SKYNT proof-ledger only — does NOT auto-fund bridge. Operator must deposit real L1 ETH.",
   "blockers": [
-    "Dry-run mode — pass --no-dry-run or unset AETHERION_DRY_RUN to broadcast"
+    "Fund 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 with L1 ETH for gas (balance 0 ETH)",
+    "Estimated deploy gas: 1255562 units (~0.00005954805375442 ETH)",
+    "137 ETH proof-ledger does NOT fund deploy."
   ],
   "zkClaim": {
     "pipelinePath": "/treasure/zk-claim-pipeline.json",
@@ -25,5 +27,651 @@
     "note": "Aetherion claimStarkProof adds tetraAttestation param; msg.value MUST be 0.",
     "submitDryRun": "npm run zk:validate",
     "submitLive": "ZK_CLAIM_LIVE=1 AETHERION_BRIDGE=1 npm run zk:submit"
+  },
+  "globalStandards": {
+    "kind": "global-standards-metadata",
+    "version": "1.0.0",
+    "updatedAt": "2026-08-31T23:20:57.235Z",
+    "activeCount": 12,
+    "totalCount": 17,
+    "eips": [
+      "EIP-155",
+      "EIP-712",
+      "EIP-191",
+      "EIP-1271",
+      "EIP-1967",
+      "EIP-7949",
+      "EIP-1014",
+      "EIP-4844",
+      "EIP-7702",
+      "EIP-2"
+    ],
+    "bips": [
+      "BIP-32",
+      "BIP-39",
+      "BIP-44",
+      "BIP-340",
+      "BIP-322",
+      "BIP-141"
+    ],
+    "ein": {
+      "name": "Aetherion QAI, Inc.",
+      "jurisdiction": "Delaware C-corp",
+      "founder": "Travis D Jones",
+      "founderAddress": "1515 Trainer-Wuest Rd, Blanco, TX 78606",
+      "ein": null,
+      "einStatus": "pending",
+      "uei": null,
+      "attestationNote": "EIN is optional legal metadata on bridge deploy artifacts until IRS CP 575 is filed (G1 gate g1-ein-bank).",
+      "attestedAt": "2026-08-31T23:20:57.235Z"
+    },
+    "standardsDigest": "0x2bb600113d9138f1b1b7831649a6c19d21ec58f1b3f387159b7750e28b96cd28",
+    "typedDataDomain": {
+      "name": "AetherionBridge",
+      "version": "1",
+      "chainId": 1,
+      "verifyingContract": "0x5C491065CC59f9103C08208f820Fc29766c35C59"
+    },
+    "hooks": {
+      "chainId": [
+        "EIP-155"
+      ],
+      "typedData": [
+        "EIP-712"
+      ],
+      "personalSign": [
+        "EIP-191",
+        "EIP-2"
+      ],
+      "contractSignature": [
+        "EIP-1271"
+      ],
+      "proxyStorage": [
+        "EIP-1967"
+      ],
+      "excalGenesis": [
+        "EIP-7949"
+      ],
+      "create2": [
+        "EIP-1014"
+      ],
+      "blobRef": [
+        "EIP-4844"
+      ],
+      "eoaDelegation": [
+        "EIP-7702"
+      ],
+      "hdWallet": [
+        "BIP-32",
+        "BIP-39",
+        "BIP-44"
+      ],
+      "schnorr": [
+        "BIP-340"
+      ],
+      "proofOfFunds": [
+        "BIP-322"
+      ],
+      "segwit": [
+        "BIP-141"
+      ],
+      "legalEntity": [
+        "EIN-legal"
+      ]
+    }
+  },
+  "estimatedDeployGasWei": "1255562",
+  "standardsAudit": {
+    "auditKind": "global-standards-audit",
+    "kind": "global-standards-metadata",
+    "version": "1.0.0",
+    "updatedAt": "2026-08-31T23:20:57.236Z",
+    "activeCount": 12,
+    "totalCount": 17,
+    "eips": [
+      "EIP-155",
+      "EIP-712",
+      "EIP-191",
+      "EIP-1271",
+      "EIP-1967",
+      "EIP-7949",
+      "EIP-1014",
+      "EIP-4844",
+      "EIP-7702",
+      "EIP-2"
+    ],
+    "bips": [
+      "BIP-32",
+      "BIP-39",
+      "BIP-44",
+      "BIP-340",
+      "BIP-322",
+      "BIP-141"
+    ],
+    "ein": {
+      "name": "Aetherion QAI, Inc.",
+      "jurisdiction": "Delaware C-corp",
+      "founder": "Travis D Jones",
+      "founderAddress": "1515 Trainer-Wuest Rd, Blanco, TX 78606",
+      "ein": null,
+      "einStatus": "pending",
+      "uei": null,
+      "attestationNote": "EIN is optional legal metadata on bridge deploy artifacts until IRS CP 575 is filed (G1 gate g1-ein-bank).",
+      "attestedAt": "2026-08-31T23:20:57.236Z"
+    },
+    "standardsDigest": "0x2bb600113d9138f1b1b7831649a6c19d21ec58f1b3f387159b7750e28b96cd28",
+    "typedDataDomain": {
+      "name": "AetherionBridge",
+      "version": "1",
+      "chainId": 1,
+      "verifyingContract": null
+    },
+    "hooks": {
+      "chainId": [
+        "EIP-155"
+      ],
+      "typedData": [
+        "EIP-712"
+      ],
+      "personalSign": [
+        "EIP-191",
+        "EIP-2"
+      ],
+      "contractSignature": [
+        "EIP-1271"
+      ],
+      "proxyStorage": [
+        "EIP-1967"
+      ],
+      "excalGenesis": [
+        "EIP-7949"
+      ],
+      "create2": [
+        "EIP-1014"
+      ],
+      "blobRef": [
+        "EIP-4844"
+      ],
+      "eoaDelegation": [
+        "EIP-7702"
+      ],
+      "hdWallet": [
+        "BIP-32",
+        "BIP-39",
+        "BIP-44"
+      ],
+      "schnorr": [
+        "BIP-340"
+      ],
+      "proofOfFunds": [
+        "BIP-322"
+      ],
+      "segwit": [
+        "BIP-141"
+      ],
+      "legalEntity": [
+        "EIN-legal"
+      ]
+    },
+    "surfaces": {
+      "bridge": [
+        {
+          "id": "EIP-155",
+          "kind": "EIP",
+          "title": "Simple replay attack protection",
+          "hook": "chainId",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "claim"
+          ],
+          "module": "aetherionBridge.ts",
+          "note": "chainId=1 enforced in deploy preflight and claim calldata."
+        },
+        {
+          "id": "EIP-712",
+          "kind": "EIP",
+          "title": "Typed structured data hashing and signing",
+          "hook": "typedData",
+          "active": true,
+          "surfaces": [
+            "claim",
+            "bridge"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "Bridge metadata and claim preflight use typed-data domain aetherion-bridge-v1."
+        },
+        {
+          "id": "EIP-7949",
+          "kind": "EIP",
+          "title": "EXCAL genesis attestation format",
+          "hook": "excalGenesis",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "claim",
+            "chipset"
+          ],
+          "module": "eip7949Excal.ts",
+          "note": "Tetra attestation root binds Caduceus EXCAL genesis path into bridge constructor."
+        },
+        {
+          "id": "EIP-1014",
+          "kind": "EIP",
+          "title": "CREATE2 deterministic deployments",
+          "hook": "create2",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy"
+          ],
+          "module": "aetherionBridge.ts",
+          "note": "Arachnid factory 0x4e59b44847b379578588920cA78FbF26c0B4956C · AETHERION_CREATE2_SALT."
+        },
+        {
+          "id": "BIP-322",
+          "kind": "BIP",
+          "title": "Generic signed message format",
+          "hook": "proofOfFunds",
+          "active": true,
+          "surfaces": [
+            "genesis-loan",
+            "bridge",
+            "claim"
+          ],
+          "module": "bip322GenesisAttest.ts",
+          "note": "Genesis attestation for 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa — proof-of-funds ritual, not spend."
+        },
+        {
+          "id": "EIN-legal",
+          "kind": "EIN",
+          "title": "Employer Identification Number (IRS)",
+          "hook": "legalEntity",
+          "active": false,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "chipset"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "EIN is optional legal metadata on bridge deploy artifacts until IRS CP 575 is filed (G1 gate g1-ein-bank)."
+        }
+      ],
+      "deploy": [
+        {
+          "id": "EIP-155",
+          "kind": "EIP",
+          "title": "Simple replay attack protection",
+          "hook": "chainId",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "claim"
+          ],
+          "module": "aetherionBridge.ts",
+          "note": "chainId=1 enforced in deploy preflight and claim calldata."
+        },
+        {
+          "id": "EIP-191",
+          "kind": "EIP",
+          "title": "Signed data standard",
+          "hook": "personalSign",
+          "active": true,
+          "surfaces": [
+            "deploy",
+            "genesis-loan"
+          ],
+          "module": "bip322GenesisAttest.ts",
+          "note": "Personal-sign prefix available for operator attestation bundles."
+        },
+        {
+          "id": "EIP-1967",
+          "kind": "EIP",
+          "title": "Proxy storage slots",
+          "hook": "proxyStorage",
+          "active": false,
+          "surfaces": [
+            "deploy"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "AetherionBridge is non-upgradeable; slot constants documented for future proxy."
+        },
+        {
+          "id": "EIP-7949",
+          "kind": "EIP",
+          "title": "EXCAL genesis attestation format",
+          "hook": "excalGenesis",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "claim",
+            "chipset"
+          ],
+          "module": "eip7949Excal.ts",
+          "note": "Tetra attestation root binds Caduceus EXCAL genesis path into bridge constructor."
+        },
+        {
+          "id": "EIP-1014",
+          "kind": "EIP",
+          "title": "CREATE2 deterministic deployments",
+          "hook": "create2",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy"
+          ],
+          "module": "aetherionBridge.ts",
+          "note": "Arachnid factory 0x4e59b44847b379578588920cA78FbF26c0B4956C · AETHERION_CREATE2_SALT."
+        },
+        {
+          "id": "EIP-7702",
+          "kind": "EIP",
+          "title": "Set EOA account code",
+          "hook": "eoaDelegation",
+          "active": false,
+          "surfaces": [
+            "deploy"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "Optional future path for delegated deploy signers; not used in v1 bridge."
+        },
+        {
+          "id": "BIP-32",
+          "kind": "BIP",
+          "title": "Hierarchical deterministic wallets",
+          "hook": "hdWallet",
+          "active": true,
+          "surfaces": [
+            "deploy",
+            "chipset"
+          ],
+          "module": "@scure/bip32",
+          "note": "HD derivation available for multi-chain operator keys (m/44'/60'/0'/0/n EVM)."
+        },
+        {
+          "id": "BIP-44",
+          "kind": "BIP",
+          "title": "Multi-account hierarchy",
+          "hook": "hdWallet",
+          "active": true,
+          "surfaces": [
+            "deploy"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "Default EVM path m/44'/60'/0'/0/0 for treasure-bridge operator derivation."
+        },
+        {
+          "id": "EIN-legal",
+          "kind": "EIN",
+          "title": "Employer Identification Number (IRS)",
+          "hook": "legalEntity",
+          "active": false,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "chipset"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "EIN is optional legal metadata on bridge deploy artifacts until IRS CP 575 is filed (G1 gate g1-ein-bank)."
+        }
+      ],
+      "claim": [
+        {
+          "id": "EIP-155",
+          "kind": "EIP",
+          "title": "Simple replay attack protection",
+          "hook": "chainId",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "claim"
+          ],
+          "module": "aetherionBridge.ts",
+          "note": "chainId=1 enforced in deploy preflight and claim calldata."
+        },
+        {
+          "id": "EIP-712",
+          "kind": "EIP",
+          "title": "Typed structured data hashing and signing",
+          "hook": "typedData",
+          "active": true,
+          "surfaces": [
+            "claim",
+            "bridge"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "Bridge metadata and claim preflight use typed-data domain aetherion-bridge-v1."
+        },
+        {
+          "id": "EIP-1271",
+          "kind": "EIP",
+          "title": "Standard signature validation method for contracts",
+          "hook": "contractSignature",
+          "active": false,
+          "surfaces": [
+            "claim"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "Reserved for smart-wallet claim submitters; not required for EOA deploy path."
+        },
+        {
+          "id": "EIP-7949",
+          "kind": "EIP",
+          "title": "EXCAL genesis attestation format",
+          "hook": "excalGenesis",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "claim",
+            "chipset"
+          ],
+          "module": "eip7949Excal.ts",
+          "note": "Tetra attestation root binds Caduceus EXCAL genesis path into bridge constructor."
+        },
+        {
+          "id": "BIP-322",
+          "kind": "BIP",
+          "title": "Generic signed message format",
+          "hook": "proofOfFunds",
+          "active": true,
+          "surfaces": [
+            "genesis-loan",
+            "bridge",
+            "claim"
+          ],
+          "module": "bip322GenesisAttest.ts",
+          "note": "Genesis attestation for 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa — proof-of-funds ritual, not spend."
+        }
+      ],
+      "chipset": [
+        {
+          "id": "EIP-7949",
+          "kind": "EIP",
+          "title": "EXCAL genesis attestation format",
+          "hook": "excalGenesis",
+          "active": true,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "claim",
+            "chipset"
+          ],
+          "module": "eip7949Excal.ts",
+          "note": "Tetra attestation root binds Caduceus EXCAL genesis path into bridge constructor."
+        },
+        {
+          "id": "EIP-2",
+          "kind": "EIP",
+          "title": "Homestead hard-fork changes (low-s)",
+          "hook": "personalSign",
+          "active": true,
+          "surfaces": [
+            "genesis-loan",
+            "chipset"
+          ],
+          "module": "eipConformance.ts",
+          "note": "BIP-322 genesis sig parsed for low-s conformance."
+        },
+        {
+          "id": "BIP-32",
+          "kind": "BIP",
+          "title": "Hierarchical deterministic wallets",
+          "hook": "hdWallet",
+          "active": true,
+          "surfaces": [
+            "deploy",
+            "chipset"
+          ],
+          "module": "@scure/bip32",
+          "note": "HD derivation available for multi-chain operator keys (m/44'/60'/0'/0/n EVM)."
+        },
+        {
+          "id": "BIP-39",
+          "kind": "BIP",
+          "title": "Mnemonic code for generating deterministic keys",
+          "hook": "hdWallet",
+          "active": true,
+          "surfaces": [
+            "chipset",
+            "genesis-loan"
+          ],
+          "module": "@scure/bip39",
+          "note": "Mnemonic entropy for Caduceus dual-key ritual (not mainnet sweep)."
+        },
+        {
+          "id": "BIP-340",
+          "kind": "BIP",
+          "title": "Schnorr signatures for secp256k1",
+          "hook": "schnorr",
+          "active": true,
+          "surfaces": [
+            "chipset",
+            "speculative"
+          ],
+          "module": "caduceusChain.ts",
+          "note": "Taproot/Schnorr vocabulary in Caduceus chain rail and Tetra dual-secp256k1 PoW."
+        },
+        {
+          "id": "BIP-141",
+          "kind": "BIP",
+          "title": "Segregated Witness",
+          "hook": "segwit",
+          "active": true,
+          "surfaces": [
+            "chipset"
+          ],
+          "module": "bip173Bech32Costume.ts",
+          "note": "Bech32/taproot address refs in SKYNT witness costume layer."
+        },
+        {
+          "id": "EIN-legal",
+          "kind": "EIN",
+          "title": "Employer Identification Number (IRS)",
+          "hook": "legalEntity",
+          "active": false,
+          "surfaces": [
+            "bridge",
+            "deploy",
+            "chipset"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "EIN is optional legal metadata on bridge deploy artifacts until IRS CP 575 is filed (G1 gate g1-ein-bank)."
+        }
+      ],
+      "speculative": [
+        {
+          "id": "EIP-4844",
+          "kind": "EIP",
+          "title": "Shard blob transactions",
+          "hook": "blobRef",
+          "active": false,
+          "surfaces": [
+            "speculative"
+          ],
+          "module": "globalStandardsRegistry.ts",
+          "note": "Blob versioned-hash slot reserved for future STARK proof blob anchoring."
+        },
+        {
+          "id": "BIP-340",
+          "kind": "BIP",
+          "title": "Schnorr signatures for secp256k1",
+          "hook": "schnorr",
+          "active": true,
+          "surfaces": [
+            "chipset",
+            "speculative"
+          ],
+          "module": "caduceusChain.ts",
+          "note": "Taproot/Schnorr vocabulary in Caduceus chain rail and Tetra dual-secp256k1 PoW."
+        }
+      ],
+      "genesis-loan": [
+        {
+          "id": "EIP-191",
+          "kind": "EIP",
+          "title": "Signed data standard",
+          "hook": "personalSign",
+          "active": true,
+          "surfaces": [
+            "deploy",
+            "genesis-loan"
+          ],
+          "module": "bip322GenesisAttest.ts",
+          "note": "Personal-sign prefix available for operator attestation bundles."
+        },
+        {
+          "id": "EIP-2",
+          "kind": "EIP",
+          "title": "Homestead hard-fork changes (low-s)",
+          "hook": "personalSign",
+          "active": true,
+          "surfaces": [
+            "genesis-loan",
+            "chipset"
+          ],
+          "module": "eipConformance.ts",
+          "note": "BIP-322 genesis sig parsed for low-s conformance."
+        },
+        {
+          "id": "BIP-39",
+          "kind": "BIP",
+          "title": "Mnemonic code for generating deterministic keys",
+          "hook": "hdWallet",
+          "active": true,
+          "surfaces": [
+            "chipset",
+            "genesis-loan"
+          ],
+          "module": "@scure/bip39",
+          "note": "Mnemonic entropy for Caduceus dual-key ritual (not mainnet sweep)."
+        },
+        {
+          "id": "BIP-322",
+          "kind": "BIP",
+          "title": "Generic signed message format",
+          "hook": "proofOfFunds",
+          "active": true,
+          "surfaces": [
+            "genesis-loan",
+            "bridge",
+            "claim"
+          ],
+          "module": "bip322GenesisAttest.ts",
+          "note": "Genesis attestation for 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa — proof-of-funds ritual, not spend."
+        }
+      ]
+    },
+    "blockers": [
+      "AetherionBridge not deployed on mainnet — EIP-1014 CREATE2 address unused.",
+      "Operator unfunded — real L1 ETH required (137 ETH proof-ledger does not fund deploy).",
+      "EIN optional — legal entity attestation pending (G1 g1-ein-bank)."
+    ],
+    "verdict": "PASS"
   }
 }

@@ -6,6 +6,7 @@ import DevnetRollupStrip from "@/components/DevnetRollupStrip";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import AetherionBridgeDeployPanel from "@/components/bridge/AetherionBridgeDeployPanel";
+import GlobalStandardsPanel from "@/components/standards/GlobalStandardsPanel";
 import { AETHERION_X_SPHINX, SPHINX_OS } from "@/lib/brand";
 import { CANONICAL_BOOTY_ETH } from "@/lib/pirateTreasureFunding";
 
@@ -59,6 +60,8 @@ export default function AetherionBridgePage() {
         </header>
 
         <AetherionBridgeDeployPanel />
+
+        <GlobalStandardsPanel surface="bridge" className="mt-6" />
 
         <section className="mt-8 rounded-lg border border-border/50 bg-card/50 p-5 text-sm space-y-3">
           <h2 className="font-semibold">Architecture (designed vs deployed)</h2>
