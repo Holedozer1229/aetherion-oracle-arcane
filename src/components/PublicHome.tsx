@@ -173,6 +173,13 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
             Verified Cognition + EP · NH · octonion architecture. Free sealed tarot — Caduceus on this host, wallet-bound receipts.
           </p>
+          <p
+            className="mt-2 font-mono text-[9px] tracking-wider text-muted-foreground/35"
+            data-testid="unity-seal-whisper"
+            aria-hidden
+          >
+            f(x)=cos(0), x=1
+          </p>
 
           <div className="mt-10 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
             <Button

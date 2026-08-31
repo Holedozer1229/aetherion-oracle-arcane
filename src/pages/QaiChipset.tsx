@@ -58,6 +58,7 @@ import {
   SPECULATION_DISCLAIMER,
   buildRetrocausalSeal,
 } from "@/lib/retrocausalSeal";
+import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 
 type LabFocus =
   | "superpower"
@@ -86,7 +87,8 @@ type LabFocus =
   | "seal"
   | "pom"
   | "bios"
-  | "profound";
+  | "profound"
+  | "unity";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -116,6 +118,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "pom", label: "Run Proof-of-Memory", hint: "Retention as compute cost" },
   { id: "bios", label: "Run BIOS map", hint: "Caduceus POST · phase lock" },
   { id: "profound", label: "Run speculative profound", hint: "8 axioms as cosmology · retrocausal seal" },
+  { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
 ];
 
 export default function QaiChipset() {
@@ -264,6 +267,10 @@ export default function QaiChipset() {
         "",
         "We might be wrong about all of this. The seal still holds.",
       ]);
+      return;
+    }
+    if (id === "unity") {
+      setTrace(await unitySealTraceLines("aqai-chipset-lab"));
       return;
     }
     setTrace([]);

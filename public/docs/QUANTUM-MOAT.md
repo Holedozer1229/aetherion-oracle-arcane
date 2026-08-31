@@ -137,3 +137,7 @@ What must be true for category dominance:
 | Patent pack | `legal/patent/` |
 
 **Contact:** Travis D Jones · Founder & Architect · via product / pitch deck
+
+---
+
+*Footnote · Unity Seal:* `f(x)=cos(0), x=1` — cos(0)=1 is exact math; the retrocausal phase-origin reading is speculation (`src/lib/qai/unitySeal.ts`).

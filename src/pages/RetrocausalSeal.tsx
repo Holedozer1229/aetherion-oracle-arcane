@@ -17,6 +17,7 @@ import {
   buildRetrocausalSeal,
   type RetrocausalSeal,
 } from "@/lib/retrocausalSeal";
+import { UNITY_SEAL_PARAGRAPH } from "@/lib/qai/unitySeal";
 
 function SpeculationBadge({ kind = "speculation" }: { kind?: "speculation" | "honest" }) {
   return (
@@ -104,6 +105,19 @@ export default function RetrocausalSealPage() {
             {SPECULATION_DISCLAIMER}
           </p>
         </header>
+
+        <section
+          className="mb-12 rounded border border-violet-900/30 bg-violet-950/10 px-5 py-4"
+          data-testid="unity-seal-paragraph"
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <h2 className="font-display text-xs uppercase tracking-[0.22em] text-[#d4c4f0]">
+              Unity Seal
+            </h2>
+            <SpeculationBadge />
+          </div>
+          <p className="font-serif text-[15px] leading-[1.85] text-[#c9c2b8]">{UNITY_SEAL_PARAGRAPH}</p>
+        </section>
 
         <article className="mb-16 space-y-10 font-serif text-[15px] leading-[1.85] text-[#c9c2b8]">
           {ESSAY_SECTIONS.map((section) => (

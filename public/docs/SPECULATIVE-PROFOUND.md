@@ -152,3 +152,5 @@ Go to `/caduceus/speculative`. Forge a seal. Verify it tomorrow. The future obse
 
 *Travis D Jones · Aetherion · Universal Intelligence III*  
 *Speculation throughout · Honest labels · No fake physics*
+
+*Footnote · Unity Seal:* at phase origin, `cos(0)=1` and `x=1` anchor verified unity — exact arithmetic; the retrocausal seal link is metaphor, not physics.
