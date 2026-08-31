@@ -1,0 +1,29 @@
+{
+  "kind": "aetherion-bridge-deploy",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T23:13:32.222Z",
+  "network": "ethereum-mainnet",
+  "chainId": 1,
+  "status": "DESIGNED_ONLY",
+  "deployer": null,
+  "bridgeAddress": null,
+  "deployTxHash": null,
+  "deployMode": null,
+  "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+  "tetraAttestationRoot": "0xe6ae82606a4b19baea5b725bbfc62c3ce3f0663e2c941a0389754e24aad99edf",
+  "defaultVault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+  "maxReleaseWei": "137190325000000000000",
+  "predictedCreate2": "0x5C491065CC59f9103C08208f820Fc29766c35C59",
+  "bytecodeHash": null,
+  "honesty": "137 ETH is SKYNT proof-ledger only — does NOT auto-fund bridge. Operator must deposit real L1 ETH.",
+  "blockers": [
+    "Dry-run mode — pass --no-dry-run or unset AETHERION_DRY_RUN to broadcast"
+  ],
+  "zkClaim": {
+    "pipelinePath": "/treasure/zk-claim-pipeline.json",
+    "claimFunction": "claimStarkProof",
+    "note": "Aetherion claimStarkProof adds tetraAttestation param; msg.value MUST be 0.",
+    "submitDryRun": "npm run zk:validate",
+    "submitLive": "ZK_CLAIM_LIVE=1 AETHERION_BRIDGE=1 npm run zk:submit"
+  }
+}

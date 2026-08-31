@@ -53,6 +53,12 @@ export default function SphinxOSBridge() {
         </nav>
 
         <SphinxOSBridgePanel />
+        <p className="mt-6 text-sm text-muted-foreground">
+          Aetherion-native bridge (lock / STARK claim / Tetra attestation):{" "}
+          <Link to="/bridge/aetherion" className="text-primary hover:underline">
+            /bridge/aetherion
+          </Link>
+        </p>
       </main>
       <SiteFooter />
     </div>

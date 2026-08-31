@@ -33,6 +33,7 @@
     "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh",
     "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh",
     "bridge:booty": "bash ./scripts/bridge-booty.sh",
+    "bridge:aetherion:deploy": "npx --yes tsx ./scripts/deploy-aetherion-bridge.mjs",
     "swap:booty": "bash ./scripts/swap-booty-to-sol.sh",
     "inject:booty": "bash ./scripts/inject-booty-mainnet.sh",
     "trace:skynt": "npx --yes tsx ./scripts/trace-skynt-provenance.mjs",
