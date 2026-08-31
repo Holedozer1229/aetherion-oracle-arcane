@@ -56,6 +56,8 @@
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
+    "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
+    "windfall:hunt:live": "WINDFALL_LIVE=1 npx --yes tsx ./scripts/windfall-hunt.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
   },
   "dependencies": {

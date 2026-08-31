@@ -61,6 +61,7 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
+import { windfallTraceLines, type WindfallHunt } from "@/lib/windfallHunt";
 
 type LabFocus =
   | "superpower"
@@ -92,7 +93,8 @@ type LabFocus =
   | "profound"
   | "unity"
   | "chipfuse"
-  | "physicaldesign";
+  | "physicaldesign"
+  | "windfall";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -125,6 +127,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
+  { id: "windfall", label: "Run Windfall Oracle hunt", hint: "Honest micro-dust + grant paths · Caduceus fortune · /windfall" },
 ];
 
 export default function QaiChipset() {
@@ -285,6 +288,25 @@ export default function QaiChipset() {
     }
     if (id === "physicaldesign") {
       setTrace(physicalDesignTraceLines());
+      return;
+    }
+    if (id === "windfall") {
+      try {
+        const res = await fetch("/treasure/windfall-hunt.json");
+        if (res.ok) {
+          const hunt = (await res.json()) as WindfallHunt;
+          setTrace(windfallTraceLines(hunt));
+          return;
+        }
+      } catch {
+        /* fall through */
+      }
+      setTrace([
+        "WINDFALL ORACLE — artifact missing",
+        "Run: npm run windfall:hunt",
+        "137 ETH proof-ledger EXCLUDED. Micro-dust + grants ranked honestly.",
+        "Full UI → /windfall",
+      ]);
       return;
     }
     setTrace([]);

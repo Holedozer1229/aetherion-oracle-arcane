@@ -1,0 +1,495 @@
+{
+  "kind": "windfall-hunt",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T22:21:39.746Z",
+  "mode": "dry-run",
+  "verdict": "MICRO_DUST_WINDFALL",
+  "honestSummary": "Honest windfall today: ~0.007270 ETH (~$18.18) recoverable with documented keys. 137 ETH proof-ledger excluded. Grants ($2,290,000 potential) require human submission.",
+  "totals": {
+    "grossRecoverableEth": 0.02107132,
+    "grossRecoverableUsd": 52.68,
+    "netRecoverableEth": 0.02094818,
+    "netRecoverableUsd": 52.37,
+    "recoverableTodayEth": 0.0072704499999999995,
+    "recoverableTodayUsd": 18.18,
+    "grantPotentialUsd": 2290000,
+    "excalLedgerUnits": 150,
+    "proofLedgerExcludedEth": 137.190325
+  },
+  "oracle": {
+    "seed": "windfall",
+    "card": "Strength",
+    "caduceus": {
+      "state": "SILENCE",
+      "hexagram": "Enthusiasm",
+      "harmony": 0.53
+    },
+    "tetraTipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+    "fortune": "137 ETH echoes in proof artifacts. Keys unlock pennies on L1 — clarity is the surprise.",
+    "seal": "8a8ebc42aa0c688229235679ddac0968724d9740f77a34a977a28ef70d58e1ab"
+  },
+  "paths": [
+    {
+      "id": "vacuum-one-shot",
+      "title": "Vacuum leftover stock (one-shot)",
+      "category": "l1_eth",
+      "recoverableEth": 0.007123148111589634,
+      "recoverableUsd": 17.81,
+      "netEth": 0.007122986964889634,
+      "netUsd": 17.81,
+      "recoverableToday": true,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": false,
+      "liveFlag": "VACUUM_LIVE=1",
+      "artifact": "/treasure/dust-vacuum-status.json",
+      "steps": [
+        "Run dust vacuum dry-run to inventory profitable lots.",
+        "Fund operator with min L1 gas if signer lacks balance.",
+        "Execute one-shot sweep — well empties after real broadcast."
+      ],
+      "commands": [
+        "npm run vacuum:dust:once",
+        "VACUUM_LIVE=1 npm run vacuum:dust:once"
+      ],
+      "blockers": [
+        "After one real sweep the well is empty — not recurring income."
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "LAST_VACUUM_NET_WEI is a one-shot stock. Ghost galleon 137 ETH excluded."
+      },
+      "rank": 1
+    },
+    {
+      "id": "skynt-l1-consolidate",
+      "title": "SKYNT portfolio L1 micro-consolidate",
+      "category": "l1_eth",
+      "recoverableEth": 0.000155757356182537,
+      "recoverableUsd": 0.39,
+      "netEth": 0.00014746678130253698,
+      "netUsd": 0.37,
+      "recoverableToday": true,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": true,
+      "liveFlag": "VACUUM_LIVE=1",
+      "artifact": "/treasure/dust-vacuum-status.json",
+      "steps": [
+        "Inventory SKYNT portfolio sender balance on L1.",
+        "Consolidate profitable wei to vault with documented signer."
+      ],
+      "commands": [
+        "npm run vacuum:dust:once"
+      ],
+      "blockers": [],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Portfolio contract balance — keys required. Not proof-ledger collateral."
+      },
+      "rank": 2
+    },
+    {
+      "id": "compound-berth",
+      "title": "Self-compound CREATE2 berth",
+      "category": "l1_eth",
+      "recoverableEth": 0.007122986964889634,
+      "recoverableUsd": 17.81,
+      "netEth": 0.007040081216089634,
+      "netUsd": 17.6,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": true,
+      "liveFlag": "COMPOUND_LIVE=1",
+      "artifact": "/treasure/compound-status.json",
+      "steps": [
+        "Compound documented leftover into predetermined CREATE2 berth.",
+        "137 ETH explicitly excluded from compound loop."
+      ],
+      "commands": [
+        "npm run compound:live"
+      ],
+      "blockers": [
+        "Operator needs ~0.000083 ETH for deploy"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Compounds own dust only — never proof-ledger title."
+      },
+      "rank": 3
+    },
+    {
+      "id": "zksync-vault-withdraw",
+      "title": "zkSync vault dust → L1 finalize",
+      "category": "l2_eth",
+      "recoverableEth": 0.006664630444351097,
+      "recoverableUsd": 16.66,
+      "netEth": 0.006636995194751097,
+      "netUsd": 16.59,
+      "recoverableToday": false,
+      "requiresVaultKey": true,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": false,
+      "liveFlag": "CLAIM_WITHDRAWAL_LIVE=1",
+      "artifact": "/treasure/claim-withdrawal-status.json",
+      "steps": [
+        "Confirm vault EOA holds zkSync balance (live RPC).",
+        "Set TREASURE_BRIDGE_PRIVATE_KEY to vault private key.",
+        "Initiate withdraw on zkSync Era; wait challenge period.",
+        "Finalize on L1 with operator or vault key."
+      ],
+      "commands": [
+        "npm run claim:withdrawal",
+        "CLAIM_WITHDRAWAL_LIVE=1 node scripts/claim-withdrawal-l1.mjs"
+      ],
+      "blockers": [
+        "Signer is not vault — need vault key"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Recovers ~0.006665 ETH documented dust — not 137 ETH proof ledger."
+      },
+      "rank": 4
+    },
+    {
+      "id": "vault-l1-dust",
+      "title": "Vault L1 micro-dust",
+      "category": "l1_eth",
+      "recoverableEth": 0.000004799693119737,
+      "recoverableUsd": 0.01,
+      "netEth": 6.54405679737e-7,
+      "netUsd": 0,
+      "recoverableToday": false,
+      "requiresVaultKey": true,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "steps": [
+        "Vault already holds L1 dust — consolidate or spend with vault key."
+      ],
+      "commands": [
+        "npm run ledger:live"
+      ],
+      "blockers": [],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Micro-dust on vault EOA — attestation anchor, not 137 ETH title."
+      },
+      "rank": 5
+    },
+    {
+      "id": "solana-rent-close",
+      "title": "Solana deploy wallet rent reclaim",
+      "category": "l1_eth",
+      "recoverableEth": 0,
+      "recoverableUsd": 0,
+      "netEth": 0,
+      "netUsd": 0,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "artifact": "/treasure/dust-vacuum-status.json",
+      "steps": [
+        "Scan Solana token accounts for closeable rent.",
+        "Close empty ATAs with deploy key."
+      ],
+      "commands": [
+        "npm run vacuum:dust:once"
+      ],
+      "blockers": [
+        "Mainnet rent is SOL — convert separately if needed"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Solana lamports — not L1 ETH unless swapped."
+      },
+      "rank": 6
+    },
+    {
+      "id": "aqai-outreach",
+      "title": "AQAI angel / pre-seed outreach",
+      "category": "grant_potential",
+      "recoverableEth": 0,
+      "recoverableUsd": 1500000,
+      "netEth": 0,
+      "netUsd": 1500000,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "artifact": "/treasure/aqai-funding-outreach.json",
+      "steps": [
+        "Print pitch-deck.html → PDF",
+        "Fill investor-crm.csv with real contacts",
+        "Draft NSF SBIR Project Pitch (GRANTS.md)",
+        "Dry-run: node scripts/aqai-funding-outreach.mjs",
+        "Counsel: SAFE + entity + EAR",
+        "Warm intros; live SMTP only with AQAI_OUTREACH_LIVE=1",
+        "Submit grants via portals (human)"
+      ],
+      "commands": [
+        "npm run funding:outreach",
+        "AQAI_OUTREACH_LIVE=1 npm run funding:outreach"
+      ],
+      "blockers": [
+        "Replace Example CRM rows",
+        "Human warm intros"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "$1.5M SAFE ask illustrative — requires real investor closes."
+      },
+      "rank": 7
+    },
+    {
+      "id": "tetra-excal-mine",
+      "title": "Tetra-PoW EXCAL mine (ledger)",
+      "category": "ledger_excal",
+      "recoverableEth": 0,
+      "recoverableUsd": 0,
+      "netEth": 0,
+      "netUsd": 0,
+      "recoverableToday": true,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "artifact": "/treasure/tetra-pow.json",
+      "steps": [
+        "CPU-mine Tetra-PoW blocks — 50 EXCAL reward per block.",
+        "Ledger EXCAL is not L1 ERC-20 until CREATE2 deploy.",
+        "Predicted L1 berth: 0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2"
+      ],
+      "commands": [
+        "npm run tetra:mine",
+        "npm run mine:mainnet"
+      ],
+      "blockers": [
+        "EXCAL supply is attestation ledger — not spendable L1 ETH today."
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Current supply ~100 EXCAL. Echo of 50 BTC genesis — not a peg."
+      },
+      "rank": 8
+    },
+    {
+      "id": "genesis-excal-credit",
+      "title": "Genesis attestation EXCAL credit",
+      "category": "attestation",
+      "recoverableEth": 0,
+      "recoverableUsd": 0,
+      "netEth": 0,
+      "netUsd": 0,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "artifact": "/treasure/genesis-loan-status.json",
+      "steps": [
+        "BIP-322 sealed bundle → up to 50 EXCAL ledger credit.",
+        "Vacuum gas facility against leftover stock — not 137 ETH.",
+        "Never sweep Bitcoin genesis UTXO."
+      ],
+      "commands": [
+        "npm run self-fund:genesis-loan"
+      ],
+      "blockers": [
+        "EXCAL is not 1:1 BTC. Not Aave collateral."
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Attestation credit only — ledger units, not L1 ETH windfall."
+      },
+      "rank": 9
+    },
+    {
+      "id": "grant-doe-chips",
+      "title": "DOE / CHIPS / state semi grants",
+      "category": "grant_potential",
+      "recoverableEth": 0,
+      "recoverableUsd": 500000,
+      "netEth": 0,
+      "netUsd": 500000,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "artifact": "/treasure/aqai-funding-outreach.json",
+      "steps": [
+        "DOE microelectronics FOAs: Watch FOA calendar",
+        "DoD SBIR trusted AI: Match open topics",
+        "State semi matching: Map HQ incentives",
+        "CHIPS / NSTC related: Counsel on eligibility"
+      ],
+      "commands": [
+        "npm run funding:outreach"
+      ],
+      "blockers": [
+        "FOA calendar dependent",
+        "Counsel on eligibility"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Potential non-dilutive capital — not recoverable on-chain today."
+      },
+      "rank": 10
+    },
+    {
+      "id": "grant-nsf-sbir",
+      "title": "NSF SBIR Phase I (grant portal)",
+      "category": "grant_potential",
+      "recoverableEth": 0,
+      "recoverableUsd": 290000,
+      "netEth": 0,
+      "netUsd": 290000,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "artifact": "/treasure/aqai-funding-outreach.json",
+      "steps": [
+        "Draft Project Pitch from hardware/aetherion-qai/funding/GRANTS.md",
+        "Register SAM.gov entity",
+        "Submit via NSF SBIR portal — human required"
+      ],
+      "commands": [
+        "npm run funding:outreach",
+        "Print /chipset/pitch-deck.html → PDF"
+      ],
+      "blockers": [
+        "Portal submission — not auto-claimed",
+        "Competitive — not guaranteed"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Grant band $275–305k illustrative. Real funding requires approved application."
+      },
+      "rank": 11
+    },
+    {
+      "id": "proof-ledger-137",
+      "title": "137 ETH proof-ledger (EXCLUDED)",
+      "category": "evidence_only",
+      "recoverableEth": 137.190325,
+      "recoverableUsd": 342975.81,
+      "netEth": 0,
+      "netUsd": 0,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": true,
+      "artifact": "/treasure/spendability-playbook.json",
+      "steps": [
+        "Documented in SKYNT / stark-bridge artifacts.",
+        "No on-chain L1 balance — proof only.",
+        "Spendability audit: NOT_SPENDABLE."
+      ],
+      "commands": [
+        "npm run spendability:audit"
+      ],
+      "blockers": [
+        "NOT_SPENDABLE — no bridge contract holding 137 ETH",
+        "Vault is EOA — no claimStarkProof release path",
+        "Run spendability audit if available"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "137 ETH remains proof-ledger only. This path is ranked last intentionally."
+      },
+      "rank": 12
+    }
+  ],
+  "playbook": {
+    "personalizedFor": "Travis D Jones · AETHERION QAI founder",
+    "founderEmail": "sphinxqasi@gmail.com",
+    "pitchDeck": "/chipset/pitch-deck.html",
+    "grantHooks": [
+      {
+        "id": "G-NSF-SBIR",
+        "name": "NSF SBIR Phase I",
+        "band": "$275–305k",
+        "action": "SAM.gov + Project Pitch"
+      },
+      {
+        "id": "G-DOE",
+        "name": "DOE microelectronics FOAs",
+        "band": "Varies",
+        "action": "Watch FOA calendar"
+      },
+      {
+        "id": "G-DOD-SBIR",
+        "name": "DoD SBIR trusted AI",
+        "band": "Phase I",
+        "action": "Match open topics"
+      },
+      {
+        "id": "G-STATE",
+        "name": "State semi matching",
+        "band": "$50–500k",
+        "action": "Map HQ incentives"
+      },
+      {
+        "id": "G-CHIPS",
+        "name": "CHIPS / NSTC related",
+        "band": "Large",
+        "action": "Counsel on eligibility"
+      }
+    ],
+    "outreachSteps": [
+      "Print pitch-deck.html → PDF",
+      "Fill investor-crm.csv with real contacts",
+      "Draft NSF SBIR Project Pitch (GRANTS.md)",
+      "Dry-run: node scripts/aqai-funding-outreach.mjs",
+      "Counsel: SAFE + entity + EAR",
+      "Warm intros; live SMTP only with AQAI_OUTREACH_LIVE=1",
+      "Submit grants via portals (human)"
+    ],
+    "nextHumanActions": [
+      "Run npm run windfall:hunt — refresh honest recovery map",
+      "Set TREASURE_BRIDGE_PRIVATE_KEY if vault key available",
+      "Fund operator ~0.00013 ETH OR withdraw zkSync dust first",
+      "Submit NSF SBIR Project Pitch (portal — human)",
+      "Replace Example rows in investor-crm.csv",
+      "AQAI_OUTREACH_LIVE=1 for .eml outbox"
+    ]
+  },
+  "orchestrator": {
+    "dryRunCommand": "npm run windfall:hunt",
+    "liveCommand": "WINDFALL_LIVE=1 npm run windfall:hunt",
+    "chainOrder": [
+      "live RPC balances",
+      "spendability cross-ref",
+      "dust vacuum inventory",
+      "zkSync withdraw math",
+      "tetra supply",
+      "grant hooks",
+      "oracle seal"
+    ],
+    "artifact": "/treasure/windfall-hunt.json"
+  },
+  "crossRefs": {
+    "spendability": "/treasure/spendability-playbook.json",
+    "dustVacuum": "/treasure/dust-vacuum-status.json",
+    "tetraPow": "/treasure/tetra-pow.json",
+    "aqaiFunding": "/treasure/aqai-funding-outreach.json"
+  },
+  "honesty": {
+    "failClosed": true,
+    "doesNotMint137Eth": true,
+    "notSpendableL1Eth": true,
+    "note": "137 ETH is proof-ledger only — not spendable without real bridge balance. No fake txs, no simulated profits. Micro-dust paths need vault/operator keys. Grants need human portal submission."
+  }
+}
