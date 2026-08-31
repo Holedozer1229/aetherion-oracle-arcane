@@ -1,0 +1,98 @@
+{
+  "kind": "mainnet-mine-status",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T18:18:00.000Z",
+  "verdict": "PARTIAL",
+  "summary": "Tetra-PoW EXCAL block mined locally (height 2). No Ethereum L1 block was produced — PoS requires validator stake. L1 anchor txs (CREATE2) fail-closed: operator wallet empty.",
+  "interpretation": {
+    "ethereumL1Block": "NOT_FEASIBLE — post-merge PoS; no mining pool or validator key in repo",
+    "tetraPowExcal": "PRIMARY — CPU double-SHA256 Tetra-PoW with mainnet-attested quantum nodes (eth chainId 1 anchor)",
+    "bitcoinMainnetBlock": "NOT_ATTEMPTED — CPU find against live difficulty is effectively impossible",
+    "solanaFairLattice": "BLOCKED — deploy wallet ESs5u7… has 0 SOL",
+    "zksyncOperation": "BLOCKED — signer is not vault; no L2 withdraw broadcast"
+  },
+  "tetraPow": {
+    "attempted": true,
+    "live": true,
+    "status": "MINED",
+    "command": "TETRA_EXTRA_BLOCKS=2 npm run tetra:mine",
+    "chain": "EXCAL Tetra-PoW",
+    "height": 2,
+    "supply": 150,
+    "tipHash": "000cf017a5a392922b3498c812d25928734870ef0d73e8b090445ced750f38af",
+    "tipMiner": "origin-cpu",
+    "bits": 12,
+    "reward": 50,
+    "predictedL1": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+    "artifact": "public/treasure/tetra-pow.json",
+    "note": "Ledger EXCAL minted on origin CPU. Not L1 ERC-20 until CREATE2 is funded. Does not mint 137 ETH."
+  },
+  "l1Anchor": {
+    "excalCreate2": {
+      "attempted": true,
+      "live": true,
+      "env": "EXCAL_LIVE=1",
+      "status": "FAIL_CLOSED",
+      "txHash": null,
+      "blockers": ["operator_l1_empty"],
+      "predicted": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+      "predictedHasCode": false
+    },
+    "compoundCreate2": {
+      "attempted": true,
+      "live": true,
+      "env": "COMPOUND_LIVE=1",
+      "status": "FAIL_CLOSED",
+      "txHash": null,
+      "detail": "Signer 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH — cannot pay CREATE2 gas"
+    }
+  },
+  "ethereumMainnetHead": {
+    "blockNumber": 25883144,
+    "rpc": "https://ethereum.publicnode.com"
+  },
+  "balances": {
+    "vault": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "l1Wei": "4799693119737",
+      "l1Eth": 0.000004799693119737,
+      "zkSyncWei": "6664630444351097",
+      "zkSyncEth": 0.006664630444351097
+    },
+    "operator": {
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "l1Wei": "0",
+      "l1Eth": 0,
+      "note": "Solana-derived keypair — not vault EOA"
+    },
+    "skyntPortfolio": {
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "l1Eth": 0.000155757356182537
+    },
+    "canonical137Eth": {
+      "amount": 137.190325,
+      "spendableOnL1": false,
+      "note": "SKYNT/proof-ledger only — NOT spendable L1 capital"
+    }
+  },
+  "honesty": {
+    "noL1BlockMined": true,
+    "noFakeProfit": true,
+    "noTxBroadcast": true,
+    "bitcoinGenesisNeverSweep": true,
+    "ledgerExcalNotL1": true
+  },
+  "blockers": [
+    "Operator L1 wallet 0xf8F3… has 0 ETH — cannot broadcast CREATE2 or any L1 tx",
+    "137 ETH is proof-locked ledger, not on-chain L1 spendable balance",
+    "Signer ≠ vault — cannot withdraw zkSync 0.006665 ETH without TREASURE_BRIDGE_PRIVATE_KEY for vault",
+    "Solana deploy wallet unfunded (0 SOL)"
+  ],
+  "nextSteps": [
+    "Fund operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 with ≥0.01 ETH for CREATE2 gas",
+    "Or set TREASURE_BRIDGE_PRIVATE_KEY to vault EOA 0xc5a47…cb20 for vault-signed paths",
+    "EXCAL_LIVE=1 npx tsx scripts/deploy-excal-create2.mjs — anchor EXCAL token on L1",
+    "COMPOUND_LIVE=1 npx tsx scripts/compound-mainnet.mjs — dock SphinxBootyBridge",
+    "TETRA_EXTRA_BLOCKS=N npm run tetra:mine — continue CPU mining Tetra-PoW blocks (no gas needed)"
+  ]
+}

@@ -1,20 +1,20 @@
 {
   "kind": "self-compound-mainnet",
   "version": "1.0.0",
-  "updatedAt": "2026-08-29T20:11:49.605Z",
+  "updatedAt": "2026-08-31T18:17:45.172Z",
   "berth": "0xc1FDAd265861030256A913e4Ba4D1E98fD87dD04",
   "claimValueWei": "0",
   "ghostGalleonExcludedWei": "137190324999999995904",
   "captainsCutShareBps": 333,
   "plan": {
     "extractableWei": "6825187493653371",
-    "sweepFeeWei": "924516117000",
-    "netExtractedWei": "6824262977536371",
-    "gasReserveWei": "924516117000",
-    "reinvestWei": "6823338461419371",
+    "sweepFeeWei": "2965614120000",
+    "netExtractedWei": "6822221879533371",
+    "gasReserveWei": "2965614120000",
+    "reinvestWei": "6819256265413371",
     "captainsCutWei": "0",
     "selfFunding": true,
-    "compoundsPerCycle": 129,
+    "compoundsPerCycle": 40,
     "nextPhase": "deploy_empty"
   },
   "deploy": {
