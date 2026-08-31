@@ -62,6 +62,7 @@ import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
 import { caduceusSchnorrTraceLines } from "@/lib/qai/caduceusSchnorr";
+import { tetraGroverTraceLines } from "@/lib/qai/tetraGrover";
 
 type LabFocus =
   | "superpower"
@@ -94,7 +95,8 @@ type LabFocus =
   | "unity"
   | "chipfuse"
   | "physicaldesign"
-  | "schnorr";
+  | "schnorr"
+  | "grover";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -128,6 +130,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
   { id: "schnorr", label: "Run Caduceus Schnorr", hint: "CryptoX z Tetra · BIP340 · batch · MuSig · Taproot" },
+  { id: "grover", label: "Run Tetra Grover", hint: "Oracle+diffusion lab search · ≤12 bits · not mainnet" },
 ];
 
 export default function QaiChipset() {
@@ -292,6 +295,25 @@ export default function QaiChipset() {
     }
     if (id === "schnorr") {
       setTrace(await caduceusSchnorrTraceLines("aqai-chipset-lab"));
+      return;
+    }
+    if (id === "starknetclaim") {
+      try {
+        const res = await fetch("/treasure/starknet-claim-evidence.json");
+        if (res.ok) {
+          const evidence = (await res.json()) as StarknetClaimEvidence;
+          setTrace(starknetClaimEvidenceTraceLines(evidence));
+          return;
+        }
+      } catch {
+        /* fall through */
+      }
+      setTrace([
+        "STARKNET CLAIM EVIDENCE — artifact missing",
+        "Run: npm run starknet:claim-evidence",
+        "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 unless preconditions met.",
+        "Verdict defaults to EVIDENCE_ONLY — vault EOA, no contract balance.",
+      ]);
       return;
     }
     setTrace([]);
