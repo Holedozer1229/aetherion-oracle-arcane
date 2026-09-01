@@ -67,6 +67,7 @@
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
+    "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
   },
   "dependencies": {
