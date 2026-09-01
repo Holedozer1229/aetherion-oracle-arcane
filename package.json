@@ -62,6 +62,8 @@
     "windfall:refresh": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "mine:crosschain": "npx --yes tsx ./scripts/cross-chain-mine.mjs",
     "mine:stx-ore": "npx --yes tsx ./scripts/mine-stx-ore.mjs",
+    "mine:collect": "npx --yes tsx ./scripts/mine-collect-rewards.mjs",
+    "mine:collect:live": "MINE_COLLECT_LIVE=1 npx --yes tsx ./scripts/mine-collect-rewards.mjs",
     "claim:export": "echo 'Run manual-claim-export branch or npm run claim:zkstarknet for claim artifacts'"
   },
   "dependencies": {

@@ -35,6 +35,13 @@ import { CROSS_CHAIN_MINE_PATH, buildMineNetworkRegistry } from "@/lib/crossChai
 import type { CrossChainMineReport, MineNetworkId } from "@/lib/crossChainCpuMine";
 import { STX_ORE_SHARES_PATH, STX_ORE_HONESTY, type StxOreSharesReport } from "@/lib/stxOreShares";
 import {
+  MINE_COLLECT_REWARDS_PATH,
+  MINE_COLLECT_HONESTY,
+  type MineCollectReport,
+} from "@/lib/mineCollectRewards";
+import { runCrossChainMine } from "@/lib/crossChainCpuMine";
+import { runStxOreMine } from "@/lib/stxOreShares";
+import {
   buildMicroDustCertificate,
   buildMineRouletteSegments,
   buildRouletteSegments,
@@ -99,6 +106,8 @@ export default function Windfall() {
   const [mineSpinResult, setMineSpinResult] = useState<NetworkMineSpin | null>(null);
   const [selectedNetwork, setSelectedNetwork] = useState<MineNetworkId>("stacks-stx-ore");
   const [mineRunning, setMineRunning] = useState(false);
+  const [mineCollectReport, setMineCollectReport] = useState<MineCollectReport | null>(null);
+  const [mineCollectRunning, setMineCollectRunning] = useState(false);
 
   const dailyOracle = useMemo(() => {
     if (!hunt) return null;
@@ -123,6 +132,15 @@ export default function Windfall() {
     try {
       const res = await fetch(`${STX_ORE_SHARES_PATH}?t=${Date.now()}`);
       if (res.ok) setStxOreReport((await res.json()) as StxOreSharesReport);
+    } catch {
+      /* optional artifact */
+    }
+  }, []);
+
+  const loadMineCollectReport = useCallback(async () => {
+    try {
+      const res = await fetch(`${MINE_COLLECT_REWARDS_PATH}?t=${Date.now()}`);
+      if (res.ok) setMineCollectReport((await res.json()) as MineCollectReport);
     } catch {
       /* optional artifact */
     }
@@ -157,7 +175,36 @@ export default function Windfall() {
     loadHunt();
     void loadMineReport();
     void loadStxOreReport();
-  }, [loadHunt, loadMineReport, loadStxOreReport]);
+    void loadMineCollectReport();
+  }, [loadHunt, loadMineReport, loadStxOreReport, loadMineCollectReport]);
+
+  /** Browser preview: in-tab CPU mine + refresh hunt artifact; full LIVE collect needs CLI. */
+  const handleMineAndCollect = async () => {
+    setMineCollectRunning(true);
+    setError(null);
+    try {
+      await loadHunt();
+      const [crossPreview, stxPreview] = await Promise.all([
+        runCrossChainMine({ maxWorkers: 3, live: false }),
+        runStxOreMine({ bits: 12, maxHashes: 50_000, live: false }),
+      ]);
+      setMineReport(crossPreview);
+      setStxOreReport(stxPreview);
+      const res = await fetch(`${MINE_COLLECT_REWARDS_PATH}?t=${Date.now()}`);
+      let artifact: MineCollectReport | null = null;
+      if (res.ok) {
+        artifact = (await res.json()) as MineCollectReport;
+        setMineCollectReport(artifact);
+      }
+      if (artifact?.totals.txHashes.length || artifact?.totals.excalMined || crossPreview.networksFound) {
+        burstConfetti();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Mine & collect preview failed");
+    } finally {
+      setMineCollectRunning(false);
+    }
+  };
 
   const handleSpin = () => {
     if (!hunt || spinning) return;
@@ -434,6 +481,81 @@ export default function Windfall() {
             </div>
           </section>
         )}
+
+        {/* Mine & Collect unified orchestrator */}
+        <section
+          className="mb-6 rounded-xl border border-emerald-400/40 bg-emerald-950/25 p-5"
+          data-testid="mine-collect-panel"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 font-serif text-lg">
+              <Pickaxe className="h-5 w-5 text-emerald-400" />
+              Mine &amp; Collect
+            </h2>
+            <Badge variant="outline" className="text-[9px] text-emerald-300">
+              tx proof required · no fake 137 ETH
+            </Badge>
+          </div>
+          <p className="mb-4 text-xs text-muted-foreground">{MINE_COLLECT_HONESTY}</p>
+          {mineCollectReport ? (
+            <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-lg border border-emerald-400/20 bg-background/40 p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-emerald-300/70">EXCAL mined</p>
+                <p className="mt-1 font-mono text-lg text-emerald-100">{mineCollectReport.totals.excalMined}</p>
+              </div>
+              <div className="rounded-lg border border-violet-400/20 bg-background/40 p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-violet-300/70">STX-ORE mined</p>
+                <p className="mt-1 font-mono text-lg text-violet-100">{mineCollectReport.totals.stxOreMined}</p>
+              </div>
+              <div className="rounded-lg border border-cyan-400/20 bg-background/40 p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-cyan-300/70">Real ETH collected</p>
+                <p className="mt-1 font-mono text-lg text-cyan-100">
+                  {mineCollectReport.totals.realEthCollected.toFixed(8)}
+                </p>
+              </div>
+              <div className="rounded-lg border border-amber-400/20 bg-background/40 p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-amber-300/70">Verdict</p>
+                <p className="mt-1 font-mono text-sm text-amber-100">{mineCollectReport.verdict}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="mb-4 text-xs text-muted-foreground">
+              Run <code className="text-[10px]">npm run mine:collect</code> for the full orchestrator artifact.
+            </p>
+          )}
+          {mineCollectReport?.totals.txHashes.length ? (
+            <p className="mb-4 break-all font-mono text-[10px] text-emerald-300">
+              Tx proof: {mineCollectReport.totals.txHashes.join(" · ")}
+            </p>
+          ) : (
+            <p className="mb-4 text-[10px] text-muted-foreground">
+              No on-chain collection txs yet — connect MetaMask on{" "}
+              <Link to="/bridge/booty" className="text-emerald-400 hover:underline">
+                Bridge Booty
+              </Link>{" "}
+              for wallet-signed collects, or fund operator +{" "}
+              <code className="text-[9px]">MINE_COLLECT_LIVE=1 npm run mine:collect</code> for CLI sweeps.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => void handleMineAndCollect()}
+              disabled={mineCollectRunning || loading}
+              data-testid="mine-collect-btn"
+            >
+              <Pickaxe className="mr-1 h-4 w-4" />
+              {mineCollectRunning ? "Mining…" : "Mine & Collect"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => void loadMineCollectReport()}>
+              Refresh artifact
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <a href={MINE_COLLECT_REWARDS_PATH} target="_blank" rel="noreferrer">
+                mine-collect JSON
+              </a>
+            </Button>
+          </div>
+        </section>
 
         {/* STX Ore Shares */}
         <section

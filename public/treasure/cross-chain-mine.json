@@ -1,12 +1,12 @@
 {
   "kind": "cross-chain-mine",
   "version": "1.0.0",
-  "updatedAt": "2026-09-01T01:51:18.355Z",
-  "mode": "dry-run",
-  "maxWorkers": 4,
-  "networksAttempted": 3,
-  "networksFound": 1,
-  "honestSummary": "Cross-chain mine: 1/3 networks reported finds (Tetra-PoW / lab sim). Mainnet BTC/ETH still not CPU-winnable — verify tx proof before claiming spendable balance.",
+  "updatedAt": "2026-09-01T02:13:04.915Z",
+  "mode": "live",
+  "maxWorkers": 6,
+  "networksAttempted": 5,
+  "networksFound": 2,
+  "honestSummary": "Cross-chain mine: 2/5 networks reported finds (Tetra-PoW / lab sim). Mainnet BTC/ETH still not CPU-winnable — verify tx proof before claiming spendable balance.",
   "registry": [
     {
       "id": "tetra-pow-excal",
@@ -40,6 +40,24 @@
       "command": "npm run mine:mainnet",
       "artifact": "/treasure/mainnet-mine-status.json",
       "honesty": "Real double-SHA256 against live tip bits. NO_FIND expected on CPU."
+    },
+    {
+      "id": "stacks-stx-ore",
+      "name": "Stacks STX Ore Shares (CPU deposit + PoX sim)",
+      "chain": "Stacks (ledger STX-ORE)",
+      "kind": "pox_sim",
+      "token": "STX-ORE",
+      "cpuWinnable": true,
+      "requiresRpc": false,
+      "envKeys": [
+        "STX_ORE_BITS",
+        "STX_ORE_MAX_HASHES",
+        "STACKS_RPC",
+        "HIRO_API"
+      ],
+      "command": "npm run mine:stx-ore",
+      "artifact": "/treasure/stx-ore-shares.json",
+      "honesty": "STX Ore Shares are ledger-only STX-ORE units — not spendable Stacks (STX) on mainnet. Real STX yield comes from PoX stacking (BTC-anchored), not CPU mining. CPU ore-deposit work mints local shares; PoX sim is attestation-only. No fake STX balance without tx proof."
     },
     {
       "id": "ethereum-sepolia",
@@ -156,14 +174,14 @@
       "cpuWinnable": true,
       "attempted": true,
       "found": true,
-      "hashesTried": 1907,
+      "hashesTried": 1968,
       "rewardUnits": 50,
       "rewardLabel": "50 EXCAL",
       "verdict": "FOUND",
       "rpcAvailable": true,
       "honesty": "Local CPU PoW — 50 EXCAL per block. Ledger only until CREATE2 deploy.",
       "detail": {
-        "tipHash": "0006ec6942b9ef535a395195f80033eea5845a0971e44c1c45c06507015dded1",
+        "tipHash": "000862c0c963c9a20e63967a96d27c0bb8e68f46ebe004b702a66c9de5b0eb01",
         "height": 1
       }
     },
@@ -187,6 +205,27 @@
       }
     },
     {
+      "networkId": "stacks-stx-ore",
+      "name": "Stacks STX Ore Shares (CPU deposit + PoX sim)",
+      "token": "STX-ORE",
+      "kind": "pox_sim",
+      "cpuWinnable": true,
+      "attempted": true,
+      "found": true,
+      "hashesTried": 2079,
+      "rewardUnits": 150,
+      "rewardLabel": "150 STX-ORE (ledger)",
+      "verdict": "FOUND",
+      "rpcAvailable": true,
+      "honesty": "STX Ore Shares are ledger-only STX-ORE units — not spendable Stacks (STX) on mainnet. Real STX yield comes from PoX stacking (BTC-anchored), not CPU mining. CPU ore-deposit work mints local shares; PoX sim is attestation-only. No fake STX balance without tx proof.",
+      "detail": {
+        "depositHash": "00043ba6483f92ad",
+        "poxCycles": 1,
+        "stacksProbe": "Live SP000000000000000000002Q6VF78.pox-5 · cycle 142 — PoX stacking context, not CPU mine yield.",
+        "attestation": "b51f2cfb9fa69a49"
+      }
+    },
+    {
       "networkId": "monero-randomx-sim",
       "name": "Monero-style RandomX sim (lab only)",
       "token": "XMR-sim",
@@ -200,6 +239,24 @@
       "verdict": "LAB_SIM",
       "rpcAvailable": true,
       "honesty": "SHA256 stand-in for RandomX — lab attestation only, not real XMR."
+    },
+    {
+      "networkId": "zksync-era-micro",
+      "name": "zkSync Era micro-gas path",
+      "token": "ETH",
+      "kind": "micro_gas",
+      "cpuWinnable": false,
+      "attempted": true,
+      "found": false,
+      "hashesTried": 0,
+      "rewardUnits": 0,
+      "rewardLabel": "probe only",
+      "verdict": "FAUCET_PROBE",
+      "rpcAvailable": true,
+      "honesty": "Recover documented vault dust — not CPU mining.",
+      "detail": {
+        "rpc": "configured"
+      }
     }
   ],
   "artifact": "/treasure/cross-chain-mine.json",
