@@ -2,7 +2,7 @@
   "kind": "dust-vacuum-status",
   "version": "1.1.0",
   "role": "watch-daemon",
-  "updatedAt": "2026-08-29T20:41:45.808Z",
+  "updatedAt": "2026-09-01T02:33:03.982Z",
   "mode": "dry-run",
   "intervalMs": 300000,
   "cycle": 1,
@@ -74,6 +74,20 @@
       "address": "bc1pql83shz0m4znewzk82u2k5mdgeh94r3c8ks9ws00m4dm26qnjvyq0prk4n",
       "role": "btc_taproot_attestation",
       "sweepable": false
+    },
+    {
+      "id": "operator-l1",
+      "chain": "ethereum",
+      "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "role": "operator_signer",
+      "sweepable": true
+    },
+    {
+      "id": "operator-zksync",
+      "chain": "zksync",
+      "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "role": "operator_signer",
+      "sweepable": true
     }
   ],
   "scanners": [
@@ -106,14 +120,14 @@
       "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "155757356182537",
-      "feeAtomic": "963182409000",
-      "netAtomic": "154794173773537",
+      "feeAtomic": "1204443177000",
+      "netAtomic": "154552913005537",
       "unit": "wei",
       "action": "consolidate_to_vault",
       "executable": false,
       "profitable": true,
       "blocker": "dry_run_default",
-      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0.000155757356182537 ETH vs live fee 9.63182409e-7 ETH (no 0.0005 withhold)."
+      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0.000155757356182537 ETH vs live fee 0.000001204443177 ETH (no 0.0005 withhold)."
     },
     {
       "id": "refund-solana_derived_evm",
@@ -128,7 +142,23 @@
       "action": "skip",
       "executable": false,
       "profitable": false,
-      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0 ETH vs live fee 9.63182409e-7 ETH (no 0.0005 withhold)."
+      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0 ETH vs live fee 0.000001204443177 ETH (no 0.0005 withhold)."
+    },
+    {
+      "id": "refund-stranger-0xcbc2f2eb",
+      "scanner": "failed_tx_refund",
+      "chain": "ethereum",
+      "from": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "unit": "wei",
+      "action": "skip",
+      "executable": false,
+      "profitable": false,
+      "blocker": "stranger_wallet_refused",
+      "detail": "Never sweep third-party addresses"
     },
     {
       "id": "l2-balance-treasure_vault",
@@ -137,14 +167,14 @@
       "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "6664630444351097",
-      "feeAtomic": "18192374350000",
-      "netAtomic": "6646438070001097",
+      "feeAtomic": "19915665550000",
+      "netAtomic": "6644714778801097",
       "unit": "wei",
       "action": "withdraw_l2",
       "executable": false,
       "profitable": true,
       "blocker": "dry_run_default",
-      "detail": "zkSync unused 0.006664630444351097 ETH vs L2+L1 finalize fee 0.00001819237435 ETH (no 0.0002 withhold)"
+      "detail": "zkSync unused 0.006664630444351097 ETH vs L2+L1 finalize fee 0.00001991566555 ETH (no 0.0002 withhold)"
     },
     {
       "id": "l2-balance-skynt_portfolio",
@@ -159,7 +189,7 @@
       "action": "skip",
       "executable": false,
       "profitable": false,
-      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001819237435 ETH (no 0.0002 withhold)"
+      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001991566555 ETH (no 0.0002 withhold)"
     },
     {
       "id": "l2-balance-solana_derived_evm",
@@ -174,7 +204,23 @@
       "action": "skip",
       "executable": false,
       "profitable": false,
-      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001819237435 ETH (no 0.0002 withhold)"
+      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001991566555 ETH (no 0.0002 withhold)"
+    },
+    {
+      "id": "l2-stranger-0xcbc2f2eb",
+      "scanner": "l2_bridge",
+      "chain": "zksync",
+      "from": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "amountAtomic": "0",
+      "feeAtomic": "0",
+      "netAtomic": "0",
+      "unit": "wei",
+      "action": "skip",
+      "executable": false,
+      "profitable": false,
+      "blocker": "stranger_wallet_refused",
+      "detail": "Never claim or withdraw third-party L2 balances"
     },
     {
       "id": "send-USDC-skynt_portfolio",
@@ -183,8 +229,8 @@
       "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "324736000000000",
-      "feeAtomic": "2981278885000",
-      "netAtomic": "321754721115000",
+      "feeAtomic": "3728038405000",
+      "netAtomic": "321007961595000",
       "unit": "wei",
       "action": "consolidate_to_vault",
       "executable": false,
@@ -195,10 +241,10 @@
   ],
   "profit": {
     "recoverableWei": "7145123800533634",
-    "costWei": "22136835644000",
-    "netWei": "7122986964889634",
+    "costWei": "24848147132000",
+    "netWei": "7120275653401634",
     "recoverableEth": 0.007145123800533634,
-    "netEth": 0.007122986964889634,
+    "netEth": 0.007120275653401634,
     "recoverableLamports": "0",
     "costLamports": "0",
     "netLamports": "0",
@@ -207,8 +253,8 @@
   },
   "signer": {
     "present": true,
-    "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-    "source": "solana_keypair"
+    "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+    "source": "env"
   },
   "live": {
     "enabled": false,

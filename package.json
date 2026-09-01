@@ -37,6 +37,11 @@
     "inject:booty": "bash ./scripts/inject-booty-mainnet.sh",
     "trace:skynt": "npx --yes tsx ./scripts/trace-skynt-provenance.mjs",
     "claim:zkstarknet": "bash ./scripts/generate-zkstarknet-claim.sh && node ./scripts/claim-zkstarknet-mainnet.mjs",
+    "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
+    "deploy:all-windfall": "npx --yes tsx ./scripts/deploy-all-windfall.mjs",
+    "dust:collect": "npx --yes tsx ./scripts/dust-collection-run.mjs",
+    "dust:collect:live": "DUST_COLLECT_LIVE=1 npx --yes tsx ./scripts/dust-collection-run.mjs",
+    "claim:withdrawal": "node ./scripts/claim-withdrawal-l1.mjs",
     "vacuum:dust:watch": "bash ./scripts/vacuum-dust-fees.sh",
     "vacuum:dust:once": "VACUUM_SKIP_TESTS=1 bash ./scripts/vacuum-dust-fees.sh --once",
     "self-fund:day": "npx --yes tsx ./scripts/engine-self-fund-day.mjs",
@@ -58,7 +63,10 @@
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
-    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
+    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
+    "vault:create": "npx --yes tsx ./scripts/create-vault.mjs",
+    "mine:collect": "npx --yes tsx ./scripts/mine-collect-rewards.mjs",
+    "mine:collect:live": "MINE_COLLECT_LIVE=1 npx --yes tsx ./scripts/mine-collect-rewards.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

@@ -3,7 +3,10 @@
  * Arrr — verified booty from Davy Jones locker, Wormhole VAAs, and zkURRU treasure maps.
  */
 
-export const TREASURE_VAULT = "0xc5a47c9adab637d1caa791cce193079d22c8cb20";
+/** Original vault — zkSync dust locked without original private key. */
+export const LEGACY_TREASURE_VAULT = "0xc5a47c9adab637d1caa791cce193079d22c8cb20";
+/** Backward-compatible alias — historical proofs reference this address. */
+export const TREASURE_VAULT = LEGACY_TREASURE_VAULT;
 export const ROLLUP_SOL_BUDGET = 3;
 export const MAINNET_MIN_PROGRAM_SOL = 5;
 export const ETH_USD_ORACLE = 2500;

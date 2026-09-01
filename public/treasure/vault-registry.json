@@ -1,0 +1,26 @@
+{
+  "kind": "vault-registry",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-01T02:18:50.948Z",
+  "legacy": {
+    "role": "legacy",
+    "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "label": "Legacy treasure vault (zkSync dust — key absent)",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "note": "0xc5a47…cb20 holds ~0.006665 ETH on zkSync. Cannot withdraw without original TREASURE_BRIDGE_PRIVATE_KEY."
+  },
+  "active": {
+    "role": "active",
+    "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+    "label": "Active treasure vault (new operations)",
+    "createdAt": "2026-09-01T02:18:50.948Z",
+    "note": "Fund this vault with L1 ETH for gas. Collection rails target this address.",
+    "keyHint": "0xa7cf…c314"
+  },
+  "honesty": {
+    "legacyKeyAbsent": true,
+    "legacyDustUnreachableWithoutKey": true,
+    "activeStartsEmpty": true,
+    "note": "New vault starts empty. Old vault dust stays on legacy EOA until original key is restored."
+  }
+}

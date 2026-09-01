@@ -11,6 +11,22 @@ import { privateKeyToAccount } from "viem/accounts";
 export const DEFAULT_SOLANA_KEYPAIR = join(homedir(), ".config/solana/id.json");
 export const SKYNT_PORTFOLIO_EVM = "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A";
 export const TREASURE_VAULT_EVM = "0xc5a47c9adab637d1caa791cce193079d22c8cb20";
+export const LEGACY_TREASURE_VAULT = TREASURE_VAULT_EVM;
+
+function resolveActiveVaultAddress(env = process.env) {
+  const explicit = env.VAULT_EOA?.trim();
+  if (explicit && /^0x[a-fA-F0-9]{40}$/.test(explicit)) return explicit;
+  const pk = env.TREASURE_BRIDGE_PRIVATE_KEY ?? env.PRIVATE_KEY;
+  if (pk) {
+    try {
+      const privateKey = pk.startsWith("0x") ? pk : `0x${pk}`;
+      return privateKeyToAccount(privateKey).address;
+    } catch {
+      /* fall through */
+    }
+  }
+  return LEGACY_TREASURE_VAULT;
+}
 
 export function evmPrivateKeyFromSolanaSecret(secret) {
   if (secret.length < 32) throw new Error("Solana secret key must be at least 32 bytes");
@@ -34,12 +50,15 @@ export function resolveBridgeKey() {
   if (envPk) {
     const privateKey = envPk.startsWith("0x") ? envPk : `0x${envPk}`;
     const account = privateKeyToAccount(privateKey);
+    const activeVaultAddress = resolveActiveVaultAddress();
     return {
       privateKey,
       address: account.address,
       source: "env",
       matchesSkyntPortfolio: account.address.toLowerCase() === SKYNT_PORTFOLIO_EVM.toLowerCase(),
       matchesTreasureVault: account.address.toLowerCase() === TREASURE_VAULT_EVM.toLowerCase(),
+      matchesActiveVault: account.address.toLowerCase() === activeVaultAddress.toLowerCase(),
+      activeVaultAddress,
     };
   }
 
@@ -48,6 +67,7 @@ export function resolveBridgeKey() {
 
   const privateKey = evmPrivateKeyFromSolanaSecret(loadSolanaKeypairBytes(kpPath));
   const account = privateKeyToAccount(privateKey);
+  const activeVaultAddress = resolveActiveVaultAddress();
   return {
     privateKey,
     address: account.address,
@@ -55,5 +75,7 @@ export function resolveBridgeKey() {
     solanaKeypairPath: kpPath,
     matchesSkyntPortfolio: account.address.toLowerCase() === SKYNT_PORTFOLIO_EVM.toLowerCase(),
     matchesTreasureVault: account.address.toLowerCase() === TREASURE_VAULT_EVM.toLowerCase(),
+    matchesActiveVault: account.address.toLowerCase() === activeVaultAddress.toLowerCase(),
+    activeVaultAddress,
   };
 }

@@ -17,8 +17,10 @@ import {
 import { HELM_PIPELINES } from "../src/lib/helmPipelines.ts";
 import { eip7949Conformant } from "../src/lib/eip7949Genesis.ts";
 import { parseBip322Eip2 } from "../src/lib/eipConformance.ts";
+import { loadProjectEnv } from "../src/lib/loadProjectEnv.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+loadProjectEnv(ROOT);
 const OUT = join(ROOT, "public", AUTO_BOOTSTRAP_PATH.replace(/^\//, ""));
 const RPC = process.env.ETHEREUM_RPC ?? "https://ethereum.publicnode.com";
 

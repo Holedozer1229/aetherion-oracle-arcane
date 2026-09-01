@@ -20,6 +20,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { mainnet } from "viem/chains";
 import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { resolveBridgeKey, DEFAULT_SOLANA_KEYPAIR } from "../src/lib/bridgeKeyResolver.ts";
+import { loadProjectEnv } from "../src/lib/loadProjectEnv.ts";
 import {
   ETHEREUM_RPC_DEFAULT,
   SOLANA_DEPLOY_WALLET,
@@ -50,6 +51,7 @@ import { TREASURE_VAULT as VAULT } from "../src/lib/pirateTreasureFunding.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
+loadProjectEnv(ROOT);
 const STATUS_PATH = join(ROOT, "public/treasure/dust-vacuum-status.json");
 
 const ETHEREUM_RPC = process.env.ETHEREUM_RPC ?? ETHEREUM_RPC_DEFAULT;
