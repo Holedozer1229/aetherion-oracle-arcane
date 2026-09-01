@@ -33,6 +33,7 @@ import {
 } from "@/lib/windfallHunt";
 import { CROSS_CHAIN_MINE_PATH, buildMineNetworkRegistry } from "@/lib/crossChainCpuMine";
 import type { CrossChainMineReport, MineNetworkId } from "@/lib/crossChainCpuMine";
+import { STX_ORE_SHARES_PATH, STX_ORE_HONESTY, type StxOreSharesReport } from "@/lib/stxOreShares";
 import {
   buildMicroDustCertificate,
   buildMineRouletteSegments,
@@ -94,8 +95,9 @@ export default function Windfall() {
   const [soundOn, setSoundOn] = useState(true);
 
   const [mineReport, setMineReport] = useState<CrossChainMineReport | null>(null);
+  const [stxOreReport, setStxOreReport] = useState<StxOreSharesReport | null>(null);
   const [mineSpinResult, setMineSpinResult] = useState<NetworkMineSpin | null>(null);
-  const [selectedNetwork, setSelectedNetwork] = useState<MineNetworkId>("tetra-pow-excal");
+  const [selectedNetwork, setSelectedNetwork] = useState<MineNetworkId>("stacks-stx-ore");
   const [mineRunning, setMineRunning] = useState(false);
 
   const dailyOracle = useMemo(() => {
@@ -112,6 +114,15 @@ export default function Windfall() {
     try {
       const res = await fetch(`${CROSS_CHAIN_MINE_PATH}?t=${Date.now()}`);
       if (res.ok) setMineReport((await res.json()) as CrossChainMineReport);
+    } catch {
+      /* optional artifact */
+    }
+  }, []);
+
+  const loadStxOreReport = useCallback(async () => {
+    try {
+      const res = await fetch(`${STX_ORE_SHARES_PATH}?t=${Date.now()}`);
+      if (res.ok) setStxOreReport((await res.json()) as StxOreSharesReport);
     } catch {
       /* optional artifact */
     }
@@ -145,7 +156,8 @@ export default function Windfall() {
   useEffect(() => {
     loadHunt();
     void loadMineReport();
-  }, [loadHunt, loadMineReport]);
+    void loadStxOreReport();
+  }, [loadHunt, loadMineReport, loadStxOreReport]);
 
   const handleSpin = () => {
     if (!hunt || spinning) return;
@@ -422,6 +434,77 @@ export default function Windfall() {
             </div>
           </section>
         )}
+
+        {/* STX Ore Shares */}
+        <section
+          className="mb-6 rounded-xl border border-violet-400/30 bg-violet-950/20 p-5"
+          data-testid="stx-ore-shares-panel"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 font-serif text-lg">
+              <Pickaxe className="h-5 w-5 text-violet-400" />
+              Mine STX Ore Shares
+            </h2>
+            <Badge variant="outline" className="text-[9px] text-violet-300">
+              ledger STX-ORE · PoX sim · not real STX
+            </Badge>
+          </div>
+          <p className="mb-4 text-xs text-muted-foreground">{STX_ORE_HONESTY}</p>
+          {stxOreReport ? (
+            <div className="rounded-lg border border-violet-400/20 bg-background/40 p-3">
+              <p className="font-mono text-lg text-violet-200">
+                {stxOreReport.sharesMinted} {stxOreReport.token}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Ore: {stxOreReport.oreDeposit.found ? "FOUND" : "NO_FIND"} · {stxOreReport.oreDeposit.hashesTried}{" "}
+                hashes · PoX sim {stxOreReport.poxStackingSim.cycles} cycles
+              </p>
+              <p className="mt-1 text-[10px] text-muted-foreground">
+                Stacks probe: {stxOreReport.stacksProbe.rpcAvailable ? "live PoX" : "unavailable"} —{" "}
+                {stxOreReport.stacksProbe.detail.slice(0, 80)}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Run <code className="text-[10px]">npm run mine:stx-ore</code> to mint ledger shares.
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSelectedNetwork("stacks-stx-ore");
+                setMineRunning(true);
+                setTimeout(() => {
+                  const registry = mineReport?.registry ?? buildMineNetworkRegistry();
+                  const network = registry.find((n) => n.id === "stacks-stx-ore") ?? registry[0]!;
+                  setMineSpinResult({
+                    seed: `stx-ore-${Date.now()}`,
+                    segmentIndex: 0,
+                    network,
+                    oddsPercent: 100,
+                    landedAt: new Date().toISOString(),
+                  });
+                  setMineRunning(false);
+                  burstConfetti();
+                }, 1200);
+              }}
+              data-testid="mine-stx-ore-btn"
+            >
+              <Pickaxe className="mr-1 h-4 w-4" />
+              Mine STX Ore Shares
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => void loadStxOreReport()}>
+              Refresh artifact
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <a href={STX_ORE_SHARES_PATH} target="_blank" rel="noreferrer">
+                STX ore JSON
+              </a>
+            </Button>
+          </div>
+        </section>
 
         {/* Cross-chain CPU mine */}
         <section

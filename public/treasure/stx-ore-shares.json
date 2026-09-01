@@ -1,0 +1,61 @@
+{
+  "kind": "stx-ore-shares",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-01T01:56:31.403Z",
+  "mode": "dry-run",
+  "networkId": "stacks-stx-ore",
+  "token": "STX-ORE",
+  "oreDeposit": {
+    "found": true,
+    "hashesTried": 1161,
+    "nonce": 1160,
+    "depositHash": "002fa64f5747a9a6d4f0968441743bff2df590dad370e03dcf69755c29fd660e",
+    "bits": 10,
+    "miner": "stx-ore-cpu"
+  },
+  "sharesMinted": 153,
+  "shareUnitMath": {
+    "baseShares": 100,
+    "depositWeight": 1.26,
+    "stackingBonusShares": 15,
+    "totalShares": 141,
+    "formula": "total = floor(baseShares × depositWeight) + floor(base × bonus × cycles)"
+  },
+  "poxStackingSim": {
+    "cycles": 1,
+    "btcAnchor": "btc-genesis-pox-sim",
+    "stackingWeight": 1.05,
+    "bonusShares": 12,
+    "simulatedYieldMicroStx": 125000,
+    "honesty": "PoX sim only — real STX stacking requires locked STX + BTC reward address on Stacks. This does not broadcast stack-stx."
+  },
+  "tetraAttestation": {
+    "bound": true,
+    "prefix": "tetra-stx-ore-v1",
+    "tetraArtifact": "/treasure/tetra-pow.json",
+    "tetraTipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+    "attestationHash": "fd07e25ba3e7b2832156222a69d50845800ed3906a9464a5df3672c132188371"
+  },
+  "stacksProbe": {
+    "rpcAvailable": true,
+    "network": "mainnet",
+    "endpoint": "https://api.hiro.so",
+    "poxCycleId": 142,
+    "minAmountUstx": "50000000000",
+    "rewardCycleLength": 2000,
+    "detail": "Live SP000000000000000000002Q6VF78.pox-5 · cycle 142 — PoX stacking context, not CPU mine yield."
+  },
+  "bootyTheme": {
+    "rail": "pirate-treasure-ore",
+    "note": "Ore shares map to pirate booty ledger — Davy Jones locker metaphor, not Hiro wallet balance."
+  },
+  "honesty": {
+    "ledgerOnly": true,
+    "notSpendableStx": true,
+    "cpuOreDeposit": true,
+    "realPoxIsStacking": true,
+    "rewardOnlyWithTxProof": true,
+    "note": "STX Ore Shares are ledger-only STX-ORE units — not spendable Stacks (STX) on mainnet. Real STX yield comes from PoX stacking (BTC-anchored), not CPU mining. CPU ore-deposit work mints local shares; PoX sim is attestation-only. No fake STX balance without tx proof."
+  },
+  "artifact": "/treasure/stx-ore-shares.json"
+}

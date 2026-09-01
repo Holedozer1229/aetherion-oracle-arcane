@@ -61,6 +61,7 @@
     "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "windfall:refresh": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "mine:crosschain": "npx --yes tsx ./scripts/cross-chain-mine.mjs",
+    "mine:stx-ore": "npx --yes tsx ./scripts/mine-stx-ore.mjs",
     "claim:export": "echo 'Run manual-claim-export branch or npm run claim:zkstarknet for claim artifacts'"
   },
   "dependencies": {
@@ -70,6 +71,7 @@
     "@coral-xyz/anchor": "^0.31.1",
     "@hookform/resolvers": "^3.10.0",
     "@lovable.dev/cloud-auth-js": "^1.1.1",
+    "@metamask/sdk": "^0.34.0",
     "@noble/hashes": "^2.2.0",
     "@noble/secp256k1": "^3.1.0",
     "@radix-ui/react-accordion": "^1.2.11",

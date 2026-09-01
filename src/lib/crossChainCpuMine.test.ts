@@ -13,15 +13,17 @@ describe("crossChainCpuMine", () => {
     const ids = registry.map((n) => n.id);
     expect(ids).toContain("tetra-pow-excal");
     expect(ids).toContain("bitcoin-mainnet");
+    expect(ids).toContain("stacks-stx-ore");
     expect(ids).toContain("monero-randomx-sim");
     expect(ids).toContain("zksync-era-micro");
-    expect(ids.length).toBeGreaterThanOrEqual(9);
+    expect(ids.length).toBeGreaterThanOrEqual(10);
   });
 
   it("always includes local CPU networks without RPC", () => {
     const available = detectAvailableNetworks({});
     expect(available).toContain("tetra-pow-excal");
     expect(available).toContain("bitcoin-mainnet");
+    expect(available).toContain("stacks-stx-ore");
     expect(available).toContain("monero-randomx-sim");
   });
 
@@ -34,24 +36,35 @@ describe("crossChainCpuMine", () => {
     expect(available).toContain("base-micro-gas");
   });
 
-  it("mines Tetra-PoW locally with FOUND verdict", () => {
-    const r = runNetworkMine("tetra-pow-excal", { tetraBits: 10 });
+  it("mines Tetra-PoW locally with FOUND verdict", async () => {
+    const r = await runNetworkMine("tetra-pow-excal", { tetraBits: 10 });
     expect(r.attempted).toBe(true);
     expect(r.found).toBe(true);
     expect(r.verdict).toBe("FOUND");
     expect(r.rewardLabel).toMatch(/EXCAL/);
   });
 
-  it("bitcoin mainnet returns NO_FIND on CPU (expected)", () => {
-    const r = runNetworkMine("bitcoin-mainnet", { btcMaxHashes: 100 });
+  it("bitcoin mainnet returns NO_FIND on CPU (expected)", async () => {
+    const r = await runNetworkMine("bitcoin-mainnet", { btcMaxHashes: 100 });
     expect(r.attempted).toBe(true);
     expect(r.found).toBe(false);
     expect(r.verdict).toBe("NO_FIND");
     expect(r.cpuWinnable).toBe(false);
   });
 
+  it("mines STX ore shares locally with ledger label", async () => {
+    const r = await runNetworkMine("stacks-stx-ore", { stxOreBits: 8, stxOreMaxHashes: 300_000 });
+    expect(r.attempted).toBe(true);
+    expect(r.token).toMatch(/STX-ORE/);
+    expect(r.honesty).toMatch(/ledger|PoX|stacking/i);
+    if (r.found) {
+      expect(r.rewardUnits).toBeGreaterThan(0);
+      expect(r.rewardLabel).toMatch(/ledger/);
+    }
+  });
+
   it("runs parallel cross-chain mine dry-run report", async () => {
-    const report = await runCrossChainMine({ maxWorkers: 3, env: { btcMaxHashes: 50, tetraBits: 10 } });
+    const report = await runCrossChainMine({ maxWorkers: 3, env: { btcMaxHashes: 50, tetraBits: 10, stxOreBits: 8 } });
     expect(report.kind).toBe("cross-chain-mine");
     expect(report.results.length).toBeGreaterThan(0);
     expect(report.honesty.mainnetCpuNotWinnable).toBe(true);

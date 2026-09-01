@@ -23,17 +23,24 @@ import {
   buildGenesis,
   type TetraBlock,
 } from "./tetraPow";
+import {
+  STX_ORE_HONESTY,
+  STX_ORE_SHARES_PATH,
+  STX_ORE_TICK,
+  runStxOreMine,
+} from "./stxOreShares";
 
 export const CROSS_CHAIN_MINE_PATH = "/treasure/cross-chain-mine.json";
 
 export const CROSS_CHAIN_MINE_HONESTY =
   "Cross-chain CPU mining is honest about feasibility: Bitcoin and Ethereum mainnet are not CPU-winnable at current difficulty. Tetra-PoW EXCAL is local CPU mineable. Testnets, faucets, and micro-gas L2 paths may yield small amounts with real RPC + keys. Monero RandomX sim is lab-only. No reward is claimed without tx proof.";
 
-export type MineNetworkKind = "cpu_pow" | "faucet" | "micro_gas" | "lab_sim";
+export type MineNetworkKind = "cpu_pow" | "faucet" | "micro_gas" | "lab_sim" | "pox_sim";
 
 export type MineNetworkId =
   | "tetra-pow-excal"
   | "bitcoin-mainnet"
+  | "stacks-stx-ore"
   | "ethereum-sepolia"
   | "ethereum-holesky"
   | "monero-randomx-sim"
@@ -120,6 +127,19 @@ export function buildMineNetworkRegistry(): MineNetwork[] {
       command: "npm run mine:mainnet",
       artifact: "/treasure/mainnet-mine-status.json",
       honesty: "Real double-SHA256 against live tip bits. NO_FIND expected on CPU.",
+    },
+    {
+      id: "stacks-stx-ore",
+      name: "Stacks STX Ore Shares (CPU deposit + PoX sim)",
+      chain: "Stacks (ledger STX-ORE)",
+      kind: "pox_sim",
+      token: STX_ORE_TICK,
+      cpuWinnable: true,
+      requiresRpc: false,
+      envKeys: ["STX_ORE_BITS", "STX_ORE_MAX_HASHES", "STACKS_RPC", "HIRO_API"],
+      command: "npm run mine:stx-ore",
+      artifact: STX_ORE_SHARES_PATH,
+      honesty: STX_ORE_HONESTY,
     },
     {
       id: "ethereum-sepolia",
@@ -220,6 +240,9 @@ export type MineEnv = {
   btcMaxHashes?: number;
   randomxSimHashes?: number;
   tetraBits?: number;
+  stxOreBits?: number;
+  stxOreMaxHashes?: number;
+  stacksRpc?: string;
 };
 
 /** Auto-detect which networks have RPC/env available. */
@@ -236,7 +259,12 @@ export function detectAvailableNetworks(env: MineEnv = {}): MineNetworkId[] {
         }
       : {};
   const merged = { ...fromProcess, ...env };
-  const available: MineNetworkId[] = ["tetra-pow-excal", "bitcoin-mainnet", "monero-randomx-sim"];
+  const available: MineNetworkId[] = [
+    "tetra-pow-excal",
+    "bitcoin-mainnet",
+    "stacks-stx-ore",
+    "monero-randomx-sim",
+  ];
   if (merged.sepoliaRpc) available.push("ethereum-sepolia");
   if (merged.holeskyRpc) available.push("ethereum-holesky");
   if (merged.solanaDevnetRpc) available.push("solana-devnet-airdrop");
@@ -278,15 +306,17 @@ function mineBitcoinMainnet(maxHashes: number): MineAttempt {
 }
 
 /** Run a single network mine/yield probe. */
-export function runNetworkMine(
+export async function runNetworkMine(
   networkId: MineNetworkId,
   env: MineEnv = {},
-): NetworkMineResult {
+): Promise<NetworkMineResult> {
   const registry = buildMineNetworkRegistry();
   const net = registry.find((n) => n.id === networkId)!;
   const btcMax = env.btcMaxHashes ?? 5_000;
   const randomxMax = env.randomxSimHashes ?? 2_000;
   const tetraBits = env.tetraBits ?? TETRA_DIFFICULTY_BITS;
+  const stxOreBits = env.stxOreBits ?? 12;
+  const stxOreMaxHashes = env.stxOreMaxHashes ?? 200_000;
 
   switch (networkId) {
     case "tetra-pow-excal": {
@@ -325,6 +355,35 @@ export function runNetworkMine(
         rpcAvailable: true,
         honesty: net.honesty,
         detail: { tipHeight: btc.tip.height, bits: `0x${btc.bits.toString(16)}` },
+      };
+    }
+    case "stacks-stx-ore": {
+      const ore = await runStxOreMine({
+        bits: stxOreBits,
+        maxHashes: stxOreMaxHashes,
+        stacksRpc: env.stacksRpc,
+        live: false,
+      });
+      return {
+        networkId,
+        name: net.name,
+        token: net.token,
+        kind: net.kind,
+        cpuWinnable: true,
+        attempted: true,
+        found: ore.oreDeposit.found,
+        hashesTried: ore.oreDeposit.hashesTried,
+        rewardUnits: ore.sharesMinted,
+        rewardLabel: ore.sharesMinted > 0 ? `${ore.sharesMinted} ${STX_ORE_TICK} (ledger)` : `0 ${STX_ORE_TICK}`,
+        verdict: ore.oreDeposit.found ? "FOUND" : "NO_FIND",
+        rpcAvailable: ore.stacksProbe.rpcAvailable,
+        honesty: net.honesty,
+        detail: {
+          depositHash: ore.oreDeposit.depositHash?.slice(0, 16),
+          poxCycles: ore.poxStackingSim.cycles,
+          stacksProbe: ore.stacksProbe.detail,
+          attestation: ore.tetraAttestation.attestationHash.slice(0, 16),
+        },
       };
     }
     case "monero-randomx-sim": {
@@ -416,7 +475,7 @@ export async function runCrossChainMine(p?: {
 
   const results: NetworkMineResult[] = [];
   for (const id of batch) {
-    results.push(runNetworkMine(id, env));
+    results.push(await runNetworkMine(id, env));
   }
 
   const found = results.filter((r) => r.found);

@@ -64,6 +64,7 @@ import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
 import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { windfallTraceLines, type WindfallHunt } from "@/lib/windfallHunt";
 import { crossChainMineTraceLines, type CrossChainMineReport } from "@/lib/crossChainCpuMine";
+import { stxOreSharesTraceLines, type StxOreSharesReport } from "@/lib/stxOreShares";
 
 type LabFocus =
   | "superpower"
@@ -98,7 +99,8 @@ type LabFocus =
   | "physicaldesign"
   | "posevidence"
   | "windfall"
-  | "crosschainmine";
+  | "crosschainmine"
+  | "stxore";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -134,6 +136,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH PROOF_LEDGER_CLAIM (tx proof required)" },
   { id: "windfall", label: "Run Windfall Surprise hunt", hint: "137 ETH claim + micro-dust tiers · roulette · /windfall" },
   { id: "crosschainmine", label: "Run cross-chain CPU mine", hint: "Tetra-PoW · BTC header · testnets · npm run mine:crosschain" },
+  { id: "stxore", label: "Mine STX Ore Shares", hint: "CPU ore deposit · PoX sim · ledger STX-ORE · npm run mine:stx-ore" },
 ];
 
 export default function QaiChipset() {
@@ -348,8 +351,28 @@ export default function QaiChipset() {
       setTrace([
         "CROSS-CHAIN CPU MINE — artifact missing",
         "Run: npm run mine:crosschain",
-        "Networks: Tetra-PoW EXCAL · Bitcoin mainnet · testnets · L2 micro-gas",
+        "Networks: Tetra-PoW EXCAL · Bitcoin mainnet · STX Ore · testnets · L2 micro-gas",
         "Mainnet BTC/ETH not CPU-winnable — honest NO_FIND expected.",
+      ]);
+      return;
+    }
+    if (id === "stxore") {
+      try {
+        const res = await fetch("/treasure/stx-ore-shares.json");
+        if (res.ok) {
+          const report = (await res.json()) as StxOreSharesReport;
+          setTrace(stxOreSharesTraceLines(report));
+          return;
+        }
+      } catch {
+        /* fall through */
+      }
+      setTrace([
+        "STX ORE SHARES — artifact missing",
+        "Run: npm run mine:stx-ore",
+        "Real Stacks uses PoX stacking (BTC-anchored), NOT CPU PoW.",
+        "Ledger STX-ORE shares only — not spendable STX without tx proof.",
+        "Full UI → /windfall · docs/CROSS-CHAIN-MINE.md",
       ]);
       return;
     }
@@ -814,6 +837,9 @@ export default function QaiChipset() {
           </Button>
           <Button asChild variant="outline" size="sm" data-testid="chipset-speculative-link">
             <Link to="/caduceus/speculative">Retrocausal Seal</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" data-testid="chipset-stx-ore-link">
+            <Link to="/windfall">Mine STX Ore Shares</Link>
           </Button>
         </div>
       </main>
