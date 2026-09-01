@@ -98,8 +98,12 @@ type LabFocus =
   | "unity"
   | "chipfuse"
   | "physicaldesign"
+<<<<<<< HEAD
   | "posevidence"
   | "starknetclaim";
+=======
+  | "posevidence";
+>>>>>>> origin/main
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -133,7 +137,10 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
   { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
+<<<<<<< HEAD
   { id: "starknetclaim", label: "Run StarkNet claim evidence", hint: "Canonical PoS + SKYNT + claimStarkProof preconditions (EVIDENCE_ONLY default)" },
+=======
+>>>>>>> origin/main
 ];
 
 export default function QaiChipset() {
@@ -315,6 +322,7 @@ export default function QaiChipset() {
       ]);
       return;
     }
+<<<<<<< HEAD
     if (id === "starknetclaim") {
       try {
         const res = await fetch("/treasure/starknet-claim-evidence.json");
@@ -334,6 +342,8 @@ export default function QaiChipset() {
       ]);
       return;
     }
+=======
+>>>>>>> origin/main
     setTrace([]);
   };
 
@@ -362,6 +372,15 @@ export default function QaiChipset() {
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">QAI chipset</span>
         </nav>
+
+        <p className="mb-6 rounded-md border border-amber-700/30 bg-amber-950/20 px-4 py-3 text-sm text-muted-foreground">
+          L1 release gate: deploy{" "}
+          <code className="text-xs">SphinxBootyBridge</code> from your wallet, then run{" "}
+          <code className="text-xs">claimStarkProof</code> (value 0).{" "}
+          <Link to="/bridge/booty" className="font-medium text-amber-200 underline underline-offset-2">
+            Bridge auto-deploy →
+          </Link>
+        </p>
 
         <header className="mb-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
