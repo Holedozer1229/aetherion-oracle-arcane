@@ -61,10 +61,14 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
+<<<<<<< ours
 import {
   zkClaimPipelineTraceLines,
   type ZkClaimPipelineArtifact,
 } from "@/lib/qai/zkClaimPipeline";
+=======
+import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
+>>>>>>> theirs
 
 type LabFocus =
   | "superpower"
@@ -97,7 +101,11 @@ type LabFocus =
   | "unity"
   | "chipfuse"
   | "physicaldesign"
+<<<<<<< ours
   | "zkclaim";
+=======
+  | "posevidence";
+>>>>>>> theirs
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -130,7 +138,11 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
+<<<<<<< ours
   { id: "zkclaim", label: "Run ZK claim pipeline", hint: "Groth16 · Halo2 · Circom · STARK · 137 ETH evidence-only" },
+=======
+  { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
+>>>>>>> theirs
 ];
 
 export default function QaiChipset() {
@@ -293,22 +305,38 @@ export default function QaiChipset() {
       setTrace(physicalDesignTraceLines());
       return;
     }
+<<<<<<< ours
     if (id === "zkclaim") {
       try {
         const res = await fetch("/treasure/zk-claim-pipeline.json");
         if (res.ok) {
           const pipeline = (await res.json()) as ZkClaimPipelineArtifact;
           setTrace(zkClaimPipelineTraceLines(pipeline));
+=======
+    if (id === "posevidence") {
+      try {
+        const res = await fetch("/treasure/pos-evidence.json");
+        if (res.ok) {
+          const evidence = (await res.json()) as PosEvidence;
+          setTrace(posEvidenceTraceLines(evidence));
+>>>>>>> theirs
           return;
         }
       } catch {
         /* fall through */
       }
       setTrace([
+<<<<<<< ours
         "ZK CLAIM PIPELINE — artifact missing",
         "Run: npm run zk:validate",
         "137 ETH proof-ledger only — Groth16/Halo2/Circom bind public inputs; STARK gates claimStarkProof.",
         "Live submit: ZK_CLAIM_LIVE=1 npm run zk:submit",
+=======
+        "PoS EVIDENCE — artifact missing",
+        "Run: npm run pos:evidence",
+        "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 ETH.",
+        "No PoS block mined without funded operator gas.",
+>>>>>>> theirs
       ]);
       return;
     }
@@ -340,6 +368,15 @@ export default function QaiChipset() {
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">QAI chipset</span>
         </nav>
+
+        <p className="mb-6 rounded-md border border-amber-700/30 bg-amber-950/20 px-4 py-3 text-sm text-muted-foreground">
+          L1 release gate: deploy{" "}
+          <code className="text-xs">SphinxBootyBridge</code> from your wallet, then run{" "}
+          <code className="text-xs">claimStarkProof</code> (value 0).{" "}
+          <Link to="/bridge/booty" className="font-medium text-amber-200 underline underline-offset-2">
+            Bridge auto-deploy →
+          </Link>
+        </p>
 
         <header className="mb-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
