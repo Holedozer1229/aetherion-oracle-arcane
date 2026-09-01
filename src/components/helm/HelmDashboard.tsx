@@ -173,6 +173,9 @@ export default function HelmDashboard() {
           <Badge variant="outline" className="tracking-[0.18em] uppercase text-[10px]">
             Live reads · no invented 137 ETH
           </Badge>
+          <Button size="sm" variant="outline" asChild>
+            <Link to="/l1-sail">L1 Sail</Link>
+          </Button>
           <Button size="sm" variant="ghost" onClick={() => void loadFeeds()} disabled={refreshing}>
             <RefreshCw className={`mr-1 h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
             Refresh

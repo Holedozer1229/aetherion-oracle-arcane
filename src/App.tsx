@@ -94,6 +94,7 @@ const QaiChipset = lazy(() => import("./pages/QaiChipset.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
+const L1SailCommandCenter = lazy(() => import("./pages/L1SailCommandCenter.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -217,6 +218,7 @@ const App = () => (
             <Route path="/puzzle" element={<PuzzleSolver />} />
             <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
             <Route path="/quantum-hunt" element={<QuantumHunt />} />
+            <Route path="/l1-sail" element={<L1SailCommandCenter />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
