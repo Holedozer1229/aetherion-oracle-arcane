@@ -1,0 +1,75 @@
+{
+  "kind": "merkaba-vs-dual-sha256",
+  "version": "1.0.0",
+  "generatedAt": "2026-09-01T16:59:50.464Z",
+  "honesty": "HexagramSequenceHash is an attestation pipeline (hexagram fold → Merkaba seal), not Bitcoin double-SHA256. Expect NO_MATCH unless a collision occurs.",
+  "algorithms": {
+    "merkaba": "hexagramSequenceHash / merkabaDigest (Caduceus attestation)",
+    "dualSha256": "SHA256(SHA256(message)) via @noble/hashes"
+  },
+  "summary": {
+    "total": 6,
+    "matches": 0,
+    "noMatches": 6,
+    "anyMatch": false
+  },
+  "comparisons": [
+    {
+      "id": "empty",
+      "label": "empty string",
+      "preimageDescription": "",
+      "merkabaDigestHex": "b39cb92a7bd9e63e0f6240538a7b7b02315d1801e9eb4bf84004c22fb94851f7",
+      "dualSha256Hex": "5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456",
+      "verdict": "NO_MATCH",
+      "match": false
+    },
+    {
+      "id": "hello",
+      "label": "\"hello\"",
+      "preimageDescription": "hello",
+      "merkabaDigestHex": "142b7306bbb9e09ef922882ee836514d701bdf6641f960377adce46d5fcb5542",
+      "dualSha256Hex": "9595c9df90075148eb06860365df33584b75bff782a510c6cd4883a419833d50",
+      "verdict": "NO_MATCH",
+      "match": false
+    },
+    {
+      "id": "tetra-tip-utf8",
+      "label": "Tetra-PoW tip hash (UTF-8): 000df8343b0990ac…",
+      "preimageDescription": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+      "merkabaDigestHex": "a9cc9e7c18c807c40ca697d1387de654491816ac86aea1efd196173e0f2e25f4",
+      "dualSha256Hex": "28827aea380784f567d31d87339c31f1674f47dd0a2384c82662b277140b3829",
+      "verdict": "NO_MATCH",
+      "match": false
+    },
+    {
+      "id": "merkaba-lab",
+      "label": "merkabaDigest(ZERO_TIP, \"aqai-chipset-lab\")",
+      "preimageDescription": "message||tipBytes (aqai-chipset-lab + zero tip)",
+      "preimageHex": "617161692d636869707365742d6c61620000000000000000000000000000000000000000000000000000000000000000",
+      "merkabaDigestHex": "71261ce07499e6e195fcff8cda0fddec9ac3d54d648600f1c45982b6b6efc57b",
+      "dualSha256Hex": "bbaf8463676be8b94fa7742fe300467c992ca34179f80f4cf1fcbe72ab48a3d9",
+      "verdict": "NO_MATCH",
+      "match": false
+    },
+    {
+      "id": "merkaba-lab-live-tip",
+      "label": "merkabaDigest(tetra tip, \"aqai-chipset-lab\")",
+      "preimageDescription": "message||tipBytes (aqai-chipset-lab + 000df8343b0990ac…)",
+      "preimageHex": "617161692d636869707365742d6c6162000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+      "merkabaDigestHex": "ed5c3ec1d59b7e12c72a9286156ebc79ee60672d99950663e732419c5be65c12",
+      "dualSha256Hex": "deb2a114f7fe78a500d8f64afa8b9d3c98ecb8cbe22b14979a621a938a707411",
+      "verdict": "NO_MATCH",
+      "match": false
+    },
+    {
+      "id": "btc-header-sample",
+      "label": "Bitcoin genesis-shaped 80-byte header",
+      "preimageDescription": "80-byte block header sample",
+      "preimageHex": "0100000000000000000000000000000000000000000000000000000000000000000000003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a29ab5f49ffff001d1dac2b7c",
+      "merkabaDigestHex": "b3f453adbd31ca4dc92720a8d2b4ddc834c70fa9419600d0735c74b78c825086",
+      "dualSha256Hex": "6fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000",
+      "verdict": "NO_MATCH",
+      "match": false
+    }
+  ]
+}
