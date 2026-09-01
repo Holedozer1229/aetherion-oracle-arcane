@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, Hexagon, Sparkles, Triangle } from "lucide-react";
+import { ChevronRight, Hexagon, RotateCcw, Sparkles, Triangle } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -19,7 +19,13 @@ import {
   hexagramSvgLayers,
   type ConstructionStepId,
 } from "@/lib/sacredGeometry/hexagramTetrahedron";
-import { MERKABA_HASH_LABEL, MERKABA_HONESTY, merkabaDigest } from "@/lib/sacredGeometry/hexagramSequenceHash";
+import { MERKABA_HASH_LABEL, MERKABA_HONESTY, hexagramSequenceHash, merkabaDigest, toHex } from "@/lib/sacredGeometry/hexagramSequenceHash";
+import {
+  merkabaPreimageSearch,
+  merkabaReverseVerdict,
+  merkabaReverseTraceLines,
+  reverseMerkabaGeometrySteps,
+} from "@/lib/sacredGeometry/merkabaReverse";
 
 const STEP_IDS: ConstructionStepId[] = CONSTRUCTION_STEPS.map((s) => s.id);
 
@@ -145,12 +151,37 @@ export default function HexagramTetrahedronPage() {
   const [tipHash, setTipHash] = useState("genesis-lab-tip");
   const [hashMessage, setHashMessage] = useState("hexagram-tetra:v1|step:6|merkaba");
 
+  const [reverseMessage, setReverseMessage] = useState("hello");
+  const [reverseRunning, setReverseRunning] = useState(false);
+
   const step = CONSTRUCTION_STEPS[stepIndex];
   const attestation = useMemo(() => attestationForStep(stepIndex, tipHash), [stepIndex, tipHash]);
   const merkaba = useMemo(
     () => merkabaDigest(tipHash, hashMessage),
     [tipHash, hashMessage],
   );
+  const reverseDigestHex = useMemo(
+    () => toHex(hexagramSequenceHash(reverseMessage)),
+    [reverseMessage],
+  );
+  const reverseSteps = useMemo(
+    () => reverseMerkabaGeometrySteps(reverseDigestHex),
+    [reverseDigestHex],
+  );
+  const reverseSearch = useMemo(
+    () => merkabaPreimageSearch(reverseDigestHex),
+    [reverseDigestHex],
+  );
+  const reverseVerdict = useMemo(() => merkabaReverseVerdict(), []);
+  const reverseTrace = useMemo(
+    () => merkabaReverseTraceLines(reverseDigestHex),
+    [reverseDigestHex],
+  );
+
+  const runReverseSearch = useCallback(() => {
+    setReverseRunning(true);
+    window.setTimeout(() => setReverseRunning(false), 400);
+  }, []);
 
   const next = useCallback(() => setStepIndex((i) => Math.min(i + 1, CONSTRUCTION_STEPS.length - 1)), []);
   const prev = useCallback(() => setStepIndex((i) => Math.max(i - 1, 0)), []);
@@ -336,6 +367,93 @@ export default function HexagramTetrahedronPage() {
             ))}
           </ol>
           <p className="mt-3 text-[10px] italic text-[#8a8494]">{MERKABA_HONESTY}</p>
+        </section>
+
+        <section
+          className="mb-10 rounded-lg border border-rose-900/40 bg-rose-950/15 px-5 py-4"
+          data-testid="merkaba-reverse-lab"
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <RotateCcw className="h-4 w-4 text-rose-300" />
+            <h2 className="font-display text-xs uppercase tracking-[0.22em] text-rose-200/90">
+              Reverse Merkaba lab
+            </h2>
+          </div>
+          <p className="mb-3 text-[12px] leading-relaxed text-[#a89fb8]">
+            Honest preimage search demo — dictionary, tiny brute force, and Tetra Grover ≤12-bit oracle.
+            Does <strong className="font-normal text-rose-200">not</strong> break dual SHA-256.
+          </p>
+          <label className="mb-2 block font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+            Message to hash &amp; reverse-search
+          </label>
+          <input
+            type="text"
+            value={reverseMessage}
+            onChange={(e) => setReverseMessage(e.target.value)}
+            className="mb-3 w-full rounded border border-[#3d3550] bg-[#0a0812] px-3 py-2 font-mono text-xs text-[#e8e4dc]"
+            data-testid="reverse-message-input"
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={runReverseSearch}
+            disabled={reverseRunning}
+            className="mb-4 border-rose-800/50 text-rose-200"
+            data-testid="reverse-search-btn"
+          >
+            {reverseRunning ? "Searching…" : "Run lab search"}
+          </Button>
+          <dl className="mb-4 grid gap-2 font-mono text-[10px] text-rose-200/80">
+            <div>
+              <dt className="inline text-[#8a8494]">target digest · </dt>
+              <dd className="inline break-all">{reverseDigestHex}</dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">search status · </dt>
+              <dd className="inline" data-testid="reverse-status">{reverseSearch.status}</dd>
+            </div>
+            {reverseSearch.preimage != null && (
+              <div>
+                <dt className="inline text-[#8a8494]">preimage · </dt>
+                <dd className="inline break-all" data-testid="reverse-preimage">
+                  &quot;{reverseSearch.preimage}&quot;
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt className="inline text-[#8a8494]">attempts · </dt>
+              <dd className="inline">
+                {reverseSearch.attempts} · {reverseSearch.elapsedMs.toFixed(2)} ms
+              </dd>
+            </div>
+          </dl>
+          <details className="mb-3">
+            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+              Symbolic geometry inverse (6 steps)
+            </summary>
+            <ol className="mt-2 space-y-1 font-mono text-[9px] text-[#8a8494]">
+              {reverseSteps.map((s) => (
+                <li key={s.stepId}>
+                  {s.index + 1}. {s.title} — {s.inverseLabel.slice(0, 72)}…
+                </li>
+              ))}
+            </ol>
+          </details>
+          <details>
+            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+              Full trace &amp; verdict
+            </summary>
+            <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[9px] text-[#8a8494]">
+              {reverseTrace.join("\n")}
+            </pre>
+          </details>
+          <p className="mt-3 text-[10px] italic text-[#8a8494]">{reverseVerdict.preimageFeasibility}</p>
+          <p className="mt-1 text-[10px] text-[#8a8494]">
+            Artifact ·{" "}
+            <a href="/treasure/merkaba-reverse.json" className="text-rose-300 underline underline-offset-2">
+              merkaba-reverse.json
+            </a>
+          </p>
         </section>
 
         <footer className="border-t border-[#2a2438]/80 pt-8 text-center">

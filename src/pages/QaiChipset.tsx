@@ -64,6 +64,7 @@ import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
 import { caduceusSchnorrTraceLines } from "@/lib/qai/caduceusSchnorr";
 import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
+import { merkabaReverseTraceLines } from "@/lib/sacredGeometry/merkabaReverse";
 
 type LabFocus =
   | "superpower"
@@ -98,7 +99,8 @@ type LabFocus =
   | "physicaldesign"
   | "schnorr"
   | "posevidence"
-  | "merkaba";
+  | "merkaba"
+  | "merkabareverse";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -134,6 +136,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "schnorr", label: "Run Caduceus Schnorr", hint: "CryptoX z Tetra · BIP340 · batch · MuSig · Taproot" },
   { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
   { id: "merkaba", label: "Run Merkaba hash", hint: "Hexagram sequence → Merkaba seal · Caduceus attestation digest" },
+  { id: "merkabareverse", label: "Run Reverse Merkaba", hint: "Tiny preimage lab · Grover ≤12-bit · honest INFEASIBLE rails" },
 ];
 
 export default function QaiChipset() {
@@ -321,6 +324,10 @@ export default function QaiChipset() {
     }
     if (id === "merkaba") {
       setTrace(merkabaHashTraceLines("0000000000000000000000000000000000000000000000000000000000000000", "aqai-chipset-lab"));
+      return;
+    }
+    if (id === "merkabareverse") {
+      setTrace(merkabaReverseTraceLines(undefined, "hello"));
       return;
     }
     setTrace([]);
