@@ -270,7 +270,7 @@ async function main() {
 
   // 4. zkSync claim withdrawal paths
   console.log("==> claim-withdrawal-l1 (zkSync paths)");
-  const cw = run("node ./scripts/claim-withdrawal-l1.mjs", {
+  const cw = run("npx --yes tsx ./scripts/claim-withdrawal-l1.mjs", {
     BROADCAST: LIVE ? "1" : "0",
     CLAIM_WITHDRAWAL_LIVE: LIVE ? "1" : "0",
   });
@@ -356,6 +356,13 @@ async function main() {
 
   const uniqueTxHashes = [...new Set(allTxHashes)];
 
+  const windfallAfter = loadJson(join(ROOT, "public/treasure/windfall-hunt.json"));
+  const windfallPathsAdded = (windfallAfter?.paths ?? [])
+    .filter((p) =>
+      ["skynt-base-consolidate", "legacy-vault-base-dust", "legacy-vault-l1-micro"].includes(p.id),
+    )
+    .map((p) => ({ id: p.id, title: p.title, netEth: p.netEth, recoverableToday: p.recoverableToday }));
+
   const report = {
     kind: "dust-collection-run",
     version: "1.0.0",
@@ -377,7 +384,7 @@ async function main() {
     txHashes: uniqueTxHashes,
     steps,
     newSourcesFound: newSources,
-    windfallPathsAdded: [],
+    windfallPathsAdded,
     blockers: [...new Set(blockers)],
     verdict:
       uniqueTxHashes.length > 0

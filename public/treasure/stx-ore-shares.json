@@ -1,24 +1,24 @@
 {
   "kind": "stx-ore-shares",
   "version": "1.0.0",
-  "updatedAt": "2026-09-01T02:19:03.367Z",
+  "updatedAt": "2026-09-01T02:32:58.718Z",
   "mode": "live",
   "networkId": "stacks-stx-ore",
   "token": "STX-ORE",
   "oreDeposit": {
     "found": true,
-    "hashesTried": 26877,
-    "nonce": 26876,
-    "depositHash": "0003bc78b69d3c5a993cef5e71d0d77636c9442df19ec4861bf6e063d04edc23",
+    "hashesTried": 13221,
+    "nonce": 13220,
+    "depositHash": "000156eaaac30c2fff6e1ccf6219413ba38b2b97bf06f8f4980aa9a1b863534d",
     "bits": 14,
     "miner": "stx-ore-cpu"
   },
-  "sharesMinted": 160,
+  "sharesMinted": 162,
   "shareUnitMath": {
     "baseShares": 100,
-    "depositWeight": 1.33,
-    "stackingBonusShares": 15,
-    "totalShares": 148,
+    "depositWeight": 1.34,
+    "stackingBonusShares": 16,
+    "totalShares": 150,
     "formula": "total = floor(baseShares × depositWeight) + floor(base × bonus × cycles)"
   },
   "poxStackingSim": {
@@ -33,8 +33,8 @@
     "bound": true,
     "prefix": "tetra-stx-ore-v1",
     "tetraArtifact": "/treasure/tetra-pow.json",
-    "tetraTipHash": "000d53ed2616f85fdc326b39be86d49c73d9dad4599343c1a51a9b3e3a718936",
-    "attestationHash": "82dfcba2edd41bea0cdaef525b1057de323b1cd083e114d0e9b973540229f47c"
+    "tetraTipHash": "00049b7f3b2bef93ef189f0afc5dbf635cee249df71bb3c28bc6800dab593255",
+    "attestationHash": "046fb805f524389f341e01b6e64614924e3237fc5488cd51aa381152a4ba8780"
   },
   "stacksProbe": {
     "rpcAvailable": true,

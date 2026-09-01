@@ -2,8 +2,8 @@
   "kind": "dust-vacuum-status",
   "version": "1.1.0",
   "role": "watch-daemon",
-  "updatedAt": "2026-09-01T02:19:56.590Z",
-  "mode": "live",
+  "updatedAt": "2026-09-01T02:33:03.982Z",
+  "mode": "dry-run",
   "intervalMs": 300000,
   "cycle": 1,
   "rpc": {
@@ -120,14 +120,14 @@
       "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "155757356182537",
-      "feeAtomic": "907559919000",
-      "netAtomic": "154849796263537",
+      "feeAtomic": "1204443177000",
+      "netAtomic": "154552913005537",
       "unit": "wei",
       "action": "consolidate_to_vault",
       "executable": false,
       "profitable": true,
-      "blocker": "signer_does_not_own_source",
-      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0.000155757356182537 ETH vs live fee 9.07559919e-7 ETH (no 0.0005 withhold)."
+      "blocker": "dry_run_default",
+      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0.000155757356182537 ETH vs live fee 0.000001204443177 ETH (no 0.0005 withhold)."
     },
     {
       "id": "refund-solana_derived_evm",
@@ -142,7 +142,7 @@
       "action": "skip",
       "executable": false,
       "profitable": false,
-      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0 ETH vs live fee 9.07559919e-7 ETH (no 0.0005 withhold)."
+      "detail": "No failed-tx explorer rows; leftover sender wei still inventoried. Gross 0 ETH vs live fee 0.000001204443177 ETH (no 0.0005 withhold)."
     },
     {
       "id": "refund-stranger-0xcbc2f2eb",
@@ -167,14 +167,14 @@
       "from": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "6664630444351097",
-      "feeAtomic": "17795070850000",
-      "netAtomic": "6646835373501097",
+      "feeAtomic": "19915665550000",
+      "netAtomic": "6644714778801097",
       "unit": "wei",
       "action": "withdraw_l2",
       "executable": false,
       "profitable": true,
-      "blocker": "signer_does_not_own_source",
-      "detail": "zkSync unused 0.006664630444351097 ETH vs L2+L1 finalize fee 0.00001779507085 ETH (no 0.0002 withhold)"
+      "blocker": "dry_run_default",
+      "detail": "zkSync unused 0.006664630444351097 ETH vs L2+L1 finalize fee 0.00001991566555 ETH (no 0.0002 withhold)"
     },
     {
       "id": "l2-balance-skynt_portfolio",
@@ -189,7 +189,7 @@
       "action": "skip",
       "executable": false,
       "profitable": false,
-      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001779507085 ETH (no 0.0002 withhold)"
+      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001991566555 ETH (no 0.0002 withhold)"
     },
     {
       "id": "l2-balance-solana_derived_evm",
@@ -204,7 +204,7 @@
       "action": "skip",
       "executable": false,
       "profitable": false,
-      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001779507085 ETH (no 0.0002 withhold)"
+      "detail": "zkSync unused 0 ETH vs L2+L1 finalize fee 0.00001991566555 ETH (no 0.0002 withhold)"
     },
     {
       "id": "l2-stranger-0xcbc2f2eb",
@@ -229,22 +229,22 @@
       "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "324736000000000",
-      "feeAtomic": "2809114035000",
-      "netAtomic": "321926885965000",
+      "feeAtomic": "3728038405000",
+      "netAtomic": "321007961595000",
       "unit": "wei",
       "action": "consolidate_to_vault",
       "executable": false,
       "profitable": true,
-      "blocker": "signer_does_not_own_source",
+      "blocker": "dry_run_default",
       "detail": "Forgotten USDC ≈ 0.000324736 ETH @ $2500/ETH oracle"
     }
   ],
   "profit": {
     "recoverableWei": "7145123800533634",
-    "costWei": "21511744804000",
-    "netWei": "7123612055729634",
+    "costWei": "24848147132000",
+    "netWei": "7120275653401634",
     "recoverableEth": 0.007145123800533634,
-    "netEth": 0.007123612055729634,
+    "netEth": 0.007120275653401634,
     "recoverableLamports": "0",
     "costLamports": "0",
     "netLamports": "0",
@@ -257,14 +257,14 @@
     "source": "env"
   },
   "live": {
-    "enabled": true,
+    "enabled": false,
     "revokeEnabled": false,
     "broadcasts": []
   },
   "blockers": [
-    "refund-skynt_portfolio: signer_does_not_own_source",
-    "l2-balance-treasure_vault: signer_does_not_own_source",
-    "send-USDC-skynt_portfolio: signer_does_not_own_source"
+    "refund-skynt_portfolio: dry_run_default",
+    "l2-balance-treasure_vault: dry_run_default",
+    "send-USDC-skynt_portfolio: dry_run_default"
   ],
   "note": "24/7 watch daemon (cursor/vacuum-watch-7402). Merge with the one-shot dust-vacuum PR if both land. Dry-run default; VACUUM_LIVE=1 to broadcast; VACUUM_REVOKE=1 to revoke allowances."
 }

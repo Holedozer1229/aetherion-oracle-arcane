@@ -1,17 +1,17 @@
 {
   "kind": "windfall-hunt",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T22:56:34.922Z",
-  "mode": "dry-run",
+  "updatedAt": "2026-09-01T02:32:50.898Z",
+  "mode": "live",
   "verdict": "MICRO_DUST_WINDFALL",
-  "honestSummary": "Honest windfall today: ~0.007273 ETH (~$18.18) recoverable with documented keys. Log-scaled multi-pass projection ~0.013431 ETH (~$33.58) — capped at micro-dust stock, not 137 ETH. Grants ($2,290,000 potential) require human submission.",
+  "honestSummary": "Honest windfall today: ~0.007281 ETH (~$18.2) recoverable with documented keys. Log-scaled multi-pass projection ~0.013456 ETH (~$33.64) — capped at micro-dust stock, not 137 ETH. Grants ($2,290,000 potential) require human submission.",
   "totals": {
-    "grossRecoverableEth": 0.02107132,
-    "grossRecoverableUsd": 52.68,
-    "netRecoverableEth": 0.02098216,
-    "netRecoverableUsd": 52.46,
-    "recoverableTodayEth": 0.00727274,
-    "recoverableTodayUsd": 18.18,
+    "grossRecoverableEth": 0.02109541,
+    "grossRecoverableUsd": 52.74,
+    "netRecoverableEth": 0.020963990000000002,
+    "netRecoverableUsd": 52.41,
+    "recoverableTodayEth": 0.00728104,
+    "recoverableTodayUsd": 18.2,
     "grantPotentialUsd": 2290000,
     "excalLedgerUnits": 150,
     "proofLedgerExcludedEth": 137.190325
@@ -24,7 +24,7 @@
       "hexagram": "Enthusiasm",
       "harmony": 0.53
     },
-    "tetraTipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+    "tetraTipHash": "00076a2a369b48b360017a00927fd7972627f81cbc6f0853ed4db015e880ff7a",
     "fortune": "137 ETH echoes in proof artifacts. Keys unlock pennies on L1 — clarity is the surprise.",
     "seal": "8a8ebc42aa0c688229235679ddac0968724d9740f77a34a977a28ef70d58e1ab"
   },
@@ -35,8 +35,8 @@
       "category": "l1_eth",
       "recoverableEth": 0.007123148111589634,
       "recoverableUsd": 17.81,
-      "netEth": 0.007122986964889634,
-      "netUsd": 17.81,
+      "netEth": 0.007119633405125634,
+      "netUsd": 17.8,
       "recoverableToday": true,
       "requiresVaultKey": false,
       "requiresOperatorGas": true,
@@ -68,7 +68,7 @@
       "category": "l1_eth",
       "recoverableEth": 0.000155757356182537,
       "recoverableUsd": 0.39,
-      "netEth": 0.00014975735618253698,
+      "netEth": 0.000147926609902537,
       "netUsd": 0.37,
       "recoverableToday": true,
       "requiresVaultKey": false,
@@ -92,13 +92,43 @@
       "rank": 2
     },
     {
+      "id": "skynt-base-consolidate",
+      "title": "SKYNT portfolio Base L2 micro-dust",
+      "category": "l2_eth",
+      "recoverableEth": 0.000017396747470619,
+      "recoverableUsd": 0.04,
+      "netEth": 0.000013481374330619,
+      "netUsd": 0.03,
+      "recoverableToday": true,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": true,
+      "liveFlag": "VACUUM_LIVE=1",
+      "artifact": "/treasure/dust-vacuum-status.json",
+      "steps": [
+        "Probe SKYNT portfolio on Base via MAX_L2_NETWORKS scan.",
+        "Bridge or consolidate to active vault when value > sweep fee."
+      ],
+      "commands": [
+        "VACUUM_LIVE=1 npm run vacuum:dust:once",
+        "npm run dust:collect:live"
+      ],
+      "blockers": [],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Base L2 SKYNT dust — discovered via RPC scan, not proof-ledger."
+      },
+      "rank": 3
+    },
+    {
       "id": "compound-berth",
       "title": "Self-compound CREATE2 berth",
       "category": "l1_eth",
-      "recoverableEth": 0.007122986964889634,
-      "recoverableUsd": 17.81,
-      "netEth": 0.007062986964889634,
-      "netUsd": 17.66,
+      "recoverableEth": 0.007119633405125634,
+      "recoverableUsd": 17.8,
+      "netEth": 0.0070413259423256335,
+      "netUsd": 17.6,
       "recoverableToday": false,
       "requiresVaultKey": false,
       "requiresOperatorGas": true,
@@ -113,14 +143,14 @@
         "npm run compound:live"
       ],
       "blockers": [
-        "Operator needs ~0.000060 ETH for deploy"
+        "Operator needs ~0.000078 ETH for deploy"
       ],
       "honesty": {
         "proofLedgerNotCollateral": true,
         "doesNotMint137Eth": true,
         "note": "Compounds own dust only — never proof-ledger title."
       },
-      "rank": 3
+      "rank": 4
     },
     {
       "id": "zksync-vault-withdraw",
@@ -128,8 +158,8 @@
       "category": "l2_eth",
       "recoverableEth": 0.006664630444351097,
       "recoverableUsd": 16.66,
-      "netEth": 0.006644630444351097,
-      "netUsd": 16.61,
+      "netEth": 0.006638527956751097,
+      "netUsd": 16.6,
       "recoverableToday": false,
       "requiresVaultKey": true,
       "requiresOperatorGas": true,
@@ -154,7 +184,67 @@
         "doesNotMint137Eth": true,
         "note": "Recovers ~0.006665 ETH documented dust — not 137 ETH proof ledger."
       },
-      "rank": 4
+      "rank": 5
+    },
+    {
+      "id": "legacy-vault-base-dust",
+      "title": "Legacy vault Base L2 micro-dust",
+      "category": "l2_eth",
+      "recoverableEth": 0.000005242643124427,
+      "recoverableUsd": 0.01,
+      "netEth": 0.0000013272699844269998,
+      "netUsd": 0,
+      "recoverableToday": false,
+      "requiresVaultKey": true,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": false,
+      "liveFlag": "VACUUM_LIVE=1",
+      "artifact": "/treasure/dust-vacuum-status.json",
+      "steps": [
+        "Legacy vault holds micro-dust on Base — requires original vault key.",
+        "Consolidate to L1 when bridge fee < balance."
+      ],
+      "commands": [
+        "VACUUM_LIVE=1 npm run vacuum:dust:once"
+      ],
+      "blockers": [
+        "Signer is not legacy vault — key absent"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Legacy vault Base dust — unreachable without original TREASURE_BRIDGE_PRIVATE_KEY."
+      },
+      "rank": 6
+    },
+    {
+      "id": "legacy-vault-l1-micro",
+      "title": "Legacy vault L1 micro-dust",
+      "category": "l1_eth",
+      "recoverableEth": 0.000004799693119737,
+      "recoverableUsd": 0.01,
+      "netEth": 8.843199797369999e-7,
+      "netUsd": 0,
+      "recoverableToday": false,
+      "requiresVaultKey": true,
+      "requiresOperatorGas": false,
+      "requiresExternalFunding": false,
+      "steps": [
+        "Legacy vault L1 wei — consolidate with original vault key."
+      ],
+      "commands": [
+        "npm run ledger:live",
+        "VACUUM_LIVE=1 npm run vacuum:dust:once"
+      ],
+      "blockers": [
+        "Original vault key required"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Micro-dust on legacy vault EOA — not 137 ETH title."
+      },
+      "rank": 7
     },
     {
       "id": "vault-l1-dust",
@@ -162,7 +252,7 @@
       "category": "l1_eth",
       "recoverableEth": 0.000004799693119737,
       "recoverableUsd": 0.01,
-      "netEth": 0.000001799693119737,
+      "netEth": 8.843199797369999e-7,
       "netUsd": 0,
       "recoverableToday": false,
       "requiresVaultKey": true,
@@ -180,7 +270,7 @@
         "doesNotMint137Eth": true,
         "note": "Micro-dust on vault EOA — attestation anchor, not 137 ETH title."
       },
-      "rank": 5
+      "rank": 8
     },
     {
       "id": "solana-rent-close",
@@ -210,7 +300,7 @@
         "doesNotMint137Eth": true,
         "note": "Solana lamports — not L1 ETH unless swapped."
       },
-      "rank": 6
+      "rank": 9
     },
     {
       "id": "aqai-outreach",
@@ -247,7 +337,7 @@
         "doesNotMint137Eth": true,
         "note": "$1.5M SAFE ask illustrative — requires real investor closes."
       },
-      "rank": 7
+      "rank": 10
     },
     {
       "id": "tetra-excal-mine",
@@ -279,7 +369,7 @@
         "doesNotMint137Eth": true,
         "note": "Current supply ~100 EXCAL. Echo of 50 BTC genesis — not a peg."
       },
-      "rank": 8
+      "rank": 11
     },
     {
       "id": "genesis-excal-credit",
@@ -310,7 +400,7 @@
         "doesNotMint137Eth": true,
         "note": "Attestation credit only — ledger units, not L1 ETH windfall."
       },
-      "rank": 9
+      "rank": 12
     },
     {
       "id": "grant-doe-chips",
@@ -343,7 +433,7 @@
         "doesNotMint137Eth": true,
         "note": "Potential non-dilutive capital — not recoverable on-chain today."
       },
-      "rank": 10
+      "rank": 13
     },
     {
       "id": "grant-nsf-sbir",
@@ -376,7 +466,7 @@
         "doesNotMint137Eth": true,
         "note": "Grant band $275–305k illustrative. Real funding requires approved application."
       },
-      "rank": 11
+      "rank": 14
     },
     {
       "id": "proof-ledger-137",
@@ -402,14 +492,14 @@
       "blockers": [
         "NOT_SPENDABLE — no bridge contract holding 137 ETH",
         "Vault is EOA — no claimStarkProof release path",
-        "Spendability verdict: NOT_SPENDABLE"
+        "Run spendability audit if available"
       ],
       "honesty": {
         "proofLedgerNotCollateral": true,
         "doesNotMint137Eth": true,
         "note": "137 ETH remains proof-ledger only. This path is ranked last intentionally."
       },
-      "rank": 12
+      "rank": 15
     }
   ],
   "playbook": {
@@ -504,50 +594,71 @@
       "pathScores": [
         {
           "pathId": "vacuum-one-shot",
-          "netEth": 0.007122986964889634,
-          "logScore": 8871.222814661898,
+          "netEth": 0.007119633405125634,
+          "logScore": 8870.751961843242,
           "linearUsdRank": 1,
           "logScaledRank": 1
         },
         {
           "pathId": "skynt-l1-consolidate",
-          "netEth": 0.00014975735618253698,
-          "logScore": 5015.671631647508,
+          "netEth": 0.000147926609902537,
+          "logScore": 5003.4536336126885,
           "linearUsdRank": 4,
           "logScaledRank": 2
         },
         {
-          "pathId": "compound-berth",
-          "netEth": 0.007062986964889634,
-          "logScore": 8.862764896994669,
-          "linearUsdRank": 2,
+          "pathId": "skynt-base-consolidate",
+          "netEth": 0.000013481374330619,
+          "logScore": 2672.863294789246,
+          "linearUsdRank": 5,
           "logScaledRank": 3
         },
         {
-          "pathId": "zksync-vault-withdraw",
-          "netEth": 0.006644630444351097,
-          "logScore": 8.8017148416434,
-          "linearUsdRank": 3,
+          "pathId": "compound-berth",
+          "netEth": 0.0070413259423256335,
+          "logScore": 8.859693784120376,
+          "linearUsdRank": 2,
           "logScaledRank": 4
         },
         {
-          "pathId": "vault-l1-dust",
-          "netEth": 0.000001799693119737,
-          "logScore": 1.0295098110807004,
-          "linearUsdRank": 5,
+          "pathId": "zksync-vault-withdraw",
+          "netEth": 0.006638527956751097,
+          "logScore": 8.800796149092667,
+          "linearUsdRank": 3,
           "logScaledRank": 5
+        },
+        {
+          "pathId": "legacy-vault-base-dust",
+          "netEth": 0.0000013272699844269998,
+          "logScore": 0.8446959001199283,
+          "linearUsdRank": 6,
+          "logScaledRank": 6
+        },
+        {
+          "pathId": "legacy-vault-l1-micro",
+          "netEth": 8.843199797369999e-7,
+          "logScore": 0.6335670023576199,
+          "linearUsdRank": 7,
+          "logScaledRank": 7
+        },
+        {
+          "pathId": "vault-l1-dust",
+          "netEth": 8.843199797369999e-7,
+          "logScore": 0.6335670023576199,
+          "linearUsdRank": 8,
+          "logScaledRank": 8
         }
       ],
-      "aggregateInitialWei": "13948335605243005",
-      "aggregateInitialEth": 0.013948335605243004,
-      "projectedTotalWei": "13430598275453965",
-      "projectedTotalEth": 0.013430598275453964,
-      "projectedTotalUsd": 33.58,
+      "aggregateInitialWei": "13975774688957788",
+      "aggregateInitialEth": 0.013975774688957788,
+      "projectedTotalWei": "13456491606529422",
+      "projectedTotalEth": 0.013456491606529421,
+      "projectedTotalUsd": 33.64,
       "multiPassPlan": {
-        "initialDustWei": "13948335605243005",
-        "initialDustEth": 0.013948335605243004,
-        "gasPerPassWei": "1050000000000",
-        "gasPerPassEth": 0.00000105,
+        "initialDustWei": "13975774688957788",
+        "initialDustEth": 0.013975774688957788,
+        "gasPerPassWei": "1370380599000",
+        "gasPerPassEth": 0.000001370380599,
         "base": 2,
         "floorWei": "1000000000000",
         "floorEth": 0.000001,
@@ -556,51 +667,51 @@
         "passes": [
           {
             "pass": 1,
-            "remainingBeforeWei": "13948335605243005",
-            "remainingBeforeEth": 0.013948335605243004,
-            "yieldWei": "13002782507031714",
-            "yieldEth": 0.013002782507031714,
-            "gasWei": "1050000000000",
-            "gasEth": 0.00000105,
-            "remainingAfterWei": "944503098211291",
-            "remainingAfterEth": 0.000944503098211291,
-            "marginalLogGain": 9.472996,
-            "cumulativeYieldWei": "13002782507031714",
-            "cumulativeYieldEth": 0.013002782507031714
+            "remainingBeforeWei": "13975774688957788",
+            "remainingBeforeEth": 0.013975774688957788,
+            "yieldWei": "13028224832079974",
+            "yieldEth": 0.013028224832079974,
+            "gasWei": "1370380599000",
+            "gasEth": 0.000001370380599,
+            "remainingAfterWei": "946179476278814",
+            "remainingAfterEth": 0.000946179476278814,
+            "marginalLogGain": 9.47495,
+            "cumulativeYieldWei": "13028224832079974",
+            "cumulativeYieldEth": 0.013028224832079974
           },
           {
             "pass": 2,
-            "remainingBeforeWei": "944503098211291",
-            "remainingBeforeEth": 0.000944503098211291,
-            "yieldWei": "427815768422251",
-            "yieldEth": 0.000427815768422251,
-            "gasWei": "1050000000000",
-            "gasEth": 0.00000105,
-            "remainingAfterWei": "515637329789040",
-            "remainingAfterEth": 0.00051563732978904,
-            "marginalLogGain": -3.411968,
-            "cumulativeYieldWei": "13430598275453965",
-            "cumulativeYieldEth": 0.013430598275453964
+            "remainingBeforeWei": "946179476278814",
+            "remainingBeforeEth": 0.000946179476278814,
+            "yieldWei": "428266774449448",
+            "yieldEth": 0.000428266774449448,
+            "gasWei": "1370380599000",
+            "gasEth": 0.000001370380599,
+            "remainingAfterWei": "516542321230366",
+            "remainingAfterEth": 0.000516542321230366,
+            "marginalLogGain": -3.412872,
+            "cumulativeYieldWei": "13456491606529422",
+            "cumulativeYieldEth": 0.013456491606529421
           }
         ],
-        "totalYieldWei": "13430598275453965",
-        "totalYieldEth": 0.013430598275453964,
-        "totalGasWei": "2100000000000",
-        "totalGasEth": 0.0000021,
-        "netYieldWei": "13430598275453965",
-        "netYieldEth": 0.013430598275453964,
+        "totalYieldWei": "13456491606529422",
+        "totalYieldEth": 0.013456491606529421,
+        "totalGasWei": "2740761198000",
+        "totalGasEth": 0.000002740761198,
+        "netYieldWei": "13456491606529422",
+        "netYieldEth": 0.013456491606529421,
         "stoppedBecause": "marginal_below_threshold",
         "honesty": {
           "doesNotMint137Eth": true,
           "cappedAtInitialStock": true,
           "proofLedgerExcludedEth": 137.190325,
-          "note": "Log-scaled total 0.013431 ETH ≤ initial stock 0.013948 ETH. Does not unlock 137.190325 ETH proof-ledger."
+          "note": "Log-scaled total 0.013456 ETH ≤ initial stock 0.013976 ETH. Does not unlock 137.190325 ETH proof-ledger."
         }
       },
       "honesty": {
         "doesNotUnlock137Eth": true,
         "oneShotStockCap": true,
-        "note": "Log-scaled projection ~0.013431 ETH (~$33.58) from ~0.013948 ETH micro-dust stock. 137 ETH proof-ledger excluded."
+        "note": "Log-scaled projection ~0.013456 ETH (~$33.64) from ~0.013976 ETH micro-dust stock. 137 ETH proof-ledger excluded."
       }
     }
   },

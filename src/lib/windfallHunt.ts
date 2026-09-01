@@ -53,6 +53,9 @@ export type WindfallPathId =
   | "zksync-vault-withdraw"
   | "vacuum-one-shot"
   | "skynt-l1-consolidate"
+  | "skynt-base-consolidate"
+  | "legacy-vault-base-dust"
+  | "legacy-vault-l1-micro"
   | "vault-l1-dust"
   | "tetra-excal-mine"
   | "genesis-excal-credit"
@@ -155,6 +158,12 @@ export type WindfallProbe = {
   vaultZkWei: bigint;
   operatorL1Wei: bigint;
   skyntPortfolioL1Wei: bigint;
+  /** SKYNT portfolio dust on Base L2 (discovered via RPC scan). */
+  skyntBaseWei?: bigint;
+  /** Legacy vault micro-dust on Base L2. */
+  legacyVaultBaseWei?: bigint;
+  /** Legacy vault L1 micro-dust (separate from active vault L1). */
+  legacyVaultL1Wei?: bigint;
   vacuumStockWei?: bigint;
   vacuumNetWei?: bigint;
   vacuumCostWei?: bigint;
@@ -227,6 +236,9 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
   const vaultL1Eth = weiToEth(input.vaultL1Wei);
   const vaultZkEth = weiToEth(input.vaultZkWei);
   const skyntL1Eth = weiToEth(input.skyntPortfolioL1Wei);
+  const skyntBaseEth = weiToEth(input.skyntBaseWei ?? 0n);
+  const legacyBaseEth = weiToEth(input.legacyVaultBaseWei ?? 0n);
+  const legacyL1Eth = weiToEth(input.legacyVaultL1Wei ?? 0n);
   const stockWei = input.vacuumStockWei ?? parseWei(LAST_VACUUM_NET_WEI);
   const vacuumGrossEth = weiToEth(stockWei);
   const vacuumNet = vacuumNetEth(stockWei, input.vacuumNetWei);
@@ -318,6 +330,79 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
         proofLedgerNotCollateral: true,
         doesNotMint137Eth: true,
         note: "Portfolio contract balance — keys required. Not proof-ledger collateral.",
+      },
+    },
+    {
+      id: "skynt-base-consolidate",
+      title: "SKYNT portfolio Base L2 micro-dust",
+      category: "l2_eth",
+      recoverableEth: skyntBaseEth,
+      recoverableUsd: ethToUsd(skyntBaseEth, ethUsd),
+      netEth: Math.max(0, skyntBaseEth - minGas * 0.05),
+      netUsd: ethToUsd(Math.max(0, skyntBaseEth - minGas * 0.05), ethUsd),
+      recoverableToday: skyntBaseEth > minGas * 0.01 && signerPresent,
+      requiresVaultKey: false,
+      requiresOperatorGas: true,
+      requiresExternalFunding: !operatorFunded,
+      liveFlag: "VACUUM_LIVE=1",
+      artifact: "/treasure/dust-vacuum-status.json",
+      steps: [
+        "Probe SKYNT portfolio on Base via MAX_L2_NETWORKS scan.",
+        "Bridge or consolidate to active vault when value > sweep fee.",
+      ],
+      commands: ["VACUUM_LIVE=1 npm run vacuum:dust:once", "npm run dust:collect:live"],
+      blockers: skyntBaseEth <= 0 ? ["No Base balance detected"] : skyntBaseEth < minGas * 0.01 ? ["Below gas floor"] : [],
+      honesty: {
+        proofLedgerNotCollateral: true,
+        doesNotMint137Eth: true,
+        note: "Base L2 SKYNT dust — discovered via RPC scan, not proof-ledger.",
+      },
+    },
+    {
+      id: "legacy-vault-base-dust",
+      title: "Legacy vault Base L2 micro-dust",
+      category: "l2_eth",
+      recoverableEth: legacyBaseEth,
+      recoverableUsd: ethToUsd(legacyBaseEth, ethUsd),
+      netEth: Math.max(0, legacyBaseEth - minGas * 0.05),
+      netUsd: ethToUsd(Math.max(0, legacyBaseEth - minGas * 0.05), ethUsd),
+      recoverableToday: legacyBaseEth > minGas * 0.01 && signerIsVault,
+      requiresVaultKey: true,
+      requiresOperatorGas: true,
+      requiresExternalFunding: false,
+      liveFlag: "VACUUM_LIVE=1",
+      artifact: "/treasure/dust-vacuum-status.json",
+      steps: [
+        "Legacy vault holds micro-dust on Base — requires original vault key.",
+        "Consolidate to L1 when bridge fee < balance.",
+      ],
+      commands: ["VACUUM_LIVE=1 npm run vacuum:dust:once"],
+      blockers: !signerIsVault ? ["Signer is not legacy vault — key absent"] : legacyBaseEth <= 0 ? ["No Base balance"] : [],
+      honesty: {
+        proofLedgerNotCollateral: true,
+        doesNotMint137Eth: true,
+        note: "Legacy vault Base dust — unreachable without original TREASURE_BRIDGE_PRIVATE_KEY.",
+      },
+    },
+    {
+      id: "legacy-vault-l1-micro",
+      title: "Legacy vault L1 micro-dust",
+      category: "l1_eth",
+      recoverableEth: legacyL1Eth,
+      recoverableUsd: ethToUsd(legacyL1Eth, ethUsd),
+      netEth: Math.max(0, legacyL1Eth - minGas * 0.05),
+      netUsd: ethToUsd(Math.max(0, legacyL1Eth - minGas * 0.05), ethUsd),
+      recoverableToday: legacyL1Eth > minGas * 0.01 && signerIsVault,
+      requiresVaultKey: true,
+      requiresOperatorGas: false,
+      requiresExternalFunding: false,
+      steps: ["Legacy vault L1 wei — consolidate with original vault key."],
+      commands: ["npm run ledger:live", "VACUUM_LIVE=1 npm run vacuum:dust:once"],
+      blockers: !signerIsVault ? ["Original vault key required"] : legacyL1Eth <= 0 ? ["No L1 balance"] : [],
+      honesty: {
+        proofLedgerNotCollateral: true,
+        doesNotMint137Eth: true,
+        note: "Micro-dust on legacy vault EOA — not 137 ETH title.",
       },
     },
     {
@@ -608,7 +693,10 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
     (input.vacuumStockWei ?? parseWei(LAST_VACUUM_NET_WEI)) +
     input.vaultZkWei +
     input.skyntPortfolioL1Wei +
-    input.vaultL1Wei;
+    input.vaultL1Wei +
+    (input.skyntBaseWei ?? 0n) +
+    (input.legacyVaultBaseWei ?? 0n) +
+    (input.legacyVaultL1Wei ?? 0n);
 
   const logScale = buildLogScaleSection({
     paths: paths.map((p) => ({

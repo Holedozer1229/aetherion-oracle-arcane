@@ -1,7 +1,7 @@
 {
   "kind": "cross-chain-mine",
   "version": "1.0.0",
-  "updatedAt": "2026-09-01T02:19:03.652Z",
+  "updatedAt": "2026-09-01T02:32:58.993Z",
   "mode": "live",
   "maxWorkers": 6,
   "networksAttempted": 5,
@@ -174,14 +174,14 @@
       "cpuWinnable": true,
       "attempted": true,
       "found": true,
-      "hashesTried": 3831,
+      "hashesTried": 5623,
       "rewardUnits": 50,
       "rewardLabel": "50 EXCAL",
       "verdict": "FOUND",
       "rpcAvailable": true,
       "honesty": "Local CPU PoW — 50 EXCAL per block. Ledger only until CREATE2 deploy.",
       "detail": {
-        "tipHash": "000b59c41724534da0a2570a2e516528c19c8872a577cd5f6cdf541df8f43892",
+        "tipHash": "0007571b75937b452708385851636dd3736a3928be7fe6fef1bb9fd14dbfd10d",
         "height": 1
       }
     },
@@ -212,17 +212,17 @@
       "cpuWinnable": true,
       "attempted": true,
       "found": true,
-      "hashesTried": 10782,
-      "rewardUnits": 154,
-      "rewardLabel": "154 STX-ORE (ledger)",
+      "hashesTried": 8501,
+      "rewardUnits": 158,
+      "rewardLabel": "158 STX-ORE (ledger)",
       "verdict": "FOUND",
       "rpcAvailable": true,
       "honesty": "STX Ore Shares are ledger-only STX-ORE units — not spendable Stacks (STX) on mainnet. Real STX yield comes from PoX stacking (BTC-anchored), not CPU mining. CPU ore-deposit work mints local shares; PoX sim is attestation-only. No fake STX balance without tx proof.",
       "detail": {
-        "depositHash": "000918cc32781377",
+        "depositHash": "0006ac5bbe58c336",
         "poxCycles": 1,
         "stacksProbe": "Live SP000000000000000000002Q6VF78.pox-5 · cycle 142 — PoX stacking context, not CPU mine yield.",
-        "attestation": "918a7af96ac29523"
+        "attestation": "1fbb3d0c5c4fbc12"
       }
     },
     {

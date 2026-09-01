@@ -27,7 +27,7 @@
     "or zkSync: Diamond.finalizeEthWithdrawal(...) value 0",
     "Then npm run swap:booty on L1 ETH"
   ],
-  "updatedAt": "2026-08-31T18:18:14.479Z",
+  "updatedAt": "2026-09-01T02:32:56.894Z",
   "rpc": {
     "ethereum": "https://ethereum.publicnode.com",
     "zksync": "https://mainnet.era.zksync.io"
@@ -35,6 +35,5 @@
   "broadcast": false,
   "l2WithdrawTxHash": null,
   "l1ClaimTxHash": null,
-  "note": "claimWithdrawal / finalizeEthWithdrawal msg.value is 0 — release from bridge, do not attach 137 ETH",
-  "signer": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6"
+  "note": "claimWithdrawal / finalizeEthWithdrawal msg.value is 0 — release from bridge, do not attach 137 ETH"
 }

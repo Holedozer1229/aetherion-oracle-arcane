@@ -1,10 +1,10 @@
 {
   "kind": "mine-collect-rewards",
   "version": "1.0.0",
-  "updatedAt": "2026-09-01T02:19:08.777Z",
+  "updatedAt": "2026-09-01T02:33:04.010Z",
   "mode": "live",
   "verdict": "MINED_ONLY",
-  "honestSummary": "Mined ledger rewards (EXCAL 50, STX-ORE 160) — no spendable L1 tx yet. 137.190325 ETH proof-ledger excluded.",
+  "honestSummary": "Mined ledger rewards (EXCAL 50, STX-ORE 162) — no spendable L1 tx yet. 137.190325 ETH proof-ledger excluded.",
   "phases": {
     "mining": {
       "completed": true,
@@ -28,14 +28,14 @@
       "collectedLabel": "0 EXCAL on L1 (CREATE2 not funded)",
       "txHash": null,
       "verdict": "MINED_LEDGER",
-      "honesty": "Local CPU mine · chain supply 100 · tip 000d53ed2616f85f…"
+      "honesty": "Local CPU mine · chain supply 100 · tip 00049b7f3b2bef93…"
     },
     {
       "networkId": "stacks-stx-ore",
       "name": "STX Ore Shares",
       "token": "STX-ORE",
-      "minedAmount": 160,
-      "minedLabel": "160 STX-ORE (ledger)",
+      "minedAmount": 162,
+      "minedLabel": "162 STX-ORE (ledger)",
       "collectedAmount": 0,
       "collectedLabel": "0 STX (ledger only — not spendable Stacks)",
       "txHash": null,
@@ -148,7 +148,7 @@
     "realEthCollected": 0,
     "realSolCollected": 0,
     "excalMined": 50,
-    "stxOreMined": 160,
+    "stxOreMined": 162,
     "btcMined": 0,
     "txHashes": []
   },

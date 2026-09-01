@@ -48,6 +48,22 @@ const zksync = {
   rpcUrls: { default: { http: [ZKSYNC_RPC] } },
 };
 
+const BASE_RPC = process.env.BASE_RPC ?? "https://base.publicnode.com";
+const base = {
+  ...mainnet,
+  id: 8453,
+  name: "Base",
+  rpcUrls: { default: { http: [BASE_RPC] } },
+};
+
+async function getBalance(client, address) {
+  try {
+    return await client.getBalance({ address });
+  } catch {
+    return 0n;
+  }
+}
+
 function loadJson(path) {
   if (!existsSync(path)) return null;
   return JSON.parse(readFileSync(path, "utf8"));
@@ -92,13 +108,17 @@ async function main() {
     /* no signer */
   }
 
+  const baseClient = createPublicClient({ chain: base, transport: http(BASE_RPC) });
   const activeVault = resolveActiveVaultAddress(process.env);
-  const [activeVaultL1, vaultL1, vaultZk, operatorL1, skyntL1, feeData, solLamports] = await Promise.all([
+  const [activeVaultL1, vaultL1, vaultZk, operatorL1, skyntL1, skyntBase, legacyBase, feeData, solLamports] =
+    await Promise.all([
     ethClient.getBalance({ address: activeVault }),
     ethClient.getBalance({ address: LEGACY_TREASURE_VAULT }),
     zkClient.getBalance({ address: LEGACY_TREASURE_VAULT }),
     ethClient.getBalance({ address: operatorAddress }),
     ethClient.getBalance({ address: SKYNT_SOURCE_WALLET }),
+    getBalance(baseClient, SKYNT_SOURCE_WALLET),
+    getBalance(baseClient, LEGACY_TREASURE_VAULT),
     ethClient.getFeeHistory({ blockCount: 1, rewardPercentiles: [50] }).catch(() => null),
     solanaBalanceLamports(),
   ]);
@@ -121,6 +141,9 @@ async function main() {
   const hunt = buildWindfallHunt({
     vaultL1Wei: activeVaultL1 > 0n ? activeVaultL1 : vaultL1,
     vaultZkWei: vaultZk,
+    legacyVaultL1Wei: vaultL1,
+    skyntBaseWei: skyntBase,
+    legacyVaultBaseWei: legacyBase,
     operatorL1Wei: operatorL1,
     skyntPortfolioL1Wei: skyntL1,
     vacuumStockWei: BigInt(LAST_VACUUM_NET_WEI),
@@ -144,6 +167,8 @@ async function main() {
   console.log(`Legacy zk:   ${formatEther(vaultZk)} ETH`);
   console.log(`Operator:    ${operatorAddress}  ${formatEther(operatorL1)} ETH`);
   console.log(`SKYNT L1:    ${formatEther(skyntL1)} ETH`);
+  console.log(`SKYNT Base:  ${formatEther(skyntBase)} ETH`);
+  console.log(`Legacy Base: ${formatEther(legacyBase)} ETH`);
   console.log(`Solana:      ${solLamports} lamports`);
   console.log(`Signer:      ${signerPresent ? (signerIsVault ? "vault key" : "non-vault") : "absent"}`);
   console.log("");

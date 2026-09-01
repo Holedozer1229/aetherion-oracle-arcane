@@ -1,0 +1,237 @@
+{
+  "kind": "dust-collection-run",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-01T02:33:06.725Z",
+  "mode": "live",
+  "activeVault": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+  "legacyVault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+  "signerPresent": true,
+  "signerMatchesActiveVault": true,
+  "signerMatchesLegacyVault": false,
+  "before": {
+    "activeVault": {
+      "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "l1Wei": "0",
+      "l1Eth": 0
+    },
+    "legacyVault": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "l1Wei": "4799693119737",
+      "l1Eth": 0.000004799693119737,
+      "zkWei": "6664630444351097",
+      "zkEth": 0.006664630444351097
+    },
+    "skynt": {
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "l1Wei": "155757356182537",
+      "l1Eth": 0.000155757356182537
+    },
+    "operator": {
+      "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "l1Wei": "0",
+      "l1Eth": 0,
+      "zkWei": "0",
+      "zkEth": 0
+    },
+    "l2NonZero": [
+      {
+        "network": "base",
+        "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+        "wei": "17396747470619",
+        "eth": 0.000017396747470619
+      }
+    ]
+  },
+  "after": {
+    "activeVault": {
+      "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "l1Wei": "0",
+      "l1Eth": 0
+    },
+    "legacyVault": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "l1Wei": "4799693119737",
+      "l1Eth": 0.000004799693119737,
+      "zkWei": "6664630444351097",
+      "zkEth": 0.006664630444351097
+    },
+    "skynt": {
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "l1Wei": "155757356182537",
+      "l1Eth": 0.000155757356182537
+    },
+    "operator": {
+      "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "l1Wei": "0",
+      "l1Eth": 0,
+      "zkWei": "0",
+      "zkEth": 0
+    },
+    "l2NonZero": [
+      {
+        "network": "base",
+        "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+        "wei": "17396747470619",
+        "eth": 0.000017396747470619
+      }
+    ]
+  },
+  "collected": {
+    "wei": "0",
+    "eth": 0,
+    "usd": 0,
+    "note": "Delta on active vault + operator L1 only — legacy zkSync dust excluded without original key."
+  },
+  "txHashes": [],
+  "steps": [
+    {
+      "id": "windfall-hunt",
+      "ok": true,
+      "detail": "refreshed windfall-hunt.json"
+    },
+    {
+      "id": "log-dust-multi-pass",
+      "ok": true,
+      "passes": 2,
+      "maxPasses": 32,
+      "projectedEth": 0.013456491606529421,
+      "detail": "Log-scaled plan: 2/32 passes projected"
+    },
+    {
+      "id": "vacuum-pass-1",
+      "ok": true,
+      "txHashes": [],
+      "detail": "dry-run status"
+    },
+    {
+      "id": "claim-withdrawal-zksync",
+      "ok": true,
+      "txHashes": [],
+      "detail": "planned"
+    },
+    {
+      "id": "mine-collect-live",
+      "ok": false,
+      "txHashes": [],
+      "verdict": "MINED_ONLY",
+      "detail": "Mined ledger rewards (EXCAL 50, STX-ORE 162) — no spendable L1 tx yet. 137.190325 ETH proof-ledger excluded."
+    },
+    {
+      "id": "bootstrap-auto",
+      "ok": false,
+      "detail": "Skipped — no L1 gas on operator/active vault"
+    },
+    {
+      "id": "deploy-all-windfall",
+      "ok": false,
+      "detail": "Skipped — insufficient gas (< 0.0005 ETH)"
+    },
+    {
+      "id": "discover-dust-sources",
+      "ok": true,
+      "newSourcesFound": 7,
+      "detail": "7 new RPC dust source(s)"
+    }
+  ],
+  "newSourcesFound": [
+    {
+      "id": "l1-0x5592cf5822dea1c7ac79e17ddabd67b2b095db2a",
+      "chain": "ethereum",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "wei": "155757356182537",
+      "eth": 0.000155757356182537,
+      "source": "rpc_scan_l1",
+      "sweepable": false
+    },
+    {
+      "id": "l1-0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "chain": "ethereum",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "wei": "4799693119737",
+      "eth": 0.000004799693119737,
+      "source": "rpc_scan_l1",
+      "sweepable": false
+    },
+    {
+      "id": "l1-0xd8b934580fce35a11b58c6d73adee468a2833fa8",
+      "chain": "ethereum",
+      "address": "0xd8b934580fcE35a11B58C6D73aDee468a2833fa8",
+      "wei": "5943998590181671967",
+      "eth": 5.943998590181672,
+      "source": "rpc_scan_l1",
+      "sweepable": false
+    },
+    {
+      "id": "l1-0x3ee18b2214aff97000d974cf647e7c347e8fa585",
+      "chain": "ethereum",
+      "address": "0x3ee18B2214AFF97000D974cf647E7C347E8fa585",
+      "wei": "3297377771936290890",
+      "eth": 3.297377771936291,
+      "source": "rpc_scan_l1",
+      "sweepable": false
+    },
+    {
+      "id": "zksync-0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "chain": "zksync",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "wei": "6664630444351097",
+      "eth": 0.006664630444351097,
+      "source": "rpc_scan_l2",
+      "sweepable": false
+    },
+    {
+      "id": "base-0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "chain": "base",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "wei": "5242643124427",
+      "eth": 0.000005242643124427,
+      "source": "rpc_scan_l2",
+      "sweepable": false
+    },
+    {
+      "id": "base-0x5592cf5822dea1c7ac79e17ddabd67b2b095db2a",
+      "chain": "base",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "wei": "17396747470619",
+      "eth": 0.000017396747470619,
+      "source": "rpc_scan_l2",
+      "sweepable": false
+    }
+  ],
+  "windfallPathsAdded": [
+    {
+      "id": "skynt-base-consolidate",
+      "title": "SKYNT portfolio Base L2 micro-dust",
+      "netEth": 0.000013481374330619,
+      "recoverableToday": true
+    },
+    {
+      "id": "legacy-vault-base-dust",
+      "title": "Legacy vault Base L2 micro-dust",
+      "netEth": 0.0000013272699844269998,
+      "recoverableToday": false
+    },
+    {
+      "id": "legacy-vault-l1-micro",
+      "title": "Legacy vault L1 micro-dust",
+      "netEth": 8.843199797369999e-7,
+      "recoverableToday": false
+    }
+  ],
+  "blockers": [
+    "Legacy zkSync dust requires original vault key — signer is active vault, not legacy.",
+    "Operator has 0 ETH on L1 — fund for seed gas before live vacuum.",
+    "Legacy vault zkSync balance exists (0.006664630444351097 ETH) but key is not legacy vault owner — unreachable without original key.",
+    "Operator 0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d has 0 ETH on L1 — fund for gas (do not invent 137.190325 ETH).",
+    "Legacy vault L1 0.000004799693119737 ETH — canonical 137.190325 ETH remains proof-ledger only.",
+    "Active vault 0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d has 0 ETH — fund this vault for gas before live collection.",
+    "No L1 gas — bootstrap:auto skipped",
+    "Insufficient gas for deploy-all-windfall"
+  ],
+  "verdict": "FAIL_CLOSED",
+  "honesty": {
+    "proofLedger137EthExcluded": true,
+    "legacyZkSyncDustBlocked": true,
+    "note": "Real tx hashes only — no invented profits. Fund active vault with L1 ETH for gas."
+  }
+}
