@@ -52,6 +52,13 @@ export default function SphinxOSBridge() {
           <span className="text-foreground">SphinxOS zkEVM Bridge</span>
         </nav>
 
+        <p className="mb-6 rounded-md border border-amber-700/30 bg-amber-950/20 px-4 py-3 text-sm text-muted-foreground">
+          Need L1 <strong>SphinxBootyBridge</strong> for{" "}
+          <code className="text-xs">claimStarkProof</code>?{" "}
+          <Link to="/bridge/booty" className="font-medium text-amber-200 underline underline-offset-2">
+            Deploy via connected wallet →
+          </Link>
+        </p>
         <SphinxOSBridgePanel />
         <p className="mt-6 text-sm text-muted-foreground">
           Aetherion-native bridge (lock / STARK claim / Tetra attestation):{" "}
