@@ -61,11 +61,10 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
-<<<<<<< HEAD
 import { caduceusSchnorrTraceLines } from "@/lib/qai/caduceusSchnorr";
-=======
 import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
->>>>>>> origin/main
+import { unityFieldTraceLines } from "@/lib/qai/unityField";
+import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
 
 type LabFocus =
   | "superpower"
@@ -98,11 +97,10 @@ type LabFocus =
   | "unity"
   | "chipfuse"
   | "physicaldesign"
-<<<<<<< HEAD
-  | "schnorr";
-=======
-  | "posevidence";
->>>>>>> origin/main
+  | "schnorr"
+  | "posevidence"
+  | "unityfield"
+  | "temporalwormhole";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -135,11 +133,10 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
-<<<<<<< HEAD
   { id: "schnorr", label: "Run Caduceus Schnorr", hint: "CryptoX z Tetra · BIP340 · batch · MuSig · Taproot" },
-=======
   { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
->>>>>>> origin/main
+  { id: "unityfield", label: "Run unity field equation", hint: "4/3 · 75/17 · field(v,u) · C=1=x · mathematical lab" },
+  { id: "temporalwormhole", label: "Run temporal wormhole traversal", hint: "Δt phase · Merkaba fold/unfold · EPR ledger · C=1=x anchor · geometric lab" },
 ];
 
 export default function QaiChipset() {
@@ -302,10 +299,10 @@ export default function QaiChipset() {
       setTrace(physicalDesignTraceLines());
       return;
     }
-<<<<<<< HEAD
     if (id === "schnorr") {
       setTrace(await caduceusSchnorrTraceLines("aqai-chipset-lab"));
-=======
+      return;
+    }
     if (id === "posevidence") {
       try {
         const res = await fetch("/treasure/pos-evidence.json");
@@ -323,7 +320,14 @@ export default function QaiChipset() {
         "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 ETH.",
         "No PoS block mined without funded operator gas.",
       ]);
->>>>>>> origin/main
+      return;
+    }
+    if (id === "unityfield") {
+      setTrace(unityFieldTraceLines());
+      return;
+    }
+    if (id === "temporalwormhole") {
+      setTrace(temporalWormholeTraceLines("aqai-chipset-lab"));
       return;
     }
     setTrace([]);
