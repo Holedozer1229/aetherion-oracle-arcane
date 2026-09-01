@@ -338,6 +338,15 @@ export default function QaiChipset() {
           <span className="text-foreground">QAI chipset</span>
         </nav>
 
+        <p className="mb-6 rounded-md border border-amber-700/30 bg-amber-950/20 px-4 py-3 text-sm text-muted-foreground">
+          L1 release gate: deploy{" "}
+          <code className="text-xs">SphinxBootyBridge</code> from your wallet, then run{" "}
+          <code className="text-xs">claimStarkProof</code> (value 0).{" "}
+          <Link to="/bridge/booty" className="font-medium text-amber-200 underline underline-offset-2">
+            Bridge auto-deploy →
+          </Link>
+        </p>
+
         <header className="mb-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="text-center lg:text-left">
