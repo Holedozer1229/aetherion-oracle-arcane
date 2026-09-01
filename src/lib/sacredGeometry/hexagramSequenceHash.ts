@@ -90,7 +90,7 @@ function rotateBytes(state: Uint8Array, shift: number): Uint8Array {
   return out;
 }
 
-function mixXor(arrays: Uint8Array[]): Uint8Array {
+export function mixXor(arrays: Uint8Array[]): Uint8Array {
   const out = new Uint8Array(32);
   for (const a of arrays) {
     for (let i = 0; i < 32; i++) out[i] ^= a[i];
@@ -423,6 +423,9 @@ export function merkabaDigest(
     honesty: MERKABA_HONESTY,
   };
 }
+
+/** Fold with full geometric ledger — re-exported from merkabaUnfold for pipeline access. */
+export { merkabaFold, merkabaUnfold, merkabaUnfoldGeometryOnly, type FoldLedger, type MerkabaFoldResult } from "./merkabaUnfold";
 
 /** Trace lines for /chipset Merkaba hash lab run. */
 export function merkabaHashTraceLines(

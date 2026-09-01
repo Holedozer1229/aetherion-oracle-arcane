@@ -64,6 +64,7 @@ import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
 import { caduceusSchnorrTraceLines } from "@/lib/qai/caduceusSchnorr";
 import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
+import { merkabaUnfoldTraceLines } from "@/lib/sacredGeometry/merkabaUnfold";
 import { merkabaReverseTraceLines } from "@/lib/sacredGeometry/merkabaReverse";
 
 type LabFocus =
@@ -100,6 +101,7 @@ type LabFocus =
   | "schnorr"
   | "posevidence"
   | "merkaba"
+  | "merkabaunfold"
   | "merkabareverse";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
@@ -136,6 +138,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "schnorr", label: "Run Caduceus Schnorr", hint: "CryptoX z Tetra · BIP340 · batch · MuSig · Taproot" },
   { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
   { id: "merkaba", label: "Run Merkaba hash", hint: "Hexagram sequence → Merkaba seal · Caduceus attestation digest" },
+  { id: "merkabaunfold", label: "Run Merkaba unfold", hint: "Fold ledger → geometric reverse · 100% round-trip on carried state" },
   { id: "merkabareverse", label: "Run Reverse Merkaba", hint: "Tiny preimage lab · Grover ≤12-bit · honest INFEASIBLE rails" },
 ];
 
@@ -324,6 +327,10 @@ export default function QaiChipset() {
     }
     if (id === "merkaba") {
       setTrace(merkabaHashTraceLines("0000000000000000000000000000000000000000000000000000000000000000", "aqai-chipset-lab"));
+      return;
+    }
+    if (id === "merkabaunfold") {
+      setTrace(merkabaUnfoldTraceLines("aqai-chipset-lab"));
       return;
     }
     if (id === "merkabareverse") {
