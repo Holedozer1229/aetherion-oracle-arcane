@@ -56,8 +56,9 @@
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
-    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
+    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
     "transmute:137": "npx --yes tsx ./scripts/transmutation-137.mjs"
+    "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
