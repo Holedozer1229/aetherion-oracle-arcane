@@ -1,10 +1,16 @@
 /**
  * Lightweight EIP-1193 helpers for MetaMask / Rainbow (injected).
- * No wagmi — keeps the dependency surface small for Snyk.
+ * Provider resolution delegates to walletConnect (MetaMask SDK + injected fallback).
  */
 
 import type { EvmChainDef } from "@/lib/bridgeNetworks";
 import { URUU_TOKEN } from "@/lib/bridgeNetworks";
+import {
+  connectWallet,
+  detectWalletLabel,
+  getActiveProvider,
+  switchOrAddChain as walletSwitchOrAddChain,
+} from "@/lib/walletConnect";
 
 export type EthereumProvider = {
   request: (args: { method: string; params?: unknown[] | object }) => Promise<unknown>;
@@ -21,23 +27,15 @@ declare global {
 }
 
 export function getInjectedProvider(): EthereumProvider | null {
-  if (typeof window === "undefined") return null;
-  return window.ethereum ?? null;
+  return getActiveProvider();
 }
 
 export function detectWalletName(provider: EthereumProvider | null): string {
-  if (!provider) return "No wallet";
-  if (provider.isRainbow) return "Rainbow";
-  if (provider.isMetaMask) return "MetaMask";
-  return "Injected wallet";
+  return detectWalletLabel(provider);
 }
 
 export async function connectEvmWallet(): Promise<string> {
-  const eth = getInjectedProvider();
-  if (!eth) throw new Error("No EIP-1193 wallet found. Install MetaMask or Rainbow, or use a mobile deep link.");
-  const accounts = (await eth.request({ method: "eth_requestAccounts" })) as string[];
-  if (!accounts?.[0]) throw new Error("Wallet returned no accounts");
-  return accounts[0];
+  return connectWallet();
 }
 
 export async function getEvmChainId(): Promise<number | null> {
@@ -48,33 +46,7 @@ export async function getEvmChainId(): Promise<number | null> {
 }
 
 export async function switchOrAddChain(chain: EvmChainDef): Promise<void> {
-  const eth = getInjectedProvider();
-  if (!eth) throw new Error("No wallet");
-  try {
-    await eth.request({
-      method: "wallet_switchEthereumChain",
-      params: [{ chainId: chain.hexChainId }],
-    });
-  } catch (err) {
-    const code = (err as { code?: number })?.code;
-    // 4902 = unrecognized chain — add it
-    if (code === 4902 || code === -32603) {
-      await eth.request({
-        method: "wallet_addEthereumChain",
-        params: [
-          {
-            chainId: chain.hexChainId,
-            chainName: chain.name,
-            nativeCurrency: chain.nativeCurrency,
-            rpcUrls: chain.rpcUrls,
-            blockExplorerUrls: chain.blockExplorerUrls,
-          },
-        ],
-      });
-      return;
-    }
-    throw err;
-  }
+  return walletSwitchOrAddChain(chain);
 }
 
 export async function watchUruuToken(): Promise<boolean> {

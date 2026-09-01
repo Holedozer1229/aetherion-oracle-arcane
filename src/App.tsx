@@ -5,6 +5,7 @@ import { initPixels } from "@/lib/pixels";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { WalletProvider } from "@/components/wallet/WalletProvider";
 
 // `/` uses a thin session gate (Home) that lazy-loads PublicHome vs Index so
 // guests never download the authenticated console, and vice versa.
@@ -94,6 +95,8 @@ const QaiChipset = lazy(() => import("./pages/QaiChipset.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
+const FounderBootstrap = lazy(() => import("./pages/FounderBootstrap.tsx"));
+const ChronoLoanBtc500 = lazy(() => import("./pages/ChronoLoanBtc500.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -124,10 +127,11 @@ function RouteFallback() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+    <WalletProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
         <PixelGate />
         <Suspense fallback={<RouteFallback />}>
           <Routes>
@@ -176,7 +180,10 @@ const App = () => (
             <Route path="/legal" element={<LegalHub />} />
             <Route path="/aetherion" element={<MeetAetherion />} />
             <Route path="/bridge" element={<SphinxOSBridge />} />
+            <Route path="/bridge/aetherion" element={<SphinxOSBridge />} />
             <Route path="/bridge/booty" element={<BridgeBootyDeploy />} />
+            <Route path="/founder-bootstrap" element={<FounderBootstrap />} />
+            <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoLoanBtc500 />} />
             <Route path="/airdrop" element={<Airdrop />} />
             <Route path="/exs" element={<ExsTetraPow />} />
             <Route path="/camelot-fair" element={<CamelotFair />} />
@@ -223,6 +230,7 @@ const App = () => (
         </Suspense>
       </BrowserRouter>
     </TooltipProvider>
+    </WalletProvider>
   </QueryClientProvider>
 );
 

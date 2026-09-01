@@ -66,6 +66,7 @@
     "@coral-xyz/anchor": "^0.31.1",
     "@hookform/resolvers": "^3.10.0",
     "@lovable.dev/cloud-auth-js": "^1.1.1",
+    "@metamask/sdk": "^0.34.0",
     "@noble/hashes": "^2.2.0",
     "@noble/secp256k1": "^3.1.0",
     "@radix-ui/react-accordion": "^1.2.11",

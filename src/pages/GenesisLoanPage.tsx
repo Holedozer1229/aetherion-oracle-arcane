@@ -7,6 +7,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { PageHead } from "@/components/PageHead";
+import ConnectWallet from "@/components/wallet/ConnectWallet";
 import { composeGenesisLoan, GENESIS_LOAN_HONESTY } from "@/lib/genesisLoanMechanisms";
 
 export default function GenesisLoanPage() {
@@ -30,6 +31,7 @@ export default function GenesisLoanPage() {
           <p className="font-mono text-[11px] text-emerald-200/90">
             verdict {loan.verdict} · seal {loan.seal.slice(0, 24)}…
           </p>
+          <ConnectWallet connectOptions={{ deepLinkPath: "/genesis-loan" }} />
         </header>
 
         <section className="grid gap-4 sm:grid-cols-2">

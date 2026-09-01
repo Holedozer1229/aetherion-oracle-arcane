@@ -29,15 +29,13 @@ import {
   type BridgeProfile,
 } from "@/lib/bridgeNetworks";
 import { bridgeWalletDeepLinks } from "@/lib/walletDeepLinks";
+import ConnectWallet from "@/components/wallet/ConnectWallet";
+import { useAetherionWallet } from "@/hooks/useAetherionWallet";
 import {
-  connectEvmWallet,
-  detectWalletName,
   formatEth,
   getErc20Balance,
-  getEvmChainId,
   getInjectedProvider,
   getNativeBalance,
-  switchOrAddChain,
   watchUruuToken,
 } from "@/lib/evmWallet";
 import SolanaErrorBoundary from "@/components/solana/SolanaErrorBoundary";
@@ -89,9 +87,7 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
     setModeState((cur) => (cur === fromUrl ? cur : fromUrl));
   }, [searchParams]);
 
-  const [account, setAccount] = useState<string | null>(null);
-  const [walletName, setWalletName] = useState("—");
-  const [chainId, setChainId] = useState<number | null>(null);
+  const { account, walletName, chainId, switchChain, refreshChainId } = useAetherionWallet();
   const [ethBal, setEthBal] = useState<string>("—");
   const [uruuBal, setUruuBal] = useState<string>("—");
   const [busy, setBusy] = useState<string | null>(null);
@@ -118,30 +114,7 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
     [],
   );
 
-  const refreshChain = useCallback(async () => {
-    const id = await getEvmChainId();
-    setChainId(id);
-    return id;
-  }, []);
-
-  useEffect(() => {
-    const eth = getInjectedProvider();
-    setWalletName(detectWalletName(eth));
-    if (!eth?.on) return;
-    const onAccounts = (...args: unknown[]) => {
-      const accs = args[0] as string[] | undefined;
-      setAccount(accs?.[0] ?? null);
-    };
-    const onChain = () => {
-      void refreshChain();
-    };
-    eth.on("accountsChanged", onAccounts);
-    eth.on("chainChanged", onChain);
-    return () => {
-      eth.removeListener?.("accountsChanged", onAccounts);
-      eth.removeListener?.("chainChanged", onChain);
-    };
-  }, [refreshChain]);
+  const refreshChain = useCallback(async () => refreshChainId(), [refreshChainId]);
 
   useEffect(() => {
     if (account) void refreshBalances(account, profile);
@@ -149,29 +122,12 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
 
   const mark = (id: StepId) => setDone((d) => ({ ...d, [id]: true }));
 
-  const onConnect = async () => {
-    setBusy("connect");
-    setToast(null);
-    try {
-      const addr = await connectEvmWallet();
-      setAccount(addr);
-      setWalletName(detectWalletName(getInjectedProvider()));
-      await refreshChain();
-      mark("wallet");
-      setToast(`Connected ${shortAddr(addr)}`);
-    } catch (e) {
-      setToast(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const onSwitch = async (which: "source" | "zkevm") => {
     setBusy(`switch-${which}`);
     setToast(null);
     try {
       const chain = which === "source" ? profile.source : profile.zkevm;
-      await switchOrAddChain(chain);
+      await switchChain(chain);
       const id = await refreshChain();
       if (id === chain.chainId) mark("chain");
       setToast(`Switched to ${chain.name}`);
@@ -188,7 +144,7 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
     setToast(null);
     try {
       if (mode === "mainnet") {
-        await switchOrAddChain(profile.source);
+        await switchChain(profile.source);
         await watchUruuToken();
         mark("token");
         setToast("URUU added to wallet watch list");
@@ -220,6 +176,10 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
         : "Faucet lab checklist complete. Wrap is not live custody — do not send funds to demo addresses.",
     );
   };
+
+  useEffect(() => {
+    if (account) mark("wallet");
+  }, [account]);
 
   const faucets = allFaucets(profile);
   const onSource = chainId === profile.source.chainId;
@@ -352,10 +312,7 @@ export default function SphinxOSBridgePanel({ className = "" }: { className?: st
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => void onConnect()} disabled={!!busy} className="gap-2">
-              {busy === "connect" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />}
-              {account ? "Reconnect" : "Connect MetaMask / Rainbow"}
-            </Button>
+            <ConnectWallet connectOptions={{ deepLinkPath: "/bridge?mode=mainnet" }} />
             <Button
               type="button"
               variant="outline"
