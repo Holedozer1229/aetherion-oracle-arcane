@@ -35,6 +35,7 @@ const Refund = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.
 const LegalHub = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.LegalHub })));
 const MeetAetherion = lazy(() => import("./pages/MeetAetherion.tsx"));
 const SphinxOSBridge = lazy(() => import("./pages/SphinxOSBridge.tsx"));
+const BridgeBootyDeploy = lazy(() => import("./pages/BridgeBootyDeploy.tsx"));
 const Airdrop = lazy(() => import("./pages/Airdrop.tsx"));
 const ExsTetraPow = lazy(() => import("./pages/ExsTetraPow.tsx"));
 const CamelotFair = lazy(() => import("./pages/CamelotFair.tsx"));
@@ -176,6 +177,7 @@ const App = () => (
             <Route path="/legal" element={<LegalHub />} />
             <Route path="/aetherion" element={<MeetAetherion />} />
             <Route path="/bridge" element={<SphinxOSBridge />} />
+            <Route path="/bridge/booty" element={<BridgeBootyDeploy />} />
             <Route path="/airdrop" element={<Airdrop />} />
             <Route path="/exs" element={<ExsTetraPow />} />
             <Route path="/camelot-fair" element={<CamelotFair />} />
