@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX, Sparkles, Image } from "lucide-react";
+import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX, Sparkles, Image, Ship } from "lucide-react";
 import DreamState from "@/components/DreamState";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
@@ -851,6 +851,14 @@ const Index = () => {
               title="Your image & video gallery"
             >
               <Image className="w-5 h-5 sm:w-5 sm:h-5" />
+            </button>
+            <button
+              onClick={() => navigate("/l1-sail")}
+              className="p-2 sm:p-2.5 rounded-md border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 hover:text-foreground hover:scale-110 hover:shadow-[0_0_14px_hsl(var(--cyan)/0.45)] transition-all duration-200 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center"
+              aria-label="L1 Sail Command Center"
+              title="L1 Sail — URUU quantum deployment command center"
+            >
+              <Ship className="w-5 h-5 sm:w-5 sm:h-5" />
             </button>
             {isSpeechSupported() && (
               <button

@@ -132,6 +132,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/dreams" className="transition hover:text-primary">Dreams</Link>
           <Link to="/chat" className="transition hover:text-primary">Caduceus</Link>
           <Link to="/chipset" className="transition hover:text-primary">QAI chips</Link>
+          <Link to="/l1-sail" className="transition hover:text-primary">L1 Sail</Link>
           <Link to="/verify" className="transition hover:text-primary">Verify</Link>
         </nav>
         <Button

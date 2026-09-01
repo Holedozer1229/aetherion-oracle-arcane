@@ -87,12 +87,12 @@ export const HELM_PIPELINES: HelmPipeline[] = [
   },
   {
     id: "sail",
-    label: "L1 CREATE2 sail",
-    path: "/live-ledger",
+    label: "L1 Sail command center",
+    path: "/l1-sail",
     feed: "/treasure/l1-sail-status.json",
     script: "npm run sail:l1",
     status: "fail-closed",
-    blurb: "Dock the empty berth. Blocked: operator 0 L1 ETH.",
+    blurb: "Week-long launch checklist + GhostBridge + quantum faucet. Operator 0 L1 ETH.",
   },
   {
     id: "cosmos",
