@@ -1,0 +1,420 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ChevronRight,
+  Sparkles,
+  Coins,
+  ScrollText,
+  Zap,
+  Dices,
+  Flame,
+  Award,
+  Volume2,
+  ExternalLink,
+} from "lucide-react";
+import { PageHead } from "@/components/PageHead";
+import GalacticBackground from "@/components/GalacticBackground";
+import SiteFooter from "@/components/SiteFooter";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { AETHERION } from "@/lib/brand";
+import { siteUrl } from "@/lib/site";
+import {
+  WINDFALL_HUNT_PATH,
+  WINDFALL_HONESTY,
+  WINDFALL_PAGE_PATH,
+  WINDFALL_STATUS_PATH,
+  buildDailyWindfallOracle,
+  type WindfallHunt,
+} from "@/lib/windfallHunt";
+import {
+  buildMicroDustCertificate,
+  buildRouletteSegments,
+  playWindfallChime,
+  readWindfallStreak,
+  recordWindfallPass,
+  spinWindfallRoulette,
+  type RouletteSpin,
+  type WindfallStreak,
+} from "@/lib/windfallSurprise";
+
+function ConfettiBurst({ active }: { active: boolean }) {
+  if (!active) return null;
+  const pieces = Array.from({ length: 64 }, (_, i) => ({
+    id: i,
+    left: `${(i * 17 + 7) % 100}%`,
+    delay: `${(i % 12) * 0.05}s`,
+    color: ["#f0b429", "#3ecfcf", "#9b6dff", "#f472b6", "#34d399"][i % 5],
+    rotate: `${(i * 47) % 360}deg`,
+    size: i % 3 === 0 ? "h-3 w-3" : "h-2 w-2",
+  }));
+  return (
+    <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden data-testid="windfall-confetti">
+      {pieces.map((p) => (
+        <span
+          key={p.id}
+          className={`absolute top-0 ${p.size} animate-[confetti-fall_2.8s_ease-out_forwards] opacity-90`}
+          style={{
+            left: p.left,
+            backgroundColor: p.color,
+            animationDelay: p.delay,
+            transform: `rotate(${p.rotate})`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function formatUsd(n: number): string {
+  return n >= 1000 ? `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : `$${n.toFixed(2)}`;
+}
+
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export default function Windfall() {
+  const [hunt, setHunt] = useState<WindfallHunt | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [confetti, setConfetti] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [spinning, setSpinning] = useState(false);
+  const [spinResult, setSpinResult] = useState<RouletteSpin | null>(null);
+  const [streak, setStreak] = useState<WindfallStreak>(() => readWindfallStreak());
+  const [soundOn, setSoundOn] = useState(true);
+
+  const dailyOracle = useMemo(() => {
+    if (!hunt) return null;
+    return buildDailyWindfallOracle(todayKey(), hunt.oracle.tetraTipHash, hunt.paths);
+  }, [hunt]);
+
+  const segments = useMemo(() => (hunt ? buildRouletteSegments(hunt.paths) : []), [hunt]);
+
+  const burstConfetti = useCallback(() => {
+    setConfetti(true);
+    setTimeout(() => setConfetti(false), 3200);
+  }, []);
+
+  const loadHunt = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${WINDFALL_HUNT_PATH}?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`${res.status}`);
+      const json = (await res.json()) as WindfallHunt;
+      setHunt(json);
+      const nextStreak = recordWindfallPass(json);
+      setStreak(nextStreak);
+      if (json.totals.recoverableTodayEth > 0 || json.totals.netRecoverableEth > 0) {
+        burstConfetti();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load windfall hunt");
+    } finally {
+      setLoading(false);
+    }
+  }, [burstConfetti]);
+
+  useEffect(() => {
+    loadHunt();
+  }, [loadHunt]);
+
+  const handleSpin = () => {
+    if (!hunt || spinning) return;
+    setSpinning(true);
+    setSpinResult(null);
+    const seed = `spin-${Date.now()}`;
+    setTimeout(() => {
+      const result = spinWindfallRoulette(hunt, seed);
+      setSpinResult(result);
+      setSpinning(false);
+      burstConfetti();
+      if (soundOn) playWindfallChime();
+    }, 1800);
+  };
+
+  const downloadCertificate = () => {
+    if (!hunt || !spinResult) return;
+    const html = buildMicroDustCertificate(hunt, spinResult.path);
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `micro-dust-cert-${spinResult.path.id}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="relative min-h-screen text-foreground">
+      <style>{`
+        @keyframes confetti-fall {
+          0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes roulette-spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(1440deg); }
+        }
+        @keyframes pulse-glow {
+          0%, 100% { box-shadow: 0 0 20px rgba(240,180,41,0.3); }
+          50% { box-shadow: 0 0 40px rgba(155,109,255,0.5); }
+        }
+      `}</style>
+      <ConfettiBurst active={confetti} />
+      <GalacticBackground />
+      <PageHead
+        title={`Windfall Surprise — honest micro-recovery · ${AETHERION}`}
+        description={WINDFALL_HONESTY}
+        path={WINDFALL_PAGE_PATH}
+        ogType="website"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: "Windfall Surprise",
+            url: siteUrl(WINDFALL_PAGE_PATH),
+            description: WINDFALL_HONESTY,
+          },
+        ]}
+      />
+
+      <main className="relative z-10 mx-auto max-w-3xl px-5 py-12 md:py-20" data-testid="windfall-page">
+        <nav className="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Link to="/" className="hover:text-foreground">
+            Port
+          </Link>
+          <ChevronRight className="h-3 w-3" />
+          <span className="text-foreground">Windfall Surprise</span>
+        </nav>
+
+        <header className="mb-8 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-200">
+            <Sparkles className="h-3.5 w-3.5" />
+            Windfall Surprise v2
+          </div>
+          <h1 className="font-serif text-3xl tracking-tight md:text-4xl">Spin the honest windfall</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            137 ETH is proof-ledger only. Roulette odds come from real micro-dust paths — clarity is the surprise.
+          </p>
+        </header>
+
+        {/* Daily Oracle */}
+        {dailyOracle && (
+          <section
+            className="mb-6 overflow-hidden rounded-xl border border-violet-400/25 bg-gradient-to-br from-violet-950/40 to-indigo-950/30 p-5 shadow-[0_0_60px_-20px_rgba(155,109,255,0.4)]"
+            data-testid="daily-windfall-oracle"
+          >
+            <p className="text-[10px] uppercase tracking-[0.3em] text-violet-300/80">Daily oracle · {todayKey()}</p>
+            <h2 className="mt-2 font-serif text-2xl text-violet-100">{dailyOracle.card}</h2>
+            <p className="mt-1 text-sm text-violet-200/80">
+              Caduceus · {dailyOracle.caduceus.hexagram} · harmony {dailyOracle.caduceus.harmony}
+              {dailyOracle.tetraTipHash && ` · Tetra tip ${dailyOracle.tetraTipHash.slice(0, 8)}…`}
+            </p>
+            <p className="mt-3 text-xs text-amber-300/90">
+              Today&apos;s path: <strong>{dailyOracle.recommendedTitle}</strong>
+            </p>
+            <p className="mt-2 font-serif text-base italic leading-relaxed text-violet-50/90">{dailyOracle.fortune}</p>
+          </section>
+        )}
+
+        {/* Streak */}
+        <section
+          className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-orange-400/20 bg-orange-950/20 px-4 py-3"
+          data-testid="windfall-streak"
+        >
+          <div className="flex items-center gap-2">
+            <Flame className="h-5 w-5 text-orange-400" />
+            <div>
+              <p className="text-sm font-medium text-orange-100">
+                Streak: {streak.currentStreak} day{streak.currentStreak !== 1 ? "s" : ""}
+              </p>
+              <p className="text-[10px] text-orange-300/70">
+                Longest {streak.longestStreak} · {streak.totalPasses} total passes
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="font-mono text-sm text-emerald-300">{streak.compoundProjectionEth.toFixed(6)} ETH</p>
+            <p className="text-[10px] text-muted-foreground">{formatUsd(streak.compoundProjectionUsd)} compound projection</p>
+          </div>
+        </section>
+
+        {/* Roulette */}
+        <section
+          className="mb-6 rounded-xl border border-amber-400/30 p-5"
+          style={{ animation: spinning ? undefined : "pulse-glow 3s ease-in-out infinite" }}
+          data-testid="windfall-roulette"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 font-serif text-lg">
+              <Dices className="h-5 w-5 text-amber-400" />
+              Windfall Roulette
+            </h2>
+            <button
+              type="button"
+              onClick={() => setSoundOn((s) => !s)}
+              className="text-muted-foreground hover:text-foreground"
+              aria-label={soundOn ? "Mute chime" : "Enable chime"}
+            >
+              <Volume2 className={`h-4 w-4 ${soundOn ? "text-amber-400" : "opacity-40"}`} />
+            </button>
+          </div>
+
+          <div className="relative mx-auto mb-4 flex h-40 w-40 items-center justify-center">
+            <div
+              className="absolute inset-0 rounded-full border-4 border-amber-400/40"
+              style={{
+                background: `conic-gradient(${segments.map((s, i) => `${s.color} ${(i / segments.length) * 100}% ${((i + 1) / segments.length) * 100}%`).join(", ")})`,
+                animation: spinning ? "roulette-spin 1.8s cubic-bezier(0.2,0.8,0.3,1) forwards" : undefined,
+              }}
+            />
+            <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full bg-background/90 text-xs font-bold text-amber-300 shadow-lg">
+              {spinning ? "…" : "SPIN"}
+            </div>
+          </div>
+
+          <div className="mb-3 flex flex-wrap gap-1">
+            {segments.slice(0, 6).map((s) => (
+              <span
+                key={s.pathId}
+                className="rounded px-1.5 py-0.5 text-[9px]"
+                style={{ backgroundColor: `${s.color}33`, color: s.color }}
+              >
+                {s.oddsPercent}%
+              </span>
+            ))}
+          </div>
+
+          <Button onClick={handleSpin} disabled={spinning || !hunt} className="w-full" data-testid="windfall-spin-btn">
+            {spinning ? "Spinning…" : "Spin for your next recovery path"}
+          </Button>
+
+          {spinResult && (
+            <div className="mt-4 rounded-lg border border-emerald-400/30 bg-emerald-950/30 p-4" data-testid="windfall-spin-result">
+              <p className="text-xs text-emerald-300/80">{spinResult.oddsPercent}% odds · landed</p>
+              <h3 className="mt-1 font-medium text-emerald-100">{spinResult.path.title}</h3>
+              <p className="mt-1 font-mono text-sm text-emerald-300">
+                {spinResult.path.netEth.toFixed(6)} ETH · {formatUsd(spinResult.path.netUsd)}
+              </p>
+              <p className="mt-2 text-xs text-muted-foreground">{spinResult.path.honesty.note}</p>
+              <div className="mt-3 flex gap-2">
+                <Button size="sm" variant="outline" onClick={downloadCertificate} data-testid="windfall-cert-btn">
+                  <Award className="mr-1 h-3.5 w-3.5" />
+                  Download certificate
+                </Button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {hunt && (
+          <section className="mb-6 grid gap-3 sm:grid-cols-3" data-testid="windfall-totals">
+            <div className="rounded-lg border border-emerald-400/20 bg-emerald-950/20 p-4 text-center">
+              <Coins className="mx-auto mb-2 h-5 w-5 text-emerald-400" />
+              <p className="text-[10px] uppercase tracking-wider text-emerald-300/70">Net recoverable</p>
+              <p className="mt-1 font-mono text-lg text-emerald-100">{hunt.totals.netRecoverableEth.toFixed(6)} ETH</p>
+              <p className="text-xs text-emerald-300/80">{formatUsd(hunt.totals.netRecoverableUsd)}</p>
+            </div>
+            <div className="rounded-lg border border-cyan-400/20 bg-cyan-950/20 p-4 text-center">
+              <Zap className="mx-auto mb-2 h-5 w-5 text-cyan-400" />
+              <p className="text-[10px] uppercase tracking-wider text-cyan-300/70">Today (keys+gas)</p>
+              <p className="mt-1 font-mono text-lg text-cyan-100">{hunt.totals.recoverableTodayEth.toFixed(6)} ETH</p>
+              <p className="text-xs text-cyan-300/80">{formatUsd(hunt.totals.recoverableTodayUsd)}</p>
+            </div>
+            <div className="rounded-lg border border-amber-400/20 bg-amber-950/20 p-4 text-center">
+              <ScrollText className="mx-auto mb-2 h-5 w-5 text-amber-400" />
+              <p className="text-[10px] uppercase tracking-wider text-amber-300/70">Grant potential</p>
+              <p className="mt-1 font-mono text-lg text-amber-100">{formatUsd(hunt.totals.grantPotentialUsd)}</p>
+              <p className="text-xs text-amber-300/80">portal submission</p>
+            </div>
+          </section>
+        )}
+
+        <div className="mb-6 flex flex-wrap gap-3">
+          <Button onClick={loadHunt} disabled={loading} data-testid="windfall-hunt-btn">
+            {loading ? "Refreshing…" : "Refresh live hunt"}
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/chipset">Chipset lab</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href={WINDFALL_HUNT_PATH} target="_blank" rel="noreferrer">
+              JSON artifact
+            </a>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href={WINDFALL_STATUS_PATH} target="_blank" rel="noreferrer">
+              Status feed
+            </a>
+          </Button>
+        </div>
+
+        {/* Cross-links */}
+        <section className="mb-6 flex flex-wrap gap-2" data-testid="windfall-crossrefs">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/founder-bootstrap">
+              Founder bootstrap <ExternalLink className="ml-1 h-3 w-3" />
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/caduceus/speculative/chronoloan-btc500">
+              ChronoLoan BTC500 <ExternalLink className="ml-1 h-3 w-3" />
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/genesis-loan">Genesis loan</Link>
+          </Button>
+        </section>
+
+        {error && (
+          <p className="mb-4 text-sm text-red-400" data-testid="windfall-error">
+            Artifact missing — run <code className="text-xs">npm run windfall:hunt</code> ({error})
+          </p>
+        )}
+
+        {hunt && (
+          <>
+            <p className="mb-4 rounded-lg border border-border/50 bg-muted/20 px-4 py-3 text-sm" data-testid="windfall-summary">
+              <Badge variant="outline" className="mr-2">
+                {hunt.verdict}
+              </Badge>
+              {hunt.honestSummary}
+            </p>
+
+            <section className="space-y-3" data-testid="windfall-paths">
+              <h2 className="font-serif text-lg">Ranked recovery paths</h2>
+              {hunt.paths.map((p) => (
+                <article key={p.id} className="rounded-lg border border-border/40 bg-background/40 p-4 backdrop-blur-sm">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span className="font-mono text-[10px] text-muted-foreground">#{p.rank}</span>
+                      <h3 className="font-medium">{p.title}</h3>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-mono text-sm text-emerald-300">{formatUsd(p.netUsd)} net</p>
+                      {p.recoverableToday ? (
+                        <Badge className="mt-1 bg-emerald-600/80">recoverable today</Badge>
+                      ) : (
+                        <Badge variant="secondary" className="mt-1">
+                          {p.category.replace("_", " ")}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">{p.honesty.note}</p>
+                </article>
+              ))}
+            </section>
+          </>
+        )}
+
+        <p className="mt-8 text-xs text-muted-foreground" data-testid="windfall-honesty">
+          {WINDFALL_HONESTY}
+        </p>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

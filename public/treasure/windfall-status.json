@@ -1,0 +1,21 @@
+{
+  "kind": "windfall-status",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-01T01:13:02.364Z",
+  "verdict": "MICRO_DUST_WINDFALL",
+  "honestSummary": "Honest windfall today: ~0.007123 ETH (~$17.81) recoverable with documented keys. 137 ETH proof-ledger excluded. Grants ($2,290,000 potential) require human submission.",
+  "netRecoverableEth": 0.019318509999999997,
+  "netRecoverableUsd": 48.3,
+  "recoverableTodayEth": 0.00712299,
+  "recoverableTodayUsd": 17.81,
+  "grantPotentialUsd": 2290000,
+  "topPath": {
+    "id": "vacuum-one-shot",
+    "title": "Vacuum leftover stock (one-shot)",
+    "netEth": 0.007122986964889634,
+    "recoverableToday": true
+  },
+  "proofLedgerExcludedEth": 137.190325,
+  "huntArtifact": "/treasure/windfall-hunt.json",
+  "refreshCount": 1
+}

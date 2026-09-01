@@ -57,7 +57,9 @@
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
-    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
+    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
+    "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
+    "windfall:refresh": "npx --yes tsx ./scripts/windfall-hunt.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
