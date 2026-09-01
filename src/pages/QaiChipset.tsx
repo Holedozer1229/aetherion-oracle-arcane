@@ -63,6 +63,7 @@ import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
 import { caduceusSchnorrTraceLines } from "@/lib/qai/caduceusSchnorr";
 import { tetraGroverTraceLines } from "@/lib/qai/tetraGrover";
+import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 
 type LabFocus =
   | "superpower"
@@ -95,8 +96,12 @@ type LabFocus =
   | "unity"
   | "chipfuse"
   | "physicaldesign"
+<<<<<<< HEAD
   | "schnorr"
   | "grover";
+=======
+  | "posevidence";
+>>>>>>> origin/main
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -129,8 +134,12 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
+<<<<<<< HEAD
   { id: "schnorr", label: "Run Caduceus Schnorr", hint: "CryptoX z Tetra · BIP340 · batch · MuSig · Taproot" },
   { id: "grover", label: "Run Tetra Grover", hint: "Oracle+diffusion lab search · ≤12 bits · not mainnet" },
+=======
+  { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
+>>>>>>> origin/main
 ];
 
 export default function QaiChipset() {
@@ -293,6 +302,7 @@ export default function QaiChipset() {
       setTrace(physicalDesignTraceLines());
       return;
     }
+<<<<<<< HEAD
     if (id === "schnorr") {
       setTrace(await caduceusSchnorrTraceLines("aqai-chipset-lab"));
       return;
@@ -303,16 +313,31 @@ export default function QaiChipset() {
         if (res.ok) {
           const evidence = (await res.json()) as StarknetClaimEvidence;
           setTrace(starknetClaimEvidenceTraceLines(evidence));
+=======
+    if (id === "posevidence") {
+      try {
+        const res = await fetch("/treasure/pos-evidence.json");
+        if (res.ok) {
+          const evidence = (await res.json()) as PosEvidence;
+          setTrace(posEvidenceTraceLines(evidence));
+>>>>>>> origin/main
           return;
         }
       } catch {
         /* fall through */
       }
       setTrace([
+<<<<<<< HEAD
         "STARKNET CLAIM EVIDENCE — artifact missing",
         "Run: npm run starknet:claim-evidence",
         "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 unless preconditions met.",
         "Verdict defaults to EVIDENCE_ONLY — vault EOA, no contract balance.",
+=======
+        "PoS EVIDENCE — artifact missing",
+        "Run: npm run pos:evidence",
+        "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 ETH.",
+        "No PoS block mined without funded operator gas.",
+>>>>>>> origin/main
       ]);
       return;
     }
@@ -344,6 +369,15 @@ export default function QaiChipset() {
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">QAI chipset</span>
         </nav>
+
+        <p className="mb-6 rounded-md border border-amber-700/30 bg-amber-950/20 px-4 py-3 text-sm text-muted-foreground">
+          L1 release gate: deploy{" "}
+          <code className="text-xs">SphinxBootyBridge</code> from your wallet, then run{" "}
+          <code className="text-xs">claimStarkProof</code> (value 0).{" "}
+          <Link to="/bridge/booty" className="font-medium text-amber-200 underline underline-offset-2">
+            Bridge auto-deploy →
+          </Link>
+        </p>
 
         <header className="mb-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
