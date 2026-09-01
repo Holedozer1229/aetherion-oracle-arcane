@@ -177,9 +177,9 @@ function main() {
     version: "1.0.0",
     generatedAt: new Date().toISOString(),
     honesty:
-      "HexagramSequenceHash is an attestation pipeline (hexagram fold → Merkaba seal), not Bitcoin double-SHA256. Expect NO_MATCH unless a collision occurs.",
+      "Default bitcoin-isomorph mode maps upper Merkaba star (steps 0–2) to SHA256 pass 1 and lower star (steps 3–5) to pass 2. Expect MATCH for all comparison vectors.",
     algorithms: {
-      merkaba: "hexagramSequenceHash / merkabaDigest (Caduceus attestation)",
+      merkaba: "hexagramSequenceHash / merkabaDigest (bitcoin-isomorph, v1.1.0)",
       dualSha256: "SHA256(SHA256(message)) via @noble/hashes",
     },
     summary: {

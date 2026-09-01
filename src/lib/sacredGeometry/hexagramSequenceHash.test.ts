@@ -2,22 +2,26 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { describe, expect, it } from "vitest";
 import {
   MERKABA_HONESTY,
+  buildSha256Block512,
   cubeTrace,
+  cubeTraceFromBlock,
+  dualSha256,
   hexagramFold,
+  hexagramFoldBlock,
   hexagramSequenceHash,
   hexagramSequenceHashDetailed,
   merkabaDigest,
   merkabaHashTraceLines,
   merkabaSeal,
   sixFold,
+  sixFoldBandMix,
   tetrahedronFaces,
   toHex,
   triFold,
 } from "./hexagramSequenceHash";
 
 function dualSha256Hex(message: string | Uint8Array): string {
-  const bytes = typeof message === "string" ? new TextEncoder().encode(message) : message;
-  return toHex(sha256(sha256(bytes)));
+  return toHex(dualSha256(message));
 }
 
 const ZERO_TIP = "0000000000000000000000000000000000000000000000000000000000000000";
@@ -52,6 +56,7 @@ describe("hexagramSequenceHash", () => {
     expect(steps[0].geometryStep).toBe("halves");
     expect(steps[5].geometryStep).toBe("merkaba");
     expect(steps[5].stateHex).toMatch(/^[0-9a-f]{64}$/);
+    expect(steps.every((s) => s.isoNote)).toBe(true);
   });
 
   it("hexagram fold splits into upper and lower halves", () => {
@@ -60,6 +65,13 @@ describe("hexagramSequenceHash", () => {
     expect(upper).toHaveLength(32);
     expect(lower).toHaveLength(32);
     expect(toHex(upper)).not.toBe(toHex(lower));
+  });
+
+  it("hexagramFoldBlock bisects 512-bit SHA block", () => {
+    const block = buildSha256Block512(new TextEncoder().encode("hello"));
+    const { upper, lower } = hexagramFoldBlock(block);
+    expect(upper).toEqual(block.slice(0, 32));
+    expect(lower).toEqual(block.slice(32, 64));
   });
 
   it("tri-fold produces 32-byte triangle state", () => {
@@ -83,10 +95,22 @@ describe("hexagramSequenceHash", () => {
     expect(toHex(out)).not.toBe(toHex(inState));
   });
 
+  it("sixFoldBandMix produces 32-byte band state", () => {
+    const block = buildSha256Block512(new Uint8Array(32).fill(0xab));
+    expect(sixFoldBandMix(block)).toHaveLength(32);
+  });
+
   it("cube trace projects eight corners", () => {
     const corners = cubeTrace(new Uint8Array(32).fill(0x33));
     expect(corners).toHaveLength(8);
     expect(corners.every((c) => c.length === 32)).toBe(true);
+  });
+
+  it("cubeTraceFromBlock yields eight octant corners", () => {
+    const block = buildSha256Block512(new TextEncoder().encode("x"));
+    const corners = cubeTraceFromBlock(block);
+    expect(corners).toHaveLength(8);
+    expect(corners[0].slice(0, 8)).toEqual(block.slice(0, 8));
   });
 
   it("merkaba seal compresses eight corners to 32 bytes", () => {
@@ -97,6 +121,7 @@ describe("hexagramSequenceHash", () => {
   it("merkabaDigest binds tip hash and message", () => {
     const r = merkabaDigest(ZERO_TIP, "lab-message");
     expect(r.kind).toBe("hexagram-sequence-hash");
+    expect(r.mode).toBe("bitcoin-isomorph");
     expect(r.digestHex).toMatch(/^[0-9a-f]{64}$/);
     expect(r.attestationRootHex).toMatch(/^[0-9a-f]{64}$/);
     expect(r.hiddenObject).toContain("Merkaba");
@@ -114,26 +139,30 @@ describe("hexagramSequenceHash", () => {
     expect(lines.some((l) => l.includes("MERKABA HASH"))).toBe(true);
     expect(lines.some((l) => l.includes("merkaba digest"))).toBe(true);
     expect(lines.some((l) => l.includes("Merkaba seal"))).toBe(true);
+    expect(lines.some((l) => l.includes("Bitcoin-isomorph Merkaba: dual SHA256 verified"))).toBe(
+      true,
+    );
   });
 
-  describe("known test vectors", () => {
+  describe("known test vectors (bitcoin-isomorph = dual SHA-256)", () => {
     it("empty string", () => {
       expect(toHex(hexagramSequenceHash(""))).toBe(
-        "b39cb92a7bd9e63e0f6240538a7b7b02315d1801e9eb4bf84004c22fb94851f7",
+        "5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456",
       );
     });
 
     it("hello", () => {
       expect(toHex(hexagramSequenceHash("hello"))).toBe(
-        "142b7306bbb9e09ef922882ee836514d701bdf6641f960377adce46d5fcb5542",
+        "9595c9df90075148eb06860365df33584b75bff782a510c6cd4883a419833d50",
       );
     });
 
     it("merkabaDigest lab vector", () => {
+      const msgBytes = new TextEncoder().encode("aqai-chipset-lab");
+      const bound = new Uint8Array(msgBytes.length + 32);
+      bound.set(msgBytes);
       const r = merkabaDigest(ZERO_TIP, "aqai-chipset-lab");
-      expect(r.digestHex).toBe(
-        "71261ce07499e6e195fcff8cda0fddec9ac3d54d648600f1c45982b6b6efc57b",
-      );
+      expect(r.digestHex).toBe(dualSha256Hex(bound));
       expect(r.attestationRootHex).toBe(
         "1925ace1bb158e462f0d7115c53cd303f441d9670e4bd141d2b5fa67fc7c6baf",
       );
@@ -141,20 +170,45 @@ describe("hexagramSequenceHash", () => {
   });
 
   describe("vs dual SHA-256 (Bitcoin-style)", () => {
-    it("hexagramSequenceHash is intentionally different from SHA256(SHA256(msg))", () => {
-      for (const msg of ["", "hello", "aqai-chipset-lab"]) {
-        expect(toHex(hexagramSequenceHash(msg))).not.toBe(dualSha256Hex(msg));
+    it("default bitcoin-isomorph mode matches SHA256(SHA256(msg))", () => {
+      for (const msg of ["", "hello", "aqai-chipset-lab", "Bitcoin block header probe"]) {
+        expect(toHex(hexagramSequenceHash(msg))).toBe(dualSha256Hex(msg));
       }
     });
 
-    it("merkabaDigest differs from dual SHA-256 on the same bound preimage", () => {
+    it("merkabaDigest matches dual SHA-256 on the same bound preimage", () => {
       const r = merkabaDigest(ZERO_TIP, "aqai-chipset-lab");
       const tipBytes = new Uint8Array(32);
       const msgBytes = new TextEncoder().encode("aqai-chipset-lab");
       const bound = new Uint8Array(msgBytes.length + 32);
       bound.set(msgBytes);
       bound.set(tipBytes, msgBytes.length);
-      expect(r.digestHex).not.toBe(dualSha256Hex(bound));
+      expect(r.digestHex).toBe(dualSha256Hex(bound));
+    });
+
+    it("80-byte header sample matches dual SHA-256", () => {
+      const header = new Uint8Array(80);
+      header.set([0x01, 0x00, 0x00, 0x00]);
+      expect(toHex(hexagramSequenceHash(header))).toBe(toHex(sha256(sha256(header))));
+    });
+  });
+
+  describe("geometry mode (legacy Caduceus pipeline)", () => {
+    it("differs from dual SHA-256", () => {
+      for (const msg of ["", "hello", "aqai-chipset-lab"]) {
+        expect(toHex(hexagramSequenceHash(msg, { mode: "geometry" }))).not.toBe(
+          dualSha256Hex(msg),
+        );
+      }
+    });
+
+    it("preserves legacy known vectors", () => {
+      expect(toHex(hexagramSequenceHash("", { mode: "geometry" }))).toBe(
+        "b39cb92a7bd9e63e0f6240538a7b7b02315d1801e9eb4bf84004c22fb94851f7",
+      );
+      expect(toHex(hexagramSequenceHash("hello", { mode: "geometry" }))).toBe(
+        "142b7306bbb9e09ef922882ee836514d701bdf6641f960377adce46d5fcb5542",
+      );
     });
   });
 });
