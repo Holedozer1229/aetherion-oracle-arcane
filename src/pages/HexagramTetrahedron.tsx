@@ -19,6 +19,7 @@ import {
   hexagramSvgLayers,
   type ConstructionStepId,
 } from "@/lib/sacredGeometry/hexagramTetrahedron";
+import { MERKABA_HASH_LABEL, MERKABA_HONESTY, merkabaDigest } from "@/lib/sacredGeometry/hexagramSequenceHash";
 
 const STEP_IDS: ConstructionStepId[] = CONSTRUCTION_STEPS.map((s) => s.id);
 
@@ -142,9 +143,14 @@ function SacredSvg({ stepId }: { stepId: ConstructionStepId }) {
 export default function HexagramTetrahedronPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [tipHash, setTipHash] = useState("genesis-lab-tip");
+  const [hashMessage, setHashMessage] = useState("hexagram-tetra:v1|step:6|merkaba");
 
   const step = CONSTRUCTION_STEPS[stepIndex];
   const attestation = useMemo(() => attestationForStep(stepIndex, tipHash), [stepIndex, tipHash]);
+  const merkaba = useMemo(
+    () => merkabaDigest(tipHash, hashMessage),
+    [tipHash, hashMessage],
+  );
 
   const next = useCallback(() => setStepIndex((i) => Math.min(i + 1, CONSTRUCTION_STEPS.length - 1)), []);
   const prev = useCallback(() => setStepIndex((i) => Math.max(i - 1, 0)), []);
@@ -288,9 +294,61 @@ export default function HexagramTetrahedronPage() {
           </dl>
         </section>
 
+        <section
+          className="mb-10 rounded-lg border border-violet-900/40 bg-violet-950/20 px-5 py-4"
+          data-testid="merkaba-hash"
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-violet-300" />
+            <h2 className="font-display text-xs uppercase tracking-[0.22em] text-violet-200/90">
+              Merkaba sequence hash
+            </h2>
+          </div>
+          <p className="mb-3 text-[12px] leading-relaxed text-[#a89fb8]">
+            {MERKABA_HASH_LABEL} — geometry pipeline bound to Tetra-PoW tip via{" "}
+            <code className="text-[10px]">merkabaDigest(tip, message)</code>.
+          </p>
+          <label className="mb-2 block font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+            Message (lab)
+          </label>
+          <input
+            type="text"
+            value={hashMessage}
+            onChange={(e) => setHashMessage(e.target.value)}
+            className="mb-3 w-full rounded border border-[#3d3550] bg-[#0a0812] px-3 py-2 font-mono text-xs text-[#e8e4dc]"
+            data-testid="hash-message-input"
+          />
+          <dl className="mb-4 grid gap-2 font-mono text-[10px] text-violet-200/80">
+            <div>
+              <dt className="inline text-[#8a8494]">merkaba digest · </dt>
+              <dd className="inline break-all">{merkaba.digestHex}</dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">attestation root · </dt>
+              <dd className="inline break-all">{merkaba.attestationRootHex}</dd>
+            </div>
+          </dl>
+          <ol className="space-y-1 font-mono text-[9px] text-[#8a8494]">
+            {merkaba.steps.map((s) => (
+              <li key={s.id}>
+                {s.index + 1}. {s.title} → {s.stateHex.slice(0, 20)}…
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-[10px] italic text-[#8a8494]">{MERKABA_HONESTY}</p>
+        </section>
+
         <footer className="border-t border-[#2a2438]/80 pt-8 text-center">
           <p className="font-serif text-sm italic text-[#8a8494]">
             Full construction proof ·{" "}
+            <a
+              href="/docs/HEXAGRAM-SEQUENCE-HASH.md"
+              className="text-violet-400 underline underline-offset-4 hover:text-violet-300"
+              data-testid="hash-doc-link"
+            >
+              HEXAGRAM-SEQUENCE-HASH.md
+            </a>
+            {" · "}
             <a
               href="/docs/HEXAGRAM-TETRAHEDRON.md"
               className="text-violet-400 underline underline-offset-4 hover:text-violet-300"
