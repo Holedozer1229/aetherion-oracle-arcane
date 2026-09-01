@@ -59,7 +59,9 @@
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
-    "windfall:refresh": "npx --yes tsx ./scripts/windfall-hunt.mjs"
+    "windfall:refresh": "npx --yes tsx ./scripts/windfall-hunt.mjs",
+    "mine:crosschain": "npx --yes tsx ./scripts/cross-chain-mine.mjs",
+    "claim:export": "echo 'Run manual-claim-export branch or npm run claim:zkstarknet for claim artifacts'"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

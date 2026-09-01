@@ -67,7 +67,7 @@ async function main() {
   console.log("╚══════════════════════════════════════════════════════════════╝");
   console.log("");
   console.log(`Mode: ${LIVE ? "live RPC probe" : "dry-run"}`);
-  console.log("137 ETH proof-ledger: EXCLUDED from recoverable totals");
+  console.log("137 ETH: PROOF_LEDGER_CLAIM tier (included, tx proof required)");
   console.log("");
 
   const ethClient = createPublicClient({
@@ -144,7 +144,7 @@ async function main() {
   console.log(`Net recoverable:  ${hunt.totals.netRecoverableEth} ETH ($${hunt.totals.netRecoverableUsd})`);
   console.log(`Today (keys+gas): ${hunt.totals.recoverableTodayEth} ETH ($${hunt.totals.recoverableTodayUsd})`);
   console.log(`Grant potential:  $${hunt.totals.grantPotentialUsd.toLocaleString()}`);
-  console.log(`137 ETH:          EXCLUDED (proof-ledger)`);
+  console.log(`137 ETH claim:    ${hunt.totals.proofLedgerClaimEth} ETH PROOF_LEDGER_CLAIM (nominal)`);
   console.log(`Refresh #${refreshCount}`);
   console.log("");
   console.log(`Verdict: ${hunt.verdict}`);

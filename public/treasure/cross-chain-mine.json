@@ -1,0 +1,211 @@
+{
+  "kind": "cross-chain-mine",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-01T01:51:18.355Z",
+  "mode": "dry-run",
+  "maxWorkers": 4,
+  "networksAttempted": 3,
+  "networksFound": 1,
+  "honestSummary": "Cross-chain mine: 1/3 networks reported finds (Tetra-PoW / lab sim). Mainnet BTC/ETH still not CPU-winnable — verify tx proof before claiming spendable balance.",
+  "registry": [
+    {
+      "id": "tetra-pow-excal",
+      "name": "Tetra-PoW EXCAL (local CPU)",
+      "chain": "EXCAL origin ledger",
+      "kind": "cpu_pow",
+      "token": "EXCAL",
+      "cpuWinnable": true,
+      "requiresRpc": false,
+      "envKeys": [
+        "TETRA_BITS",
+        "TETRA_EXTRA_BLOCKS"
+      ],
+      "command": "npm run tetra:mine",
+      "artifact": "/treasure/tetra-pow.json",
+      "honesty": "Local CPU PoW — 50 EXCAL per block. Ledger only until CREATE2 deploy."
+    },
+    {
+      "id": "bitcoin-mainnet",
+      "name": "Bitcoin mainnet header hunt",
+      "chain": "Bitcoin mainnet",
+      "kind": "cpu_pow",
+      "token": "BTC",
+      "cpuWinnable": false,
+      "requiresRpc": false,
+      "envKeys": [
+        "BTC_MAX_HASHES",
+        "BTC_MINE_LIVE",
+        "BITCOIN_RPC"
+      ],
+      "command": "npm run mine:mainnet",
+      "artifact": "/treasure/mainnet-mine-status.json",
+      "honesty": "Real double-SHA256 against live tip bits. NO_FIND expected on CPU."
+    },
+    {
+      "id": "ethereum-sepolia",
+      "name": "Ethereum Sepolia (testnet PoW ended — faucet path)",
+      "chain": "Sepolia",
+      "kind": "faucet",
+      "token": "ETH",
+      "cpuWinnable": false,
+      "requiresRpc": true,
+      "envKeys": [
+        "SEPOLIA_RPC",
+        "ETHEREUM_RPC"
+      ],
+      "command": "SEPOLIA_RPC=… npm run mine:crosschain",
+      "honesty": "Post-merge Sepolia has no CPU PoW. Faucet / micro-yield probe only."
+    },
+    {
+      "id": "ethereum-holesky",
+      "name": "Ethereum Holesky (testnet faucet)",
+      "chain": "Holesky",
+      "kind": "faucet",
+      "token": "ETH",
+      "cpuWinnable": false,
+      "requiresRpc": true,
+      "envKeys": [
+        "HOLESKY_RPC"
+      ],
+      "command": "HOLESKY_RPC=… npm run mine:crosschain",
+      "honesty": "Testnet ETH via faucet — not mining. Requires human faucet claim."
+    },
+    {
+      "id": "monero-randomx-sim",
+      "name": "Monero-style RandomX sim (lab only)",
+      "chain": "Lab simulation",
+      "kind": "lab_sim",
+      "token": "XMR-sim",
+      "cpuWinnable": true,
+      "requiresRpc": false,
+      "envKeys": [
+        "RANDOMX_SIM_HASHES"
+      ],
+      "command": "npm run mine:crosschain",
+      "honesty": "SHA256 stand-in for RandomX — lab attestation only, not real XMR."
+    },
+    {
+      "id": "solana-devnet-airdrop",
+      "name": "Solana devnet airdrop path",
+      "chain": "Solana devnet",
+      "kind": "faucet",
+      "token": "SOL",
+      "cpuWinnable": false,
+      "requiresRpc": true,
+      "envKeys": [
+        "SOLANA_DEVNET_RPC",
+        "SOLANA_RPC"
+      ],
+      "command": "CLUSTER=devnet npm run solana:deploy",
+      "artifact": "/treasure/solana-deploy-status.json",
+      "honesty": "Devnet airdrop — network yield, not PoW mining."
+    },
+    {
+      "id": "zksync-era-micro",
+      "name": "zkSync Era micro-gas path",
+      "chain": "zkSync Era",
+      "kind": "micro_gas",
+      "token": "ETH",
+      "cpuWinnable": false,
+      "requiresRpc": true,
+      "envKeys": [
+        "ZKSYNC_RPC",
+        "TREASURE_BRIDGE_PRIVATE_KEY"
+      ],
+      "command": "npm run claim:withdrawal",
+      "artifact": "/treasure/claim-withdrawal-status.json",
+      "honesty": "Recover documented vault dust — not CPU mining."
+    },
+    {
+      "id": "base-micro-gas",
+      "name": "Base micro-gas path",
+      "chain": "Base",
+      "kind": "micro_gas",
+      "token": "ETH",
+      "cpuWinnable": false,
+      "requiresRpc": true,
+      "envKeys": [
+        "BASE_RPC",
+        "TREASURE_BRIDGE_PRIVATE_KEY"
+      ],
+      "command": "npm run mine:crosschain",
+      "honesty": "L2 balance probe — micro-dust recovery if keys + balance exist."
+    },
+    {
+      "id": "arbitrum-micro-gas",
+      "name": "Arbitrum One micro-gas path",
+      "chain": "Arbitrum One",
+      "kind": "micro_gas",
+      "token": "ETH",
+      "cpuWinnable": false,
+      "requiresRpc": true,
+      "envKeys": [
+        "ARBITRUM_RPC",
+        "TREASURE_BRIDGE_PRIVATE_KEY"
+      ],
+      "command": "npm run mine:crosschain",
+      "honesty": "L2 balance probe — micro-dust recovery if keys + balance exist."
+    }
+  ],
+  "results": [
+    {
+      "networkId": "tetra-pow-excal",
+      "name": "Tetra-PoW EXCAL (local CPU)",
+      "token": "EXCAL",
+      "kind": "cpu_pow",
+      "cpuWinnable": true,
+      "attempted": true,
+      "found": true,
+      "hashesTried": 1907,
+      "rewardUnits": 50,
+      "rewardLabel": "50 EXCAL",
+      "verdict": "FOUND",
+      "rpcAvailable": true,
+      "honesty": "Local CPU PoW — 50 EXCAL per block. Ledger only until CREATE2 deploy.",
+      "detail": {
+        "tipHash": "0006ec6942b9ef535a395195f80033eea5845a0971e44c1c45c06507015dded1",
+        "height": 1
+      }
+    },
+    {
+      "networkId": "bitcoin-mainnet",
+      "name": "Bitcoin mainnet header hunt",
+      "token": "BTC",
+      "kind": "cpu_pow",
+      "cpuWinnable": false,
+      "attempted": true,
+      "found": false,
+      "hashesTried": 5000,
+      "rewardUnits": 0,
+      "rewardLabel": "0 BTC (expected)",
+      "verdict": "NO_FIND",
+      "rpcAvailable": true,
+      "honesty": "Real double-SHA256 against live tip bits. NO_FIND expected on CPU.",
+      "detail": {
+        "tipHeight": 0,
+        "bits": "0x1d00ffff"
+      }
+    },
+    {
+      "networkId": "monero-randomx-sim",
+      "name": "Monero-style RandomX sim (lab only)",
+      "token": "XMR-sim",
+      "kind": "lab_sim",
+      "cpuWinnable": true,
+      "attempted": true,
+      "found": false,
+      "hashesTried": 2000,
+      "rewardUnits": 0,
+      "rewardLabel": "0 XMR-sim",
+      "verdict": "LAB_SIM",
+      "rpcAvailable": true,
+      "honesty": "SHA256 stand-in for RandomX — lab attestation only, not real XMR."
+    }
+  ],
+  "artifact": "/treasure/cross-chain-mine.json",
+  "honesty": {
+    "mainnetCpuNotWinnable": true,
+    "rewardOnlyWithTxProof": true,
+    "note": "Cross-chain CPU mining is honest about feasibility: Bitcoin and Ethereum mainnet are not CPU-winnable at current difficulty. Tetra-PoW EXCAL is local CPU mineable. Testnets, faucets, and micro-gas L2 paths may yield small amounts with real RPC + keys. Monero RandomX sim is lab-only. No reward is claimed without tx proof."
+  }
+}

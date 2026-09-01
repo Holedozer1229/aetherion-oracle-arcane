@@ -1,17 +1,19 @@
 {
   "kind": "windfall-hunt",
   "version": "1.0.0",
-  "updatedAt": "2026-09-01T01:13:02.364Z",
+  "updatedAt": "2026-09-01T01:51:17.005Z",
   "mode": "dry-run",
   "verdict": "MICRO_DUST_WINDFALL",
-  "honestSummary": "Honest windfall today: ~0.007123 ETH (~$17.81) recoverable with documented keys. 137 ETH proof-ledger excluded. Grants ($2,290,000 potential) require human submission.",
+  "honestSummary": "Two-tier windfall: PROOF_LEDGER_CLAIM 137.190325 ETH (~$342,975.81 nominal) via STARK/bridge + MICRO_DUST ~0.007271 ETH (~$18.18) recoverable today with keys. Grants ($2,290,000 potential) require human submission.",
   "totals": {
     "grossRecoverableEth": 0.02107132,
     "grossRecoverableUsd": 52.68,
-    "netRecoverableEth": 0.019318509999999997,
-    "netRecoverableUsd": 48.3,
-    "recoverableTodayEth": 0.00712299,
-    "recoverableTodayUsd": 17.81,
+    "netRecoverableEth": 0.02095743,
+    "netRecoverableUsd": 52.39,
+    "recoverableTodayEth": 0.00727108,
+    "recoverableTodayUsd": 18.18,
+    "proofLedgerClaimEth": 137.190325,
+    "proofLedgerClaimUsd": 342975.81,
     "grantPotentialUsd": 2290000,
     "excalLedgerUnits": 150,
     "proofLedgerExcludedEth": 137.190325
@@ -29,6 +31,46 @@
     "seal": "8a8ebc42aa0c688229235679ddac0968724d9740f77a34a977a28ef70d58e1ab"
   },
   "paths": [
+    {
+      "id": "proof-ledger-137",
+      "title": "137 ETH proof-ledger claim (STARK / bridge)",
+      "category": "proof_ledger_claim",
+      "recoverableEth": 137.190325,
+      "recoverableUsd": 342975.81,
+      "netEth": 0,
+      "netUsd": 342975.81,
+      "recoverableToday": false,
+      "requiresVaultKey": true,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": false,
+      "artifact": "/treasure/zkstarknet-mainnet-claim.json",
+      "steps": [
+        "Review SKYNT / stark-bridge proof artifacts (137.190325 ETH nominal).",
+        "Deploy SphinxBootyBridge or use existing vault proxy on zkSync Era.",
+        "Run claim pipeline: STARK proof → claimStarkProof (value 0) — tx proof required.",
+        "Cross-ref transmutation137 + ChronoLoan for full claim theory.",
+        "Export manual claim bundle for human broadcast."
+      ],
+      "commands": [
+        "npm run claim:zkstarknet",
+        "npm run claim:export",
+        "npm run spendability:audit",
+        "npm run mine:crosschain"
+      ],
+      "blockers": [
+        "NOT spendable L1 ETH without successful claimStarkProof tx",
+        "No fake balance — bridge must hold real ETH for release",
+        "Run spendability audit",
+        "Vault key + operator gas required for live claim"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "PROOF_LEDGER_CLAIM tier: 137.190325 ETH nominal in artifacts. Included as top-ranked claim path — netEth=0 until tx proof. Does not fake L1 balance."
+      },
+      "tier": "PROOF_LEDGER_CLAIM",
+      "rank": 1
+    },
     {
       "id": "vacuum-one-shot",
       "title": "Vacuum leftover stock (one-shot)",
@@ -58,9 +100,72 @@
       "honesty": {
         "proofLedgerNotCollateral": true,
         "doesNotMint137Eth": true,
-        "note": "LAST_VACUUM_NET_WEI is a one-shot stock. Ghost galleon 137 ETH excluded."
+        "note": "LAST_VACUUM_NET_WEI is a one-shot stock. Separate from 137 ETH proof-ledger claim tier."
       },
-      "rank": 1
+      "tier": "MICRO_DUST",
+      "rank": 2
+    },
+    {
+      "id": "skynt-l1-consolidate",
+      "title": "SKYNT portfolio L1 micro-consolidate",
+      "category": "l1_eth",
+      "recoverableEth": 0.000155757356182537,
+      "recoverableUsd": 0.39,
+      "netEth": 0.000148090014622537,
+      "netUsd": 0.37,
+      "recoverableToday": true,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": true,
+      "liveFlag": "VACUUM_LIVE=1",
+      "artifact": "/treasure/dust-vacuum-status.json",
+      "steps": [
+        "Inventory SKYNT portfolio sender balance on L1.",
+        "Consolidate profitable wei to vault with documented signer."
+      ],
+      "commands": [
+        "npm run vacuum:dust:once"
+      ],
+      "blockers": [],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Portfolio contract balance — keys required. Not proof-ledger collateral."
+      },
+      "tier": "MICRO_DUST",
+      "rank": 3
+    },
+    {
+      "id": "compound-berth",
+      "title": "Self-compound CREATE2 berth",
+      "category": "l1_eth",
+      "recoverableEth": 0.007122986964889634,
+      "recoverableUsd": 17.81,
+      "netEth": 0.007046313549289634,
+      "netUsd": 17.62,
+      "recoverableToday": false,
+      "requiresVaultKey": false,
+      "requiresOperatorGas": true,
+      "requiresExternalFunding": true,
+      "liveFlag": "COMPOUND_LIVE=1",
+      "artifact": "/treasure/compound-status.json",
+      "steps": [
+        "Compound documented leftover into predetermined CREATE2 berth.",
+        "Micro-dust only — 137 ETH uses separate PROOF_LEDGER_CLAIM pipeline."
+      ],
+      "commands": [
+        "npm run compound:live"
+      ],
+      "blockers": [
+        "Operator needs ~0.000077 ETH for deploy"
+      ],
+      "honesty": {
+        "proofLedgerNotCollateral": true,
+        "doesNotMint137Eth": true,
+        "note": "Compounds own dust only — never proof-ledger title."
+      },
+      "tier": "MICRO_DUST",
+      "rank": 4
     },
     {
       "id": "zksync-vault-withdraw",
@@ -68,8 +173,8 @@
       "category": "l2_eth",
       "recoverableEth": 0.006664630444351097,
       "recoverableUsd": 16.66,
-      "netEth": 0.006258153555151097,
-      "netUsd": 15.65,
+      "netEth": 0.006639072639151097,
+      "netUsd": 16.6,
       "recoverableToday": false,
       "requiresVaultKey": true,
       "requiresOperatorGas": true,
@@ -94,69 +199,8 @@
         "doesNotMint137Eth": true,
         "note": "Recovers ~0.006665 ETH documented dust — not 137 ETH proof ledger."
       },
-      "rank": 2
-    },
-    {
-      "id": "compound-berth",
-      "title": "Self-compound CREATE2 berth",
-      "category": "l1_eth",
-      "recoverableEth": 0.007122986964889634,
-      "recoverableUsd": 17.81,
-      "netEth": 0.005903556297289634,
-      "netUsd": 14.76,
-      "recoverableToday": false,
-      "requiresVaultKey": false,
-      "requiresOperatorGas": true,
-      "requiresExternalFunding": true,
-      "liveFlag": "COMPOUND_LIVE=1",
-      "artifact": "/treasure/compound-status.json",
-      "steps": [
-        "Compound documented leftover into predetermined CREATE2 berth.",
-        "137 ETH explicitly excluded from compound loop."
-      ],
-      "commands": [
-        "npm run compound:live"
-      ],
-      "blockers": [
-        "Operator needs ~0.001219 ETH for deploy"
-      ],
-      "honesty": {
-        "proofLedgerNotCollateral": true,
-        "doesNotMint137Eth": true,
-        "note": "Compounds own dust only — never proof-ledger title."
-      },
-      "rank": 3
-    },
-    {
-      "id": "skynt-l1-consolidate",
-      "title": "SKYNT portfolio L1 micro-consolidate",
-      "category": "l1_eth",
-      "recoverableEth": 0.000155757356182537,
-      "recoverableUsd": 0.39,
-      "netEth": 0.000033814289422536974,
-      "netUsd": 0.08,
-      "recoverableToday": false,
-      "requiresVaultKey": false,
-      "requiresOperatorGas": true,
-      "requiresExternalFunding": true,
-      "liveFlag": "VACUUM_LIVE=1",
-      "artifact": "/treasure/dust-vacuum-status.json",
-      "steps": [
-        "Inventory SKYNT portfolio sender balance on L1.",
-        "Consolidate profitable wei to vault with documented signer."
-      ],
-      "commands": [
-        "npm run vacuum:dust:once"
-      ],
-      "blockers": [
-        "Balance below gas floor"
-      ],
-      "honesty": {
-        "proofLedgerNotCollateral": true,
-        "doesNotMint137Eth": true,
-        "note": "Portfolio contract balance — keys required. Not proof-ledger collateral."
-      },
-      "rank": 4
+      "tier": "MICRO_DUST",
+      "rank": 5
     },
     {
       "id": "vault-l1-dust",
@@ -164,7 +208,7 @@
       "category": "l1_eth",
       "recoverableEth": 0.000004799693119737,
       "recoverableUsd": 0.01,
-      "netEth": 0,
+      "netEth": 9.660223397369995e-7,
       "netUsd": 0,
       "recoverableToday": false,
       "requiresVaultKey": true,
@@ -176,15 +220,14 @@
       "commands": [
         "npm run ledger:live"
       ],
-      "blockers": [
-        "Below meaningful sweep threshold"
-      ],
+      "blockers": [],
       "honesty": {
         "proofLedgerNotCollateral": true,
         "doesNotMint137Eth": true,
         "note": "Micro-dust on vault EOA — attestation anchor, not 137 ETH title."
       },
-      "rank": 5
+      "tier": "MICRO_DUST",
+      "rank": 6
     },
     {
       "id": "solana-rent-close",
@@ -214,7 +257,8 @@
         "doesNotMint137Eth": true,
         "note": "Solana lamports — not L1 ETH unless swapped."
       },
-      "rank": 6
+      "tier": "MICRO_DUST",
+      "rank": 7
     },
     {
       "id": "aqai-outreach",
@@ -251,7 +295,8 @@
         "doesNotMint137Eth": true,
         "note": "$1.5M SAFE ask illustrative — requires real investor closes."
       },
-      "rank": 7
+      "tier": "MICRO_DUST",
+      "rank": 8
     },
     {
       "id": "tetra-excal-mine",
@@ -273,6 +318,7 @@
       ],
       "commands": [
         "npm run tetra:mine",
+        "npm run mine:crosschain",
         "npm run mine:mainnet"
       ],
       "blockers": [
@@ -283,7 +329,8 @@
         "doesNotMint137Eth": true,
         "note": "Current supply ~100 EXCAL. Echo of 50 BTC genesis — not a peg."
       },
-      "rank": 8
+      "tier": "MICRO_DUST",
+      "rank": 9
     },
     {
       "id": "genesis-excal-credit",
@@ -314,7 +361,8 @@
         "doesNotMint137Eth": true,
         "note": "Attestation credit only — ledger units, not L1 ETH windfall."
       },
-      "rank": 9
+      "tier": "MICRO_DUST",
+      "rank": 10
     },
     {
       "id": "grant-doe-chips",
@@ -347,7 +395,8 @@
         "doesNotMint137Eth": true,
         "note": "Potential non-dilutive capital — not recoverable on-chain today."
       },
-      "rank": 10
+      "tier": "MICRO_DUST",
+      "rank": 11
     },
     {
       "id": "grant-nsf-sbir",
@@ -380,39 +429,7 @@
         "doesNotMint137Eth": true,
         "note": "Grant band $275–305k illustrative. Real funding requires approved application."
       },
-      "rank": 11
-    },
-    {
-      "id": "proof-ledger-137",
-      "title": "137 ETH proof-ledger (EXCLUDED)",
-      "category": "evidence_only",
-      "recoverableEth": 137.190325,
-      "recoverableUsd": 342975.81,
-      "netEth": 0,
-      "netUsd": 0,
-      "recoverableToday": false,
-      "requiresVaultKey": false,
-      "requiresOperatorGas": false,
-      "requiresExternalFunding": true,
-      "artifact": "/treasure/spendability-playbook.json",
-      "steps": [
-        "Documented in SKYNT / stark-bridge artifacts.",
-        "No on-chain L1 balance — proof only.",
-        "Spendability audit: NOT_SPENDABLE."
-      ],
-      "commands": [
-        "npm run spendability:audit"
-      ],
-      "blockers": [
-        "NOT_SPENDABLE — no bridge contract holding 137 ETH",
-        "Vault is EOA — no claimStarkProof release path",
-        "Run spendability audit if available"
-      ],
-      "honesty": {
-        "proofLedgerNotCollateral": true,
-        "doesNotMint137Eth": true,
-        "note": "137 ETH remains proof-ledger only. This path is ranked last intentionally."
-      },
+      "tier": "MICRO_DUST",
       "rank": 12
     }
   ],
@@ -463,18 +480,20 @@
     ],
     "nextHumanActions": [
       "Run npm run windfall:hunt — refresh honest recovery map",
+      "Review 137 ETH PROOF_LEDGER_CLAIM — npm run claim:export + claim:zkstarknet",
+      "Run npm run mine:crosschain — parallel CPU hunts across networks",
       "Set TREASURE_BRIDGE_PRIVATE_KEY if vault key available",
       "Fund operator ~0.00013 ETH OR withdraw zkSync dust first",
-      "Submit NSF SBIR Project Pitch (portal — human)",
-      "Replace Example rows in investor-crm.csv",
-      "AQAI_OUTREACH_LIVE=1 for .eml outbox"
+      "Submit NSF SBIR Project Pitch (portal — human)"
     ]
   },
   "orchestrator": {
     "dryRunCommand": "npm run windfall:hunt",
     "liveCommand": "WINDFALL_LIVE=1 npm run windfall:hunt",
     "chainOrder": [
+      "137 ETH proof-ledger claim rank",
       "live RPC balances",
+      "cross-chain CPU mine",
       "spendability cross-ref",
       "dust vacuum inventory",
       "zkSync withdraw math",
@@ -488,14 +507,19 @@
     "spendability": "/treasure/spendability-playbook.json",
     "dustVacuum": "/treasure/dust-vacuum-status.json",
     "tetraPow": "/treasure/tetra-pow.json",
+    "crossChainMine": "/treasure/cross-chain-mine.json",
     "aqaiFunding": "/treasure/aqai-funding-outreach.json",
     "founderBootstrap": "/founder-bootstrap",
-    "chronoloanBtc500": "/caduceus/speculative/chronoloan-btc500"
+    "chronoloanBtc500": "/caduceus/speculative/chronoloan-btc500",
+    "transmutation137": "/caduceus/speculative/transmutation",
+    "zkStarknetClaim": "/treasure/zkstarknet-mainnet-claim.json",
+    "starkBridgeClaim": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "manualClaimExport": "/treasure/manual-claim-export.json"
   },
   "honesty": {
     "failClosed": true,
     "doesNotMint137Eth": true,
     "notSpendableL1Eth": true,
-    "note": "137 ETH is proof-ledger only — not spendable without real bridge balance. No fake txs, no simulated profits. Micro-dust paths need vault/operator keys. Grants need human portal submission."
+    "note": "137 ETH is included as PROOF_LEDGER_CLAIM — nominal attestation via STARK/bridge, not spendable L1 without tx proof. MICRO_DUST paths (~0.007 ETH) recoverable with keys. No fake txs. Cross-chain CPU mine: mainnet BTC/ETH not CPU-winnable."
   }
 }

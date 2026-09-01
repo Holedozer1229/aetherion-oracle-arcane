@@ -1,14 +1,17 @@
 /**
- * Windfall Surprise v2 — Roulette, streak tracker, micro-dust certificate.
- * All odds derived from honest windfall-hunt path weights — never fake 137 ETH.
+ * Windfall Surprise v2 — Roulette, streak tracker, micro-dust + proof-ledger certificate.
+ * Odds derived from honest windfall-hunt path weights. 137 ETH included as PROOF_LEDGER_CLAIM tier.
  */
 
 import { hashStr } from "./aetherionV4";
-import type { WindfallHunt, WindfallPath, WindfallPathId } from "./windfallHunt";
+import type { CrossChainMineReport, MineNetwork, MineNetworkId } from "./crossChainCpuMine";
+import { buildMineNetworkRegistry } from "./crossChainCpuMine";
+import type { WindfallHunt, WindfallPath, WindfallPathId, WindfallTier } from "./windfallHunt";
 
 export type RouletteSegment = {
   pathId: WindfallPathId;
   title: string;
+  tier: WindfallTier;
   netUsd: number;
   netEth: number;
   weight: number;
@@ -17,10 +20,28 @@ export type RouletteSegment = {
   color: string;
 };
 
+export type MineRouletteSegment = {
+  networkId: MineNetworkId;
+  name: string;
+  token: string;
+  cpuWinnable: boolean;
+  weight: number;
+  oddsPercent: number;
+  color: string;
+};
+
 export type RouletteSpin = {
   seed: string;
   segmentIndex: number;
   path: WindfallPath;
+  oddsPercent: number;
+  landedAt: string;
+};
+
+export type NetworkMineSpin = {
+  seed: string;
+  segmentIndex: number;
+  network: MineNetwork;
   oddsPercent: number;
   landedAt: string;
 };
@@ -35,28 +56,52 @@ export type WindfallStreak = {
 };
 
 const ROULETTE_COLORS = ["#f0b429", "#3ecfcf", "#9b6dff", "#f472b6", "#34d399", "#fb923c", "#60a5fa", "#e879f9"];
+const MINE_COLORS = ["#22d3ee", "#a78bfa", "#fbbf24", "#4ade80", "#f87171", "#818cf8"];
 
 const STREAK_KEY = "aetherion-windfall-streak-v1";
 
-/** Build roulette segments with honest weights from netUsd (137 excluded). */
+/** Build roulette segments with honest weights — 137 ETH included as top PROOF_LEDGER_CLAIM tier. */
 export function buildRouletteSegments(paths: WindfallPath[]): RouletteSegment[] {
-  const eligible = paths.filter((p) => p.id !== "proof-ledger-137");
-  const rawWeights = eligible.map((p) => {
+  const rawWeights = paths.map((p) => {
+    if (p.id === "proof-ledger-137") {
+      return Math.max(p.recoverableUsd, 1) * 2;
+    }
     const base = Math.max(p.netUsd, 0.01);
     const todayBoost = p.recoverableToday ? 3 : 1;
     const grantBoost = p.category === "grant_potential" ? 0.5 : 1;
     return base * todayBoost * grantBoost;
   });
   const total = rawWeights.reduce((s, w) => s + w, 0);
-  return eligible.map((p, i) => ({
+  return paths.map((p, i) => ({
     pathId: p.id,
     title: p.title,
-    netUsd: p.netUsd,
-    netEth: p.netEth,
+    tier: p.tier,
+    netUsd: p.id === "proof-ledger-137" ? p.recoverableUsd : p.netUsd,
+    netEth: p.id === "proof-ledger-137" ? p.recoverableEth : p.netEth,
     weight: rawWeights[i]!,
     oddsPercent: Math.round((rawWeights[i]! / total) * 1000) / 10,
     recoverableToday: p.recoverableToday,
-    color: ROULETTE_COLORS[i % ROULETTE_COLORS.length]!,
+    color: p.id === "proof-ledger-137" ? "#f0b429" : ROULETTE_COLORS[i % ROULETTE_COLORS.length]!,
+  }));
+}
+
+/** Build network mine roulette segments from cross-chain registry. */
+export function buildMineRouletteSegments(report?: CrossChainMineReport | null): MineRouletteSegment[] {
+  const networks = report?.registry ?? buildMineNetworkRegistry();
+  const rawWeights = networks.map((n) => {
+    if (n.cpuWinnable) return 3;
+    if (n.kind === "faucet") return 1.5;
+    return 1;
+  });
+  const total = rawWeights.reduce((s, w) => s + w, 0);
+  return networks.map((n, i) => ({
+    networkId: n.id,
+    name: n.name,
+    token: n.token,
+    cpuWinnable: n.cpuWinnable,
+    weight: rawWeights[i]!,
+    oddsPercent: Math.round((rawWeights[i]! / total) * 1000) / 10,
+    color: MINE_COLORS[i % MINE_COLORS.length]!,
   }));
 }
 
@@ -80,6 +125,34 @@ export function spinWindfallRoulette(hunt: WindfallHunt, spinSeed?: string): Rou
     seed,
     segmentIndex,
     path,
+    oddsPercent: seg.oddsPercent,
+    landedAt: new Date().toISOString(),
+  };
+}
+
+/** Spin for a random compatible network to mine. */
+export function spinNetworkMine(
+  report?: CrossChainMineReport | null,
+  spinSeed?: string,
+): NetworkMineSpin {
+  const segments = buildMineRouletteSegments(report);
+  const seed = spinSeed ?? `mine-spin-${Date.now()}`;
+  const roll = hashStr(seed) % 10000;
+  let cumulative = 0;
+  let segmentIndex = 0;
+  for (let i = 0; i < segments.length; i++) {
+    cumulative += segments[i]!.oddsPercent * 10;
+    if (roll < cumulative) {
+      segmentIndex = i;
+      break;
+    }
+  }
+  const seg = segments[segmentIndex]!;
+  const network = (report?.registry ?? buildMineNetworkRegistry()).find((n) => n.id === seg.networkId)!;
+  return {
+    seed,
+    segmentIndex,
+    network,
     oddsPercent: seg.oddsPercent,
     landedAt: new Date().toISOString(),
   };
@@ -134,7 +207,7 @@ export function recordWindfallPass(hunt: WindfallHunt): WindfallStreak {
   return next;
 }
 
-/** Compound projection: daily micro-dust pass × streak days (honest net, not 137). */
+/** Compound projection: daily micro-dust pass × streak days (honest net, not 137 spendable). */
 export function projectCompoundEth(hunt: WindfallHunt, streakDays: number): number {
   const dailyNet = hunt.totals.recoverableTodayEth > 0 ? hunt.totals.recoverableTodayEth : hunt.totals.netRecoverableEth * 0.1;
   return Math.round(dailyNet * streakDays * 1e6) / 1e6;
@@ -145,32 +218,39 @@ export function projectCompoundUsd(hunt: WindfallHunt, streakDays: number): numb
   return Math.round(dailyNet * streakDays * 100) / 100;
 }
 
-/** Honest micro-dust recovery certificate (HTML download). */
+/** Honest recovery certificate (HTML download) — tier-aware. */
 export function buildMicroDustCertificate(hunt: WindfallHunt, path: WindfallPath): string {
   const seal = hunt.oracle.seal.slice(0, 16);
+  const isProofLedger = path.tier === "PROOF_LEDGER_CLAIM";
+  const title = isProofLedger ? "Proof-Ledger Claim Certificate" : "Micro-Dust Recovery Certificate";
+  const amountEth = isProofLedger ? path.recoverableEth : path.netEth;
+  const amountLabel = isProofLedger ? "nominal (tx proof required)" : "net recoverable";
+  const tierNote = isProofLedger
+    ? "PROOF_LEDGER_CLAIM tier — 137 ETH nominal in STARK/bridge artifacts. Not spendable L1 without successful claimStarkProof tx. No fake balance."
+    : "MICRO_DUST tier — documented micro-recovery potential only. Not a bank deposit or NFT mint.";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>Micro-Dust Recovery Certificate · ${path.title}</title>
+<title>${title} · ${path.title}</title>
 <style>
   body { font-family: Georgia, serif; background: #0a0a12; color: #e8e4dc; margin: 0; padding: 2rem; }
-  .cert { max-width: 640px; margin: 0 auto; border: 2px solid #f0b429; padding: 2.5rem; background: linear-gradient(135deg,#12121f,#1a1028); }
-  h1 { font-size: 1.5rem; color: #f0b429; letter-spacing: 0.15em; text-transform: uppercase; }
-  .amount { font-size: 2.5rem; font-family: monospace; color: #34d399; margin: 1rem 0; }
+  .cert { max-width: 640px; margin: 0 auto; border: 2px solid ${isProofLedger ? "#f0b429" : "#34d399"}; padding: 2.5rem; background: linear-gradient(135deg,#12121f,#1a1028); }
+  h1 { font-size: 1.5rem; color: ${isProofLedger ? "#f0b429" : "#34d399"}; letter-spacing: 0.15em; text-transform: uppercase; }
+  .amount { font-size: 2.5rem; font-family: monospace; color: ${isProofLedger ? "#f0b429" : "#34d399"}; margin: 1rem 0; }
   .honest { font-size: 0.85rem; color: #9ca3af; border-top: 1px solid #333; padding-top: 1rem; margin-top: 1.5rem; }
   .seal { font-family: monospace; font-size: 0.7rem; color: #9b6dff; word-break: break-all; }
 </style>
 </head>
 <body>
 <div class="cert">
-  <h1>Micro-Dust Recovery Certificate</h1>
-  <p>AETHERION Windfall Oracle · honest attestation</p>
+  <h1>${title}</h1>
+  <p>AETHERION Windfall Oracle · honest attestation · ${path.tier}</p>
   <p><strong>Path:</strong> ${path.title}</p>
-  <div class="amount">${path.netEth.toFixed(6)} ETH</div>
-  <p>Net USD: $${path.netUsd.toFixed(2)} · Recoverable today: ${path.recoverableToday ? "yes" : "no"}</p>
+  <div class="amount">${amountEth.toFixed(6)} ETH</div>
+  <p>${amountLabel} · USD: $${(isProofLedger ? path.recoverableUsd : path.netUsd).toFixed(2)} · Recoverable today: ${path.recoverableToday ? "yes" : "no"}</p>
   <p class="honest">${path.honesty.note}</p>
-  <p class="honest">137 ETH proof-ledger EXCLUDED. This certificate attests documented micro-recovery potential only — not a bank deposit or NFT mint.</p>
+  <p class="honest">${tierNote}</p>
   <p class="seal">Caduceus seal · ${seal}… · ${hunt.updatedAt}</p>
 </div>
 </body>

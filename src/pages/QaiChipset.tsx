@@ -63,6 +63,7 @@ import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
 import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { windfallTraceLines, type WindfallHunt } from "@/lib/windfallHunt";
+import { crossChainMineTraceLines, type CrossChainMineReport } from "@/lib/crossChainCpuMine";
 
 type LabFocus =
   | "superpower"
@@ -96,7 +97,8 @@ type LabFocus =
   | "chipfuse"
   | "physicaldesign"
   | "posevidence"
-  | "windfall";
+  | "windfall"
+  | "crosschainmine";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -129,8 +131,9 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
-  { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
-  { id: "windfall", label: "Run Windfall Surprise hunt", hint: "Honest micro-dust + roulette odds · Daily oracle · /windfall" },
+  { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH PROOF_LEDGER_CLAIM (tx proof required)" },
+  { id: "windfall", label: "Run Windfall Surprise hunt", hint: "137 ETH claim + micro-dust tiers · roulette · /windfall" },
+  { id: "crosschainmine", label: "Run cross-chain CPU mine", hint: "Tetra-PoW · BTC header · testnets · npm run mine:crosschain" },
 ];
 
 export default function QaiChipset() {
@@ -307,7 +310,7 @@ export default function QaiChipset() {
       setTrace([
         "PoS EVIDENCE — artifact missing",
         "Run: npm run pos:evidence",
-        "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 ETH.",
+        "137 ETH is PROOF_LEDGER_CLAIM tier — nominal attestation, tx proof required for L1 spend.",
         "No PoS block mined without funded operator gas.",
       ]);
       return;
@@ -326,8 +329,27 @@ export default function QaiChipset() {
       setTrace([
         "WINDFALL SURPRISE — artifact missing",
         "Run: npm run windfall:hunt",
-        "137 ETH proof-ledger EXCLUDED. Micro-dust + grants ranked honestly.",
-        "Full UI → /windfall",
+        "137 ETH PROOF_LEDGER_CLAIM included. Micro-dust + cross-chain mine ranked honestly.",
+        "Full UI → /windfall · npm run mine:crosschain",
+      ]);
+      return;
+    }
+    if (id === "crosschainmine") {
+      try {
+        const res = await fetch("/treasure/cross-chain-mine.json");
+        if (res.ok) {
+          const report = (await res.json()) as CrossChainMineReport;
+          setTrace(crossChainMineTraceLines(report));
+          return;
+        }
+      } catch {
+        /* fall through */
+      }
+      setTrace([
+        "CROSS-CHAIN CPU MINE — artifact missing",
+        "Run: npm run mine:crosschain",
+        "Networks: Tetra-PoW EXCAL · Bitcoin mainnet · testnets · L2 micro-gas",
+        "Mainnet BTC/ETH not CPU-winnable — honest NO_FIND expected.",
       ]);
       return;
     }

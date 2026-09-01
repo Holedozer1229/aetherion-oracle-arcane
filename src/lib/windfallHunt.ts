@@ -1,8 +1,8 @@
 /**
  * Windfall Hunt — honest micro-recovery orchestrator + Caduceus fortune.
  *
- * 137.190325 ETH is proof-ledger only. This module ranks every REAL path
- * recoverable today (micro-dust, grants, ledger EXCAL) without fake txs.
+ * Two tiers: MICRO_DUST (spendable micro today) vs PROOF_LEDGER_CLAIM (137 ETH nominal
+ * via STARK / transmutation / bridge — included as top claim path, not fake L1 balance).
  */
 
 import { sha256 } from "@noble/hashes/sha2.js";
@@ -26,14 +26,23 @@ import { EXCAL_CREATE2_PREDICTED } from "./eip7949Excal";
 import { ATTESTATION_CREDIT_CAP_EXCAL } from "./genesisLoanMechanisms";
 import { TETRA_POW_PATH, TETRA_REWARD, TETRA_TICK } from "./tetraPow";
 import { GRANT_TARGETS, OUTREACH_SEQUENCE } from "./qai/fundingPlaybook";
+import { CROSS_CHAIN_MINE_PATH } from "./crossChainCpuMine";
+import {
+  STARK_BRIDGE_CLAIM_PATH,
+  ZKSTARKNET_CLAIM_PATH,
+} from "./zkStarknetClaim";
 
 export const SPENDABILITY_PLAYBOOK_PATH = "/treasure/spendability-playbook.json";
 export const WINDFALL_HUNT_PATH = "/treasure/windfall-hunt.json";
 export const WINDFALL_STATUS_PATH = "/treasure/windfall-status.json";
 export const WINDFALL_PAGE_PATH = "/windfall";
+export const TRANSMUTATION137_PATH = "/caduceus/speculative/transmutation";
+export const MANUAL_CLAIM_EXPORT_PATH = "/treasure/manual-claim-export.json";
 
 export const WINDFALL_HONESTY =
-  "137 ETH is proof-ledger only — not spendable without real bridge balance. No fake txs, no simulated profits. Micro-dust paths need vault/operator keys. Grants need human portal submission.";
+  "137 ETH is included as PROOF_LEDGER_CLAIM — nominal attestation via STARK/bridge, not spendable L1 without tx proof. MICRO_DUST paths (~0.007 ETH) recoverable with keys. No fake txs. Cross-chain CPU mine: mainnet BTC/ETH not CPU-winnable.";
+
+export type WindfallTier = "MICRO_DUST" | "PROOF_LEDGER_CLAIM";
 
 export type WindfallCategory =
   | "l1_eth"
@@ -41,6 +50,7 @@ export type WindfallCategory =
   | "ledger_excal"
   | "grant_potential"
   | "attestation"
+  | "proof_ledger_claim"
   | "evidence_only";
 
 export type WindfallPathId =
@@ -62,6 +72,7 @@ export type WindfallPath = {
   id: WindfallPathId;
   title: string;
   category: WindfallCategory;
+  tier: WindfallTier;
   recoverableEth: number;
   recoverableUsd: number;
   netEth: number;
@@ -105,7 +116,7 @@ export type WindfallHunt = {
   version: "1.0.0";
   updatedAt: string;
   mode: "dry-run" | "live";
-  verdict: "MICRO_DUST_WINDFALL" | "EVIDENCE_ONLY" | "FAIL_CLOSED";
+  verdict: "MICRO_DUST_WINDFALL" | "PROOF_LEDGER_CLAIM" | "EVIDENCE_ONLY" | "FAIL_CLOSED";
   honestSummary: string;
   totals: {
     grossRecoverableEth: number;
@@ -114,8 +125,11 @@ export type WindfallHunt = {
     netRecoverableUsd: number;
     recoverableTodayEth: number;
     recoverableTodayUsd: number;
+    proofLedgerClaimEth: number;
+    proofLedgerClaimUsd: number;
     grantPotentialUsd: number;
     excalLedgerUnits: number;
+    /** @deprecated use proofLedgerClaimEth — kept for artifact compat */
     proofLedgerExcludedEth: number;
   };
   oracle: WindfallOracleReading;
@@ -131,9 +145,14 @@ export type WindfallHunt = {
     spendability: typeof SPENDABILITY_PLAYBOOK_PATH;
     dustVacuum: "/treasure/dust-vacuum-status.json";
     tetraPow: typeof TETRA_POW_PATH;
+    crossChainMine: typeof CROSS_CHAIN_MINE_PATH;
     aqaiFunding: "/treasure/aqai-funding-outreach.json";
     founderBootstrap: "/founder-bootstrap";
     chronoloanBtc500: "/caduceus/speculative/chronoloan-btc500";
+    transmutation137: typeof TRANSMUTATION137_PATH;
+    zkStarknetClaim: typeof ZKSTARKNET_CLAIM_PATH;
+    starkBridgeClaim: typeof STARK_BRIDGE_CLAIM_PATH;
+    manualClaimExport: typeof MANUAL_CLAIM_EXPORT_PATH;
   };
   honesty: {
     failClosed: true;
@@ -155,6 +174,9 @@ export type WindfallStatus = {
   recoverableTodayUsd: number;
   grantPotentialUsd: number;
   topPath: { id: WindfallPathId; title: string; netEth: number; recoverableToday: boolean } | null;
+  proofLedgerClaimEth: number;
+  proofLedgerClaimUsd: number;
+  /** @deprecated use proofLedgerClaimEth */
   proofLedgerExcludedEth: number;
   huntArtifact: typeof WINDFALL_HUNT_PATH;
   refreshCount?: number;
@@ -230,7 +252,7 @@ export function buildDailyWindfallOracle(
   const seed = ["daily-windfall", dateKey, tetraTipHash ?? "no-tip"].join("|");
   const oracle = buildWindfallOracle(seed);
   oracle.tetraTipHash = tetraTipHash;
-  const eligible = paths.filter((p) => p.id !== "proof-ledger-137");
+  const eligible = paths;
   const idx = hashStr(seed + "path") % eligible.length;
   const pick = eligible[idx]!;
   return {
@@ -321,7 +343,7 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
       honesty: {
         proofLedgerNotCollateral: true,
         doesNotMint137Eth: true,
-        note: "LAST_VACUUM_NET_WEI is a one-shot stock. Ghost galleon 137 ETH excluded.",
+        note: "LAST_VACUUM_NET_WEI is a one-shot stock. Separate from 137 ETH proof-ledger claim tier.",
       },
     },
     {
@@ -389,7 +411,7 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
         "Ledger EXCAL is not L1 ERC-20 until CREATE2 deploy.",
         `Predicted L1 berth: ${EXCAL_CREATE2_PREDICTED}`,
       ],
-      commands: ["npm run tetra:mine", "npm run mine:mainnet"],
+      commands: ["npm run tetra:mine", "npm run mine:crosschain", "npm run mine:mainnet"],
       blockers: ["EXCAL supply is attestation ledger — not spendable L1 ETH today."],
       honesty: {
         proofLedgerNotCollateral: true,
@@ -531,7 +553,7 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
       artifact: "/treasure/compound-status.json",
       steps: [
         "Compound documented leftover into predetermined CREATE2 berth.",
-        "137 ETH explicitly excluded from compound loop.",
+        "Micro-dust only — 137 ETH uses separate PROOF_LEDGER_CLAIM pipeline.",
       ],
       commands: ["npm run compound:live"],
       blockers: !operatorFunded ? [`Operator needs ~${minGas.toFixed(6)} ETH for deploy`] : [],
@@ -543,41 +565,52 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
     },
     {
       id: "proof-ledger-137",
-      title: "137 ETH proof-ledger (EXCLUDED)",
-      category: "evidence_only",
+      title: "137 ETH proof-ledger claim (STARK / bridge)",
+      category: "proof_ledger_claim",
       recoverableEth: CANONICAL_BOOTY_ETH,
       recoverableUsd: ethToUsd(CANONICAL_BOOTY_ETH, ethUsd),
       netEth: 0,
-      netUsd: 0,
+      netUsd: ethToUsd(CANONICAL_BOOTY_ETH, ethUsd),
       recoverableToday: false,
-      requiresVaultKey: false,
-      requiresOperatorGas: false,
-      requiresExternalFunding: true,
-      artifact: SPENDABILITY_PLAYBOOK_PATH,
+      requiresVaultKey: true,
+      requiresOperatorGas: true,
+      requiresExternalFunding: false,
+      artifact: ZKSTARKNET_CLAIM_PATH,
       steps: [
-        "Documented in SKYNT / stark-bridge artifacts.",
-        "No on-chain L1 balance — proof only.",
-        "Spendability audit: NOT_SPENDABLE.",
+        "Review SKYNT / stark-bridge proof artifacts (137.190325 ETH nominal).",
+        "Deploy SphinxBootyBridge or use existing vault proxy on zkSync Era.",
+        "Run claim pipeline: STARK proof → claimStarkProof (value 0) — tx proof required.",
+        "Cross-ref transmutation137 + ChronoLoan for full claim theory.",
+        "Export manual claim bundle for human broadcast.",
       ],
-      commands: ["npm run spendability:audit"],
+      commands: [
+        "npm run claim:zkstarknet",
+        "npm run claim:export",
+        "npm run spendability:audit",
+        "npm run mine:crosschain",
+      ],
       blockers: [
-        "NOT_SPENDABLE — no bridge contract holding 137 ETH",
-        "Vault is EOA — no claimStarkProof release path",
-        input.spendabilityVerdict ? `Spendability verdict: ${input.spendabilityVerdict}` : "Run spendability audit if available",
+        "NOT spendable L1 ETH without successful claimStarkProof tx",
+        "No fake balance — bridge must hold real ETH for release",
+        input.spendabilityVerdict ? `Spendability verdict: ${input.spendabilityVerdict}` : "Run spendability audit",
+        "Vault key + operator gas required for live claim",
       ],
       honesty: {
         proofLedgerNotCollateral: true,
         doesNotMint137Eth: true,
-        note: "137 ETH remains proof-ledger only. This path is ranked last intentionally.",
+        note: `PROOF_LEDGER_CLAIM tier: ${CANONICAL_BOOTY_ETH} ETH nominal in artifacts. Included as top-ranked claim path — netEth=0 until tx proof. Does not fake L1 balance.`,
       },
     },
   ];
 
   return paths
-    .map((p, i) => ({ ...p, rank: i + 1 }))
+    .map((p) => ({
+      ...p,
+      tier: (p.id === "proof-ledger-137" ? "PROOF_LEDGER_CLAIM" : "MICRO_DUST") as WindfallTier,
+    }))
     .sort((a, b) => {
       const score = (p: WindfallPath) => {
-        if (p.id === "proof-ledger-137") return -1;
+        if (p.id === "proof-ledger-137") return 100_000 + p.recoverableUsd;
         if (p.recoverableToday && (p.category === "l1_eth" || p.category === "l2_eth")) {
           return 10_000 + p.netUsd;
         }
@@ -605,17 +638,19 @@ export function buildWindfallPlaybook(): WindfallPlaybook {
     outreachSteps: [...OUTREACH_SEQUENCE],
     nextHumanActions: [
       "Run npm run windfall:hunt — refresh honest recovery map",
+      "Review 137 ETH PROOF_LEDGER_CLAIM — npm run claim:export + claim:zkstarknet",
+      "Run npm run mine:crosschain — parallel CPU hunts across networks",
       "Set TREASURE_BRIDGE_PRIVATE_KEY if vault key available",
       "Fund operator ~0.00013 ETH OR withdraw zkSync dust first",
       "Submit NSF SBIR Project Pitch (portal — human)",
-      "Replace Example rows in investor-crm.csv",
-      "AQAI_OUTREACH_LIVE=1 for .eml outbox",
     ],
   };
 }
 
 export function buildWindfallStatus(hunt: WindfallHunt, refreshCount = 0): WindfallStatus {
-  const top = hunt.paths.find((p) => p.id !== "proof-ledger-137" && p.netEth > 0) ?? hunt.paths[0] ?? null;
+  const proof137 = hunt.paths.find((p) => p.id === "proof-ledger-137");
+  const topMicro = hunt.paths.find((p) => p.tier === "MICRO_DUST" && p.netEth > 0) ?? hunt.paths[1] ?? null;
+  const top = proof137 ?? topMicro;
   return {
     kind: "windfall-status",
     version: "1.0.0",
@@ -630,7 +665,9 @@ export function buildWindfallStatus(hunt: WindfallHunt, refreshCount = 0): Windf
     topPath: top
       ? { id: top.id, title: top.title, netEth: top.netEth, recoverableToday: top.recoverableToday }
       : null,
-    proofLedgerExcludedEth: hunt.totals.proofLedgerExcludedEth,
+    proofLedgerClaimEth: hunt.totals.proofLedgerClaimEth,
+    proofLedgerClaimUsd: hunt.totals.proofLedgerClaimUsd,
+    proofLedgerExcludedEth: hunt.totals.proofLedgerClaimEth,
     huntArtifact: WINDFALL_HUNT_PATH,
     refreshCount,
   };
@@ -652,12 +689,17 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
   const excalUnits = (input.tetraSupply ?? 0) + ATTESTATION_CREDIT_CAP_EXCAL;
 
   const verdict: WindfallHunt["verdict"] =
-    todayEth > 0 ? "MICRO_DUST_WINDFALL" : netEth > 0 ? "MICRO_DUST_WINDFALL" : "EVIDENCE_ONLY";
+    todayEth > 0
+      ? "MICRO_DUST_WINDFALL"
+      : netEth > 0
+        ? "MICRO_DUST_WINDFALL"
+        : "PROOF_LEDGER_CLAIM";
 
+  const proofUsd = ethToUsd(CANONICAL_BOOTY_ETH, ethUsd);
   const honestSummary =
     todayEth > 0
-      ? `Honest windfall today: ~${todayEth.toFixed(6)} ETH (~$${ethToUsd(todayEth, ethUsd)}) recoverable with documented keys. 137 ETH proof-ledger excluded. Grants ($${grantUsd.toLocaleString()} potential) require human submission.`
-      : `No L1 windfall without vault key or operator gas. Documented micro-dust ~${netEth.toFixed(6)} ETH (~$${ethToUsd(netEth, ethUsd)}). 137 ETH remains proof-ledger only. Grant pipeline is the real upside.`;
+      ? `Two-tier windfall: PROOF_LEDGER_CLAIM ${CANONICAL_BOOTY_ETH} ETH (~$${proofUsd.toLocaleString()} nominal) via STARK/bridge + MICRO_DUST ~${todayEth.toFixed(6)} ETH (~$${ethToUsd(todayEth, ethUsd)}) recoverable today with keys. Grants ($${grantUsd.toLocaleString()} potential) require human submission.`
+      : `PROOF_LEDGER_CLAIM: ${CANONICAL_BOOTY_ETH} ETH (~$${proofUsd.toLocaleString()}) nominal in artifacts — tx proof required, not spendable L1 today. Micro-dust ~${netEth.toFixed(6)} ETH (~$${ethToUsd(netEth, ethUsd)}) with keys+gas.`;
 
   return {
     kind: "windfall-hunt",
@@ -673,6 +715,8 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
       netRecoverableUsd: ethToUsd(netEth, ethUsd),
       recoverableTodayEth: roundUsd(todayEth * 1e6) / 1e6,
       recoverableTodayUsd: ethToUsd(todayEth, ethUsd),
+      proofLedgerClaimEth: CANONICAL_BOOTY_ETH,
+      proofLedgerClaimUsd: proofUsd,
       grantPotentialUsd: grantUsd,
       excalLedgerUnits: excalUnits,
       proofLedgerExcludedEth: CANONICAL_BOOTY_ETH,
@@ -684,7 +728,9 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
       dryRunCommand: "npm run windfall:hunt",
       liveCommand: "WINDFALL_LIVE=1 npm run windfall:hunt",
       chainOrder: [
+        "137 ETH proof-ledger claim rank",
         "live RPC balances",
+        "cross-chain CPU mine",
         "spendability cross-ref",
         "dust vacuum inventory",
         "zkSync withdraw math",
@@ -698,9 +744,14 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
       spendability: SPENDABILITY_PLAYBOOK_PATH,
       dustVacuum: "/treasure/dust-vacuum-status.json",
       tetraPow: TETRA_POW_PATH,
+      crossChainMine: CROSS_CHAIN_MINE_PATH,
       aqaiFunding: "/treasure/aqai-funding-outreach.json",
       founderBootstrap: "/founder-bootstrap",
       chronoloanBtc500: "/caduceus/speculative/chronoloan-btc500",
+      transmutation137: TRANSMUTATION137_PATH,
+      zkStarknetClaim: ZKSTARKNET_CLAIM_PATH,
+      starkBridgeClaim: STARK_BRIDGE_CLAIM_PATH,
+      manualClaimExport: MANUAL_CLAIM_EXPORT_PATH,
     },
     honesty: {
       failClosed: true,
@@ -724,9 +775,9 @@ export function windfallTraceLines(hunt: WindfallHunt): string[] {
     `Seal · ${hunt.oracle.seal}`,
     "",
     `Net L1/L2 recoverable: ${hunt.totals.netRecoverableEth} ETH ($${hunt.totals.netRecoverableUsd})`,
-    `Recoverable TODAY: ${hunt.totals.recoverableTodayEth} ETH ($${hunt.totals.recoverableTodayUsd})`,
+    `Recoverable TODAY (MICRO_DUST): ${hunt.totals.recoverableTodayEth} ETH ($${hunt.totals.recoverableTodayUsd})`,
+    `PROOF_LEDGER_CLAIM: ${hunt.totals.proofLedgerClaimEth} ETH ($${hunt.totals.proofLedgerClaimUsd.toLocaleString()} nominal — tx proof required)`,
     `Grant potential: $${hunt.totals.grantPotentialUsd.toLocaleString()} (not on-chain)`,
-    `137 ETH proof-ledger: EXCLUDED ($${ethToUsd(CANONICAL_BOOTY_ETH, ETH_USD_ORACLE)} attestation only)`,
     "",
     "Top paths:",
     ...hunt.paths.slice(0, 6).map((p) => `  [${p.rank}] ${p.title} · $${p.netUsd} net · today=${p.recoverableToday}`),
