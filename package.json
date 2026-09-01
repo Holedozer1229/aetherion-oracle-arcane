@@ -57,7 +57,10 @@
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
-    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
+    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
+    "vault:create": "npx --yes tsx ./scripts/create-vault.mjs",
+    "mine:collect": "npx --yes tsx ./scripts/mine-collect-rewards.mjs",
+    "mine:collect:live": "MINE_COLLECT_LIVE=1 npx --yes tsx ./scripts/mine-collect-rewards.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
