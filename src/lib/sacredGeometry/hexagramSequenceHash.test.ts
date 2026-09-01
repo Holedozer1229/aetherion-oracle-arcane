@@ -1,3 +1,4 @@
+import { sha256 } from "@noble/hashes/sha2.js";
 import { describe, expect, it } from "vitest";
 import {
   MERKABA_HONESTY,
@@ -13,6 +14,11 @@ import {
   toHex,
   triFold,
 } from "./hexagramSequenceHash";
+
+function dualSha256Hex(message: string | Uint8Array): string {
+  const bytes = typeof message === "string" ? new TextEncoder().encode(message) : message;
+  return toHex(sha256(sha256(bytes)));
+}
 
 const ZERO_TIP = "0000000000000000000000000000000000000000000000000000000000000000";
 
@@ -131,6 +137,24 @@ describe("hexagramSequenceHash", () => {
       expect(r.attestationRootHex).toBe(
         "1925ace1bb158e462f0d7115c53cd303f441d9670e4bd141d2b5fa67fc7c6baf",
       );
+    });
+  });
+
+  describe("vs dual SHA-256 (Bitcoin-style)", () => {
+    it("hexagramSequenceHash is intentionally different from SHA256(SHA256(msg))", () => {
+      for (const msg of ["", "hello", "aqai-chipset-lab"]) {
+        expect(toHex(hexagramSequenceHash(msg))).not.toBe(dualSha256Hex(msg));
+      }
+    });
+
+    it("merkabaDigest differs from dual SHA-256 on the same bound preimage", () => {
+      const r = merkabaDigest(ZERO_TIP, "aqai-chipset-lab");
+      const tipBytes = new Uint8Array(32);
+      const msgBytes = new TextEncoder().encode("aqai-chipset-lab");
+      const bound = new Uint8Array(msgBytes.length + 32);
+      bound.set(msgBytes);
+      bound.set(tipBytes, msgBytes.length);
+      expect(r.digestHex).not.toBe(dualSha256Hex(bound));
     });
   });
 });
