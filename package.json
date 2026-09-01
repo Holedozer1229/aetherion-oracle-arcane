@@ -61,7 +61,8 @@
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
     "merkaba:reverse": "npx --yes tsx ./scripts/merkaba-reverse.mjs",
-    "merkaba:unfold": "npx --yes tsx ./scripts/merkaba-unfold.mjs"
+    "merkaba:unfold": "npx --yes tsx ./scripts/merkaba-unfold.mjs",
+    "dlp:break-analysis": "npx --yes tsx ./scripts/dlp-break-analysis.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

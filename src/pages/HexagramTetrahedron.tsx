@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, Hexagon, RotateCcw, Sparkles, Triangle } from "lucide-react";
+import { ChevronRight, Hexagon, RotateCcw, ShieldAlert, Sparkles, Triangle } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -32,6 +32,11 @@ import {
   merkabaReverseTraceLines,
   reverseMerkabaGeometrySteps,
 } from "@/lib/sacredGeometry/merkabaReverse";
+import {
+  buildDlpBreakAnalysis,
+  DLP_BREAK_HEADLINE,
+  dlpBreakVerdict,
+} from "@/lib/sacredGeometry/dlpBreakAnalysis";
 
 const STEP_IDS: ConstructionStepId[] = CONSTRUCTION_STEPS.map((s) => s.id);
 
@@ -228,6 +233,11 @@ export default function HexagramTetrahedronPage() {
     () => merkabaReverseTraceLines(reverseDigestHex),
     [reverseDigestHex],
   );
+  const dlpAnalysis = useMemo(
+    () => buildDlpBreakAnalysis({ message: unfoldMessage, seed: "hexagram-tetra-panel" }),
+    [unfoldMessage],
+  );
+  const dlpVerdict = useMemo(() => dlpBreakVerdict(), []);
 
   const runReverseSearch = useCallback(() => {
     setReverseRunning(true);
@@ -588,6 +598,72 @@ export default function HexagramTetrahedronPage() {
             <a href="/treasure/merkaba-reverse.json" className="text-rose-300 underline underline-offset-2">
               merkaba-reverse.json
             </a>
+          </p>
+        </section>
+
+        <section
+          className="mb-10 rounded-lg border border-amber-900/40 bg-amber-950/15 px-5 py-4"
+          data-testid="dlp-break-honesty-panel"
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-amber-300" />
+            <h2 className="font-display text-xs uppercase tracking-[0.22em] text-amber-200/90">
+              DLP break honesty
+            </h2>
+          </div>
+          <p className="mb-3 text-[12px] leading-relaxed text-[#a89fb8]">
+            {DLP_BREAK_HEADLINE} FoldLedger round-trip works <em>with</em> the ledger captured at fold time.
+            Pubkey-only secp256k1 discrete log remains{" "}
+            <strong className="font-normal text-amber-200">fail-closed</strong>.
+          </p>
+          <dl className="mb-4 grid gap-2 font-mono text-[10px] text-amber-200/80">
+            <div>
+              <dt className="inline text-[#8a8494]">fold round-trip · </dt>
+              <dd className="inline" data-testid="dlp-fold-verified">
+                {dlpAnalysis.foldDemo.verified ? "verified ✓" : "mismatch"} · &quot;{dlpAnalysis.foldDemo.recovered}&quot;
+              </dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">pubkey-only DLP · </dt>
+              <dd className="inline" data-testid="dlp-attempt-status">
+                {dlpAnalysis.dlpAttempt.status} · secret={String(dlpAnalysis.dlpAttempt.secretKeyRecovered)}
+              </dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">search space · </dt>
+              <dd className="inline">2^{dlpAnalysis.dlpAttempt.searchSpaceBits} · Grover lab ≤{dlpAnalysis.dlpAttempt.labGroverMaxBits} bits</dd>
+            </div>
+          </dl>
+          <details className="mb-3">
+            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+              What was broken vs not broken
+            </summary>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              <ul className="space-y-1 font-mono text-[9px] text-emerald-200/70">
+                {dlpVerdict.whatWasBroken.map((line) => (
+                  <li key={line.slice(0, 40)}>✓ {line.slice(0, 100)}{line.length > 100 ? "…" : ""}</li>
+                ))}
+              </ul>
+              <ul className="space-y-1 font-mono text-[9px] text-rose-200/70">
+                {dlpVerdict.whatWasNotBroken.map((line) => (
+                  <li key={line.slice(0, 40)}>✗ {line.slice(0, 100)}{line.length > 100 ? "…" : ""}</li>
+                ))}
+              </ul>
+            </div>
+          </details>
+          <p className="text-[10px] italic text-[#8a8494]">{dlpVerdict.attestationNarrativeOnly}</p>
+          <p className="mt-2 text-[10px] text-[#8a8494]">
+            Doc ·{" "}
+            <a href="/docs/DLP-BREAK-HONESTY.md" className="text-amber-300 underline underline-offset-2">
+              DLP-BREAK-HONESTY.md
+            </a>
+            {" · "}
+            Artifact ·{" "}
+            <a href="/treasure/dlp-break-analysis.json" className="text-amber-300 underline underline-offset-2">
+              dlp-break-analysis.json
+            </a>
+            {" · "}
+            <code className="text-[9px]">npm run dlp:break-analysis</code>
           </p>
         </section>
 
