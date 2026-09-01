@@ -54,6 +54,7 @@ export default function SphinxOSBridge() {
           <span className="text-foreground">SphinxOS zkEVM Bridge</span>
         </nav>
 
+<<<<<<< HEAD
         <div className="mb-6 flex flex-wrap gap-3">
           <FounderBootstrapButton via="bridge" />
           <Button variant="outline" asChild>
@@ -61,6 +62,15 @@ export default function SphinxOSBridge() {
           </Button>
         </div>
 
+=======
+        <p className="mb-6 rounded-md border border-amber-700/30 bg-amber-950/20 px-4 py-3 text-sm text-muted-foreground">
+          Need L1 <strong>SphinxBootyBridge</strong> for{" "}
+          <code className="text-xs">claimStarkProof</code>?{" "}
+          <Link to="/bridge/booty" className="font-medium text-amber-200 underline underline-offset-2">
+            Deploy via connected wallet →
+          </Link>
+        </p>
+>>>>>>> origin/main
         <SphinxOSBridgePanel />
       </main>
       <SiteFooter />
