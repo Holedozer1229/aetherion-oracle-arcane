@@ -334,6 +334,8 @@ export default function QaiChipset() {
     }
     if (id === "merkaba") {
       setTrace(merkabaHashTraceLines("0000000000000000000000000000000000000000000000000000000000000000", "aqai-chipset-lab"));
+      return;
+    }
     if (id === "unityfield") {
       setTrace(unityFieldTraceLines());
       return;
