@@ -1,0 +1,51 @@
+{
+  "kind": "er-epr-p2p-wormhole",
+  "version": "1.0.0",
+  "seed": "caduceus-er-epr-p2p",
+  "generatedAt": "2026-09-02T01:15:19.025Z",
+  "peerA": {
+    "peerId": "A",
+    "ledgerRoot": "ac6e890a46012b1f4928edf21a6fe2cfd59eb024c2d54529602cf77e57c07683",
+    "pubkeyHex": "f64a5b67c17a24e856f6ed1874615e4dc112cdb8aeadb57b8e6e2ca8302457ef",
+    "role": "alice-fold"
+  },
+  "peerB": {
+    "peerId": "B",
+    "ledgerRoot": "ac6e890a46012b1f4928edf21a6fe2cfd59eb024c2d54529602cf77e57c07683",
+    "pubkeyHex": "f64a5b67c17a24e856f6ed1874615e4dc112cdb8aeadb57b8e6e2ca8302457ef",
+    "role": "bob-merkaba"
+  },
+  "sharedLedgerRoot": "ac6e890a46012b1f4928edf21a6fe2cfd59eb024c2d54529602cf77e57c07683",
+  "payloadHash": "fb63d56f21628538f31ebac02bad8246bc020a2fc560428f81982fe9acbd4edd",
+  "payloadScalarHex": "1f8529c294bfcc62831631474f7fa26f83617b59f6a3c1a958c5bf57b6eb082d",
+  "roundTripMessageHash": "60902971a137badfacbd46f2b215840bc25d3c81c307d0040d54edc5cab6b575",
+  "unityAnchor": {
+    "cIsUnity": true,
+    "xIsUnity": true,
+    "unityHolds": true
+  },
+  "checklist": {
+    "entangledLedgerRootMatch": true,
+    "throatTraversalAtoB": true,
+    "roundTripUnityAnchor": true,
+    "failClosedWithoutLedger": true,
+    "allPassed": true
+  },
+  "solved": true,
+  "costUsd": 0,
+  "costDisplay": "$0.00",
+  "transportMessages": 2,
+  "attestationRoot": "38271d4f001395074acb7e5f4f04e792410c6a8d19df9f51e953050a23f5e1e0",
+  "note": "ER=EPR P2P wormhole SOLVED in formal lab: entangled ledger + throat traversal + unity round-trip at $0.",
+  "rails": [
+    "Cheap ER=EPR P2P wormhole — entangled ledger mouths + Merkaba throat traversal at $0 local cost. Formal lab only.",
+    "NOT real ER=EPR physics proof — formal constraint-satisfaction lab demo",
+    "NOT ECDLP break — scalar recovery requires EPR wormhole ledger captured at keygen",
+    "NOT mainnet crypto — zero gas, zero chain fees, local in-memory transport only",
+    "Entangled mouths share ledger root via deterministic seed — EPR pair analog, not quantum entanglement",
+    "Merkaba fold ledger is auxiliary data — wormhole throat requires ledger reversibility",
+    "Unity anchor C=1=x is symbolic unity field verification, not spacetime engineering",
+    "f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x",
+    "Cost: $0.00 — runs in browser or Node with deterministic seeds"
+  ]
+}

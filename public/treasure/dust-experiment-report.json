@@ -1,0 +1,114 @@
+{
+  "kind": "dust-experiment-report",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-02T01:15:19.671Z",
+  "mode": "live",
+  "seed": "caduceus-er-epr-p2p",
+  "balances": [
+    {
+      "id": "operator",
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "l1Wei": "0",
+      "zkWei": "0",
+      "l1FundedForSelfTx": false,
+      "zkFundedForSelfTx": false,
+      "keyed": true
+    },
+    {
+      "id": "legacy_vault",
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "l1Wei": "4799693119737",
+      "zkWei": "6664630444351097",
+      "l1FundedForSelfTx": true,
+      "zkFundedForSelfTx": true,
+      "keyed": false
+    },
+    {
+      "id": "new_vault",
+      "address": "0xCbc2f2Eb5A6f0565D5D0600C0D8f2143FBEC103d",
+      "l1Wei": "0",
+      "zkWei": "0",
+      "l1FundedForSelfTx": false,
+      "zkFundedForSelfTx": false,
+      "keyed": false
+    },
+    {
+      "id": "skynt",
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "l1Wei": "155757356182537",
+      "zkWei": "0",
+      "l1FundedForSelfTx": true,
+      "zkFundedForSelfTx": false,
+      "keyed": false
+    }
+  ],
+  "minGas": {
+    "l1GasPriceWei": "44289188",
+    "l1MinSelfTxWei": "930072948000",
+    "zkGasPriceWei": "45250000",
+    "zkMinSelfTxWei": "4525000000000"
+  },
+  "totalRecoverableWei": "6825187493653371",
+  "localExperiment": {
+    "solved": true,
+    "evidencePath": "/treasure/er-epr-p2p-evidence.json",
+    "attestationRoot": "0xe2f71ba62d1a369c300909cf998f27f1f14ec139f969e151661bbd00e9844cc1"
+  },
+  "attestationPath": "/treasure/mainnet-physics-claim.json",
+  "broadcast": {
+    "l1": {
+      "network": "ethereum-mainnet",
+      "chainId": 1,
+      "mode": "live",
+      "status": "FAIL_CLOSED",
+      "attestationRoot": "0xe2f71ba62d1a369c300909cf998f27f1f14ec139f969e151661bbd00e9844cc1",
+      "calldata": "0x000000000000414554484552494f4e5f504859534943535f434c41494d5f5631e2f71ba62d1a369c300909cf998f27f1f14ec139f969e151661bbd00e9844cc1",
+      "to": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "valueWei": "0",
+      "blockers": [
+        "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has insufficient L1 ETH (0 wei) — need ≥930685434000 wei for gas (do not invent balances)."
+      ],
+      "operator": {
+        "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+        "l1Wei": "0",
+        "funded": false
+      },
+      "signature": "0x608949d173af88a409112e1c201b94432f9710f83d2ae5c457e4d2dfc2816049786bed32dbaded5fc20c6e4dddf9e9c345790772f193187910c9cd56f62d06501c"
+    },
+    "zksync": {
+      "network": "zksync-era",
+      "chainId": 324,
+      "mode": "live",
+      "status": "FAIL_CLOSED",
+      "attestationRoot": "0xe2f71ba62d1a369c300909cf998f27f1f14ec139f969e151661bbd00e9844cc1",
+      "calldata": "0x000000000000414554484552494f4e5f504859534943535f434c41494d5f5631e2f71ba62d1a369c300909cf998f27f1f14ec139f969e151661bbd00e9844cc1",
+      "to": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "valueWei": "0",
+      "blockers": [
+        "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has insufficient zkSync ETH (0 wei) — need ≥4525000000000 wei for gas (do not invent balances)."
+      ],
+      "operator": {
+        "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+        "l1Wei": "0",
+        "zkWei": "0",
+        "funded": false
+      },
+      "signature": "0x608949d173af88a409112e1c201b94432f9710f83d2ae5c457e4d2dfc2816049786bed32dbaded5fc20c6e4dddf9e9c345790772f193187910c9cd56f62d06501c"
+    },
+    "chosenNetwork": null,
+    "txHash": null
+  },
+  "signer": {
+    "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "source": "solana_keypair",
+    "matchesLegacyVault": false,
+    "matchesNewVault": false
+  },
+  "verdict": "FAIL_CLOSED",
+  "blockers": [
+    "[L1] Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has insufficient L1 ETH (0 wei) — need ≥930685434000 wei for gas (do not invent balances).",
+    "[zkSync] Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has insufficient zkSync ETH (0 wei) — need ≥4525000000000 wei for gas (do not invent balances).",
+    "Keyed wallet 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has no spendable dust on L1 or zkSync for self-tx anchor."
+  ],
+  "honestSummary": "FAIL_CLOSED — keyed wallet 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 L1=0 wei zk=0 wei; min L1=930072948000 min zk=4525000000000. Legacy vault holds dust but needs vault key. Attestation JSON only."
+}

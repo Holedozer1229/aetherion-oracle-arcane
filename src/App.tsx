@@ -95,6 +95,7 @@ const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
 const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
+const ErEprExperiment = lazy(() => import("./pages/ErEprExperiment.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -210,6 +211,7 @@ const App = () => (
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
             <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
             <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
+            <Route path="/caduceus/speculative/er-epr-experiment" element={<ErEprExperiment />} />
             <Route path="/chipset" element={<QaiChipset />} />
             <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
             <Route path="/lattice/bit" element={<WheelerBit />} />
