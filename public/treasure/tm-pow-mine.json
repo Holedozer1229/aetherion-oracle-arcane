@@ -1,0 +1,74 @@
+{
+  "kind": "tm-pow-mine",
+  "algorithm": "tm-pow",
+  "updatedAt": "2026-09-02T07:09:10.034Z",
+  "replacesRandomX": "EXCAL-lab-only",
+  "honesty": "TetraMerkaba-PoW combines Tetra four-lane hash + Merkaba geometry memory walk. It is a RandomX-style CPU PoW candidate for EXCAL/Tetra chain — it does NOT satisfy Monero mainnet RandomX consensus. Pools running rx/0 will reject TM-PoW hashes.",
+  "moneroContext": {
+    "height": 3753508,
+    "difficulty": 766031359594,
+    "hashRate": 6383594663,
+    "source": "xmrchain.net/api/networkinfo",
+    "fetchedAt": "2026-09-02T07:06:22.118Z"
+  },
+  "merkabaJob": {
+    "seal": "132d28e1a3217d1c872840c0df1a56f2e7ab05cbc8f604f613584431d2ca42f5",
+    "tetraTip": "0000672459c4c206b56cfb458dea7da9a2aee2ccb53deb1f29c15b294376d64e"
+  },
+  "bits": 10,
+  "mine": {
+    "found": true,
+    "nonce": 793,
+    "hashesTried": 794,
+    "digestHex": "0019c42cc8e8e1c64c285f696e8337f10d1e78b6902b9ab2ce2563daf57c06d8",
+    "trace": {
+      "tetraIngressHex": "124d022dd1fd68e39f07eaa0caa467b90c33fe1d87359bbe61a2a6c8d24c1730",
+      "programSeedHex": "70b58800d8f03b7653ca2985f06679707e78671f255d164c78ac8278adc89e6e",
+      "scratchpadBytes": 131072,
+      "rounds": 512,
+      "egressHex": "99b3e52a2b6698853e822cb5259c900785d90662d262f450e0a217fd215fe6e7",
+      "digestHex": "0019c42cc8e8e1c64c285f696e8337f10d1e78b6902b9ab2ce2563daf57c06d8",
+      "digest": {
+        "0": 0,
+        "1": 25,
+        "2": 196,
+        "3": 44,
+        "4": 200,
+        "5": 232,
+        "6": 225,
+        "7": 198,
+        "8": 76,
+        "9": 40,
+        "10": 95,
+        "11": 105,
+        "12": 110,
+        "13": 131,
+        "14": 55,
+        "15": 241,
+        "16": 13,
+        "17": 30,
+        "18": 120,
+        "19": 182,
+        "20": 144,
+        "21": 43,
+        "22": 154,
+        "23": 178,
+        "24": 206,
+        "25": 37,
+        "26": 99,
+        "27": 218,
+        "28": 245,
+        "29": 124,
+        "30": 6,
+        "31": 216
+      }
+    }
+  },
+  "randomXNote": "Monero pools and nodes require rx/0 — this hash is TM-PoW only",
+  "powNote": "TM-PoW (Tetra ingress + Merkaba scratchpad) — EXCAL lab only; Monero pools reject this hash",
+  "btcTipContext": {
+    "height": 965135,
+    "hash": "00000000000000000001f61ff38b20267df62cd2264085bbe23997d9b36a2c69",
+    "source": "live"
+  }
+}

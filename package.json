@@ -56,10 +56,14 @@
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
+    "mine:merkaba-tetra-btc": "npx --yes tsx ./scripts/merkaba-tetra-btc-until-claim.mjs",
+    "mine:merkaba-monero": "npx --yes tsx ./scripts/merkaba-monero-mine.mjs",
+    "mine:tm-pow": "npx --yes tsx ./scripts/mine-tm-pow.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
-    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs"
+    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
+    "aetherion:activate": "npx --yes tsx ./scripts/aetherion-os-activate.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
