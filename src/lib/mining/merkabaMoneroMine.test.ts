@@ -28,5 +28,23 @@ describe("merkabaMoneroMine", () => {
     expect(job.algorithm).toBe("rx/0");
     expect(job.merkabaSeal).toHaveLength(64);
     expect(job.honesty).toBe(MERKABA_MONERO_HONESTY);
+    expect(job.powNote).toMatch(/RandomX/i);
+  });
+
+  it("supports tm-pow algorithm for EXCAL lab", () => {
+    const job = buildMerkabaMoneroJob({
+      tetraTipHash: "def" + "0".repeat(61),
+      algorithm: "tm-pow",
+      network: {
+        height: 100,
+        difficulty: 1,
+        hashRate: 1,
+        source: "test",
+        fetchedAt: new Date().toISOString(),
+      },
+    });
+    expect(job.algorithm).toBe("tm-pow");
+    expect(job.powNote).toMatch(/TM-PoW/i);
+    expect(job.honesty).toMatch(/NOT on Monero/i);
   });
 });

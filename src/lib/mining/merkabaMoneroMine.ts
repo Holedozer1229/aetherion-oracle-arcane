@@ -19,6 +19,12 @@ import { TETRA_POW_PATH } from "../tetraPow";
 export const MERKABA_MONERO_HONESTY =
   "Monero uses RandomX CPU PoW — not Merkaba/dual-SHA256. Merkaba orchestrates job binding and six-fold nonce lanes; xmrig (or compatible miner) must run RandomX. Set MONERO_WALLET for pool rewards. Benchmark mode proves hashrate without a wallet.";
 
+export const MERKABA_TM_POW_HONESTY =
+  "TM-PoW (TetraMerkaba-PoW) replaces RandomX only on EXCAL/Tetra lab chain — NOT on Monero mainnet. Pools require rx/0; use algorithm tm-pow with npm run mine:tm-pow for lab mining.";
+
+/** Mining algorithm: RandomX for Monero mainnet pools, TM-PoW for EXCAL lab. */
+export type MerkabaMiningAlgorithm = "rx/0" | "tm-pow";
+
 export type MoneroNetworkSnapshot = {
   height: number;
   difficulty: number;
@@ -46,11 +52,12 @@ export type MerkabaMoneroJob = {
   /** geometry mode digest — distinct from RandomX; used for lane seeds only */
   geometryDigestHex: string;
   lanes: MerkabaNonceLane[];
-  algorithm: "rx/0";
-  randomXNote: "RandomX is native in xmrig — Merkaba does not substitute the hash function";
+  algorithm: MerkabaMiningAlgorithm;
+  /** Human-readable note on which PoW engine applies */
+  powNote: string;
   workerId: string;
   poolUrl: string;
-  honesty: typeof MERKABA_MONERO_HONESTY;
+  honesty: string;
 };
 
 function toHex(bytes: Uint8Array): string {
@@ -129,6 +136,8 @@ export function buildMerkabaMoneroJob(input?: {
   network?: MoneroNetworkSnapshot;
   poolUrl?: string;
   wallet?: string;
+  /** rx/0 = Monero RandomX (default); tm-pow = TetraMerkaba lab PoW */
+  algorithm?: MerkabaMiningAlgorithm;
 }): MerkabaMoneroJob {
   const updatedAt = new Date().toISOString();
   const tetraTipHash = input?.tetraTipHash ?? loadTetraTipHash();
@@ -152,10 +161,19 @@ export function buildMerkabaMoneroJob(input?: {
   const merkabaSeal = toHex(sha256(new TextEncoder().encode(sealPayload)));
   const lanes = merkabaSixFoldNonceLanes(merkaba.digestHex);
 
+  const algorithm: MerkabaMiningAlgorithm =
+    input?.algorithm ??
+    (process.env.MERKABA_ALGO === "tm-pow" ? "tm-pow" : "rx/0");
+
   const wallet = input?.wallet ?? process.env.MONERO_WALLET ?? "";
   const workerId = wallet
     ? `${wallet.slice(0, 8)}…merkaba-${merkabaSeal.slice(0, 8)}`
     : `merkaba-bench-${merkabaSeal.slice(0, 12)}`;
+
+  const powNote =
+    algorithm === "tm-pow"
+      ? "TM-PoW (Tetra ingress + Merkaba scratchpad) — EXCAL lab only; Monero pools reject this hash"
+      : "RandomX is native in xmrig — Merkaba does not substitute the hash function";
 
   return {
     kind: "merkaba-monero-job",
@@ -167,11 +185,11 @@ export function buildMerkabaMoneroJob(input?: {
     merkabaDigestHex: merkaba.digestHex,
     geometryDigestHex: toHex(geometry),
     lanes,
-    algorithm: "rx/0",
-    randomXNote: "RandomX is native in xmrig — Merkaba does not substitute the hash function",
+    algorithm,
+    powNote,
     workerId,
     poolUrl: input?.poolUrl ?? process.env.MONERO_POOL ?? "pool.supportxmr.com:443",
-    honesty: MERKABA_MONERO_HONESTY,
+    honesty: algorithm === "tm-pow" ? MERKABA_TM_POW_HONESTY : MERKABA_MONERO_HONESTY,
   };
 }
 
@@ -215,11 +233,14 @@ export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): 
   };
 }
 
-export async function composeMerkabaMoneroJob(): Promise<MerkabaMoneroJob> {
+export async function composeMerkabaMoneroJob(options?: {
+  algorithm?: MerkabaMiningAlgorithm;
+}): Promise<MerkabaMoneroJob> {
   const network = await fetchMoneroNetwork();
   return buildMerkabaMoneroJob({
     network,
     wallet: process.env.MONERO_WALLET,
+    algorithm: options?.algorithm,
   });
 }
 
@@ -233,7 +254,7 @@ export function merkabaMoneroTraceLines(job: MerkabaMoneroJob): string[] {
     `merkaba seal · ${job.merkabaSeal}`,
     `merkaba digest · ${job.merkabaDigestHex.slice(0, 24)}…`,
     `geometry lane digest · ${job.geometryDigestHex.slice(0, 24)}…`,
-    `algorithm · ${job.algorithm} (RandomX via xmrig)`,
+    `algorithm · ${job.algorithm}${job.algorithm === "rx/0" ? " (RandomX via xmrig)" : " (TetraMerkaba lab PoW)"}`,
     `pool · ${job.poolUrl}`,
     `worker · ${job.workerId}`,
     "",
@@ -243,7 +264,7 @@ export function merkabaMoneroTraceLines(job: MerkabaMoneroJob): string[] {
         `  [${l.lane}] ${l.label} · nonces ${l.nonceStart.toLocaleString()}–${l.nonceEnd.toLocaleString()} · seed ${l.merkabaLaneSeed}`,
     ),
     "",
-    job.randomXNote,
+    job.powNote,
     walletHint(job),
   ];
 }

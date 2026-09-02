@@ -58,6 +58,7 @@
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
     "mine:merkaba-tetra-btc": "npx --yes tsx ./scripts/merkaba-tetra-btc-until-claim.mjs",
     "mine:merkaba-monero": "npx --yes tsx ./scripts/merkaba-monero-mine.mjs",
+    "mine:tm-pow": "npx --yes tsx ./scripts/mine-tm-pow.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
