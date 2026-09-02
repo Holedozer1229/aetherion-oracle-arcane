@@ -88,9 +88,10 @@ async function main() {
     result.xmrig.mode = `pool-mine-${MINE_SEC}s`;
     console.log(`\n==> Pool mining ${MINE_SEC}s → ${job.poolUrl}`);
     console.log(`    wallet: ${WALLET.slice(0, 12)}…`);
+    // xmrig 6.26 has no --time-limit; spawnSync timeout stops the session.
     const run = spawnSync(
       XMRIG_BIN,
-      ["--config", cfgPath, "--time-limit", String(MINE_SEC), "--donate-level", "0"],
+      ["--config", cfgPath, "--donate-level", "0"],
       { encoding: "utf8", timeout: (MINE_SEC + 30) * 1000 },
     );
     result.xmrig.output = (run.stdout ?? "") + (run.stderr ?? "");

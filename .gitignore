@@ -34,3 +34,6 @@ test-ledger/
 *.sln
 *.sw?
 .vercel
+
+# Pool miner config may contain MONERO_WALLET — never commit
+public/treasure/merkaba-xmrig-config.json
