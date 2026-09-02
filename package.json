@@ -57,6 +57,10 @@
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
+    "find:dust": "npx --yes tsx ./scripts/find-all-dust.ts",
+    "find:dust:deep": "npx --yes tsx ./scripts/find-all-dust-deep.ts",
+    "mine:discover": "AUTO_MINE_DISCOVER_ONLY=1 npx --yes tsx ./scripts/auto-mine-daemon.ts",
+    "mine:daemon": "npx --yes tsx ./scripts/auto-mine-daemon.ts",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs"

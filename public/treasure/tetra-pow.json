@@ -95,7 +95,7 @@
   "tip": {
     "height": 1,
     "prevHash": "00007071422e740a33bdf4dccf8e00f15851940a363afad8ff384bfc2a205347",
-    "timestamp": 1788200295929,
+    "timestamp": 1788312780702,
     "bits": 12,
     "miner": "origin-cpu",
     "reward": 50,
@@ -175,8 +175,8 @@
         "harmony": 0.53
       }
     ],
-    "nonce": 4606,
-    "hash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1"
+    "nonce": 24284,
+    "hash": "000bf2aea6b8457a27e9732a202c19885c3c7476b5bca357bd2b9a9430dd2ee3"
   },
   "height": 1,
   "supply": 100,

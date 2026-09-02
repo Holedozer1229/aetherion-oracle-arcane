@@ -800,6 +800,9 @@ export default function QaiChipset() {
           <Button asChild variant="outline" size="sm" data-testid="chipset-hexagram-tetra-link">
             <Link to="/caduceus/speculative/hexagram-tetra">Hexagram · Tetra</Link>
           </Button>
+          <Button asChild variant="outline" size="sm" data-testid="chipset-auto-mine-link">
+            <Link to="/caduceus/speculative/auto-mine">Auto-Mine</Link>
+          </Button>
         </div>
       </main>
       <SiteFooter />
