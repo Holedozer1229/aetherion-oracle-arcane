@@ -1,0 +1,212 @@
+{
+  "kind": "auto-mine-status",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-02T01:33:01.062Z",
+  "mode": "live",
+  "iteration": 1,
+  "discovery": {
+    "kind": "auto-mine-discovery",
+    "version": "1.0.0",
+    "updatedAt": "2026-09-02T01:32:59.489Z",
+    "honesty": "Auto-mine discovery rates targets honestly. BTC mainnet ~600 EH/s — CPU cannot win blocks. ETH is PoS. 137 ETH is proof-ledger only. Tetra-PoW local chain is the only guaranteed CPU-mineable reward. Wormhole/Merkaba candidates still meet tetra difficulty — no bypass.",
+    "proofLedger": {
+      "eth": 137.190325,
+      "spendable": false,
+      "note": "137.190325 ETH is proof-ledger only — NOT mineable or spendable L1 ETH"
+    },
+    "targets": [
+      {
+        "id": "tetra-pow-local",
+        "label": "Tetra-PoW EXCAL origin ledger (local CPU)",
+        "chain": "EXCAL Tetra-PoW",
+        "algorithm": "tetra-sha256-x4",
+        "mineable": true,
+        "verdict": "MINE_24_7",
+        "difficultyAchievable": true,
+        "walletRequired": false,
+        "walletPresent": true,
+        "expectedRewardPerDay": "25000 EXCAL",
+        "expectedRewardUsd": 0,
+        "electricityCostUsdPerDay": 0.12000000000000002,
+        "netUsdPerDay": -0.12000000000000002,
+        "honestyNote": "Local ledger EXCAL — not L1 ERC-20 until CREATE2 live. Real CPU work, real local blocks.",
+        "configEnv": [
+          "TETRA_BITS",
+          "TETRA_EXTRA_BLOCKS"
+        ]
+      },
+      {
+        "id": "tetra-wormhole-candidate",
+        "label": "Tetra-PoW + wormhole/Merkaba candidate lane",
+        "chain": "EXCAL Tetra-PoW",
+        "algorithm": "wormhole-tetra-mix",
+        "mineable": true,
+        "verdict": "MINE_LOCAL",
+        "difficultyAchievable": true,
+        "walletRequired": false,
+        "walletPresent": true,
+        "expectedRewardPerDay": "50 EXCAL/block if nonce found",
+        "expectedRewardUsd": 0,
+        "electricityCostUsdPerDay": 0.12000000000000002,
+        "netUsdPerDay": -0.12000000000000002,
+        "honestyNote": "Candidate generator — Merkaba/wormhole hash does NOT bypass difficulty"
+      },
+      {
+        "id": "bitcoin-mainnet",
+        "label": "Bitcoin mainnet double-SHA256",
+        "chain": "bitcoin-mainnet",
+        "algorithm": "sha256d",
+        "mineable": false,
+        "verdict": "FAIL_CLOSED",
+        "difficultyAchievable": false,
+        "walletRequired": true,
+        "walletPresent": true,
+        "expectedRewardPerDay": "0 BTC (expected)",
+        "expectedRewardUsd": 0,
+        "electricityCostUsdPerDay": 1.2000000000000002,
+        "netUsdPerDay": -1.2000000000000002,
+        "gasOrKeyNeeded": "BITCOIN_RPC + BTC_MINE_LIVE=1 (still ~0 CPU odds)",
+        "honestyNote": "This runs real double-SHA256 against a real compact target and builds a real submitblock payload. Mainnet CPU mining has effectively zero chance of a find; a 'tried' result with found=false is the expected outcome. Dry-run submit by default. No genesis sweep. No reward claimed without a valid header.",
+        "configEnv": [
+          "BTC_MINE_LIVE",
+          "BITCOIN_RPC",
+          "BTC_MAX_HASHES"
+        ]
+      },
+      {
+        "id": "ethereum-mainnet-pos",
+        "label": "Ethereum mainnet (PoS — not hash mineable)",
+        "chain": "ethereum-mainnet",
+        "algorithm": "pos",
+        "mineable": false,
+        "verdict": "FAIL_CLOSED",
+        "difficultyAchievable": false,
+        "walletRequired": true,
+        "walletPresent": true,
+        "expectedRewardPerDay": "0 ETH",
+        "expectedRewardUsd": 0,
+        "electricityCostUsdPerDay": 0,
+        "netUsdPerDay": 0,
+        "honestyNote": "ETH mainnet is proof-of-stake since The Merge — no CPU mining"
+      },
+      {
+        "id": "monero-testnet",
+        "label": "Monero stagenet/testnet RandomX (documented low diff IF public)",
+        "chain": "monero-testnet",
+        "algorithm": "randomx",
+        "mineable": false,
+        "verdict": "PROBE_ONLY",
+        "difficultyAchievable": false,
+        "walletRequired": true,
+        "walletPresent": true,
+        "expectedRewardPerDay": "unknown — needs monerod + testnet sync",
+        "expectedRewardUsd": 0,
+        "electricityCostUsdPerDay": 0.24000000000000005,
+        "netUsdPerDay": -0.24000000000000005,
+        "gasOrKeyNeeded": "MONERO_TESTNET_RPC + XMR wallet",
+        "honestyNote": "Not wired in repo — probe only. Mainnet Monero needs ASIC/GPU farm.",
+        "configEnv": [
+          "MONERO_TESTNET_RPC"
+        ]
+      },
+      {
+        "id": "stx-ore-shares",
+        "label": "STX/Stacks ore share accumulation",
+        "chain": "stacks",
+        "algorithm": "ore-share",
+        "mineable": false,
+        "verdict": "PROBE_ONLY",
+        "difficultyAchievable": false,
+        "walletRequired": true,
+        "walletPresent": true,
+        "expectedRewardPerDay": "0",
+        "expectedRewardUsd": 0,
+        "electricityCostUsdPerDay": 0,
+        "netUsdPerDay": 0,
+        "gasOrKeyNeeded": "STX_ORE_API + STACKS_WALLET",
+        "honestyNote": "Ore shares are off-chain accumulation — not BTC mining",
+        "configEnv": [
+          "STX_ORE_API",
+          "STACKS_WALLET"
+        ]
+      },
+      {
+        "id": "crosschain-lattice",
+        "label": "Cross-chain lattice mine (Solana fair_lattice devnet)",
+        "chain": "solana-devnet",
+        "algorithm": "lattice-attestation",
+        "mineable": false,
+        "verdict": "PROBE_ONLY",
+        "difficultyAchievable": false,
+        "walletRequired": true,
+        "walletPresent": true,
+        "expectedRewardPerDay": "devnet SOL drips only",
+        "expectedRewardUsd": 0,
+        "electricityCostUsdPerDay": 0,
+        "netUsdPerDay": 0,
+        "honestyNote": "npm run solana:deploy on devnet — testnet rewards only",
+        "configEnv": [
+          "CLUSTER=devnet"
+        ]
+      }
+    ],
+    "bestTarget": {
+      "id": "tetra-pow-local",
+      "label": "Tetra-PoW EXCAL origin ledger (local CPU)",
+      "chain": "EXCAL Tetra-PoW",
+      "algorithm": "tetra-sha256-x4",
+      "mineable": true,
+      "verdict": "MINE_24_7",
+      "difficultyAchievable": true,
+      "walletRequired": false,
+      "walletPresent": true,
+      "expectedRewardPerDay": "25000 EXCAL",
+      "expectedRewardUsd": 0,
+      "electricityCostUsdPerDay": 0.12000000000000002,
+      "netUsdPerDay": -0.12000000000000002,
+      "honestyNote": "Local ledger EXCAL — not L1 ERC-20 until CREATE2 live. Real CPU work, real local blocks.",
+      "configEnv": [
+        "TETRA_BITS",
+        "TETRA_EXTRA_BLOCKS"
+      ]
+    },
+    "wormholeCandidate": {
+      "seed": "daemon-iter-1",
+      "tipHash": "4457634701be176757312569a8eca0e50a419a353a13f7e4014a051499da3dbb",
+      "groverTipHash": "cedab10d9f8142b11afb25f0ddfc3a922d112365eb8e737859f4dd23dce15912",
+      "candidateHash": "2a78dc49b996bb4911b055a7d5fc357b3bdc140e3a912d10c2ef9f937fce86e9",
+      "meetsTetraDifficulty": false,
+      "bits": 12,
+      "note": "Wormhole/Merkaba mix is a candidate generator only — difficulty gate unchanged"
+    },
+    "dustFuel": {
+      "spendableKeyedEth": 0,
+      "canPayClaimGas": false,
+      "note": "Recovered micro-dust can pay gas for airdrop claim txs — merge with dust vacuum flywheel"
+    },
+    "stxOre": {
+      "configured": false,
+      "sharesAccumulated": 0,
+      "note": "Set STX_ORE_API + STACKS_WALLET to accumulate ore shares"
+    }
+  },
+  "lastMine": {
+    "mined": true,
+    "targetId": "tetra-pow-local",
+    "tetraTipHash": "000d17adb47e3f926a8277bd14ebd52f8743256f37559dabd9c598bfa58dce88",
+    "tetraHeight": 2,
+    "reward": 50
+  },
+  "dustFlywheel": {
+    "deepNewFinds": 1,
+    "spendableKeyedEth": 0,
+    "vacuumRan": true
+  },
+  "heartbeat": {
+    "nextRunMs": null,
+    "daemon24_7": false,
+    "tmuxHint": "tmux new-session -d -s auto-mine 'cd /workspace && AUTO_MINE_LIVE=1 AUTO_MINE_INTERVAL_MS=300000 npm run mine:daemon'",
+    "systemdHint": "[Service] ExecStart=/usr/bin/npm run mine:daemon Environment=AUTO_MINE_LIVE=1 Environment=AUTO_MINE_INTERVAL_MS=300000 WorkingDirectory=/workspace"
+  },
+  "honestSummary": "Live: mined Tetra-PoW block on Tetra-PoW EXCAL origin ledger (local CPU). Reward is local EXCAL ledger — not L1 ETH/BTC."
+}
