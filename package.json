@@ -56,6 +56,7 @@
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
+    "mine:merkaba-tetra-btc": "npx --yes tsx ./scripts/merkaba-tetra-btc-until-claim.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
