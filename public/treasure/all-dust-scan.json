@@ -1,9 +1,9 @@
 {
   "kind": "all-dust-scan",
   "version": "1.0.0",
-  "updatedAt": "2026-09-02T01:21:41.460Z",
+  "updatedAt": "2026-09-02T01:23:19.334Z",
   "mode": "discovery",
-  "ethUsd": 2412.06,
+  "ethUsd": 2411.58,
   "ethUsdSource": "coingecko",
   "signer": {
     "present": true,
@@ -87,7 +87,7 @@
       "symbol": "ETH",
       "amountAtomic": "6664630444351097",
       "amountDisplay": "0.006664630444351097",
-      "usd": 16.08,
+      "usd": 16.07,
       "keyed": false,
       "recoverability": "unkeyed_vault",
       "sweepable": false,
@@ -144,14 +144,14 @@
       "symbol": "BTC",
       "amountAtomic": "5743230771",
       "amountDisplay": "57.43230771",
-      "usd": 2077952.58,
+      "usd": 2077539.07,
       "keyed": false,
       "recoverability": "attestation_only",
       "sweepable": false,
       "blocker": "Genesis coinbase — never sweep",
       "rpc": "https://mempool.space/api",
       "source": "btc_utxo",
-      "isNewFind": true
+      "isNewFind": false
     },
     {
       "id": "bitcoin-btc_claim_vault",
@@ -222,7 +222,7 @@
       "symbol": "ETH",
       "amountAtomic": "6664630444351097",
       "amountDisplay": "0.006664630444351097",
-      "usd": 16.08,
+      "usd": 16.07,
       "keyed": false,
       "recoverability": "unkeyed_vault",
       "sweepable": false,
@@ -298,14 +298,14 @@
       "symbol": "BTC",
       "amountAtomic": "5743230771",
       "amountDisplay": "57.43230771",
-      "usd": 2077952.58,
+      "usd": 2077539.07,
       "keyed": false,
       "recoverability": "attestation_only",
       "sweepable": false,
       "blocker": "Genesis coinbase — never sweep",
       "rpc": "https://mempool.space/api",
       "source": "btc_utxo",
-      "isNewFind": true
+      "isNewFind": false
     }
   ],
   "totals": {
@@ -314,9 +314,9 @@
     "spendableKeyedUsd": 0,
     "unkeyedRecoverableWei": "6847826884248417",
     "unkeyedRecoverableEth": 0.006847826884248417,
-    "unkeyedRecoverableUsd": 17.33,
-    "attestationOnlyUsd": 2077952.58,
-    "grandTotalMicroDustUsd": 17.33
+    "unkeyedRecoverableUsd": 17.32,
+    "attestationOnlyUsd": 2077539.07,
+    "grandTotalMicroDustUsd": 17.32
   },
   "knownBaseline": {
     "legacyVaultL1Eth": 0.0000048,
@@ -364,25 +364,6 @@
       "rpc": "https://base.publicnode.com",
       "source": "native",
       "isNewFind": true
-    },
-    {
-      "id": "bitcoin-btc_genesis_attestation",
-      "chain": "bitcoin",
-      "chainId": 0,
-      "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
-      "role": "btc_genesis_attestation",
-      "asset": "native",
-      "symbol": "BTC",
-      "amountAtomic": "5743230771",
-      "amountDisplay": "57.43230771",
-      "usd": 2077952.58,
-      "keyed": false,
-      "recoverability": "attestation_only",
-      "sweepable": false,
-      "blocker": "Genesis coinbase — never sweep",
-      "rpc": "https://mempool.space/api",
-      "source": "btc_utxo",
-      "isNewFind": true
     }
   ],
   "actionable": [
@@ -397,7 +378,7 @@
       "priority": 2,
       "action": "Withdraw legacy vault zkSync dust (needs vault private key)",
       "recoverability": "unkeyed_vault",
-      "usd": 16.08,
+      "usd": 16.07,
       "blocker": "Vault key ≠ operator Solana-derived key"
     },
     {
@@ -437,5 +418,5 @@
   "blockers": [
     "137.190325 ETH is proof-ledger only — excluded from spendable totals"
   ],
-  "honestSummary": "Live scan: ~$17.33 honest micro-dust (0.006848 ETH unkeyed + 0.000000 ETH keyed). 137.190325 ETH proof-ledger NOT spendable. Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 L1 gas blocked unless funded."
+  "honestSummary": "Live scan: ~$17.32 honest micro-dust (0.006848 ETH unkeyed + 0.000000 ETH keyed). 137.190325 ETH proof-ledger NOT spendable. Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 L1 gas blocked unless funded."
 }

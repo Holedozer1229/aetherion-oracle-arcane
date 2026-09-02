@@ -276,6 +276,7 @@ function classifyRecoverability(
 }
 
 function isNewFind(h: DustHolding): boolean {
+  if (h.recoverability === "attestation_only" || h.recoverability === "proof_ledger") return false;
   const amt = Number(h.amountDisplay);
   if (amt <= 0) return false;
   if (h.role === "treasure_vault" && h.chain === "ethereum" && Math.abs(amt - KNOWN_BASELINE.legacyVaultL1Eth) < 0.000001)
