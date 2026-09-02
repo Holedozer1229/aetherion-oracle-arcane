@@ -125,9 +125,10 @@ export type AllDustScan = {
 };
 
 const KNOWN_BASELINE = {
-  legacyVaultL1Eth: 0.0048,
-  legacyVaultZkEth: 0.0067,
+  legacyVaultL1Eth: 0.0000048,
+  legacyVaultZkEth: 0.006665,
   skyntL1Eth: 0.000156,
+  skyntUsdc: 0.81,
   operatorL1Eth: 0,
 };
 
@@ -275,19 +276,21 @@ function classifyRecoverability(
 }
 
 function isNewFind(h: DustHolding): boolean {
-  const eth = Number(h.amountDisplay);
-  if (eth <= 0) return false;
-  if (h.role === "treasure_vault" && h.chain === "ethereum" && Math.abs(eth - KNOWN_BASELINE.legacyVaultL1Eth) < 0.0005)
+  const amt = Number(h.amountDisplay);
+  if (amt <= 0) return false;
+  if (h.role === "treasure_vault" && h.chain === "ethereum" && Math.abs(amt - KNOWN_BASELINE.legacyVaultL1Eth) < 0.000001)
     return false;
-  if (h.role === "treasure_vault" && h.chain === "zksync" && Math.abs(eth - KNOWN_BASELINE.legacyVaultZkEth) < 0.0005)
+  if (h.role === "treasure_vault" && h.chain === "zksync" && Math.abs(amt - KNOWN_BASELINE.legacyVaultZkEth) < 0.0005)
     return false;
-  if (h.role === "skynt_portfolio" && h.chain === "ethereum" && Math.abs(eth - KNOWN_BASELINE.skyntL1Eth) < 0.00005)
+  if (h.role === "skynt_portfolio" && h.chain === "ethereum" && h.symbol === "ETH" && Math.abs(amt - KNOWN_BASELINE.skyntL1Eth) < 0.00005)
     return false;
-  if (h.role === "operator_signer" && h.chain === "ethereum" && eth < 0.000001) return false;
-  if (h.chain !== "ethereum" && h.chain !== "zksync" && eth > 0) return true;
-  if (h.asset !== "ETH") return true;
-  if (h.role === "new_treasury_vault" && eth > 0) return true;
-  if (h.role === "treasure_artifact" && eth > 0) return true;
+  if (h.role === "skynt_portfolio" && h.chain === "ethereum" && h.symbol === "USDC" && Math.abs(amt - KNOWN_BASELINE.skyntUsdc) < 0.05)
+    return false;
+  if (h.role === "operator_signer" && h.chain === "ethereum" && amt < 0.000001) return false;
+  if (h.chain !== "ethereum" && h.chain !== "zksync" && amt > 0) return true;
+  if (h.asset === "erc20" && h.symbol !== "USDC") return true;
+  if (h.role === "new_treasury_vault" && amt > 0) return true;
+  if (h.role === "treasure_artifact" && amt > 0) return true;
   return false;
 }
 
@@ -583,6 +586,7 @@ export async function runAllDustScan(deps: ScanDeps): Promise<AllDustScan> {
 
   let spendableKeyedWei = 0n;
   let unkeyedWei = 0n;
+  let unkeyedTokenUsd = 0;
   let attestationUsd = 0;
   for (const h of holdings) {
     if (h.recoverability === "keyed_spendable" && h.source === "native" && h.symbol === "ETH") {
@@ -590,10 +594,18 @@ export async function runAllDustScan(deps: ScanDeps): Promise<AllDustScan> {
     } else if (
       (h.recoverability === "unkeyed_vault" ||
         h.recoverability === "unkeyed_skynt" ||
-        h.recoverability === "bridge_required") &&
+        h.recoverability === "bridge_required" ||
+        h.recoverability === "unkeyed_new_vault") &&
       h.source === "native"
     ) {
       unkeyedWei += BigInt(h.amountAtomic);
+    } else if (
+      (h.recoverability === "unkeyed_vault" ||
+        h.recoverability === "unkeyed_skynt" ||
+        h.recoverability === "bridge_required") &&
+      h.source === "erc20"
+    ) {
+      unkeyedTokenUsd += h.usd;
     } else if (h.recoverability === "attestation_only") {
       attestationUsd += h.usd;
     }
@@ -602,7 +614,9 @@ export async function runAllDustScan(deps: ScanDeps): Promise<AllDustScan> {
   const spendableKeyedEth = weiToEth(spendableKeyedWei);
   const unkeyedEth = weiToEth(unkeyedWei);
   const microUsd = roundUsd(
-    holdings.filter((h) => h.recoverability !== "proof_ledger" && h.recoverability !== "attestation_only").reduce((s, h) => s + h.usd, 0),
+    holdings
+      .filter((h) => h.recoverability !== "proof_ledger" && h.recoverability !== "attestation_only")
+      .reduce((s, h) => s + h.usd, 0),
   );
 
   const newFinds = holdings.filter((h) => h.isNewFind);
@@ -688,7 +702,7 @@ export async function runAllDustScan(deps: ScanDeps): Promise<AllDustScan> {
       spendableKeyedUsd: roundUsd(spendableKeyedEth * ethUsd),
       unkeyedRecoverableWei: unkeyedWei.toString(),
       unkeyedRecoverableEth: unkeyedEth,
-      unkeyedRecoverableUsd: roundUsd(unkeyedEth * ethUsd),
+      unkeyedRecoverableUsd: roundUsd(unkeyedEth * ethUsd + unkeyedTokenUsd),
       attestationOnlyUsd: attestationUsd,
       grandTotalMicroDustUsd: microUsd,
     },
