@@ -59,7 +59,9 @@
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
-    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs"
+    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
+    "experiment:er-epr-p2p": "npx --yes tsx ./scripts/er-epr-p2p-experiment.ts",
+    "physics-claim:mainnet": "npx --yes tsx ./scripts/mainnet-physics-claim.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

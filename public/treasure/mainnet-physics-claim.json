@@ -1,0 +1,62 @@
+{
+  "attestation": {
+    "kind": "physics-claim-attestation",
+    "version": "1.0.0",
+    "claimType": "ER_EPR_WORMHOLE_EXPERIMENT",
+    "experimentEvidenceHash": "0xe4a0929903244e536519ecfd5748ecc28bb77138564bb1bdd9c35171335a3c42",
+    "wormholeLedgerRoot": "ac6e890a46012b1f4928edf21a6fe2cfd59eb024c2d54529602cf77e57c07683",
+    "unityAnchor": {
+      "cIsUnity": true,
+      "xIsUnity": true,
+      "unityHolds": true,
+      "equation": "f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x"
+    },
+    "attestationRoot": "0xb6a8591abe8e630fbc5222281250870a223ef174dbcae755ec0d05bb3671b29c",
+    "timestamp": "2026-09-02T01:12:34.304Z",
+    "founderAttestation": {
+      "operatorAddress": "0xf8f395ceb5d866ecc94c7b1685a22432ef7f47d6",
+      "label": "founder-attestation"
+    },
+    "disclaimer": "Formal lab attestation — not peer-reviewed physics proof",
+    "evidence": {
+      "seed": "caduceus-er-epr-p2p",
+      "solved": true,
+      "attestationRoot": "38271d4f001395074acb7e5f4f04e792410c6a8d19df9f51e953050a23f5e1e0",
+      "payloadHash": "fb63d56f21628538f31ebac02bad8246bc020a2fc560428f81982fe9acbd4edd",
+      "roundTripMessageHash": "60902971a137badfacbd46f2b215840bc25d3c81c307d0040d54edc5cab6b575"
+    },
+    "honesty": {
+      "isAttestationNotPhysicsProof": true,
+      "doesNotProveErEpr": true,
+      "doesNotProveWormholes": true,
+      "note": "On-chain attestation of formal lab evidence only — not a physics proof."
+    }
+  },
+  "signature": {
+    "message": "Aetherion Physics Claim Attestation\nclaimType: ER_EPR_WORMHOLE_EXPERIMENT\nattestationRoot: 0xb6a8591abe8e630fbc5222281250870a223ef174dbcae755ec0d05bb3671b29c\ndisclaimer: Formal lab attestation — not peer-reviewed physics proof\nThis attestation records lab experiment evidence on-chain.\nIt does NOT prove ER=EPR, wormholes, or peer-reviewed physics.",
+    "messageHash": "0x5de8f239a430bc57ceb8a074c559d07d3b61226c9b24d40213bf6f986ec7d580",
+    "signature": "0x1da9cd24f1eccccd2d21566e5b960551b832f7bd16b3b759478ea6262644dbbb5f23120763bb1c177413788929b6f43bbd0953bb1d051399cbc968fac138de041b",
+    "signer": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6"
+  },
+  "broadcast": {
+    "network": "ethereum-mainnet",
+    "chainId": 1,
+    "mode": "dry-run",
+    "status": "DRY_RUN",
+    "attestationRoot": "0xb6a8591abe8e630fbc5222281250870a223ef174dbcae755ec0d05bb3671b29c",
+    "calldata": "0x000000000000414554484552494f4e5f504859534943535f434c41494d5f5631b6a8591abe8e630fbc5222281250870a223ef174dbcae755ec0d05bb3671b29c",
+    "to": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "valueWei": "0",
+    "blockers": [
+      "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — fund for gas (do not invent balances)."
+    ],
+    "operator": {
+      "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+      "l1Wei": "0",
+      "funded": false
+    },
+    "signature": "0x1da9cd24f1eccccd2d21566e5b960551b832f7bd16b3b759478ea6262644dbbb5f23120763bb1c177413788929b6f43bbd0953bb1d051399cbc968fac138de041b"
+  },
+  "honestSummary": "Dry-run attestation for ER_EPR_WORMHOLE_EXPERIMENT — Formal lab attestation — not peer-reviewed physics proof",
+  "updatedAt": "2026-09-02T01:12:34.398Z"
+}

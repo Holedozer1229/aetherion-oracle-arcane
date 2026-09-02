@@ -66,6 +66,7 @@ import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
 import { unityFieldTraceLines } from "@/lib/qai/unityField";
 import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
+import { erEprExperimentTraceLines } from "@/lib/qai/erEprP2pExperiment";
 
 type LabFocus =
   | "superpower"
@@ -102,7 +103,8 @@ type LabFocus =
   | "posevidence"
   | "merkaba";
   | "unityfield"
-  | "temporalwormhole";
+  | "temporalwormhole"
+  | "ererp2p";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -140,6 +142,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "merkaba", label: "Run Merkaba hash", hint: "Hexagram sequence → Merkaba seal · Caduceus attestation digest" },
   { id: "unityfield", label: "Run unity field equation", hint: "4/3 · 75/17 · field(v,u) · C=1=x · mathematical lab" },
   { id: "temporalwormhole", label: "Run temporal wormhole traversal", hint: "Δt phase · Merkaba fold/unfold · EPR ledger · C=1=x anchor · geometric lab" },
+  { id: "ererp2p", label: "Run ER=EPR P2P wormhole", hint: "$0 local · entangled mouths · throat A→B · unity round-trip · evidence JSON" },
 ];
 
 export default function QaiChipset() {
@@ -333,6 +336,10 @@ export default function QaiChipset() {
     }
     if (id === "temporalwormhole") {
       setTrace(temporalWormholeTraceLines("aqai-chipset-lab"));
+      return;
+    }
+    if (id === "ererp2p") {
+      setTrace(erEprExperimentTraceLines("aqai-chipset-lab"));
       return;
     }
     setTrace([]);
@@ -797,8 +804,8 @@ export default function QaiChipset() {
           <Button asChild variant="outline" size="sm" data-testid="chipset-speculative-link">
             <Link to="/caduceus/speculative">Retrocausal Seal</Link>
           </Button>
-          <Button asChild variant="outline" size="sm" data-testid="chipset-hexagram-tetra-link">
-            <Link to="/caduceus/speculative/hexagram-tetra">Hexagram · Tetra</Link>
+          <Button asChild variant="outline" size="sm" data-testid="chipset-er-epr-link">
+            <Link to="/caduceus/speculative/er-epr-experiment">ER=EPR P2P</Link>
           </Button>
         </div>
       </main>
