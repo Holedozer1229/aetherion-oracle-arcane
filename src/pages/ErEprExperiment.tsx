@@ -1,7 +1,7 @@
 // /caduceus/speculative/er-epr-experiment — Cheap ER=EPR P2P wormhole lab ($0).
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Download, Play, Radio } from "lucide-react";
+import { ChevronRight, Download, Play, Radio, ShieldAlert } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -19,6 +19,14 @@ import {
   EXPERIMENT_COST_DISPLAY,
   type ErEprP2pEvidence,
 } from "@/lib/qai/erEprP2pExperiment";
+import {
+  buildPhysicsClaimAttestation,
+  evaluatePhysicsClaimBroadcast,
+  PHYSICS_CLAIM_DISCLAIMER,
+  type PhysicsClaimAttestation,
+  type PhysicsClaimBroadcast,
+} from "@/lib/qai/mainnetPhysicsClaim";
+import { SOLANA_DERIVED_EVM } from "@/lib/liveMainnetLedger";
 
 export const ER_EPR_EXPERIMENT_PATH = "/caduceus/speculative/er-epr-experiment";
 
@@ -64,6 +72,8 @@ export default function ErEprExperimentPage() {
   const [seed, setSeed] = useState("caduceus-er-epr-p2p");
   const [trace, setTrace] = useState<string[] | null>(null);
   const [report, setReport] = useState<ErEprP2pEvidence | null>(null);
+  const [physicsClaim, setPhysicsClaim] = useState<PhysicsClaimAttestation | null>(null);
+  const [physicsBroadcast, setPhysicsBroadcast] = useState<PhysicsClaimBroadcast | null>(null);
 
   const rails = useMemo(() => erEprP2pHonestyRails(), []);
 
@@ -71,6 +81,25 @@ export default function ErEprExperimentPage() {
     const s = seed.trim() || "caduceus-er-epr-p2p";
     setReport(erEprExperimentReport(s));
     setTrace(erEprExperimentTraceLines(s));
+    setPhysicsClaim(null);
+    setPhysicsBroadcast(null);
+  }, [seed]);
+
+  const prepareMainnetClaim = useCallback(() => {
+    const s = seed.trim() || "caduceus-er-epr-p2p";
+    const evidence = erEprExperimentReport(s);
+    setReport(evidence);
+    const attestation = buildPhysicsClaimAttestation({ seed: s, evidence });
+    setPhysicsClaim(attestation);
+    setPhysicsBroadcast(
+      evaluatePhysicsClaimBroadcast({
+        attestation,
+        live: false,
+        operatorAddress: SOLANA_DERIVED_EVM as `0x${string}`,
+        operatorWei: 0n,
+        signerPresent: false,
+      }),
+    );
   }, [seed]);
 
   const downloadEvidence = useCallback(() => {
@@ -257,7 +286,7 @@ export default function ErEprExperimentPage() {
               />
             </section>
 
-            <div className="mb-10 flex gap-3">
+            <div className="mb-10 flex flex-wrap gap-3">
               <Button
                 type="button"
                 variant="outline"
@@ -268,7 +297,86 @@ export default function ErEprExperimentPage() {
                 <Download className="mr-2 h-3.5 w-3.5" />
                 Download evidence JSON
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={prepareMainnetClaim}
+                data-testid="er-epr-physics-claim"
+                className="border-amber-700/60 font-display text-[10px] uppercase tracking-[0.18em] text-amber-200 hover:bg-amber-950/30"
+              >
+                <ShieldAlert className="mr-2 h-3.5 w-3.5" />
+                Prepare mainnet physics claim
+              </Button>
             </div>
+
+            {physicsClaim && physicsBroadcast && (
+              <section
+                className="mb-10 rounded border border-amber-900/50 bg-amber-950/15 px-5 py-5"
+                data-testid="mainnet-physics-claim-panel"
+              >
+                <h2 className="mb-2 font-display text-xs uppercase tracking-[0.22em] text-amber-200">
+                  Mainnet physics claim (attestation)
+                </h2>
+                <p className="mb-4 font-mono text-[10px] leading-relaxed text-amber-200/80">
+                  <strong className="font-normal text-amber-100">Honesty:</strong> On-chain attestation records
+                  formal lab evidence — it is <em>not</em> peer-reviewed physics proof and does <em>not</em> prove
+                  ER=EPR or wormholes. {PHYSICS_CLAIM_DISCLAIMER}.
+                </p>
+                <dl className="mb-4 grid gap-2 font-mono text-[11px] text-[#8a8494]">
+                  <div>
+                    <dt className="inline text-[#5c5468]">claimType · </dt>
+                    <dd className="inline">{physicsClaim.claimType}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline text-[#5c5468]">evidence hash · </dt>
+                    <dd className="inline break-all">{physicsClaim.experimentEvidenceHash}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline text-[#5c5468]">wormhole ledger root · </dt>
+                    <dd className="inline break-all">{physicsClaim.wormholeLedgerRoot}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline text-[#5c5468]">attestation root · </dt>
+                    <dd className="inline break-all">{physicsClaim.attestationRoot}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline text-[#5c5468]">unity C=1=x · </dt>
+                    <dd className="inline">{physicsClaim.unityAnchor.unityHolds ? "yes" : "no"}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline text-[#5c5468]">broadcast · </dt>
+                    <dd
+                      className={`inline uppercase ${
+                        physicsBroadcast.status === "FAIL_CLOSED" ? "text-red-300" : "text-amber-200"
+                      }`}
+                    >
+                      {physicsBroadcast.status}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="inline text-[#5c5468]">operator · </dt>
+                    <dd className="inline">{physicsBroadcast.operator.address}</dd>
+                  </div>
+                </dl>
+                {physicsBroadcast.blockers.length > 0 && (
+                  <ul className="mb-4 space-y-1 font-mono text-[10px] text-red-200/90">
+                    {physicsBroadcast.blockers.map((b) => (
+                      <li key={b}>⊘ {b}</li>
+                    ))}
+                  </ul>
+                )}
+                <pre
+                  className="max-h-64 overflow-auto rounded border border-[#2a2438]/80 bg-[#08060f]/90 p-3 font-mono text-[9px] leading-relaxed text-[#8a8494]"
+                  data-testid="physics-claim-json"
+                >
+                  {JSON.stringify(physicsClaim, null, 2)}
+                </pre>
+                <p className="mt-3 font-mono text-[10px] text-[#5c5468]">
+                  CLI: <code className="text-[#a89fb8]">npm run physics-claim:mainnet</code> · live:{" "}
+                  <code className="text-[#a89fb8]">PHYSICS_CLAIM_LIVE=1</code> + funded operator + key
+                </p>
+              </section>
+            )}
           </>
         )}
 
