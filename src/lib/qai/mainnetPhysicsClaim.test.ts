@@ -93,7 +93,7 @@ describe("mainnetPhysicsClaim", () => {
     });
 
     expect(artifact.broadcast.status).toBe("FAIL_CLOSED");
-    expect(artifact.broadcast.blockers.some((b) => /0 ETH/i.test(b))).toBe(true);
+    expect(artifact.broadcast.blockers.some((b) => /insufficient.*L1/i.test(b))).toBe(true);
     expect(artifact.broadcast.txHash).toBeUndefined();
     expect(artifact.honestSummary).toMatch(/FAIL_CLOSED/i);
   });
