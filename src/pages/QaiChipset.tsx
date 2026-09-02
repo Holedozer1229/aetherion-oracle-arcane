@@ -66,6 +66,7 @@ import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
 import { unityFieldTraceLines } from "@/lib/qai/unityField";
 import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
+import { wormholeEngineeringTraceLines } from "@/lib/qai/wormholeEngineering";
 
 type LabFocus =
   | "superpower"
@@ -100,9 +101,10 @@ type LabFocus =
   | "physicaldesign"
   | "schnorr"
   | "posevidence"
-  | "merkaba";
+  | "merkaba"
   | "unityfield"
-  | "temporalwormhole";
+  | "temporalwormhole"
+  | "wormholeengineering";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -140,6 +142,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "merkaba", label: "Run Merkaba hash", hint: "Hexagram sequence → Merkaba seal · Caduceus attestation digest" },
   { id: "unityfield", label: "Run unity field equation", hint: "4/3 · 75/17 · field(v,u) · C=1=x · mathematical lab" },
   { id: "temporalwormhole", label: "Run temporal wormhole traversal", hint: "Δt phase · Merkaba fold/unfold · EPR ledger · C=1=x anchor · geometric lab" },
+  { id: "wormholeengineering", label: "Engineer wormhole", hint: "Morris-Thorne formal · throat tube · EPR mouths · exotic budget · checklist" },
 ];
 
 export default function QaiChipset() {
@@ -327,12 +330,18 @@ export default function QaiChipset() {
     }
     if (id === "merkaba") {
       setTrace(merkabaHashTraceLines("0000000000000000000000000000000000000000000000000000000000000000", "aqai-chipset-lab"));
+      return;
+    }
     if (id === "unityfield") {
       setTrace(unityFieldTraceLines());
       return;
     }
     if (id === "temporalwormhole") {
       setTrace(temporalWormholeTraceLines("aqai-chipset-lab"));
+      return;
+    }
+    if (id === "wormholeengineering") {
+      setTrace(wormholeEngineeringTraceLines("aqai-chipset-lab"));
       return;
     }
     setTrace([]);
@@ -799,6 +808,9 @@ export default function QaiChipset() {
           </Button>
           <Button asChild variant="outline" size="sm" data-testid="chipset-hexagram-tetra-link">
             <Link to="/caduceus/speculative/hexagram-tetra">Hexagram · Tetra</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" data-testid="chipset-wormhole-engineering-link">
+            <Link to="/caduceus/speculative/wormhole-engineering">Engineer wormhole</Link>
           </Button>
         </div>
       </main>
