@@ -1,0 +1,101 @@
+{
+  "kind": "wormhole-block-hash",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-02T01:22:11.850Z",
+  "mode": "dry-run",
+  "honesty": "Wormhole block hash lab — routes live mainnet headers through formal geometric pipeline. ETH is PoS since Merge (no PoW block reward via hashing). BTC requires hash below network target (~10²⁰+ H/s). Merkaba/wormhole lab is NOT mining infrastructure. No fake tx submissions. 137 ETH = proof ledger only.",
+  "eth": {
+    "fetched": {
+      "chain": "eth",
+      "height": 25886287,
+      "blockHash": "6d62d10d5083bebca5d78389db8ff8291e5607b62cbae113de96074c10847f74",
+      "headerBytes": "7b226e756d626572223a223235383836323837222c2268617368223a22307836643632643130643530383362656263613564373833383964623866663832393165353630376236326362616531313364653936303734633130383437663734222c22706172656e7448617368223a22307834316631343038333138336438396131306335656230643563376331653062333933396466396335633463353734346164613565343666646164303463653237222c2274696d657374616d70223a2231373838333132313139222c226761734c696d6974223a223539393431343038222c2267617355736564223a223232323239393331222c2262617365466565506572476173223a223434333438393138222c226d697848617368223a22307834316239303963356662623635356331623238356238363066653637373636313133323137376432633462643638343635613838623939336436646635333030222c226e6f6e6365223a22307830303030303030303030303030303030227d",
+      "headerHex": "7b226e756d626572223a223235383836323837222c2268617368223a22307836643632643130643530383362656263613564373833383964623866663832393165353630376236326362616531313364653936303734633130383437663734222c22706172656e7448617368223a22307834316631343038333138336438396131306335656230643563376331653062333933396466396335633463353734346164613565343666646164303463653237222c2274696d657374616d70223a2231373838333132313139222c226761734c696d6974223a223539393431343038222c2267617355736564223a223232323239393331222c2262617365466565506572476173223a223434333438393138222c226d697848617368223a22307834316239303963356662623635356331623238356238363066653637373636313133323137376432633462643638343635613838623939336436646635333030222c226e6f6e6365223a22307830303030303030303030303030303030227d",
+      "source": "live",
+      "fetchedAt": "2026-09-02T01:22:11.359Z"
+    },
+    "comparison": {
+      "actualBlockHash": "6d62d10d5083bebca5d78389db8ff8291e5607b62cbae113de96074c10847f74",
+      "merkabaDigestHex": "ee567ad05572cef3050cb465cc4c3340cf7e322ad85b00d44a2b79dad33cd0b2",
+      "wormholeAttestationRoot": "328ee0598c0fbadac6d89233549747f216dd85d97961fa7a0ee67e115d881f1f",
+      "hashesMatch": false,
+      "matchNote": "Expected: ETH block hash is keccak256(RLP header), NOT Merkaba dual-SHA256. Wormhole Merkaba hash is attestation-only for ETH.",
+      "engineering": {
+        "seed": "wormhole-block|23805d784e0454296fdafab91abae141",
+        "merkabaDigestHex": "ee567ad05572cef3050cb465cc4c3340cf7e322ad85b00d44a2b79dad33cd0b2",
+        "attestationRoot": "328ee0598c0fbadac6d89233549747f216dd85d97961fa7a0ee67e115d881f1f",
+        "solved": true,
+        "unityHolds": true
+      }
+    },
+    "reward": {
+      "chain": "eth",
+      "mode": "dry-run",
+      "attempted": true,
+      "submitted": false,
+      "rewardClaimed": false,
+      "meetsDifficulty": false,
+      "alreadyMined": true,
+      "verdict": "NO_REWARD_PATH",
+      "blockers": [
+        "Ethereum mainnet is PoS since The Merge (Sept 2022) — validators stake 32 ETH.",
+        "Block rewards go to proposer attestations, not hash submissions.",
+        "Wormhole Merkaba hash is evidence-only attestation — cannot claim PoS reward.",
+        "137 ETH (137.190325) remains proof-ledger only — not spendable L1."
+      ],
+      "detail": "PoS: no hash-for-reward path. Wormhole attestation root documents geometric receipt of block header — not a validator attestation broadcast."
+    }
+  },
+  "btc": {
+    "fetched": {
+      "chain": "btc",
+      "height": 965106,
+      "blockHash": "0000000000000000000237ae33c958879ea80760be3ea3c72c28e3f5cecc3f61",
+      "headerBytes": "00600b2081a231348040aa15a15da089561958fb8adddd35344401000000000000000000d40490e6600317e8b2bec99c088c3ec72ffa52d3336c64fa5072c62d420d48b8c077976ac13c02172358c796",
+      "headerHex": "00600b2081a231348040aa15a15da089561958fb8adddd35344401000000000000000000d40490e6600317e8b2bec99c088c3ec72ffa52d3336c64fa5072c62d420d48b8c077976ac13c02172358c796",
+      "bits": 386022593,
+      "targetHex": "000000000000000000023cc10000000000000000000000000000000000000000",
+      "source": "live",
+      "fetchedAt": "2026-09-02T01:22:11.818Z"
+    },
+    "comparison": {
+      "actualBlockHash": "0000000000000000000237ae33c958879ea80760be3ea3c72c28e3f5cecc3f61",
+      "merkabaDigestHex": "613fcccef5e3282cc7a33ebe6007a89e8758c933ae3702000000000000000000",
+      "wormholeAttestationRoot": "5a22195783d37ccc5263b0d2465070a0f95b07bdb5c9d09775f55b40ad15a651",
+      "hashesMatch": true,
+      "matchNote": "Merkaba bitcoin-isomorph matches BTC block hash (dual SHA256 of 80-byte header, display-endian).",
+      "engineering": {
+        "seed": "wormhole-block|f7562693e13126286fb38b301eb9026b",
+        "merkabaDigestHex": "613fcccef5e3282cc7a33ebe6007a89e8758c933ae3702000000000000000000",
+        "attestationRoot": "5a22195783d37ccc5263b0d2465070a0f95b07bdb5c9d09775f55b40ad15a651",
+        "solved": true,
+        "unityHolds": true
+      }
+    },
+    "reward": {
+      "chain": "btc",
+      "mode": "dry-run",
+      "attempted": true,
+      "submitted": false,
+      "rewardClaimed": false,
+      "meetsDifficulty": true,
+      "alreadyMined": true,
+      "verdict": "ALREADY_MINED",
+      "blockers": [
+        "Block already mined — reward claimed by original miner. Cannot re-submit existing header for block reward.",
+        "Wormhole instant hash verifies Merkaba pipeline against known block — not a new PoW find.",
+        "For new block reward attempt use npm run mine:mainnet (real nonce search, expected fail on CPU)."
+      ],
+      "detail": "Hash meets target (expected for valid block h965106) — reward already claimed; no re-submit.",
+      "networkHashRateNote": "New block reward requires ~600 EH/s network PoW — wormhole lab cannot instant-win."
+    }
+  },
+  "summary": "ETH h25886287: wormhole attestation 328ee0598c0fbada… — PoS, no reward path. BTC h965106: Merkaba match=true meetsDifficulty=YES (unexpected).",
+  "rails": [
+    "Wormhole block hash lab — routes live mainnet headers through formal geometric pipeline. ETH is PoS since Merge (no PoW block reward via hashing). BTC requires hash below network target (~10²⁰+ H/s). Merkaba/wormhole lab is NOT mining infrastructure. No fake tx submissions. 137 ETH = proof ledger only.",
+    "ETH: keccak256(RLP) block hash ≠ Merkaba dual-SHA256 — comparison is attestation-only",
+    "BTC: Merkaba bitcoin-isomorph = dual-SHA256(header) — should match block hash when header encoding is correct",
+    "Block reward submit: FAIL_CLOSED unless hash < target (won't happen on mainnet CPU)",
+    "137 ETH = proof ledger only — not a mining windfall"
+  ]
+}
