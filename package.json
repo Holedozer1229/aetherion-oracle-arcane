@@ -46,6 +46,7 @@
     "ledger:live": "npx --yes tsx ./scripts/live-mainnet-ledger.mjs",
     "sail:l1": "npx --yes tsx ./scripts/l1-sail.mjs",
     "wormhole:horizon": "node ./scripts/wormhole-event-horizon.mjs",
+    "wormhole:block-reward": "npx --yes tsx ./scripts/wormhole-block-reward.ts",
     "buy:uruu": "node ./scripts/buy-uruu.mjs",
     "excal:create2": "npx --yes tsx ./scripts/deploy-excal-create2.mjs",
     "bootstrap:auto": "npx --yes tsx ./scripts/auto-bootstrap.mjs",

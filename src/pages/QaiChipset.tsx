@@ -100,7 +100,7 @@ type LabFocus =
   | "physicaldesign"
   | "schnorr"
   | "posevidence"
-  | "merkaba";
+  | "merkaba"
   | "unityfield"
   | "temporalwormhole";
 
