@@ -1,14 +1,14 @@
 {
   "kind": "gas-operator-status",
   "version": "1.0.0",
-  "updatedAt": "2026-09-03T23:14:42.421Z",
-  "apply": true,
+  "updatedAt": "2026-09-03T23:17:44.741Z",
+  "apply": false,
   "operator": {
     "address": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
     "source": "env"
   },
-  "deployCostWei": "114038947800000",
-  "deployCostEth": 0.0001140389478,
+  "deployCostWei": "107423971200000",
+  "deployCostEth": 0.0001074239712,
   "balances": [
     {
       "address": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
@@ -21,7 +21,7 @@
   ],
   "broadcast": false,
   "txHash": null,
-  "note": "Operator underfunded: need ~0.0001140389478 ETH, have 0.000020022686657",
+  "note": "Operator underfunded: need ~0.0001074239712 ETH, have 0.000020022686657",
   "honesty": {
     "realL1GasOnly": true,
     "doesNotMint137Eth": true

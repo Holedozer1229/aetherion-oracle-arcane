@@ -5,7 +5,7 @@
  *   npm run gas:use              # dry-run gas budget
  *   npm run gas:use -- --apply   # broadcast CREATE2 if balance ≥ deploy cost
  *
- * Keys (gitignored .env.chronoloan): GAS_OPERATOR_PRIVATE_KEY or EXPORT_SENDER_PRIVATE_KEY
+ * Keys (gitignored .env.chronoloan): GAS_EXPORT_PRIVATE_KEY, GAS_OPERATOR_PRIVATE_KEY, or EXPORT_SENDER_PRIVATE_KEY
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -14,7 +14,7 @@ import { execSync } from "node:child_process";
 import { createPublicClient, createWalletClient, http, formatEther } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { mainnet } from "viem/chains";
-import { resolveBridgeKey } from "./lib/resolve-bridge-key.mjs";
+import { resolveGasOperatorKey } from "./lib/resolve-bridge-key.mjs";
 import {
   CREATE2_FACTORY,
   CREATE2_SALT32,
@@ -71,8 +71,8 @@ async function main() {
     );
   }
 
-  const signer = resolveBridgeKey();
   const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
+  const signer = await resolveGasOperatorKey(client);
   const block = await client.getBlock();
   const deployGas = 1_800_000n;
   const deployCost = (block.baseFeePerGas ?? 50_000_000n) * deployGas;
@@ -105,7 +105,7 @@ async function main() {
   let broadcast = false;
 
   if (!signer) {
-    note = "No GAS_OPERATOR_PRIVATE_KEY / EXPORT_SENDER_PRIVATE_KEY in .env.chronoloan";
+    note = "No funded gas key — set GAS_EXPORT_PRIVATE_KEY (0x0a8Fc6…) or EXPORT_SENDER_PRIVATE_KEY";
   } else {
     const opWei = await client.getBalance({ address: signer.address });
     console.log("");

@@ -70,7 +70,8 @@
     "transfer:l1": "npx --yes tsx ./scripts/transfer-l1-real.mjs",
     "gas:use": "npx --yes tsx ./scripts/use-gas.mjs",
     "gas:consolidate": "npx --yes tsx ./scripts/consolidate-gas.mjs",
-    "security:audit": "npx --yes tsx ./scripts/security-audit.mjs"
+    "security:audit": "npx --yes tsx ./scripts/security-audit.mjs",
+    "upload:verify": "npx --yes tsx ./scripts/verify-upload-bundle.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
