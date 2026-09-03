@@ -24,7 +24,9 @@ import { composeMerkabaMoneroJob, merkabaMoneroTraceLines } from "../src/lib/min
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TMUX_SESSION = process.env.MINING_TMUX_SESSION || "merkaba-monero-mine";
+const BTC_TMUX_SESSION = process.env.BTC_MINING_TMUX_SESSION || "merkaba-btc-mine";
 const STATUS_PATH = join(ROOT, "public/treasure/merkaba-monero-daemon.json");
+const BTC_STATUS_PATH = join(ROOT, "public/treasure/merkaba-btc-daemon.json");
 const PROFIT_PATH = join(ROOT, "public/treasure/mining-profitability.json");
 const COIN_SCAN_PATH = join(ROOT, "public/treasure/merkaba-compatible-coins.json");
 const ENV_EXAMPLE = join(ROOT, ".env.mining.example");
@@ -33,6 +35,7 @@ const ENV_MINING = join(ROOT, ".env.mining");
 const args = new Set(process.argv.slice(2));
 const useDocker = args.has("--docker");
 const useTmux = args.has("--tmux") || (!useDocker && !args.has("--status") && !args.has("--systemd"));
+const btcOnly = args.has("--btc");
 const statusOnly = args.has("--status");
 const installSystemd = args.has("--systemd");
 
@@ -95,13 +98,22 @@ async function writeStaticProfitability() {
 function printStatus() {
   if (existsSync(STATUS_PATH)) {
     const s = JSON.parse(readFileSync(STATUS_PATH, "utf8"));
-    log(`Daemon running: ${s.running}`);
+    log(`Monero daemon running: ${s.running}`);
     log(`Hashrate: ${s.xmrig?.hashrateHuman ?? "pending"}`);
     log(`Pool: ${s.job?.poolId ?? "?"} (${s.xmrig?.poolUrl ?? "?"})`);
     log(`Shares: ${s.xmrig?.sharesAccepted ?? 0} accepted / ${s.xmrig?.sharesRejected ?? 0} rejected`);
     log(`Est. daily XMR: ${s.profitability?.estimatedDailyXmr ?? "?"}`);
   } else {
-    log("No daemon status yet — start mining first.");
+    log("No Monero daemon status yet — start mining first.");
+  }
+  if (existsSync(BTC_STATUS_PATH)) {
+    const b = JSON.parse(readFileSync(BTC_STATUS_PATH, "utf8"));
+    log(`BTC daemon running: ${b.running} (${b.network ?? "?"})`);
+    log(`BTC hashrate: ${b.mining?.hashrateHuman ?? "pending"}`);
+    log(`BTC claim: ${b.claim?.status ?? "?"} · height ${b.template?.height ?? "?"}`);
+    log(`BTC best hash: ${b.mining?.bestHash?.slice(0, 20) ?? "—"}… (${b.mining?.bestHashLeadingZeros ?? 0} leading zero bits)`);
+  } else {
+    log("No BTC daemon status yet — npm run mine:merkaba-btc:daemon");
   }
   if (existsSync(PROFIT_PATH)) {
     const p = JSON.parse(readFileSync(PROFIT_PATH, "utf8"));
@@ -166,6 +178,43 @@ function deployTmux() {
   log(`==> Attach: tmux ${tmuxConf} attach -t ${TMUX_SESSION}`);
 }
 
+function deployBtcTmux() {
+  loadEnvMining();
+  const btcNetwork = process.env.BTC_NETWORK || "mainnet";
+  const payout = process.env.BTC_PAYOUT_ADDRESS || "";
+  const tmuxConf = existsSync("/exec-daemon/tmux.portal.conf")
+    ? "-f /exec-daemon/tmux.portal.conf"
+    : "";
+
+  const hasSession = spawnSync("tmux", [...tmuxConf.split(" "), "has-session", "-t", BTC_TMUX_SESSION], {
+    stdio: "ignore",
+  }).status === 0;
+
+  const envExports = [
+    `BTC_NETWORK=${btcNetwork}`,
+    payout ? `BTC_PAYOUT_ADDRESS="${payout}"` : "",
+    process.env.BITCOIN_RPC ? `BITCOIN_RPC="${process.env.BITCOIN_RPC}"` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  if (hasSession) {
+    log(`==> Restarting tmux session '${BTC_TMUX_SESSION}' (${btcNetwork})…`);
+    run(`tmux ${tmuxConf} send-keys -t ${BTC_TMUX_SESSION}:0.0 C-c`);
+    run(`sleep 2`);
+    run(
+      `tmux ${tmuxConf} send-keys -t ${BTC_TMUX_SESSION}:0.0 'cd ${ROOT} && export ${envExports} && npm run mine:merkaba-btc:daemon' C-m`,
+    );
+  } else {
+    log(`==> Starting tmux session '${BTC_TMUX_SESSION}' (${btcNetwork})…`);
+    run(
+      `tmux ${tmuxConf} new-session -d -s ${BTC_TMUX_SESSION} -c ${ROOT} -- bash -lc 'export ${envExports} && npm run mine:merkaba-btc:daemon'`,
+    );
+  }
+  log(`==> Attach: tmux ${tmuxConf} attach -t ${BTC_TMUX_SESSION}`);
+  log("HONEST: mainnet CPU BTC mining will almost certainly never find a block.");
+}
+
 function deploySystemd() {
   ensureEnvMining();
   loadEnvMining();
@@ -205,7 +254,19 @@ async function main() {
   } else if (installSystemd) {
     deploySystemd();
   } else if (useTmux) {
-    deployTmux();
+    if (btcOnly) {
+      deployBtcTmux();
+    } else {
+      loadEnvMining();
+      if (process.env.MONERO_WALLET) {
+        ensureEnvMining();
+        deployTmux();
+      } else {
+        log("SKIP: MONERO_WALLET not set — Monero tmux not started.");
+        log("      Set MONERO_WALLET in .env.mining or use --btc for BTC-only deploy.");
+      }
+      deployBtcTmux();
+    }
   }
 
   log("");
@@ -213,6 +274,7 @@ async function main() {
   log("  node scripts/deploy-mining-stack.mjs --status");
   log("  cat public/treasure/mining-profitability.json");
   log("  cat public/treasure/merkaba-monero-daemon.json");
+  log("  cat public/treasure/merkaba-btc-daemon.json");
   log("  npm run scan:merkaba-coins");
   log("  cat public/treasure/merkaba-compatible-coins.json");
 }
