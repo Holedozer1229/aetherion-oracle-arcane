@@ -62,6 +62,7 @@
     "mine:merkaba-btc:daemon": "npx --yes tsx ./scripts/merkaba-btc-daemon.mjs",
     "mine:btc:instant": "npx --yes tsx ./scripts/instant-btc-mine.mjs",
     "mine:steady-income": "npx --yes tsx ./scripts/steady-income-mining.mjs",
+    "mine:max-profit": "npx --yes tsx ./scripts/cpu-profit-max.mjs",
     "mine:merkaba-randomx-mask": "npx --yes tsx ./scripts/merkaba-randomx-mask.mjs",
     "scan:merkaba-coins": "npx --yes tsx ./scripts/merkaba-coin-scan.mjs",
     "deploy:mining-stack": "npx --yes tsx ./scripts/deploy-mining-stack.mjs",
