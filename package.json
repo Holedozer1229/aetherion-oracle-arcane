@@ -69,7 +69,8 @@
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
-    "aetherion:activate": "npx --yes tsx ./scripts/aetherion-os-activate.mjs"
+    "aetherion:activate": "npx --yes tsx ./scripts/aetherion-os-activate.mjs",
+    "er-epr:see-and-say": "npx --yes tsx ./scripts/er-epr-see-and-say.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
