@@ -28,9 +28,11 @@ describe("merkabaMoneroMine", () => {
       cpuThreads: 4,
     });
     expect(job.kind).toBe("merkaba-monero-job");
-    expect(job.version).toBe("1.1.0");
+    expect(job.version).toBe("1.2.0");
     expect(job.algorithm).toBe("rx/0");
     expect(job.merkabaSeal).toHaveLength(64);
+    expect(job.extradimensional.extradimensionalSeal).toHaveLength(64);
+    expect(job.extradimensional.coordinates.dimensions.lifted).toBe(14);
     expect(job.quantumRoot).toHaveLength(64);
     expect(job.lanePriorities).toHaveLength(6);
     expect(job.honesty).toBe(MERKABA_MONERO_HONESTY);
@@ -55,5 +57,6 @@ describe("merkabaMoneroMine", () => {
     expect(cfg.cpu.msr).toBe(true);
     expect(cfg.cpu.rx.length).toBeGreaterThan(0);
     expect(cfg.pools[0]!.pass).toMatch(/^quantum=/);
+    expect(cfg.pools[0]!.pass).toMatch(/extradim=/);
   });
 });
