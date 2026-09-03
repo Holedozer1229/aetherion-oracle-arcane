@@ -72,7 +72,8 @@
     "gas:consolidate": "npx --yes tsx ./scripts/consolidate-gas.mjs",
     "security:audit": "npx --yes tsx ./scripts/security-audit.mjs",
     "upload:verify": "npx --yes tsx ./scripts/verify-upload-bundle.mjs",
-    "sovereign:verify": "npx --yes tsx ./scripts/verify-sovereign-wallet.mjs"
+    "sovereign:verify": "npx --yes tsx ./scripts/verify-sovereign-wallet.mjs",
+    "gas:wallet:verify": "npx --yes tsx ./scripts/verify-gas-wallet.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

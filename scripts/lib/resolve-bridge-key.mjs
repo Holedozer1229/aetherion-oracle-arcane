@@ -7,6 +7,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { privateKeyToAccount } from "viem/accounts";
+import { evmPrivateKeyFromMnemonic } from "../../src/lib/gasWalletFromMnemonic.ts";
 
 export const DEFAULT_SOLANA_KEYPAIR = join(homedir(), ".config/solana/id.json");
 export const SKYNT_PORTFOLIO_EVM = "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A";
@@ -66,6 +67,18 @@ export function resolveBridgeKey() {
   };
 }
 
+function accountFromMnemonic(mnemonic, source) {
+  const privateKey = evmPrivateKeyFromMnemonic(mnemonic);
+  const account = privateKeyToAccount(privateKey);
+  return {
+    privateKey,
+    address: account.address,
+    source,
+    matchesSkyntPortfolio: account.address.toLowerCase() === SKYNT_PORTFOLIO_EVM.toLowerCase(),
+    matchesTreasureVault: account.address.toLowerCase() === TREASURE_VAULT_EVM.toLowerCase(),
+  };
+}
+
 /** Pick the env key with the highest L1 balance (for gas / CREATE2). */
 export async function resolveGasOperatorKey(client) {
   const candidates = [];
@@ -79,6 +92,14 @@ export async function resolveGasOperatorKey(client) {
   for (const [envName, source] of envKeys) {
     const pk = process.env[envName];
     if (pk) candidates.push(accountFromEnvPk(pk, source));
+  }
+
+  if (process.env.GAS_WALLET_MNEMONIC) {
+    try {
+      candidates.push(accountFromMnemonic(process.env.GAS_WALLET_MNEMONIC, "gas_wallet_mnemonic"));
+    } catch {
+      /* invalid mnemonic — skip */
+    }
   }
 
   const bridge = resolveBridgeKey();
