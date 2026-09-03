@@ -59,6 +59,7 @@
     "mine:merkaba-tetra-btc": "npx --yes tsx ./scripts/merkaba-tetra-btc-until-claim.mjs",
     "mine:merkaba-monero": "npx --yes tsx ./scripts/merkaba-monero-mine.mjs",
     "mine:merkaba-monero:daemon": "XMRIG_BENCH=0 npx --yes tsx ./scripts/merkaba-monero-daemon.mjs",
+    "mine:merkaba-randomx-mask": "npx --yes tsx ./scripts/merkaba-randomx-mask.mjs",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
