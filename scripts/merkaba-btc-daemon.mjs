@@ -33,10 +33,16 @@ import {
   BTC_NETWORKS,
   compareHashToTarget,
 } from "../src/lib/mining/merkabaBtcDaemon.ts";
+import {
+  checkCoinProfitGate,
+  loadMiningProfitGateConfig,
+  miningProfitGateTraceLines,
+} from "../src/lib/mining/miningProfitGate.ts";
 import { bitsToTarget } from "../src/lib/bitcoinBlockMine.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const STATUS_PATH = join(ROOT, "public/treasure/merkaba-btc-daemon.json");
+const GATE_PATH = join(ROOT, "public/treasure/mining-profit-gate.json");
 
 const NETWORK = parseBtcNetwork(process.env.BTC_NETWORK);
 const PAYOUT = process.env.BTC_PAYOUT_ADDRESS ?? "";
@@ -49,6 +55,15 @@ const HASHES_PER_BATCH = Number(process.env.HASHES_PER_BATCH || 200_000);
 const STATUS_INTERVAL_MS = Number(process.env.STATUS_INTERVAL_MS || 30_000);
 const JOB_REFRESH_MS = Number(process.env.JOB_REFRESH_MS || 300_000);
 const RESTART_PAUSE_MS = Number(process.env.RESTART_PAUSE_MS || 5_000);
+const GATE_CONFIG = loadMiningProfitGateConfig();
+const PROFIT_RECHECK_MS = Number(process.env.MINING_PROFIT_RECHECK_MS || 300_000);
+
+const BTC_COIN_ID = {
+  mainnet: "bitcoin-mainnet",
+  signet: "bitcoin-signet",
+  testnet4: "bitcoin-testnet4",
+  regtest: "bitcoin-regtest",
+};
 
 function fromHex(hex) {
   const h = hex.replace(/^0x/i, "").toLowerCase();
@@ -117,6 +132,43 @@ async function runDaemon() {
   if (NETWORK === "regtest" && !RPC) {
     console.error("FAIL_CLOSED: BITCOIN_RPC required for BTC_NETWORK=regtest");
     process.exit(1);
+  }
+
+  const coinId = BTC_COIN_ID[NETWORK] ?? "bitcoin-mainnet";
+  const initialGate = await checkCoinProfitGate(coinId, {
+    config: GATE_CONFIG,
+    btcNetwork: NETWORK,
+  });
+  mkdirSync(dirname(GATE_PATH), { recursive: true });
+  writeFileSync(GATE_PATH, `${JSON.stringify(initialGate.gateStatus, null, 2)}\n`);
+  for (const line of miningProfitGateTraceLines(initialGate.gateStatus)) console.log(line);
+  if (!initialGate.worthwhile && !GATE_CONFIG.force && !initialGate.learningOk) {
+    console.error("\nPROFIT_GATE_IDLE:", initialGate.reason);
+    console.error(initialGate.recommendation);
+    writeStatus({
+      kind: "merkaba-btc-daemon",
+      version: "1.0.0",
+      updatedAt: new Date().toISOString(),
+      running: false,
+      network: NETWORK,
+      networkLabel: cfg.label,
+      honesty: MERKABA_BTC_DAEMON_HONESTY,
+      error: "PROFIT_GATE_IDLE",
+      profitGate: {
+        worthwhile: false,
+        estimatedDailyUsd: initialGate.estimatedDailyUsd,
+        reason: initialGate.reason,
+        recommendation: initialGate.recommendation,
+        minDailyUsd: GATE_CONFIG.minDailyUsd,
+      },
+    });
+    process.exit(0);
+  }
+  if (initialGate.learningOk && !initialGate.worthwhile && !GATE_CONFIG.force) {
+    console.warn("Learning network — $0 profit expected. Running for demo/integration only.");
+  }
+  if (GATE_CONFIG.force && !initialGate.worthwhile) {
+    console.warn("MINING_FORCE=1 — starting BTC daemon despite unprofitable estimate.");
   }
 
   const identity = resolveMinerIdentity(PAYOUT || undefined);
@@ -251,6 +303,7 @@ async function runDaemon() {
     if (shuttingDown) return;
     shuttingDown = true;
     runtime.running = false;
+    if (profitTimer) clearInterval(profitTimer);
     console.log("\n==> Shutting down merkaba-btc daemon…");
     emitStatus();
     process.exit(0);
@@ -259,8 +312,28 @@ async function runDaemon() {
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 
+  async function recheckProfitGate() {
+    if (shuttingDown || GATE_CONFIG.force || cfg.learningNetwork) return;
+    const gate = await checkCoinProfitGate(coinId, {
+      config: GATE_CONFIG,
+      hashrateHps: runtime.hashrateHps ?? undefined,
+      btcNetwork: NETWORK,
+    });
+    writeFileSync(GATE_PATH, `${JSON.stringify(gate.gateStatus, null, 2)}\n`);
+    if (!gate.worthwhile && GATE_CONFIG.autoStop) {
+      console.warn("\nPROFIT_GATE_AUTO_STOP:", gate.reason);
+      console.warn(gate.recommendation);
+      shutdown();
+    }
+  }
+
   const statusTimer = setInterval(emitStatus, STATUS_INTERVAL_MS);
   statusTimer.unref();
+
+  const profitTimer = setInterval(() => {
+    recheckProfitGate().catch((e) => console.warn("Profit gate recheck failed:", e?.message ?? e));
+  }, PROFIT_RECHECK_MS);
+  profitTimer.unref();
 
   const jobTimer = setInterval(refreshTemplateIfNeeded, JOB_REFRESH_MS);
   jobTimer.unref();

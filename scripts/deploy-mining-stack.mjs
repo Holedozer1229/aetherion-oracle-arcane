@@ -20,6 +20,11 @@ import {
   detectOptimalThreadBudget,
 } from "../src/lib/mining/miningScale.ts";
 import { buildMiningProfitabilityDashboard } from "../src/lib/mining/miningProfitability.ts";
+import {
+  assessMiningProfitGate,
+  miningProfitGateTraceLines,
+  loadMiningProfitGateConfig,
+} from "../src/lib/mining/miningProfitGate.ts";
 import { composeMerkabaMoneroJob, merkabaMoneroTraceLines } from "../src/lib/mining/merkabaMoneroMine.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,6 +33,7 @@ const BTC_TMUX_SESSION = process.env.BTC_MINING_TMUX_SESSION || "merkaba-btc-min
 const STATUS_PATH = join(ROOT, "public/treasure/merkaba-monero-daemon.json");
 const BTC_STATUS_PATH = join(ROOT, "public/treasure/merkaba-btc-daemon.json");
 const PROFIT_PATH = join(ROOT, "public/treasure/mining-profitability.json");
+const GATE_PATH = join(ROOT, "public/treasure/mining-profit-gate.json");
 const COIN_SCAN_PATH = join(ROOT, "public/treasure/merkaba-compatible-coins.json");
 const ENV_EXAMPLE = join(ROOT, ".env.mining.example");
 const ENV_MINING = join(ROOT, ".env.mining");
@@ -95,6 +101,47 @@ async function writeStaticProfitability() {
   log(`Wrote ${PROFIT_PATH}`);
 }
 
+function readMeasuredHashrates() {
+  let moneroHps = null;
+  let btcHps = null;
+  if (existsSync(STATUS_PATH)) {
+    try {
+      const s = JSON.parse(readFileSync(STATUS_PATH, "utf8"));
+      if (s.xmrig?.hashrateHps > 0) moneroHps = s.xmrig.hashrateHps;
+    } catch {
+      /* ignore */
+    }
+  }
+  if (existsSync(BTC_STATUS_PATH)) {
+    try {
+      const s = JSON.parse(readFileSync(BTC_STATUS_PATH, "utf8"));
+      if (s.mining?.hashrateHps > 0) btcHps = s.mining.hashrateHps;
+    } catch {
+      /* ignore */
+    }
+  }
+  return { moneroHps, btcHps };
+}
+
+async function runProfitGateAssessment() {
+  loadEnvMining();
+  const config = loadMiningProfitGateConfig();
+  const { moneroHps, btcHps } = readMeasuredHashrates();
+  const gate = await assessMiningProfitGate({
+    config,
+    moneroHashrateHps: moneroHps ?? undefined,
+    btcHashrateHps: btcHps ?? undefined,
+    btcNetwork: (process.env.BTC_NETWORK || "mainnet").toLowerCase(),
+  });
+  mkdirSync(dirname(GATE_PATH), { recursive: true });
+  writeFileSync(GATE_PATH, `${JSON.stringify(gate, null, 2)}\n`);
+  log("");
+  log("── Profit gate ──");
+  for (const line of miningProfitGateTraceLines(gate)) log(`  ${line}`);
+  log(`  Wrote ${GATE_PATH}`);
+  return gate;
+}
+
 function printStatus() {
   if (existsSync(STATUS_PATH)) {
     const s = JSON.parse(readFileSync(STATUS_PATH, "utf8"));
@@ -114,6 +161,13 @@ function printStatus() {
     log(`BTC best hash: ${b.mining?.bestHash?.slice(0, 20) ?? "—"}… (${b.mining?.bestHashLeadingZeros ?? 0} leading zero bits)`);
   } else {
     log("No BTC daemon status yet — npm run mine:merkaba-btc:daemon");
+  }
+  if (existsSync(GATE_PATH)) {
+    const g = JSON.parse(readFileSync(GATE_PATH, "utf8"));
+    log(`Profit gate: ${g.verdict} · active=${g.activeMiner} · threshold=$${g.config?.minDailyUsd ?? "?"}/day`);
+    log(`  ${g.recommendation ?? ""}`);
+  } else {
+    log("Profit gate: not assessed — run npm run mining:profit-gate");
   }
   if (existsSync(PROFIT_PATH)) {
     const p = JSON.parse(readFileSync(PROFIT_PATH, "utf8"));
@@ -142,12 +196,21 @@ function deployDocker() {
   log("    docker compose -f docker-compose.mining.yml logs -f miner");
 }
 
-function deployTmux() {
+function deployTmux(gate) {
   ensureEnvMining();
   loadEnvMining();
   if (!process.env.MONERO_WALLET) {
     console.error("FAIL_CLOSED: set MONERO_WALLET in .env.mining or environment.");
     process.exit(1);
+  }
+
+  const config = loadMiningProfitGateConfig();
+  const moneroOk =
+    config.force || gate.ranked.find((c) => c.coinId === "monero-randomx")?.worthwhile;
+  if (!moneroOk) {
+    log("SKIP Monero tmux — below MINING_MIN_DAILY_USD threshold (set MINING_FORCE=1 to override).");
+    log(`  ${gate.ranked.find((c) => c.coinId === "monero-randomx")?.verdict.recommendation ?? ""}`);
+    return;
   }
 
   const threads = detectOptimalThreadBudget();
@@ -178,9 +241,29 @@ function deployTmux() {
   log(`==> Attach: tmux ${tmuxConf} attach -t ${TMUX_SESSION}`);
 }
 
-function deployBtcTmux() {
+function deployBtcTmux(gate) {
   loadEnvMining();
   const btcNetwork = process.env.BTC_NETWORK || "mainnet";
+  const config = loadMiningProfitGateConfig();
+  const coinId =
+    btcNetwork === "signet"
+      ? "bitcoin-signet"
+      : btcNetwork === "testnet4"
+        ? "bitcoin-testnet4"
+        : btcNetwork === "regtest"
+          ? "bitcoin-regtest"
+          : "bitcoin-mainnet";
+  const btcCoin = gate.ranked.find((c) => c.coinId === coinId);
+  const btcOk = config.force || btcCoin?.worthwhile || btcCoin?.learningOk;
+  if (!btcOk) {
+    log(`SKIP BTC tmux (${btcNetwork}) — unprofitable mainnet CPU mining.`);
+    log(`  ${btcCoin?.verdict.recommendation ?? ""}`);
+    return;
+  }
+  if (btcCoin?.learningOk && !btcCoin?.worthwhile && !config.force) {
+    log(`NOTE: ${btcNetwork} is learning-only ($0 profit) — starting for demo/integration.`);
+  }
+
   const payout = process.env.BTC_PAYOUT_ADDRESS || "";
   const tmuxConf = existsSync("/exec-daemon/tmux.portal.conf")
     ? "-f /exec-daemon/tmux.portal.conf"
@@ -248,6 +331,7 @@ async function main() {
   const job = await composeMerkabaMoneroJob();
   for (const line of merkabaMoneroTraceLines(job).slice(0, 12)) log(line);
   await writeStaticProfitability();
+  const gate = await runProfitGateAssessment();
 
   if (useDocker) {
     deployDocker();
@@ -255,23 +339,24 @@ async function main() {
     deploySystemd();
   } else if (useTmux) {
     if (btcOnly) {
-      deployBtcTmux();
+      deployBtcTmux(gate);
     } else {
       loadEnvMining();
       if (process.env.MONERO_WALLET) {
         ensureEnvMining();
-        deployTmux();
+        deployTmux(gate);
       } else {
         log("SKIP: MONERO_WALLET not set — Monero tmux not started.");
         log("      Set MONERO_WALLET in .env.mining or use --btc for BTC-only deploy.");
       }
-      deployBtcTmux();
+      deployBtcTmux(gate);
     }
   }
 
   log("");
   log("── Post-deploy ──");
   log("  node scripts/deploy-mining-stack.mjs --status");
+  log("  cat public/treasure/mining-profit-gate.json");
   log("  cat public/treasure/mining-profitability.json");
   log("  cat public/treasure/merkaba-monero-daemon.json");
   log("  cat public/treasure/merkaba-btc-daemon.json");

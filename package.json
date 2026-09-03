@@ -63,6 +63,8 @@
     "mine:merkaba-randomx-mask": "npx --yes tsx ./scripts/merkaba-randomx-mask.mjs",
     "scan:merkaba-coins": "npx --yes tsx ./scripts/merkaba-coin-scan.mjs",
     "deploy:mining-stack": "npx --yes tsx ./scripts/deploy-mining-stack.mjs",
+    "mining:profit-gate": "npx --yes tsx ./scripts/mining-profit-orchestrator.mjs",
+    "mining:profit-gate:apply": "MINING_AUTO_STOP=1 npx --yes tsx ./scripts/mining-profit-orchestrator.mjs --apply",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
