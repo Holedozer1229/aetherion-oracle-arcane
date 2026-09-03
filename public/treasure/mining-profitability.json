@@ -1,0 +1,7 @@
+{
+  "kind": "mining-profitability",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T00:00:00.000Z",
+  "honesty": "Profit = RandomX hashrate × uptime × network share × (1 - pool fee). Scaling threads on one VM helps until CPU-bound; real scale = more hardware. Lab Grover √N ≠ PoW break.",
+  "note": "Runtime values written by merkaba-monero-daemon.mjs — static placeholder until daemon starts."
+}

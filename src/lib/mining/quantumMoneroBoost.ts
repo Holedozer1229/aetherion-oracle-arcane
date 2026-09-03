@@ -63,6 +63,13 @@ export type MoneroPoolCandidate = {
 
 const POOL_CATALOG: Omit<MoneroPoolCandidate, "score">[] = [
   {
+    id: "moneroocean",
+    url: "gulf.moneroocean.stream:443",
+    feePct: 0,
+    tls: true,
+    note: "Auto-profit algo switch; 0% XMR fee",
+  },
+  {
     id: "supportxmr",
     url: "pool.supportxmr.com:443",
     feePct: 0.6,
@@ -70,11 +77,11 @@ const POOL_CATALOG: Omit<MoneroPoolCandidate, "score">[] = [
     note: "Stable PPLNS, low orphan rate",
   },
   {
-    id: "moneroocean",
-    url: "gulf.moneroocean.stream:443",
-    feePct: 0,
+    id: "2miners",
+    url: "xmr.2miners.com:443",
+    feePct: 1,
     tls: true,
-    note: "Auto-profit algo switch; 0% XMR fee",
+    note: "Global nodes, transparent dashboard",
   },
   {
     id: "hashvault",

@@ -25,8 +25,6 @@ import {
 } from "./extraDimensionalMine";
 import {
   bindQuantumMerkabaSeal,
-  buildQuantumRxProfiles,
-  detectCpuThreadBudget,
   loadTetraQuantumRoot,
   quantumMoneroTraceLines,
   selectProfitablePool,
@@ -35,6 +33,12 @@ import {
   type QuantumMoneroBinding,
   type QuantumLanePriority,
 } from "./quantumMoneroBoost";
+import { buildPoolFailoverList } from "./miningProfitability";
+import {
+  buildScaledRxProfiles,
+  detectOptimalThreadBudget,
+  workerPassSuffix,
+} from "./miningScale";
 import {
   attemptMerkabaAsRandomXMask,
   MERKABA_RANDOMX_MASK_HONESTY,
@@ -209,7 +213,7 @@ export function buildMerkabaMoneroJob(input?: {
     networkHashRate: network.hashRate,
     override: input?.poolUrl,
   });
-  const cpuThreads = input?.cpuThreads ?? detectCpuThreadBudget();
+  const cpuThreads = input?.cpuThreads ?? detectOptimalThreadBudget();
   const lanePriorities = allocateThreadsByGroverWeights(mergedPriorities, cpuThreads);
 
   const wallet = input?.wallet ?? process.env.MONERO_WALLET ?? "";
@@ -253,9 +257,23 @@ export function buildMerkabaMoneroJob(input?: {
   };
 }
 
-/** xmrig JSON config — Grover-weighted RandomX + quantum seal pass. */
-export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): object {
-  const rxProfiles = buildQuantumRxProfiles(job.quantum.lanePriorities, job.cpuThreads);
+/** xmrig JSON config — Grover-weighted RandomX + pool failover + quantum seal pass. */
+export function buildMerkabaXmrigConfig(
+  job: MerkabaMoneroJob,
+  wallet: string,
+  input?: { poolOverride?: string; workerIndex?: number },
+): object {
+  const rxProfiles = buildScaledRxProfiles(job.lanePriorities, job.cpuThreads);
+  const failoverPools = buildPoolFailoverList({
+    networkHashRate: job.network.hashRate,
+    override: input?.poolOverride,
+  });
+  const pass = workerPassSuffix({
+    merkabaSeal: job.merkabaSeal,
+    groverTipHash: job.quantum.groverTipHash,
+    extradimensionalSeal: job.extradimensional.extradimensionalSeal,
+    workerIndex: input?.workerIndex,
+  });
 
   return {
     api: { id: null, "worker-id": null },
@@ -266,27 +284,25 @@ export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): 
       enabled: true,
       "huge-pages": true,
       "hw-aes": null,
-      priority: null,
+      priority: 5,
       asm: true,
       msr: true,
       rx: rxProfiles,
     },
     opencl: { enabled: false },
     cuda: { enabled: false },
-    pools: [
-      {
-        algo: job.algorithm,
-        coin: "XMR",
-        url: job.poolUrl,
-        user: wallet || "benchmark",
-        pass: `quantum=${job.merkabaSeal.slice(0, 16)};grover=${job.quantum.groverTipHash.slice(0, 8)};extradim=${job.extradimensional.extradimensionalSeal.slice(0, 8)};mask=orchestration-only`,
-        tls: job.poolUrl.includes(":443"),
-        keepalive: true,
-      },
-    ],
+    pools: failoverPools.map((p) => ({
+      algo: job.algorithm,
+      coin: "XMR",
+      url: p.url,
+      user: wallet || "benchmark",
+      pass,
+      tls: p.tls || p.url.includes(":443"),
+      keepalive: true,
+    })),
     "print-time": 10,
     "health-print-time": 60,
-    reties: 2,
+    reties: 3,
     "retry-pause": 5,
     "donate-level": 0,
     "user-agent": `Aetherion-Quantum/${job.merkabaSeal.slice(0, 8)}`,
