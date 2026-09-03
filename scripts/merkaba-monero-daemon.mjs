@@ -45,6 +45,11 @@ import {
   buildPoolFailoverList,
 } from "../src/lib/mining/miningProfitability.ts";
 import { buildHorizontalScalePlan } from "../src/lib/mining/miningScale.ts";
+import {
+  checkCoinProfitGate,
+  loadMiningProfitGateConfig,
+  miningProfitGateTraceLines,
+} from "../src/lib/mining/miningProfitGate.ts";
 import { cpus } from "node:os";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,6 +59,7 @@ const QUANTUM_STATUS_PATH = join(ROOT, "public/treasure/quantum-monero-boost.jso
 const EXTRADIM_STATUS_PATH = join(ROOT, "public/treasure/extradimensional-mining.json");
 const CFG_PATH = join(ROOT, "public/treasure/merkaba-xmrig-config.json");
 const PROFIT_PATH = join(ROOT, "public/treasure/mining-profitability.json");
+const GATE_PATH = join(ROOT, "public/treasure/mining-profit-gate.json");
 const XMRIG_DIR = join(ROOT, "vendor/xmrig-6.26.0");
 const XMRIG_BIN = join(XMRIG_DIR, "xmrig");
 const XMRIG_TGZ =
@@ -65,6 +71,8 @@ const JOB_REFRESH_MS = Number(process.env.JOB_REFRESH_MS || 300_000);
 const RESTART_PAUSE_MS = Number(process.env.RESTART_PAUSE_MS || 5_000);
 const POOL_FAILOVER_MS = Number(process.env.POOL_FAILOVER_MS || 180_000);
 const BENCH = process.env.XMRIG_BENCH !== "0";
+const GATE_CONFIG = loadMiningProfitGateConfig();
+const PROFIT_RECHECK_MS = Number(process.env.MINING_PROFIT_RECHECK_MS || 300_000);
 
 function ensureXmrig() {
   if (existsSync(XMRIG_BIN)) return true;
@@ -287,6 +295,33 @@ async function main() {
     process.exit(1);
   }
 
+  const initialGate = await checkCoinProfitGate("monero-randomx", { config: GATE_CONFIG });
+  mkdirSync(dirname(GATE_PATH), { recursive: true });
+  writeFileSync(GATE_PATH, `${JSON.stringify(initialGate.gateStatus, null, 2)}\n`);
+  for (const line of miningProfitGateTraceLines(initialGate.gateStatus)) console.log(line);
+  if (!initialGate.worthwhile && !GATE_CONFIG.force) {
+    console.error("\nPROFIT_GATE_IDLE:", initialGate.reason);
+    console.error(initialGate.recommendation);
+    writeStatus(
+      buildStatus({
+        running: false,
+        error: "PROFIT_GATE_IDLE",
+        profitGate: {
+          worthwhile: false,
+          estimatedDailyUsd: initialGate.estimatedDailyUsd,
+          reason: initialGate.reason,
+          recommendation: initialGate.recommendation,
+          minDailyUsd: GATE_CONFIG.minDailyUsd,
+        },
+        walletPrefix: `${WALLET.slice(0, 10)}…`,
+      }),
+    );
+    process.exit(0);
+  }
+  if (GATE_CONFIG.force && !initialGate.worthwhile) {
+    console.warn("MINING_FORCE=1 — starting Monero daemon despite unprofitable estimate.");
+  }
+
   let job = await composeMerkabaMoneroJob();
   let activePoolId = job.poolId;
   for (const line of merkabaMoneroTraceLines(job)) console.log(line);
@@ -463,6 +498,7 @@ async function main() {
     shuttingDown = true;
     console.log("\n==> Shutting down quantum merkaba-monero daemon…");
     if (restartTimer) clearTimeout(restartTimer);
+    if (profitTimer) clearInterval(profitTimer);
     runtime.running = false;
     writeStatus(buildStatus(runtime));
     writeQuantumStatus(buildQuantumStatus(runtime, job));
@@ -483,6 +519,21 @@ async function main() {
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 
+  async function recheckProfitGate() {
+    if (shuttingDown || GATE_CONFIG.force) return;
+    const hps = runtime.xmrig.hashrateHps ?? GATE_CONFIG.measuredHashrateHps;
+    const gate = await checkCoinProfitGate("monero-randomx", {
+      config: GATE_CONFIG,
+      hashrateHps: hps ?? undefined,
+    });
+    writeFileSync(GATE_PATH, `${JSON.stringify(gate.gateStatus, null, 2)}\n`);
+    if (!gate.worthwhile && GATE_CONFIG.autoStop) {
+      console.warn("\nPROFIT_GATE_AUTO_STOP:", gate.reason);
+      console.warn(gate.recommendation);
+      shutdown();
+    }
+  }
+
   const statusTimer = setInterval(() => {
     runtime.updatedAt = new Date().toISOString();
     writeStatus(buildStatus(runtime));
@@ -492,6 +543,11 @@ async function main() {
     writeMaskStatus();
   }, STATUS_INTERVAL_MS);
   statusTimer.unref();
+
+  const profitTimer = setInterval(() => {
+    recheckProfitGate().catch((e) => console.warn("Profit gate recheck failed:", e?.message ?? e));
+  }, PROFIT_RECHECK_MS);
+  profitTimer.unref();
 
   const jobTimer = setInterval(refreshJobIfNeeded, JOB_REFRESH_MS);
   jobTimer.unref();
