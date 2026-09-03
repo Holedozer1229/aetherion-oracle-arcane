@@ -46,5 +46,6 @@ test-ledger/
 **/wallet_encrypted*.json
 **/aetherion_wallet_state*.json
 **/Skynt.json
-**/*secret*
+**/*-secret.json
+**/*_secret.json
 **/*mnemonic*
