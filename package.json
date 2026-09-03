@@ -61,7 +61,9 @@
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
     "pox:fold-consensus": "npx --yes tsx ./scripts/pox-fold-consensus.mjs",
-    "outer-realm:137": "npx --yes tsx ./scripts/outer-realm-137.mjs"
+    "outer-realm:137": "npx --yes tsx ./scripts/outer-realm-137.mjs",
+    "chronoloan:draw": "npx --yes tsx ./scripts/chronoloan-draw.mjs",
+    "chronoloan:daemon": "node ./scripts/chronoloan-daemon.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
