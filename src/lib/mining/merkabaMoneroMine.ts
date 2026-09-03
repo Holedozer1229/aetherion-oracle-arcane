@@ -17,6 +17,13 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { merkabaDigest, hexagramSequenceHash } from "../sacredGeometry/hexagramSequenceHash";
 import { TETRA_POW_PATH } from "../tetraPow";
 import {
+  bindExtradimensionalMining,
+  extradimensionalTraceLines,
+  mergeExtradimensionalPriorities,
+  EXTRADIMENSIONAL_HONESTY,
+  type ExtradimensionalMiningBinding,
+} from "./extraDimensionalMine";
+import {
   bindQuantumMerkabaSeal,
   buildQuantumRxProfiles,
   detectCpuThreadBudget,
@@ -50,7 +57,7 @@ export type MerkabaNonceLane = {
 
 export type MerkabaMoneroJob = {
   kind: "merkaba-monero-job";
-  version: "1.1.0";
+  version: "1.2.0";
   updatedAt: string;
   network: MoneroNetworkSnapshot;
   tetraTipHash: string;
@@ -59,6 +66,7 @@ export type MerkabaMoneroJob = {
   merkabaDigestHex: string;
   geometryDigestHex: string;
   quantum: QuantumMoneroBinding;
+  extradimensional: ExtradimensionalMiningBinding;
   lanes: MerkabaNonceLane[];
   lanePriorities: QuantumLanePriority[];
   algorithm: "rx/0";
@@ -164,21 +172,37 @@ export function buildMerkabaMoneroJob(input?: {
   );
 
   const lanes = merkabaSixFoldNonceLanes(merkaba.digestHex);
+  const geometryDigestHex = toHex(geometry);
   const quantum = bindQuantumMerkabaSeal({
     tetraTipHash,
     quantumRootHex,
     merkabaDigestHex: merkaba.digestHex,
-    geometryDigestHex: toHex(geometry),
+    geometryDigestHex,
     networkHeight: network.height,
     lanes,
   });
+
+  const extradimensional = bindExtradimensionalMining({
+    tetraTipHash,
+    quantumRootHex,
+    merkabaDigestHex: merkaba.digestHex,
+    geometryDigestHex,
+    networkHeight: network.height,
+    lanes,
+  });
+
+  const mergedPriorities = mergeExtradimensionalPriorities(
+    quantum.lanePriorities,
+    extradimensional.laneProjections,
+    0.5,
+  );
 
   const pool = selectProfitablePool({
     networkHashRate: network.hashRate,
     override: input?.poolUrl,
   });
   const cpuThreads = input?.cpuThreads ?? detectCpuThreadBudget();
-  const lanePriorities = allocateThreadsByGroverWeights(quantum.lanePriorities, cpuThreads);
+  const lanePriorities = allocateThreadsByGroverWeights(mergedPriorities, cpuThreads);
 
   const wallet = input?.wallet ?? process.env.MONERO_WALLET ?? "";
   const workerId = wallet
@@ -187,15 +211,16 @@ export function buildMerkabaMoneroJob(input?: {
 
   return {
     kind: "merkaba-monero-job",
-    version: "1.1.0",
+    version: "1.2.0",
     updatedAt,
     network,
     tetraTipHash,
     quantumRoot: quantumRootHex,
-    merkabaSeal: quantum.merkabaSeal,
+    merkabaSeal: extradimensional.extradimensionalSeal,
     merkabaDigestHex: merkaba.digestHex,
-    geometryDigestHex: toHex(geometry),
+    geometryDigestHex,
     quantum,
+    extradimensional,
     lanes,
     lanePriorities,
     algorithm: "rx/0",
@@ -234,7 +259,7 @@ export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): 
         coin: "XMR",
         url: job.poolUrl,
         user: wallet || "benchmark",
-        pass: `quantum=${job.merkabaSeal.slice(0, 16)};grover=${job.quantum.groverTipHash.slice(0, 8)}`,
+        pass: `quantum=${job.merkabaSeal.slice(0, 16)};grover=${job.quantum.groverTipHash.slice(0, 8)};extradim=${job.extradimensional.extradimensionalSeal.slice(0, 8)}`,
         tls: job.poolUrl.includes(":443"),
         keepalive: true,
       },
@@ -258,19 +283,22 @@ export async function composeMerkabaMoneroJob(): Promise<MerkabaMoneroJob> {
 
 export function merkabaMoneroTraceLines(job: MerkabaMoneroJob): string[] {
   return [
-    "MERKABA × MONERO (RandomX) — quantum Grover six-fold lane orchestration",
+    "MERKABA × MONERO (RandomX) — extradimensional fold-ledger + Grover lane orchestration",
     job.honesty,
     QUANTUM_MONERO_BOOST_HONESTY,
+    EXTRADIMENSIONAL_HONESTY,
     "",
     `network · h${job.network.height} · diff ${job.network.difficulty.toExponential(2)} · ${job.network.source}`,
     `tetra tip · ${job.tetraTipHash.slice(0, 16)}…`,
     `quantumRoot · ${job.quantumRoot.slice(0, 16)}…`,
-    `quantum seal · ${job.merkabaSeal}`,
+    `extradimensional seal · ${job.merkabaSeal}`,
     `merkaba digest · ${job.merkabaDigestHex.slice(0, 24)}…`,
     `algorithm · ${job.algorithm} (RandomX via xmrig)`,
     `pool · ${job.poolId} (${job.poolUrl})`,
     `cpu threads · ${job.cpuThreads}`,
     `worker · ${job.workerId}`,
+    "",
+    ...extradimensionalTraceLines(job.extradimensional).slice(4),
     "",
     ...quantumMoneroTraceLines(job.quantum).slice(4),
     "",
@@ -286,4 +314,9 @@ function walletHint(job: MerkabaMoneroJob): string {
   return "No MONERO_WALLET — use XMRIG_BENCH=1 for RandomX benchmark only (no rewards).";
 }
 
-export { quantumMoneroTraceLines, QUANTUM_MONERO_BOOST_HONESTY };
+export {
+  quantumMoneroTraceLines,
+  QUANTUM_MONERO_BOOST_HONESTY,
+  EXTRADIMENSIONAL_HONESTY,
+  extradimensionalTraceLines,
+};

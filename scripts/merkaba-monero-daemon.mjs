@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * 24/7 Quantum Merkaba Monero (RandomX) pool mining daemon — Grover lane boost.
+ * 24/7 Extra-Dimensional Merkaba Monero (RandomX) pool mining daemon.
+ * Grover + fold-ledger 6D+8D lane projection boost.
  *
  *   MONERO_WALLET=4YourAddress… npm run mine:merkaba-monero:daemon
  *
@@ -15,6 +16,7 @@
  *
  * Status:  public/treasure/merkaba-monero-daemon.json
  * Quantum: public/treasure/quantum-monero-boost.json
+ * Extradim: public/treasure/extradimensional-mining.json
  * Config:   public/treasure/merkaba-xmrig-config.json (gitignored)
  */
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
@@ -29,12 +31,14 @@ import {
   merkabaMoneroTraceLines,
   MERKABA_MONERO_HONESTY,
   QUANTUM_MONERO_BOOST_HONESTY,
+  EXTRADIMENSIONAL_HONESTY,
 } from "../src/lib/mining/merkabaMoneroMine.ts";
 import { estimateDailyXmr } from "../src/lib/mining/quantumMoneroBoost.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const STATUS_PATH = join(ROOT, "public/treasure/merkaba-monero-daemon.json");
 const QUANTUM_STATUS_PATH = join(ROOT, "public/treasure/quantum-monero-boost.json");
+const EXTRADIM_STATUS_PATH = join(ROOT, "public/treasure/extradimensional-mining.json");
 const CFG_PATH = join(ROOT, "public/treasure/merkaba-xmrig-config.json");
 const XMRIG_DIR = join(ROOT, "vendor/xmrig-6.26.0");
 const XMRIG_BIN = join(XMRIG_DIR, "xmrig");
@@ -92,10 +96,11 @@ function formatHashrate(hps) {
 function buildStatus(base) {
   return {
     kind: "merkaba-monero-daemon",
-    version: "1.1.0",
+    version: "1.2.0",
     updatedAt: new Date().toISOString(),
     honesty: MERKABA_MONERO_HONESTY,
     quantumHonesty: QUANTUM_MONERO_BOOST_HONESTY,
+    extradimensionalHonesty: EXTRADIMENSIONAL_HONESTY,
     ...base,
   };
 }
@@ -157,12 +162,58 @@ function writeQuantumStatus(status) {
   writeFileSync(QUANTUM_STATUS_PATH, `${JSON.stringify(status, null, 2)}\n`);
 }
 
+function buildExtradimStatus(runtime, job) {
+  const ex = job.extradimensional;
+  return {
+    kind: "extradimensional-mining",
+    version: "1.0.0",
+    updatedAt: new Date().toISOString(),
+    honesty: EXTRADIMENSIONAL_HONESTY,
+    insight: ex.insight,
+    foldDigestHex: ex.foldDigestHex,
+    extradimensionalSeal: ex.extradimensionalSeal,
+    eprPairHash: ex.eprPairHash,
+    unityAnchorHolds: ex.unityAnchorHolds,
+    dimensions: ex.coordinates.dimensions,
+    displacement: {
+      deltaTRad: ex.displacement.deltaTRad,
+      loopTick: ex.displacement.loopTick,
+    },
+    laneProjections: ex.laneProjections.map((p) => ({
+      lane: p.lane,
+      label: p.label,
+      weight: Number(p.projectedWeight.toFixed(4)),
+      sixFoldBandHex: p.sixFoldBandHex,
+      cubeOctantHex: p.cubeOctantHex,
+    })),
+    mergedLanePriorities: job.lanePriorities.map((p) => ({
+      lane: p.lane,
+      label: p.label,
+      weight: Number(p.weight.toFixed(4)),
+      threadHint: p.threadHint,
+    })),
+    mining: {
+      hashrateHps: runtime.xmrig.hashrateHps,
+      sharesAccepted: runtime.xmrig.sharesAccepted,
+      networkHeight: job.network.height,
+      poolId: job.poolId,
+    },
+    rails: ex.rails,
+  };
+}
+
+function writeExtradimStatus(status) {
+  mkdirSync(dirname(EXTRADIM_STATUS_PATH), { recursive: true });
+  writeFileSync(EXTRADIM_STATUS_PATH, `${JSON.stringify(status, null, 2)}\n`);
+}
+
 async function main() {
   console.log("╔══════════════════════════════════════════════════════════════╗");
-  console.log("║  QUANTUM MERKABA × MONERO — 24/7 Grover-boosted RandomX      ║");
+  console.log("║  EXTRA-DIMENSIONAL MERKABA × MONERO — fold-ledger RandomX    ║");
   console.log("╚══════════════════════════════════════════════════════════════╝");
   console.log(MERKABA_MONERO_HONESTY);
   console.log(QUANTUM_MONERO_BOOST_HONESTY);
+  console.log(EXTRADIMENSIONAL_HONESTY);
   console.log("");
 
   if (!WALLET) {
@@ -341,6 +392,7 @@ async function main() {
     runtime.running = false;
     writeStatus(buildStatus(runtime));
     writeQuantumStatus(buildQuantumStatus(runtime, job));
+    writeExtradimStatus(buildExtradimStatus(runtime, job));
     if (child && !child.killed) {
       child.kill("SIGTERM");
       setTimeout(() => {
@@ -359,6 +411,7 @@ async function main() {
     runtime.updatedAt = new Date().toISOString();
     writeStatus(buildStatus(runtime));
     writeQuantumStatus(buildQuantumStatus(runtime, job));
+    writeExtradimStatus(buildExtradimStatus(runtime, job));
   }, STATUS_INTERVAL_MS);
   statusTimer.unref();
 
@@ -367,6 +420,7 @@ async function main() {
 
   writeStatus(buildStatus(runtime));
   writeQuantumStatus(buildQuantumStatus(runtime, job));
+  writeExtradimStatus(buildExtradimStatus(runtime, job));
   startXmrig();
 }
 
