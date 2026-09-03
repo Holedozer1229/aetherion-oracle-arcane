@@ -1,0 +1,48 @@
+# Monero RandomX mining sidecar — runs xmrig + merkaba-monero daemon.
+# Vercel cannot run xmrig; deploy this on a cloud VM or bare metal.
+#
+# Usage:
+#   cp .env.mining.example .env.mining
+#   # edit .env.mining with MONERO_WALLET (never commit)
+#   docker compose -f docker-compose.mining.yml up -d
+#
+# Scale horizontally:
+#   MINING_WORKER_COUNT=2 docker compose -f docker-compose.mining.yml up -d --scale miner=2
+
+services:
+  miner:
+    build:
+      context: .
+      dockerfile: Dockerfile.mining
+    restart: unless-stopped
+    env_file:
+      - .env.mining
+    environment:
+      XMRIG_BENCH: "0"
+      XMRIG_THREADS: ${XMRIG_THREADS:-0}
+      MINING_WORKER_COUNT: ${MINING_WORKER_COUNT:-1}
+      MINING_RESERVE_CORES: ${MINING_RESERVE_CORES:-0}
+      MINING_POOL_FAILOVER_COUNT: ${MINING_POOL_FAILOVER_COUNT:-3}
+      STATUS_INTERVAL_MS: ${STATUS_INTERVAL_MS:-30000}
+      POOL_FAILOVER_MS: ${POOL_FAILOVER_MS:-180000}
+    volumes:
+      - mining_treasure:/app/public/treasure
+      - mining_xmrig:/app/vendor
+    deploy:
+      resources:
+        limits:
+          cpus: "${MINING_CPU_LIMIT:-0}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "test -f /app/public/treasure/merkaba-monero-daemon.json && node -e \"const s=require('/app/public/treasure/merkaba-monero-daemon.json'); process.exit(s.running?0:1)\"",
+        ]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+volumes:
+  mining_treasure:
+  mining_xmrig:

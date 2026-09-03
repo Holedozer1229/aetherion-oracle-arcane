@@ -57,7 +57,9 @@ describe("merkabaMoneroMine", () => {
     };
     expect(cfg.cpu.msr).toBe(true);
     expect(cfg.cpu.rx.length).toBeGreaterThan(0);
+    expect(cfg.pools.length).toBeGreaterThanOrEqual(3);
     expect(cfg.pools[0]!.pass).toMatch(/^quantum=/);
     expect(cfg.pools[0]!.pass).toMatch(/extradim=/);
+    expect(cfg.pools.map((p) => p.url)).toContain("gulf.moneroocean.stream:443");
   });
 });

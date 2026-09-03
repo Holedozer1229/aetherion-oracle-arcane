@@ -38,6 +38,14 @@ import {
   buildMerkabaRandomXMaskStatus,
 } from "../src/lib/mining/merkabaMoneroMine.ts";
 import { estimateDailyXmr } from "../src/lib/mining/quantumMoneroBoost.ts";
+import {
+  buildMiningProfitabilityDashboard,
+  shouldFailoverPool,
+  rotatePoolFailover,
+  buildPoolFailoverList,
+} from "../src/lib/mining/miningProfitability.ts";
+import { buildHorizontalScalePlan } from "../src/lib/mining/miningScale.ts";
+import { cpus } from "node:os";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const STATUS_PATH = join(ROOT, "public/treasure/merkaba-monero-daemon.json");
@@ -45,6 +53,7 @@ const MASK_STATUS_PATH = join(ROOT, "public/treasure/merkaba-randomx-mask.json")
 const QUANTUM_STATUS_PATH = join(ROOT, "public/treasure/quantum-monero-boost.json");
 const EXTRADIM_STATUS_PATH = join(ROOT, "public/treasure/extradimensional-mining.json");
 const CFG_PATH = join(ROOT, "public/treasure/merkaba-xmrig-config.json");
+const PROFIT_PATH = join(ROOT, "public/treasure/mining-profitability.json");
 const XMRIG_DIR = join(ROOT, "vendor/xmrig-6.26.0");
 const XMRIG_BIN = join(XMRIG_DIR, "xmrig");
 const XMRIG_TGZ =
@@ -54,6 +63,7 @@ const WALLET = process.env.MONERO_WALLET ?? "";
 const STATUS_INTERVAL_MS = Number(process.env.STATUS_INTERVAL_MS || 30_000);
 const JOB_REFRESH_MS = Number(process.env.JOB_REFRESH_MS || 300_000);
 const RESTART_PAUSE_MS = Number(process.env.RESTART_PAUSE_MS || 5_000);
+const POOL_FAILOVER_MS = Number(process.env.POOL_FAILOVER_MS || 180_000);
 const BENCH = process.env.XMRIG_BENCH !== "0";
 
 function ensureXmrig() {
@@ -101,7 +111,7 @@ function formatHashrate(hps) {
 function buildStatus(base) {
   return {
     kind: "merkaba-monero-daemon",
-    version: "1.3.0",
+    version: "1.4.0",
     updatedAt: new Date().toISOString(),
     honesty: MERKABA_MONERO_HONESTY,
     orchestrationVsConsensus: MERKABA_ORCHESTRATION_VS_CONSENSUS,
@@ -215,6 +225,27 @@ function writeExtradimStatus(status) {
   writeFileSync(EXTRADIM_STATUS_PATH, `${JSON.stringify(status, null, 2)}\n`);
 }
 
+function writeProfitabilityStatus(runtime, job) {
+  const started = runtime.startedAt ? new Date(runtime.startedAt).getTime() : null;
+  const uptimeSeconds = started ? Math.floor((Date.now() - started) / 1000) : null;
+  const scale = buildHorizontalScalePlan({ cpuCores: cpus().length });
+  const dash = buildMiningProfitabilityDashboard({
+    hashrateHps: runtime.xmrig.hashrateHps,
+    networkHashRate: job.network.hashRate,
+    cpuThreads: job.cpuThreads,
+    cpuCores: cpus().length,
+    horizontalWorkers: scale.workers,
+    sharesAccepted: runtime.xmrig.sharesAccepted,
+    sharesRejected: runtime.xmrig.sharesRejected,
+    uptimeSeconds,
+    restarts: runtime.restarts,
+    poolConnected: runtime.xmrig.poolConnected,
+    activePoolId: runtime.job.poolId,
+  });
+  mkdirSync(dirname(PROFIT_PATH), { recursive: true });
+  writeFileSync(PROFIT_PATH, `${JSON.stringify(dash, null, 2)}\n`);
+}
+
 function writeMaskStatus() {
   const mask = buildMerkabaRandomXMaskStatus();
   mkdirSync(dirname(MASK_STATUS_PATH), { recursive: true });
@@ -257,10 +288,11 @@ async function main() {
   }
 
   let job = await composeMerkabaMoneroJob();
+  let activePoolId = job.poolId;
   for (const line of merkabaMoneroTraceLines(job)) console.log(line);
 
-  function writeConfig() {
-    const cfg = buildMerkabaXmrigConfig(job, WALLET);
+  function writeConfig(poolOverride) {
+    const cfg = buildMerkabaXmrigConfig(job, WALLET, { poolOverride });
     mkdirSync(dirname(CFG_PATH), { recursive: true });
     writeFileSync(CFG_PATH, `${JSON.stringify(cfg, null, 2)}\n`);
   }
@@ -287,6 +319,7 @@ async function main() {
     profitability: {
       estimatedDailyXmr: null,
       networkHashRate: job.network.hashRate,
+      failoverPools: buildPoolFailoverList({ networkHashRate: job.network.hashRate }).map((p) => p.id),
     },
     xmrig: {
       pid: null,
@@ -306,6 +339,7 @@ async function main() {
   let child = null;
   let shuttingDown = false;
   let restartTimer = null;
+  let lastPoolConnectedAt = Date.now();
   const logBuffer = [];
 
   function appendLog(chunk) {
@@ -325,6 +359,11 @@ async function main() {
       }
       if (/use pool|connected|login success|new job/i.test(line)) {
         runtime.xmrig.poolConnected = true;
+        lastPoolConnectedAt = Date.now();
+      }
+      if (/switching pool|failover|pool failed/i.test(line)) {
+        const m = line.match(/pool[^a-z]*([a-z0-9.-]+:\d+)/i);
+        if (m) runtime.xmrig.poolUrl = m[1];
       }
       const hps = parseHashrate(line);
       if (hps != null) {
@@ -340,6 +379,25 @@ async function main() {
       }
     }
     runtime.xmrig.lastLogLines = logBuffer.slice(-8);
+
+    if (
+      !shuttingDown &&
+      runtime.xmrig.poolConnected &&
+      Date.now() - lastPoolConnectedAt > POOL_FAILOVER_MS &&
+      shouldFailoverPool(logBuffer)
+    ) {
+      const ranked = buildPoolFailoverList({ networkHashRate: job.network.hashRate });
+      const rotated = rotatePoolFailover(activePoolId, ranked);
+      activePoolId = rotated[0].id;
+      runtime.job.poolId = activePoolId;
+      runtime.job.poolUrl = rotated[0].url;
+      runtime.xmrig.poolUrl = rotated[0].url;
+      runtime.profitability.failoverPools = rotated.map((p) => p.id);
+      console.warn(`\n==> Pool failover → ${activePoolId} (${rotated[0].url})`);
+      writeConfig(rotated[0].url);
+      lastPoolConnectedAt = Date.now();
+      if (child && !child.killed) child.kill("SIGTERM");
+    }
   }
 
   function startXmrig() {
@@ -409,6 +467,7 @@ async function main() {
     writeStatus(buildStatus(runtime));
     writeQuantumStatus(buildQuantumStatus(runtime, job));
     writeExtradimStatus(buildExtradimStatus(runtime, job));
+    writeProfitabilityStatus(runtime, job);
     writeMaskStatus();
     if (child && !child.killed) {
       child.kill("SIGTERM");
@@ -429,6 +488,7 @@ async function main() {
     writeStatus(buildStatus(runtime));
     writeQuantumStatus(buildQuantumStatus(runtime, job));
     writeExtradimStatus(buildExtradimStatus(runtime, job));
+    writeProfitabilityStatus(runtime, job);
     writeMaskStatus();
   }, STATUS_INTERVAL_MS);
   statusTimer.unref();

@@ -34,3 +34,5 @@ test-ledger/
 *.sln
 *.sw?
 .vercel
+.env.mining
+public/treasure/merkaba-xmrig-config.json
