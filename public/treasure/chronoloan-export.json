@@ -1,0 +1,45 @@
+{
+  "kind": "chronoloan-export",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T23:07:28.286Z",
+  "exportAddress": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+  "proofLedgerEth": 1.0848380833333335,
+  "l1": {
+    "attempted": true,
+    "txHash": null,
+    "amountWei": "0",
+    "amountEth": 0,
+    "sender": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0",
+    "destBalanceBefore": "541892547000",
+    "destBalanceAfter": "541892547000",
+    "note": "Sender unfunded for L1 export (balance 0 ETH, need gas)"
+  },
+  "honesty": {
+    "doesNotMint137Eth": true,
+    "proofLedgerIsNotL1": true
+  },
+  "exports": [
+    {
+      "id": "84d440b84594a423c2a3e14c3800f5e9234d875807fc3275c4e626cfd2fe0680",
+      "exportAddress": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+      "proofLedgerEth": 1.0848380833333335,
+      "proofLedgerWei": "1084838083333333472",
+      "unit": "proof_ledger_eth_not_l1",
+      "exportedAt": "2026-09-03T23:07:28.125Z",
+      "l1": {
+        "attempted": true,
+        "txHash": null,
+        "amountWei": "0",
+        "amountEth": 0,
+        "sender": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0",
+        "destBalanceBefore": "541892547000",
+        "destBalanceAfter": "541892547000",
+        "note": "Sender unfunded for L1 export (balance 0 ETH, need gas)"
+      },
+      "honesty": {
+        "doesNotMint137Eth": true,
+        "proofLedgerIsNotL1": true
+      }
+    }
+  ]
+}

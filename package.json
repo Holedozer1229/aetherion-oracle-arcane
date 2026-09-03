@@ -66,6 +66,7 @@
     "chronoloan:daemon": "node ./scripts/chronoloan-daemon.mjs",
     "chronoloan:wallet-setup": "npx --yes tsx ./scripts/chronoloan-wallet-setup.mjs",
     "chronoloan:send": "npx --yes tsx ./scripts/chronoloan-send.mjs",
+    "chronoloan:export": "npx --yes tsx ./scripts/chronoloan-export.mjs",
     "security:audit": "npx --yes tsx ./scripts/security-audit.mjs"
   },
   "dependencies": {
