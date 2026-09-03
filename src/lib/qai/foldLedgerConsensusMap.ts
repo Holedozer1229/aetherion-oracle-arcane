@@ -217,7 +217,7 @@ export function buildFoldLedgerConsensusMap(
       "NOT a claim that geometry replaces PoW/PoX/PoS",
     ],
     rails: [
-      "Merkaba bitcoin-isomorph mode is SHA-256(SHA-256(message)) with documented geometry frame",
+      "Merkaba bitcoin-isomorph mode is dual SHA-256 only — SHA-256(SHA-256(message)) with documented geometry frame",
       "PoX block production uses BTC bid + signers — not CPU hash mining",
       "Ledger reversibility 100% WITH ledger; digest-only cannot recover message",
     ],
