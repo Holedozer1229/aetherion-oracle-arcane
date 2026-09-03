@@ -26,6 +26,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TMUX_SESSION = process.env.MINING_TMUX_SESSION || "merkaba-monero-mine";
 const STATUS_PATH = join(ROOT, "public/treasure/merkaba-monero-daemon.json");
 const PROFIT_PATH = join(ROOT, "public/treasure/mining-profitability.json");
+const COIN_SCAN_PATH = join(ROOT, "public/treasure/merkaba-compatible-coins.json");
 const ENV_EXAMPLE = join(ROOT, ".env.mining.example");
 const ENV_MINING = join(ROOT, ".env.mining");
 
@@ -106,6 +107,12 @@ function printStatus() {
     const p = JSON.parse(readFileSync(PROFIT_PATH, "utf8"));
     log(`Primary pool: ${p.primaryPool?.id} (${p.primaryPool?.feePct}% fee)`);
     log(`Failover: ${p.failoverPools?.map((f) => f.id).join(", ") ?? "none"}`);
+  }
+  if (existsSync(COIN_SCAN_PATH)) {
+    const c = JSON.parse(readFileSync(COIN_SCAN_PATH, "utf8"));
+    log(`Merkaba SHA256d scan: best CPU=${c.summary?.bestCpuCandidateId ?? "?"} (${c.summary?.merkabaCompatibleCount ?? 0} compatible)`);
+  } else {
+    log("Merkaba coin scan: run npm run scan:merkaba-coins");
   }
 }
 
@@ -206,6 +213,8 @@ async function main() {
   log("  node scripts/deploy-mining-stack.mjs --status");
   log("  cat public/treasure/mining-profitability.json");
   log("  cat public/treasure/merkaba-monero-daemon.json");
+  log("  npm run scan:merkaba-coins");
+  log("  cat public/treasure/merkaba-compatible-coins.json");
 }
 
 main().catch((e) => {
