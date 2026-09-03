@@ -83,7 +83,7 @@ async function main() {
   const gasPrice = await publicClient.getGasPrice();
   const gasLimit = 21000n;
   const fee = gasPrice * gasLimit;
-  const reserve = parseEther("0.00001");
+  const reserve = parseEther(process.env.TRANSFER_GAS_RESERVE_ETH ?? "0.00015");
 
   let sendWei;
   if (args.amountEth) {
