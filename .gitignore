@@ -33,3 +33,18 @@ test-ledger/
 *.sln
 *.sw?
 .vercel
+
+# Secrets — wallet uploads, keys, env (never commit)
+.env
+.env.*
+!.env.example
+.env.mining
+*.pem
+*.key
+**/uploads/
+**/wallet-keypair*.json
+**/wallet_encrypted*.json
+**/aetherion_wallet_state*.json
+**/Skynt.json
+**/*secret*
+**/*mnemonic*

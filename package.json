@@ -63,7 +63,8 @@
     "pox:fold-consensus": "npx --yes tsx ./scripts/pox-fold-consensus.mjs",
     "outer-realm:137": "npx --yes tsx ./scripts/outer-realm-137.mjs",
     "chronoloan:draw": "npx --yes tsx ./scripts/chronoloan-draw.mjs",
-    "chronoloan:daemon": "node ./scripts/chronoloan-daemon.mjs"
+    "chronoloan:daemon": "node ./scripts/chronoloan-daemon.mjs",
+    "security:audit": "npx --yes tsx ./scripts/security-audit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

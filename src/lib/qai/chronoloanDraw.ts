@@ -19,6 +19,7 @@ import {
   FINE_STRUCTURE_COUPLING,
 } from "./outerRealm137Collateral";
 import { LOOP_HOURS } from "../quantumTimeLoop";
+import { toPublicWalletBinding } from "../security/walletSecretPolicy";
 import { SPECULATION_DISCLAIMER } from "../retrocausalSeal";
 
 export const CHRONOLOAN_DRAW_KIND = "chronoloan-draw";
@@ -203,11 +204,13 @@ export function assessChronoloanDraw(
     blockReason = `Daily ceiling reached (${policy.dailyCeilingEth} ETH proof-ledger/day)`;
   }
 
+  const wallet = bindChronoloanWallet();
+
   return {
     kind: CHRONOLOAN_DRAW_KIND,
     version: CHRONOLOAN_DRAW_VERSION,
     updatedAt: now.toISOString(),
-    wallet: bindChronoloanWallet(),
+    wallet,
     policy,
     todayUtc,
     drawsToday,
@@ -260,7 +263,7 @@ export function executeChronoloanDraw(
     unit: "proof_ledger_eth_not_l1",
     foldDigestHex: seal.foldDigestHex,
     collateralSealKind: seal.kind,
-    wallet: status.wallet,
+    wallet: toPublicWalletBinding(status.wallet),
     speculative: true,
     doesNotMintL1Eth: true,
     note: `${mode} chronoloan draw #${drawIndexToday} on ${status.todayUtc} — proof-ledger only, not L1 ETH`,
