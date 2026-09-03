@@ -1,0 +1,56 @@
+{
+  "kind": "bridge-137",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T23:55:05.625Z",
+  "as": "chronoloan",
+  "amountEth": 137.190325,
+  "amountWei": "137190324999999995904",
+  "classification": "proof_ledger_only",
+  "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+  "skyntSource": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+  "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+  "excalCreate2": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+  "excalHasCode": true,
+  "destination": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+  "attestationHash": "0x91d19c5c8819575cb9d846d516241f8e7d52b0237bb5c148fa5d42433da2bf1a",
+  "rails": [
+    {
+      "id": "proof",
+      "label": "Proof-ledger receipt",
+      "live": true,
+      "detail": "stateSig + booty-manifest attestation only — no L1 transfer"
+    },
+    {
+      "id": "weth",
+      "label": "137 ETH as WETH (intent)",
+      "live": false,
+      "detail": "WETH wrap is live for signer balance only; 137 ETH is not in any keyed wallet"
+    },
+    {
+      "id": "stark",
+      "label": "Stark / zkSync bridge claim",
+      "live": false,
+      "detail": "claimStarkProof requires bridge contract holding 137 ETH on L1 — vault ≈ dust"
+    },
+    {
+      "id": "chronoloan",
+      "label": "Chronoloan proof credit",
+      "live": true,
+      "detail": "Daily draws in proof-ledger units — not L1 wei until external release"
+    },
+    {
+      "id": "gas",
+      "label": "137 ETH as gas",
+      "live": false,
+      "detail": "Gas requires real L1 ETH; canonical booty is not spendable gas"
+    }
+  ],
+  "blockers": [],
+  "broadcast": "FAIL_CLOSED",
+  "txHash": null,
+  "honesty": {
+    "doesNotMint137Eth": true,
+    "proofLedgerNotL1Wei": true,
+    "note": "Chronoloan draws allocate proof credit — not bridged wei."
+  }
+}
