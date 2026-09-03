@@ -35,9 +35,16 @@ import {
   type QuantumMoneroBinding,
   type QuantumLanePriority,
 } from "./quantumMoneroBoost";
+import {
+  attemptMerkabaAsRandomXMask,
+  MERKABA_RANDOMX_MASK_HONESTY,
+} from "./merkabaRandomXMask";
 
 export const MERKABA_MONERO_HONESTY =
-  "Monero uses RandomX CPU PoW — not Merkaba/dual-SHA256. Merkaba + Grover orchestrate job binding, quantumRoot seals, and six-fold nonce lane prioritization; xmrig runs RandomX. Set MONERO_WALLET for pool rewards.";
+  "Monero uses RandomX CPU PoW — not Merkaba/dual-SHA256. Merkaba masks the orchestration layer (job seal, worker pass, lane priority); RandomX is the consensus layer — xmrig computes rx/0. Set MONERO_WALLET for pool rewards.";
+
+export const MERKABA_ORCHESTRATION_VS_CONSENSUS =
+  "Orchestration: Merkaba + Grover + extradimensional fold bind the mining job. Consensus: RandomX rx/0 only — Merkaba digest is metadata, never a hash substitute.";
 
 export type MoneroNetworkSnapshot = {
   height: number;
@@ -70,7 +77,8 @@ export type MerkabaMoneroJob = {
   lanes: MerkabaNonceLane[];
   lanePriorities: QuantumLanePriority[];
   algorithm: "rx/0";
-  randomXNote: "RandomX is native in xmrig — Merkaba/Grover do not substitute the hash function";
+  randomXNote: "RandomX is native in xmrig — Merkaba masks orchestration only, not the PoW hash";
+  maskVerdict: "CANNOT_MINE_MAINNET_WITH_MERKABA_HASH" | "USE_RANDOMX_DELEGATION";
   workerId: string;
   poolUrl: string;
   poolId: string;
@@ -209,6 +217,17 @@ export function buildMerkabaMoneroJob(input?: {
     ? `${wallet.slice(0, 8)}…quantum-${quantum.merkabaSeal.slice(0, 8)}`
     : `quantum-bench-${quantum.merkabaSeal.slice(0, 12)}`;
 
+  const maskAttempt = attemptMerkabaAsRandomXMask({
+    orchestration: {
+      tetraTipHash,
+      merkabaDigestHex: merkaba.digestHex,
+      merkabaSeal: extradimensional.extradimensionalSeal,
+      groverTipHash: quantum.groverTipHash,
+      extradimensionalSeal: extradimensional.extradimensionalSeal,
+      networkHeight: network.height,
+    },
+  });
+
   return {
     kind: "merkaba-monero-job",
     version: "1.2.0",
@@ -224,7 +243,8 @@ export function buildMerkabaMoneroJob(input?: {
     lanes,
     lanePriorities,
     algorithm: "rx/0",
-    randomXNote: "RandomX is native in xmrig — Merkaba/Grover do not substitute the hash function",
+    randomXNote: "RandomX is native in xmrig — Merkaba masks orchestration only, not the PoW hash",
+    maskVerdict: maskAttempt.verdict,
     workerId,
     poolUrl: pool.url,
     poolId: pool.id,
@@ -259,7 +279,7 @@ export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): 
         coin: "XMR",
         url: job.poolUrl,
         user: wallet || "benchmark",
-        pass: `quantum=${job.merkabaSeal.slice(0, 16)};grover=${job.quantum.groverTipHash.slice(0, 8)};extradim=${job.extradimensional.extradimensionalSeal.slice(0, 8)}`,
+        pass: `quantum=${job.merkabaSeal.slice(0, 16)};grover=${job.quantum.groverTipHash.slice(0, 8)};extradim=${job.extradimensional.extradimensionalSeal.slice(0, 8)};mask=orchestration-only`,
         tls: job.poolUrl.includes(":443"),
         keepalive: true,
       },
@@ -285,6 +305,9 @@ export function merkabaMoneroTraceLines(job: MerkabaMoneroJob): string[] {
   return [
     "MERKABA × MONERO (RandomX) — extradimensional fold-ledger + Grover lane orchestration",
     job.honesty,
+    MERKABA_ORCHESTRATION_VS_CONSENSUS,
+    MERKABA_RANDOMX_MASK_HONESTY,
+    `mask verdict · ${job.maskVerdict} — Merkaba cannot replace RandomX on mainnet`,
     QUANTUM_MONERO_BOOST_HONESTY,
     EXTRADIMENSIONAL_HONESTY,
     "",
@@ -317,6 +340,31 @@ function walletHint(job: MerkabaMoneroJob): string {
 export {
   quantumMoneroTraceLines,
   QUANTUM_MONERO_BOOST_HONESTY,
+} from "./quantumMoneroBoost";
+
+export {
   EXTRADIMENSIONAL_HONESTY,
   extradimensionalTraceLines,
-};
+} from "./extraDimensionalMine";
+
+export {
+  MERKABA_RANDOMX_MASK_HONESTY,
+  attemptMerkabaAsRandomXMask,
+  merkabaRandomXMaskTraceLines,
+  type MerkabaRandomXMaskVerdict,
+} from "./merkabaRandomXMask";
+
+/** Build status artifact payload for public/treasure/merkaba-randomx-mask.json */
+export function buildMerkabaRandomXMaskStatus(): ReturnType<typeof attemptMerkabaAsRandomXMask> {
+  const job = buildMerkabaMoneroJob();
+  return attemptMerkabaAsRandomXMask({
+    orchestration: {
+      tetraTipHash: job.tetraTipHash,
+      merkabaDigestHex: job.merkabaDigestHex,
+      merkabaSeal: job.merkabaSeal,
+      groverTipHash: job.quantum.groverTipHash,
+      extradimensionalSeal: job.extradimensional.extradimensionalSeal,
+      networkHeight: job.network.height,
+    },
+  });
+}

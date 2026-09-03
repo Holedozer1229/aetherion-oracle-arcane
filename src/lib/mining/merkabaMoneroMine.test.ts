@@ -36,6 +36,7 @@ describe("merkabaMoneroMine", () => {
     expect(job.quantumRoot).toHaveLength(64);
     expect(job.lanePriorities).toHaveLength(6);
     expect(job.honesty).toBe(MERKABA_MONERO_HONESTY);
+    expect(job.maskVerdict).toBe("CANNOT_MINE_MAINNET_WITH_MERKABA_HASH");
   });
 
   it("builds xmrig config with msr and grover-weighted rx", () => {

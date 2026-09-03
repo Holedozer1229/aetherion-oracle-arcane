@@ -15,6 +15,7 @@
  *   RESTART_PAUSE_MS       delay before restart after crash (default 5000)
  *
  * Status:  public/treasure/merkaba-monero-daemon.json
+ * Mask:    public/treasure/merkaba-randomx-mask.json
  * Quantum: public/treasure/quantum-monero-boost.json
  * Extradim: public/treasure/extradimensional-mining.json
  * Config:   public/treasure/merkaba-xmrig-config.json (gitignored)
@@ -30,13 +31,17 @@ import {
   fetchMoneroNetwork,
   merkabaMoneroTraceLines,
   MERKABA_MONERO_HONESTY,
+  MERKABA_ORCHESTRATION_VS_CONSENSUS,
   QUANTUM_MONERO_BOOST_HONESTY,
   EXTRADIMENSIONAL_HONESTY,
+  MERKABA_RANDOMX_MASK_HONESTY,
+  buildMerkabaRandomXMaskStatus,
 } from "../src/lib/mining/merkabaMoneroMine.ts";
 import { estimateDailyXmr } from "../src/lib/mining/quantumMoneroBoost.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const STATUS_PATH = join(ROOT, "public/treasure/merkaba-monero-daemon.json");
+const MASK_STATUS_PATH = join(ROOT, "public/treasure/merkaba-randomx-mask.json");
 const QUANTUM_STATUS_PATH = join(ROOT, "public/treasure/quantum-monero-boost.json");
 const EXTRADIM_STATUS_PATH = join(ROOT, "public/treasure/extradimensional-mining.json");
 const CFG_PATH = join(ROOT, "public/treasure/merkaba-xmrig-config.json");
@@ -96,9 +101,12 @@ function formatHashrate(hps) {
 function buildStatus(base) {
   return {
     kind: "merkaba-monero-daemon",
-    version: "1.2.0",
+    version: "1.3.0",
     updatedAt: new Date().toISOString(),
     honesty: MERKABA_MONERO_HONESTY,
+    orchestrationVsConsensus: MERKABA_ORCHESTRATION_VS_CONSENSUS,
+    maskHonesty: MERKABA_RANDOMX_MASK_HONESTY,
+    maskVerdict: "CANNOT_MINE_MAINNET_WITH_MERKABA_HASH",
     quantumHonesty: QUANTUM_MONERO_BOOST_HONESTY,
     extradimensionalHonesty: EXTRADIMENSIONAL_HONESTY,
     ...base,
@@ -207,11 +215,19 @@ function writeExtradimStatus(status) {
   writeFileSync(EXTRADIM_STATUS_PATH, `${JSON.stringify(status, null, 2)}\n`);
 }
 
+function writeMaskStatus() {
+  const mask = buildMerkabaRandomXMaskStatus();
+  mkdirSync(dirname(MASK_STATUS_PATH), { recursive: true });
+  writeFileSync(MASK_STATUS_PATH, `${JSON.stringify(mask, null, 2)}\n`);
+}
+
 async function main() {
   console.log("╔══════════════════════════════════════════════════════════════╗");
   console.log("║  EXTRA-DIMENSIONAL MERKABA × MONERO — fold-ledger RandomX    ║");
   console.log("╚══════════════════════════════════════════════════════════════╝");
   console.log(MERKABA_MONERO_HONESTY);
+  console.log(MERKABA_ORCHESTRATION_VS_CONSENSUS);
+  console.log(MERKABA_RANDOMX_MASK_HONESTY);
   console.log(QUANTUM_MONERO_BOOST_HONESTY);
   console.log(EXTRADIMENSIONAL_HONESTY);
   console.log("");
@@ -393,6 +409,7 @@ async function main() {
     writeStatus(buildStatus(runtime));
     writeQuantumStatus(buildQuantumStatus(runtime, job));
     writeExtradimStatus(buildExtradimStatus(runtime, job));
+    writeMaskStatus();
     if (child && !child.killed) {
       child.kill("SIGTERM");
       setTimeout(() => {
@@ -412,6 +429,7 @@ async function main() {
     writeStatus(buildStatus(runtime));
     writeQuantumStatus(buildQuantumStatus(runtime, job));
     writeExtradimStatus(buildExtradimStatus(runtime, job));
+    writeMaskStatus();
   }, STATUS_INTERVAL_MS);
   statusTimer.unref();
 
