@@ -2,10 +2,11 @@
  * Merkaba × Monero (RandomX) — novel orchestration lab.
  *
  * Monero mainnet PoW is RandomX — NOT dual SHA-256. Merkaba bitcoin-isomorph does
- * not replace RandomX. This module uses Merkaba to:
- *   1. Bind Tetra-PoW tip + network height into a mining job seal
+ * not replace RandomX. This module uses Merkaba + Quantum Grover boost to:
+ *   1. Bind Tetra-PoW tip + quantumRoot + network height into a mining job seal
  *   2. Partition nonce search into six rhombi lanes (hexagram six-fold)
- *   3. Generate xmrig config with Merkaba-derived worker id + lane threads
+ *   3. Grover-prioritize lanes and allocate xmrig threads by amplitude weight
+ *   4. Select profitable pool + generate optimized xmrig config
  *
  * Real XMR rewards require: RandomX hashrate + valid Monero wallet on pool.
  */
@@ -15,9 +16,21 @@ import { join } from "node:path";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { merkabaDigest, hexagramSequenceHash } from "../sacredGeometry/hexagramSequenceHash";
 import { TETRA_POW_PATH } from "../tetraPow";
+import {
+  bindQuantumMerkabaSeal,
+  buildQuantumRxProfiles,
+  detectCpuThreadBudget,
+  loadTetraQuantumRoot,
+  quantumMoneroTraceLines,
+  selectProfitablePool,
+  allocateThreadsByGroverWeights,
+  QUANTUM_MONERO_BOOST_HONESTY,
+  type QuantumMoneroBinding,
+  type QuantumLanePriority,
+} from "./quantumMoneroBoost";
 
 export const MERKABA_MONERO_HONESTY =
-  "Monero uses RandomX CPU PoW — not Merkaba/dual-SHA256. Merkaba orchestrates job binding and six-fold nonce lanes; xmrig (or compatible miner) must run RandomX. Set MONERO_WALLET for pool rewards. Benchmark mode proves hashrate without a wallet.";
+  "Monero uses RandomX CPU PoW — not Merkaba/dual-SHA256. Merkaba + Grover orchestrate job binding, quantumRoot seals, and six-fold nonce lane prioritization; xmrig runs RandomX. Set MONERO_WALLET for pool rewards.";
 
 export type MoneroNetworkSnapshot = {
   height: number;
@@ -37,19 +50,23 @@ export type MerkabaNonceLane = {
 
 export type MerkabaMoneroJob = {
   kind: "merkaba-monero-job";
-  version: "1.0.0";
+  version: "1.1.0";
   updatedAt: string;
   network: MoneroNetworkSnapshot;
   tetraTipHash: string;
+  quantumRoot: string;
   merkabaSeal: string;
   merkabaDigestHex: string;
-  /** geometry mode digest — distinct from RandomX; used for lane seeds only */
   geometryDigestHex: string;
+  quantum: QuantumMoneroBinding;
   lanes: MerkabaNonceLane[];
+  lanePriorities: QuantumLanePriority[];
   algorithm: "rx/0";
-  randomXNote: "RandomX is native in xmrig — Merkaba does not substitute the hash function";
+  randomXNote: "RandomX is native in xmrig — Merkaba/Grover do not substitute the hash function";
   workerId: string;
   poolUrl: string;
+  poolId: string;
+  cpuThreads: number;
   honesty: typeof MERKABA_MONERO_HONESTY;
 };
 
@@ -58,13 +75,7 @@ function toHex(bytes: Uint8Array): string {
 }
 
 function loadTetraTipHash(): string {
-  try {
-    const raw = readFileSync(join(process.cwd(), "public", TETRA_POW_PATH.replace(/^\//, "")), "utf8");
-    const j = JSON.parse(raw) as { tip?: { hash?: string } };
-    return j.tip?.hash ?? "0".repeat(64);
-  } catch {
-    return "0".repeat(64);
-  }
+  return loadTetraQuantumRoot().tipHash;
 }
 
 /** Public Monero network snapshot (no auth). */
@@ -126,12 +137,16 @@ export function merkabaSixFoldNonceLanes(merkabaDigestHex: string): MerkabaNonce
 
 export function buildMerkabaMoneroJob(input?: {
   tetraTipHash?: string;
+  quantumRoot?: string;
   network?: MoneroNetworkSnapshot;
   poolUrl?: string;
   wallet?: string;
+  cpuThreads?: number;
 }): MerkabaMoneroJob {
   const updatedAt = new Date().toISOString();
-  const tetraTipHash = input?.tetraTipHash ?? loadTetraTipHash();
+  const tetra = loadTetraQuantumRoot();
+  const tetraTipHash = input?.tetraTipHash ?? tetra.tipHash;
+  const quantumRootHex = input?.quantumRoot ?? tetra.quantumRoot;
   const network = input?.network ?? {
     height: 0,
     difficulty: 0,
@@ -148,38 +163,54 @@ export function buildMerkabaMoneroJob(input?: {
     { mode: "geometry" },
   );
 
-  const sealPayload = `${merkaba.digestHex}|${toHex(geometry)}|${network.height}`;
-  const merkabaSeal = toHex(sha256(new TextEncoder().encode(sealPayload)));
   const lanes = merkabaSixFoldNonceLanes(merkaba.digestHex);
+  const quantum = bindQuantumMerkabaSeal({
+    tetraTipHash,
+    quantumRootHex,
+    merkabaDigestHex: merkaba.digestHex,
+    geometryDigestHex: toHex(geometry),
+    networkHeight: network.height,
+    lanes,
+  });
+
+  const pool = selectProfitablePool({
+    networkHashRate: network.hashRate,
+    override: input?.poolUrl,
+  });
+  const cpuThreads = input?.cpuThreads ?? detectCpuThreadBudget();
+  const lanePriorities = allocateThreadsByGroverWeights(quantum.lanePriorities, cpuThreads);
 
   const wallet = input?.wallet ?? process.env.MONERO_WALLET ?? "";
   const workerId = wallet
-    ? `${wallet.slice(0, 8)}…merkaba-${merkabaSeal.slice(0, 8)}`
-    : `merkaba-bench-${merkabaSeal.slice(0, 12)}`;
+    ? `${wallet.slice(0, 8)}…quantum-${quantum.merkabaSeal.slice(0, 8)}`
+    : `quantum-bench-${quantum.merkabaSeal.slice(0, 12)}`;
 
   return {
     kind: "merkaba-monero-job",
-    version: "1.0.0",
+    version: "1.1.0",
     updatedAt,
     network,
     tetraTipHash,
-    merkabaSeal,
+    quantumRoot: quantumRootHex,
+    merkabaSeal: quantum.merkabaSeal,
     merkabaDigestHex: merkaba.digestHex,
     geometryDigestHex: toHex(geometry),
+    quantum,
     lanes,
+    lanePriorities,
     algorithm: "rx/0",
-    randomXNote: "RandomX is native in xmrig — Merkaba does not substitute the hash function",
+    randomXNote: "RandomX is native in xmrig — Merkaba/Grover do not substitute the hash function",
     workerId,
-    poolUrl: input?.poolUrl ?? process.env.MONERO_POOL ?? "pool.supportxmr.com:443",
+    poolUrl: pool.url,
+    poolId: pool.id,
+    cpuThreads,
     honesty: MERKABA_MONERO_HONESTY,
   };
 }
 
-/** xmrig JSON config — Merkaba worker + RandomX algo. */
+/** xmrig JSON config — Grover-weighted RandomX + quantum seal pass. */
 export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): object {
-  const user = wallet.includes(".")
-    ? wallet
-    : `${wallet}.${job.workerId.replace(/….*$/, "")}`;
+  const rxProfiles = buildQuantumRxProfiles(job.quantum.lanePriorities, job.cpuThreads);
 
   return {
     api: { id: null, "worker-id": null },
@@ -188,10 +219,12 @@ export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): 
     colors: false,
     cpu: {
       enabled: true,
+      "huge-pages": true,
       "hw-aes": null,
       priority: null,
       asm: true,
-      rx: [{ intensity: 1, threads: Math.min(4, job.lanes.length), affinity: -1 }],
+      msr: true,
+      rx: rxProfiles,
     },
     opencl: { enabled: false },
     cuda: { enabled: false },
@@ -201,7 +234,7 @@ export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): 
         coin: "XMR",
         url: job.poolUrl,
         user: wallet || "benchmark",
-        pass: `merkaba=${job.merkabaSeal.slice(0, 16)}`,
+        pass: `quantum=${job.merkabaSeal.slice(0, 16)};grover=${job.quantum.groverTipHash.slice(0, 8)}`,
         tls: job.poolUrl.includes(":443"),
         keepalive: true,
       },
@@ -211,7 +244,7 @@ export function buildMerkabaXmrigConfig(job: MerkabaMoneroJob, wallet: string): 
     reties: 2,
     "retry-pause": 5,
     "donate-level": 0,
-    "user-agent": `Aetherion-Merkaba/${job.merkabaSeal.slice(0, 8)}`,
+    "user-agent": `Aetherion-Quantum/${job.merkabaSeal.slice(0, 8)}`,
   };
 }
 
@@ -225,23 +258,21 @@ export async function composeMerkabaMoneroJob(): Promise<MerkabaMoneroJob> {
 
 export function merkabaMoneroTraceLines(job: MerkabaMoneroJob): string[] {
   return [
-    "MERKABA × MONERO (RandomX) — novel six-fold lane orchestration",
+    "MERKABA × MONERO (RandomX) — quantum Grover six-fold lane orchestration",
     job.honesty,
+    QUANTUM_MONERO_BOOST_HONESTY,
     "",
     `network · h${job.network.height} · diff ${job.network.difficulty.toExponential(2)} · ${job.network.source}`,
     `tetra tip · ${job.tetraTipHash.slice(0, 16)}…`,
-    `merkaba seal · ${job.merkabaSeal}`,
+    `quantumRoot · ${job.quantumRoot.slice(0, 16)}…`,
+    `quantum seal · ${job.merkabaSeal}`,
     `merkaba digest · ${job.merkabaDigestHex.slice(0, 24)}…`,
-    `geometry lane digest · ${job.geometryDigestHex.slice(0, 24)}…`,
     `algorithm · ${job.algorithm} (RandomX via xmrig)`,
-    `pool · ${job.poolUrl}`,
+    `pool · ${job.poolId} (${job.poolUrl})`,
+    `cpu threads · ${job.cpuThreads}`,
     `worker · ${job.workerId}`,
     "",
-    "six-fold nonce lanes:",
-    ...job.lanes.map(
-      (l) =>
-        `  [${l.lane}] ${l.label} · nonces ${l.nonceStart.toLocaleString()}–${l.nonceEnd.toLocaleString()} · seed ${l.merkabaLaneSeed}`,
-    ),
+    ...quantumMoneroTraceLines(job.quantum).slice(4),
     "",
     job.randomXNote,
     walletHint(job),
@@ -254,3 +285,5 @@ function walletHint(job: MerkabaMoneroJob): string {
   }
   return "No MONERO_WALLET — use XMRIG_BENCH=1 for RandomX benchmark only (no rewards).";
 }
+
+export { quantumMoneroTraceLines, QUANTUM_MONERO_BOOST_HONESTY };
