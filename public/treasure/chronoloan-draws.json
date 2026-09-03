@@ -1,7 +1,7 @@
 {
   "kind": "chronoloan-draw",
   "version": "1.0.0",
-  "updatedAt": "2026-09-03T22:58:48.807Z",
+  "updatedAt": "2026-09-03T23:04:55.826Z",
   "wallet": {
     "skyntLedger": "skynt:262067626b978d9ae83188315005847b6b8546b6",
     "evmPortfolio": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
@@ -31,14 +31,61 @@
       "speculative": true,
       "doesNotMintL1Eth": true,
       "note": "full chronoloan draw #1 on 2026-09-03 — proof-ledger only, not L1 ETH"
+    },
+    {
+      "id": "d6f90e8f2dc9e5e363f62bbf86ba86dafaee97c8c1c7fe68f2425251ecf23169",
+      "drawnAt": "2026-09-03T22:58:52.475Z",
+      "utcDay": "2026-09-03",
+      "mode": "regal",
+      "drawIndexToday": 1,
+      "amountEth": 0.08344908333333334,
+      "amountWei": "83449083333333344",
+      "unit": "proof_ledger_eth_not_l1",
+      "foldDigestHex": "530dd0076f8925efdad5eb71d2972a14dc6687313df9ec4eba91ff6dab61156b",
+      "collateralSealKind": "outer-realm-137-collateral",
+      "wallet": {
+        "skyntLedger": "skynt:262067626b978d9ae83188315005847b6b8546b6",
+        "evmPortfolio": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+        "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+        "balanceEth": 137.190325,
+        "verifiedAgainstExport": true
+      },
+      "speculative": true,
+      "doesNotMintL1Eth": true,
+      "note": "regal chronoloan draw #1 on 2026-09-03 — proof-ledger only, not L1 ETH"
     }
   ],
   "lastPolicy": {
-    "mode": "full",
-    "maxDrawsPerDay": 1,
-    "amountPerDrawEth": 1.001389,
+    "mode": "regal",
+    "maxDrawsPerDay": 12,
+    "amountPerDrawEth": 0.08344908333333334,
     "dailyCeilingEth": 1.001389,
-    "description": "1× full max draw/day (~1.001389 ETH proof-ledger)"
+    "description": "12× regal court-hour draws/day (~0.083449083 ETH each)"
   },
-  "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
+  "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon.",
+  "payouts": [
+    {
+      "id": "153cb72b2affaf56fd67815f0f57c93782ed7c74d41055b4e1748f2eaa12df5d",
+      "drawReceiptId": "ab188230fa9f32d5d5cc4057a4985cf80a5f9b8ee59a4441f3baa4701e39c2ef",
+      "payoutAddress": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0",
+      "amountEth": 1.001389,
+      "amountWei": "1001389000000000128",
+      "unit": "proof_ledger_eth_not_l1",
+      "allocatedAt": "2026-09-03T23:04:55.824Z",
+      "l1TxHash": null,
+      "note": "Proof-ledger chronoloan credit allocated to payout address — not L1 wei unless bridge releases"
+    },
+    {
+      "id": "015decdd12b9aa659727094eb56f14861f4d4e9b0464673d9fcb4f88ce967a41",
+      "drawReceiptId": "d6f90e8f2dc9e5e363f62bbf86ba86dafaee97c8c1c7fe68f2425251ecf23169",
+      "payoutAddress": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0",
+      "amountEth": 0.08344908333333334,
+      "amountWei": "83449083333333344",
+      "unit": "proof_ledger_eth_not_l1",
+      "allocatedAt": "2026-09-03T23:04:55.826Z",
+      "l1TxHash": null,
+      "note": "Proof-ledger chronoloan credit allocated to payout address — not L1 wei unless bridge releases"
+    }
+  ],
+  "payoutAddress": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0"
 }

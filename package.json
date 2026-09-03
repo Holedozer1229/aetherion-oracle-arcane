@@ -64,6 +64,8 @@
     "outer-realm:137": "npx --yes tsx ./scripts/outer-realm-137.mjs",
     "chronoloan:draw": "npx --yes tsx ./scripts/chronoloan-draw.mjs",
     "chronoloan:daemon": "node ./scripts/chronoloan-daemon.mjs",
+    "chronoloan:wallet-setup": "npx --yes tsx ./scripts/chronoloan-wallet-setup.mjs",
+    "chronoloan:send": "npx --yes tsx ./scripts/chronoloan-send.mjs",
     "security:audit": "npx --yes tsx ./scripts/security-audit.mjs"
   },
   "dependencies": {
