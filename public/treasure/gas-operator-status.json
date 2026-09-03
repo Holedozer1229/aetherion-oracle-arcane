@@ -1,14 +1,14 @@
 {
   "kind": "gas-operator-status",
   "version": "1.0.0",
-  "updatedAt": "2026-09-03T23:17:44.741Z",
-  "apply": false,
+  "updatedAt": "2026-09-03T23:48:16.149Z",
+  "apply": true,
   "operator": {
-    "address": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
-    "source": "env"
+    "address": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+    "source": "gas_export"
   },
-  "deployCostWei": "107423971200000",
-  "deployCostEth": 0.0001074239712,
+  "deployCostWei": "116236270000000",
+  "deployCostEth": 0.00011623627,
   "balances": [
     {
       "address": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
@@ -16,12 +16,16 @@
     },
     {
       "address": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
-      "wei": "1784263053075985"
+      "wei": "1704228172388385"
     }
   ],
-  "broadcast": false,
-  "txHash": null,
-  "note": "Operator underfunded: need ~0.0001074239712 ETH, have 0.000020022686657",
+  "broadcast": true,
+  "txHash": "0x778efd639c962e5e908c72349272ad44603ff291ac9196998ecf4a019c085f72",
+  "excalAddress": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+  "excalCodeBytes": 7855,
+  "deploySuccess": true,
+  "failedTxHash": "0x08e9781432ea586f1bb8f50525e57aad3567945421a0174ca662160eda498660",
+  "note": "CREATE2 EXCAL live at 0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
   "honesty": {
     "realL1GasOnly": true,
     "doesNotMint137Eth": true

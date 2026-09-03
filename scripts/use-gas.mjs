@@ -74,7 +74,7 @@ async function main() {
   const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
   const signer = await resolveGasOperatorKey(client);
   const block = await client.getBlock();
-  const deployGas = 1_800_000n;
+  const deployGas = 2_500_000n;
   const deployCost = (block.baseFeePerGas ?? 50_000_000n) * deployGas;
   const transferGas = 21_000n;
   const transferCost = (block.baseFeePerGas ?? 50_000_000n) * transferGas;
