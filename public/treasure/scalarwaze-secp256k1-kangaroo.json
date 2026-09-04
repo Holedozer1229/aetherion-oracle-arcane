@@ -1,0 +1,21 @@
+{
+  "curve": "secp256k1",
+  "key_bits": 16,
+  "target_key": 41906,
+  "max_steps": 50000,
+  "jump_bits": 8,
+  "pure": {
+    "found": 41906,
+    "steps": 1637,
+    "elapsed_seconds": 0.7023172378540039,
+    "success": true
+  },
+  "conscious": {
+    "found": 41906,
+    "steps": 1031,
+    "elapsed_seconds": 0.3864264488220215,
+    "success": true
+  },
+  "improvement_percent": 37.018937080024436,
+  "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP."
+}

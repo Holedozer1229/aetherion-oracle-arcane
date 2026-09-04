@@ -15,7 +15,8 @@ The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT 
 | Paper section | Script | Artifact |
 |---------------|--------|----------|
 | §2 Foundations (Fano–Steane, Φ_nab) | `scripts/scalarwaze_foundations.py` | `public/treasure/scalarwaze-foundations.json` |
-| §3.1 Kangaroo benchmark | `scripts/scalarwaze-kangaroo-benchmark.py` | `public/treasure/scalarwaze-kangaroo-benchmark.json` |
+| §3.1 Kangaroo benchmark (F_1009) | `scripts/scalarwaze-kangaroo-benchmark.py` | `public/treasure/scalarwaze-kangaroo-benchmark.json` |
+| §3.1 Kangaroo (secp256k1, SHA-3 φ) | `scripts/scalarwaze-secp256k1-kangaroo.py` | `public/treasure/scalarwaze-secp256k1-kangaroo.json` |
 | §3.2 Mining efficiency sim | `scripts/scalarwaze_mining_sim.py` | `public/treasure/scalarwaze-mining-sim.json` |
 | §3.3 XMRig sidecar stub | `scripts/scalarwaze_xmrig_sidecar.py` | `public/treasure/scalarwaze-xmrig-sidecar.json` |
 | §3.3 / Phase 1 XMRig miner | `scripts/scalar_waze_miner_xmrig.py` | `public/treasure/scalarwaze-xmrig-miner.json` |
@@ -23,6 +24,7 @@ The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT 
 ### npm / CLI
 
 ```bash
+npm run bench:scalarwaze:secp256k1
 npm run scalarwaze:foundations
 npm run bench:scalarwaze
 npm run scalarwaze:mining
@@ -64,6 +66,17 @@ For unsigned incidence `K = I I^T - I^T I`, the self-dual Fano labelling yields 
 Run `python3 scripts/scalarwaze-kangaroo-benchmark.py --runs 20 --conscious-mode phi_scale` and compare to `public/treasure/scalarwaze-kangaroo-benchmark.json`. The artifact includes both measured results and `paper_claim` for side-by-side comparison.
 
 **Honesty:** Toy curve `F_1009` only — not secp256k1. Reproduction on this codebase may not match the paper’s reported significance; report actual p-values from the artifact.
+
+### Kangaroo on secp256k1 (SHA-3 dynamic consciousness)
+
+Pure-Python Pollard kangaroo on Bitcoin’s curve with wild-jump scaling from Keccak/SHA-3:
+
+```bash
+python3 scripts/scalarwaze-secp256k1-kangaroo.py --key-bits 16 --seed 42
+python3 scripts/scalarwaze-secp256k1-kangaroo.py --benchmark --key-bits 14 --runs 3 --json
+```
+
+**Honesty:** Only tiny key intervals (12–16 bits). Does not break real Bitcoin ECDLP.
 
 ### Mining simulation (§3.2)
 
