@@ -20,6 +20,8 @@ The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT 
 | §3.2 Mining efficiency sim | `scripts/scalarwaze_mining_sim.py` | `public/treasure/scalarwaze-mining-sim.json` |
 | §3.3 XMRig sidecar stub | `scripts/scalarwaze_xmrig_sidecar.py` | `public/treasure/scalarwaze-xmrig-sidecar.json` |
 | §3.3 / Phase 1 XMRig miner | `scripts/scalar_waze_miner_xmrig.py` | `public/treasure/scalarwaze-xmrig-miner.json` |
+| PoC full node | `scripts/poc_node.py` | `public/treasure/poc_chain.json` |
+| Monero merge-mining RPC | `scripts/poc_monero_rpc.py` | `public/treasure/poc-monero-rpc.json` |
 
 ### npm / CLI
 
@@ -30,6 +32,8 @@ npm run bench:scalarwaze
 npm run scalarwaze:mining
 npm run scalarwaze:sidecar
 npm run scalarwaze:miner
+npm run poc:node
+npm run poc:rpc
 npm run scalarwaze:test
 ```
 
@@ -131,6 +135,28 @@ python3 scripts/scalar_waze_miner_xmrig.py --xmrig-api --xmrig-port 8080 --consc
 ```
 
 `--live-control` enables real `renice`/`taskset` on Linux/macOS; default is log-only.
+
+## Proof of Consciousness full node
+
+Local chain scored by a Fano-skew commutator on nonce-dependent telemetry. Persistence, optional P2P, and difficulty adjustment are implemented. **Not Monero.**
+
+```bash
+python3 scripts/poc_node.py --mine-blocks 3 --json
+python3 scripts/poc_node.py --p2p --port 8333 --peer 127.0.0.1:8334
+```
+
+Default difficulty is **0.32**. The draft’s 0.50 target is typically unreachable with this telemetry generator (observed max ~0.46).
+
+### Merge-mining RPC (XMRig ↔ monerod shape)
+
+Implements `/get_height`, `get_block_template`, and `submit_block` so XMRig can point at the proxy. Live `--monerod` forwarding is optional; simulated mode records PoC blocks only.
+
+```bash
+python3 scripts/poc_monero_rpc.py --simulate --json
+python3 scripts/poc_monero_rpc.py --proxy --listen 18089 --monerod http://127.0.0.1:18081
+```
+
+A simulated blob is **not** a valid RandomX solution. Mainnet XMR still requires `xmrig` `rx/0` against a real daemon or pool.
 
 ## Phase 1 integration plan (from paper)
 
