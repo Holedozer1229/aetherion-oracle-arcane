@@ -58,6 +58,8 @@
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
     "caduceus:quaternion": "python3 ./scripts/caduceus-quaternion-solver.py --mode demo",
     "caduceus:quaternion:solve": "python3 ./scripts/caduceus-quaternion-solver.py --mode solve",
+    "dust:octonion": "python3 ./scripts/octonionic-dust-collect.py",
+    "dust:octonion:test": "python3 ./scripts/test_octonionic_dust_collect.py",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
