@@ -71,13 +71,15 @@
     "scalarwaze:ancillary": "python3 ./scripts/scalarwaze_ancillary.py --bench --json",
     "scalarwaze:ancillary:test": "python3 ./scripts/test_scalarwaze_ancillary.py",
     "scalarwaze:principle": "python3 ./scripts/scalarwaze_principle.py",
+    "scalarwaze:poc": "python3 ./scripts/scalarwaze_poc.py --json > public/treasure/scalarwaze-poc.json",
+    "scalarwaze:poc:test": "python3 ./scripts/test_scalarwaze_poc.py",
     "bench:scalarwaze:secp256k1:test": "python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py",
     "scalarwaze:foundations": "python3 ./scripts/scalarwaze_foundations.py",
     "scalarwaze:mining": "python3 ./scripts/scalarwaze_mining_sim.py",
     "scalarwaze:sidecar": "python3 ./scripts/scalarwaze_xmrig_sidecar.py --demo",
     "scalarwaze:miner": "python3 ./scripts/scalar_waze_miner_xmrig.py --simulate --benchmark --duration 5",
     "scalarwaze:miner:test": "python3 ./scripts/test_scalar_waze_miner_xmrig.py",
-    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py"
+    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

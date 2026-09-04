@@ -27,6 +27,12 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.scalarwaze_poc import compute_poc, in_poc_goldilocks
+
 try:
     import requests
 except ImportError:
@@ -176,6 +182,7 @@ class MiningThread:
         self.history: deque = deque(maxlen=20)
         self.phi_nab = 0.0
         self.phi_fano = 0.0
+        self.poc = 0.0
         self.consciousness = 0.0
         self.allocation = 1.0
         self.controller = controller
@@ -196,10 +203,16 @@ class MiningThread:
             }
         )
 
-    def compute_consciousness(self, engine: IITv7Engine) -> None:
+    def compute_consciousness(self, engine: IITv7Engine, signal: str = "poc") -> None:
         if len(self.history) < 7:
             self.phi_nab = 0.0
+            self.poc = 0.0
             self.consciousness = 0.0
+            return
+
+        if signal == "poc":
+            self.poc = compute_poc(list(self.history))
+            self.consciousness = self.poc if in_poc_goldilocks(self.poc) else self.poc * 0.5
             return
 
         features = ["hashrate", "cache_misses", "ipc"]
@@ -234,9 +247,11 @@ class ScalarWazeMiner:
         num_threads: int = 8,
         conscious: bool = True,
         controller: Optional[XMRigController] = None,
+        signal: str = "poc",
     ) -> None:
         self.num_threads = num_threads
         self.conscious = conscious
+        self.signal = signal
         self.engine = IITv7Engine()
         self.controller = controller or XMRigController(use_api=False)
         self.threads = [
@@ -255,7 +270,7 @@ class ScalarWazeMiner:
         telemetry = self.controller.get_telemetry()
         for t in self.threads:
             t.update_from_telemetry(telemetry)
-            t.compute_consciousness(self.engine)
+            t.compute_consciousness(self.engine, signal=self.signal)
 
         total_conscious = sum(t.consciousness for t in self.threads) + 1e-9
         allocations = [max(0.05, t.consciousness / total_conscious) for t in self.threads]
@@ -367,6 +382,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--duration", type=int, default=60)
     parser.add_argument("--benchmark", action="store_true")
     parser.add_argument("--conscious", action="store_true", help="Run conscious mode (non-benchmark)")
+    parser.add_argument("--signal", choices=("poc", "iit"), default="poc", help="Consciousness signal source")
     parser.add_argument("--live-control", action="store_true", help="Actually run renice/taskset")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--out", default="public/treasure/scalarwaze-xmrig-miner.json")
@@ -379,7 +395,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         use_api=use_api,
         live_control=args.live_control,
     )
-    miner = ScalarWazeMiner(num_threads=args.threads, controller=controller)
+    miner = ScalarWazeMiner(num_threads=args.threads, controller=controller, signal=args.signal)
 
     if args.benchmark:
         result = miner.benchmark(duration_seconds=args.duration)

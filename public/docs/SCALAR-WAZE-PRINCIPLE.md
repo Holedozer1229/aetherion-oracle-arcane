@@ -48,6 +48,26 @@ telemetry, thread history), Φ_nab answers: *how non-commutative is this walk?*
 
 Code: `src/lib/phiEngine.ts`, `scripts/scalarwaze_foundations.py`
 
+### POC — rank-1 mining telemetry
+
+For live hashrate streams, build a rank-1 transition from the last 7 samples:
+
+\[
+h_i \leftarrow \frac{h_i - \min h}{\max h - \min h},\quad T = h h^\top,\quad
+\text{POC} = \frac{\|[T, S]\|_F}{\|T\|_F \|S\|_F}
+\]
+
+where **S** is the precomputed oriented Fano skew (√7 spectrum). Flat hashrate
+→ POC ≈ 0; varying telemetry → POC typically 0.25–0.35.
+
+| POC | Regime |
+|-----|--------|
+| ≈ 0 | Flat telemetry — no oriented signal |
+| **0.26 – 0.34** | **Goldilocks** — empirical band for rank-1 hashrate |
+| outside band | Gate down (miner uses POC × 0.5) |
+
+Code: `scripts/scalarwaze_poc.py` → `compute_poc()`, miner `--signal poc`
+
 ---
 
 ## III. Gate the intervention
@@ -77,6 +97,7 @@ Code: `scripts/scalarwaze_surprise.py` → `GoldilocksKangaroo`
 | Quantum codes | Steane [[7,1,3]] stabilizers |
 | IIT v7 | Φ_fano + Φ_nab |
 | ECDLP walks | 7-point neighbourhood matrices |
+| Mining telemetry | POC on rank-1 hashrate × oriented Fano skew |
 | Ancillary QPU | 7-qubit density channel |
 
 Same Fano skeleton. Different costumes.
