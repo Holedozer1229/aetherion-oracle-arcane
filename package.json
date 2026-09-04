@@ -84,6 +84,8 @@
     "unity:field": "npx --yes tsx ./scripts/unity-field.mjs",
     "unity:field:inscribe": "npx --yes tsx ./scripts/unity-field-inscribe.mjs",
     "unity:field:verify": "npx --yes tsx ./scripts/unity-field-verify.mjs",
+    "unity:crypto-negative": "npx --yes tsx ./scripts/unity-field-crypto-negative.mjs",
+    "unity:field:harden": "npx --yes tsx ./scripts/unity-field-harden.mjs",
     "mining:unity-xmr": "npx --yes tsx ./scripts/unity-monero-mining.mjs",
     "mining:instant-xmr": "npx --yes tsx ./scripts/instant-mine-xmr.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
