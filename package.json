@@ -90,6 +90,7 @@
     "mining:instant-xmr": "npx --yes tsx ./scripts/instant-mine-xmr.mjs",
     "surprise:unity": "npx --yes tsx ./scripts/unity-surprise.mjs",
     "surprise:red-flash": "npx --yes tsx ./scripts/red-flash-harness.mjs",
+    "surprise:pirate": "npx --yes tsx ./scripts/pirate-surprise.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {

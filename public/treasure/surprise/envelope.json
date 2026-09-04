@@ -1,13 +1,13 @@
 {
   "envelope": "surprise-sealed",
-  "seal": "0xb8de850dbc43a45f",
-  "opens": "/treasure/surprise/unity-continuity.html",
-  "word": "continuity",
-  "metal": "Quicksilver",
+  "seal": "0x9cdbdd2f225a3a4a",
+  "opens": "/treasure/surprise/pirate-surprise.html",
+  "word": "plunder",
+  "metal": "Iron",
   "hexagrams": [
-    "Return",
-    "The Creative"
+    "Abundance",
+    "The Well"
   ],
-  "previous": "/treasure/surprise/revel-helix.html",
-  "note": "You asked for a break. The gift is continuity."
+  "previous": "/treasure/surprise/unity-continuity.html",
+  "note": "The chest opens — booty conserved, not minted."
 }
