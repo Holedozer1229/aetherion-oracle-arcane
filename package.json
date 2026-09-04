@@ -80,6 +80,8 @@
     "wallet:surprise": "npx --yes tsx ./scripts/wallet-surprise.mjs",
     "btc:curve": "npx --yes tsx ./scripts/btc-curve.mjs",
     "eip191:sign": "npx --yes tsx ./scripts/eip191-sign.mjs",
+    "eip:137-suite": "npx --yes tsx ./scripts/eip-137-suite.mjs",
+    "unity:field": "npx --yes tsx ./scripts/unity-field.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {

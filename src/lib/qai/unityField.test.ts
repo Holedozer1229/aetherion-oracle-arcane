@@ -13,6 +13,7 @@ import {
   unityCFromRight,
   unityFieldTraceLines,
   verifyUnityField,
+  buildUnityFieldArtifact,
 } from "./unityField";
 
 describe("unityField", () => {
@@ -58,11 +59,15 @@ describe("unityField", () => {
     expect(raw).not.toBeCloseTo(evaluateLeftSide(1), 3);
   });
 
-  it("unityFieldTraceLines labels honesty and reports unity", () => {
-    const lines = unityFieldTraceLines();
-    const text = lines.join("\n");
-    expect(text).toMatch(/not cryptography/i);
-    expect(text).toMatch(/unity chain holds · yes/);
-    expect(text).toMatch(/cos\(0\) = 1/);
+  it("buildUnityFieldArtifact matches trace and holds unity", () => {
+    const a = buildUnityFieldArtifact({ now: "2026-09-04T00:00:00.000Z" });
+    expect(a.verification.unityHolds).toBe(true);
+    expect(a.verification.leftSide).toBeCloseTo(4 / 3, 12);
+    expect(a.verification.sinCosIdentity).toBeCloseTo(0.45464871341284085, 12);
+    expect(a.verification.sinCosSquared).toBeCloseTo(0.2067054526079515, 12);
+    expect(a.verification.rightSideRaw).toBeCloseTo(0.9119358203291978, 10);
+    expect(a.verification.balance).toBeCloseTo(1.4620911950273168, 10);
+    expect(a.honesty.notCryptography).toBe(true);
+    expect(a.trace.join("\n")).toMatch(/unity chain holds · yes/);
   });
 });
