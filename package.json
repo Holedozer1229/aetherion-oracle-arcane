@@ -61,7 +61,13 @@
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
     "bench:scalarwaze": "python3 ./scripts/scalarwaze-kangaroo-benchmark.py",
-    "bench:scalarwaze:test": "python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py"
+    "bench:scalarwaze:test": "python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py",
+    "scalarwaze:foundations": "python3 ./scripts/scalarwaze_foundations.py",
+    "scalarwaze:mining": "python3 ./scripts/scalarwaze_mining_sim.py",
+    "scalarwaze:sidecar": "python3 ./scripts/scalarwaze_xmrig_sidecar.py --demo",
+    "scalarwaze:miner": "python3 ./scripts/scalar_waze_miner_xmrig.py --simulate --benchmark --duration 5",
+    "scalarwaze:miner:test": "python3 ./scripts/test_scalar_waze_miner_xmrig.py",
+    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

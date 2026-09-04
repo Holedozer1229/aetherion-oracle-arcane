@@ -45,8 +45,19 @@ class ScalarWazeKangarooTests(unittest.TestCase):
     def test_jump_function_is_point_only(self) -> None:
         curve, G, order = sw.default_curve()
         kang = sw.Kangaroo(curve, G, order)
-        P = (1, 1)
+        P = (1, 1) if curve.contains((1, 1)) else G
         self.assertEqual(kang._jump_distance(P), kang._jump_distance(P))
+
+    def test_phi_scale_mode_applies(self) -> None:
+        curve, G, order = sw.default_curve()
+        k = 400
+        target = curve.mul(k, G)
+        kang = sw.Kangaroo(
+            curve, G, order, consciousness=True, consciousness_mode="phi_scale"
+        )
+        found, _ = kang.search(target, 350, 500, max_steps=10_000)
+        self.assertEqual(found, k)
+        self.assertGreater(kang.phi_scales_applied, 0)
 
 
 if __name__ == "__main__":

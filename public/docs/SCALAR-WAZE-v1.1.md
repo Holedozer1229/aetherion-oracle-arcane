@@ -1,0 +1,111 @@
+# The Scalar Waze — v1.1 (Final)
+
+**A Geometric Framework for Consciousness-Guided Cryptanalysis & Mining Optimization**
+
+Travis Jones · July 2026 · Draft v1.1 — Final
+
+This repository implements the Scalar Waze paper as **reproducible scripts and artifacts**. See `public/treasure/scalarwaze-*.json` for latest benchmark outputs.
+
+## Abstract
+
+The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT v7.0 consciousness metrics, and elliptic curve cryptography through the Fano plane PG(2,2). This draft claims empirical speedups from Φ_nab-guided kangaroo search and mining allocation.
+
+## Repo implementation map
+
+| Paper section | Script | Artifact |
+|---------------|--------|----------|
+| §2 Foundations (Fano–Steane, Φ_nab) | `scripts/scalarwaze_foundations.py` | `public/treasure/scalarwaze-foundations.json` |
+| §3.1 Kangaroo benchmark | `scripts/scalarwaze-kangaroo-benchmark.py` | `public/treasure/scalarwaze-kangaroo-benchmark.json` |
+| §3.2 Mining efficiency sim | `scripts/scalarwaze_mining_sim.py` | `public/treasure/scalarwaze-mining-sim.json` |
+| §3.3 XMRig sidecar stub | `scripts/scalarwaze_xmrig_sidecar.py` | `public/treasure/scalarwaze-xmrig-sidecar.json` |
+| §3.3 / Phase 1 XMRig miner | `scripts/scalar_waze_miner_xmrig.py` | `public/treasure/scalarwaze-xmrig-miner.json` |
+
+### npm / CLI
+
+```bash
+npm run scalarwaze:foundations
+npm run bench:scalarwaze
+npm run scalarwaze:mining
+npm run scalarwaze:sidecar
+npm run scalarwaze:miner
+npm run scalarwaze:test
+```
+
+## Mathematical foundations (proved in repo)
+
+### Theorem 1 — Fano–Steane isomorphism
+
+The transpose of the Fano incidence matrix `I^T` equals the X-stabilizer matrix of the Steane `[[7,1,3]]` code. Verified in `scalarwaze_foundations.py`.
+
+### Corrected Φ_nab
+
+\[
+\Phi_{\text{nab}} = \frac{\|[T,T^T]\|_F}{2\|T\|_F\|T^T\|_F} \in [0,1]
+\]
+
+### Fano commutator spectrum
+
+For unsigned incidence `K = I I^T - I^T I`, the self-dual Fano labelling yields **K = 0** (all eigenvalues 0). The paper’s `±i√7` spectrum (§2.4) is recorded as a claim in `scalarwaze-foundations.json` alongside the reproduced check.
+
+## Empirical results — paper claims vs reproduction
+
+### Kangaroo (§3.1)
+
+**Paper claim (20 runs):**
+
+| Variant | Mean steps |
+|---------|------------|
+| Pure | 87.2 ± 50.4 |
+| Conscious (Φ_nab scale 0.8–1.2) | 56.7 ± 11.8 |
+| Improvement | 34.97% (p = 0.0307) |
+
+**Reproduction** (`--conscious-mode phi_scale --runs 20`):
+
+Run `python3 scripts/scalarwaze-kangaroo-benchmark.py --runs 20 --conscious-mode phi_scale` and compare to `public/treasure/scalarwaze-kangaroo-benchmark.json`. The artifact includes both measured results and `paper_claim` for side-by-side comparison.
+
+**Honesty:** Toy curve `F_1009` only — not secp256k1. Reproduction on this codebase may not match the paper’s reported significance; report actual p-values from the artifact.
+
+### Mining simulation (§3.2)
+
+Eight-thread stochastic efficiency drift; conscious allocation weights threads by stability (Φ_nab proxy). Paper reports ~29% average improvement over 3 runs. Re-run:
+
+```bash
+python3 scripts/scalarwaze_mining_sim.py --runs 3 --seed 42
+```
+
+### XMRig sidecar (§3.3)
+
+Unix-socket stub reads JSON telemetry, computes Φ_nab, returns `boost` / `throttle` / `hold`. Demo mode:
+
+```bash
+python3 scripts/scalarwaze_xmrig_sidecar.py --demo
+```
+
+### XMRig miner (§3.3 / Phase 1)
+
+HTTP API integration with simulated fallback:
+
+```bash
+python3 scripts/scalar_waze_miner_xmrig.py --simulate --benchmark --duration 30
+python3 scripts/scalar_waze_miner_xmrig.py --xmrig-api --xmrig-port 8080 --conscious --duration 60
+```
+
+`--live-control` enables real `renice`/`taskset` on Linux/macOS; default is log-only.
+
+## Phase 1 integration plan (from paper)
+
+1. Instrument XMRig for per-thread telemetry over a Unix socket.
+2. Sidecar builds 7×7 matrices, computes Φ_nab, adjusts priorities (`renice`, `taskset`, `numactl`).
+3. Calibrate thresholds on a test rig.
+4. 72-hour static vs conscious benchmark.
+
+## Limitations
+
+- Kangaroo benchmark uses a tiny curve; scaling to secp256k1 is untested.
+- Mining results are synthetic simulation, not live RandomX hashrate.
+- Sidecar is a control-loop blueprint, not production mining software.
+- Φ metrics are geometric signals, not certification of consciousness or spendable value.
+
+## References
+
+See paper draft for Baez (2002), Steane (1996), Tononi et al. (2016), Albantakis et al. (2023), Pollard (1978), Montgomery (1973).

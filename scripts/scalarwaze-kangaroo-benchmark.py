@@ -173,6 +173,7 @@ class Kangaroo:
         order: int,
         jump_bits: Optional[int] = None,
         consciousness: bool = False,
+        consciousness_mode: str = "phi_scale",
         consciousness_interval: int = 10,
         consciousness_threshold: float = 0.15,
     ) -> None:
@@ -183,16 +184,22 @@ class Kangaroo:
             jump_bits = max(4, min(16, (order.bit_length() + 1) // 2))
         self.jump_bits = jump_bits
         self.consciousness = consciousness
+        self.consciousness_mode = consciousness_mode
         self.consciousness_interval = max(1, consciousness_interval)
         self.consciousness_threshold = consciousness_threshold
         self.conscious_boosts = 0
+        self.phi_scales_applied = 0
         self.iit = IITv7Engine()
         self.steps = 0
+        self._wild_phi_scale = 1.0
 
-    def _jump_distance(self, P: Tuple[int, int]) -> int:
+    def _jump_distance(self, P: Tuple[int, int], scale: float = 1.0) -> int:
         """Deterministic jump from point coordinates (must match for tame & wild)."""
         h = hashlib.sha256(f"{P[0]},{P[1]}".encode()).digest()
-        return (int.from_bytes(h[:8], "big") % (2 ** self.jump_bits)) + 1
+        base = (int.from_bytes(h[:8], "big") % (2 ** self.jump_bits)) + 1
+        if scale == 1.0:
+            return base
+        return max(1, int(round(base * scale)))
 
     def _local_transition(self, P: Tuple[int, int]) -> np.ndarray:
         points = [self.curve.mul(k, self.G) for k in range(7)]
@@ -247,6 +254,8 @@ class Kangaroo:
         wild_vis: Dict[Tuple[int, int], int] = {}
 
         self.conscious_boosts = 0
+        self.phi_scales_applied = 0
+        self._wild_phi_scale = 1.0
         loop_i = 0
         while self.steps < max_steps:
             loop_i += 1
@@ -259,7 +268,11 @@ class Kangaroo:
 
             if self.consciousness and loop_i % self.consciousness_interval == 0 and wild is not None:
                 phi = self._consciousness_signal(wild)
-                if phi > self.consciousness_threshold:
+                if self.consciousness_mode == "phi_scale":
+                    # Paper v1.1: scale jumps by Phi_nab in [0.8, 1.2]
+                    self._wild_phi_scale = 0.8 + 0.4 * phi
+                    self.phi_scales_applied += 1
+                elif phi > self.consciousness_threshold:
                     d_extra = self._jump_distance(wild)
                     wild = self.curve.add(wild, self.curve.mul(d_extra, self.G))
                     wild_distance += d_extra
@@ -270,7 +283,8 @@ class Kangaroo:
 
             if wild is None:
                 wild = self.G
-            d_wild = self._jump_distance(wild)
+            wild_scale = self._wild_phi_scale if self.consciousness else 1.0
+            d_wild = self._jump_distance(wild, scale=wild_scale)
             wild = self.curve.add(wild, self.curve.mul(d_wild, self.G))
             wild_distance += d_wild
             self.steps += 1
@@ -324,6 +338,7 @@ def benchmark(
     runs: int = 50,
     max_steps: int = 200_000,
     seed: int = 42,
+    consciousness_mode: str = "phi_scale",
 ) -> Dict:
     rng = random.Random(seed)
     max_key = min(order - 1, (1 << key_bits) - 1)
@@ -344,7 +359,9 @@ def benchmark(
         if found == k:
             pure_steps.append(steps_pure)
 
-        kang = Kangaroo(curve, G, order, consciousness=True)
+        kang = Kangaroo(
+            curve, G, order, consciousness=True, consciousness_mode=consciousness_mode
+        )
         found, steps_conscious = kang.search(target, range_start, range_end, max_steps=max_steps)
         if found == k:
             conscious_steps.append(steps_conscious)
@@ -380,7 +397,15 @@ def benchmark(
         "improvement_percent": improvement,
         "p_value": p_value,
         "significant_at_0_05": p_value < 0.05,
+        "consciousness_mode": consciousness_mode,
         "honesty": "Toy curve F_1009 only — not secp256k1 ECDLP speedup.",
+        "paper_claim": {
+            "runs": 20,
+            "pure_mean": 87.2,
+            "conscious_mean": 56.7,
+            "improvement_percent": 34.97,
+            "p_value": 0.0307,
+        },
     }
 
 
@@ -409,6 +434,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--key-bits", type=int, default=12)
     parser.add_argument("--max-steps", type=int, default=200_000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--conscious-mode",
+        choices=("phi_scale", "extra_jump"),
+        default="phi_scale",
+        help="Conscious guidance: paper jump scaling vs legacy extra-jump",
+    )
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--out", default="public/treasure/scalarwaze-kangaroo-benchmark.json")
     args = parser.parse_args(argv)
@@ -420,6 +451,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         runs=args.runs,
         max_steps=args.max_steps,
         seed=args.seed,
+        consciousness_mode=args.conscious_mode,
     )
     result["curve"] = {"p": curve.p, "a": curve.a, "b": curve.b, "generator": G, "order": order}
 
