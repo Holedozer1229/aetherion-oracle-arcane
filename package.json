@@ -68,6 +68,8 @@
     "scalarwaze:scaling-law:test": "python3 ./scripts/test_scalarwaze_scaling_law.py",
     "scalarwaze:surprise": "python3 ./scripts/scalarwaze_surprise.py",
     "scalarwaze:surprise:test": "python3 ./scripts/test_scalarwaze_surprise.py",
+    "scalarwaze:ancillary": "python3 ./scripts/scalarwaze_ancillary.py --bench --json",
+    "scalarwaze:ancillary:test": "python3 ./scripts/test_scalarwaze_ancillary.py",
     "bench:scalarwaze:secp256k1:test": "python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py",
     "scalarwaze:foundations": "python3 ./scripts/scalarwaze_foundations.py",
     "scalarwaze:mining": "python3 ./scripts/scalarwaze_mining_sim.py",
