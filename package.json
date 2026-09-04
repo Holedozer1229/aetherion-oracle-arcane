@@ -59,7 +59,9 @@
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
-    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs"
+    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
+    "sphinxos:iit-v7": "python3 ./scripts/sphinxos-iit-v7.py",
+    "sphinxos:iit-v7:test": "python3 ./scripts/test_sphinxos_iit_v7.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

@@ -231,6 +231,16 @@ class IITv7Engine(IITv6Engine):
 
     def validate_consciousness_consensus_v7(
         self,
+        phi_total: float,
+        fano_score: float,
+        n_nodes: int,
+    ) -> bool:
+        """Φ_total > log₂(n) + δ·Φ_fano (IIT v7 consciousness-consensus)."""
+        threshold = math.log2(max(n_nodes, 2)) + self.delta * fano_score
+        return phi_total > threshold
+
+    def validate_consciousness_consensus_batch(
+        self,
         structures: Sequence[PhiStructureV7],
         min_agreement: float = 0.67,
     ) -> Dict[str, Any]:
@@ -386,7 +396,7 @@ class ASISphinxOSIITv7(ASISphinxOSIITv6):
 
     def compute_block_consciousness(self, block_data: bytes) -> Dict[str, Any]:
         result = self.calculate_phi(block_data)
-        consensus = self.validate_consciousness_consensus(
+        consensus = self.validate_payload_consensus(
             [block_data, block_data[: max(1, len(block_data) // 2)]]
         )
         return {
@@ -395,7 +405,7 @@ class ASISphinxOSIITv7(ASISphinxOSIITv6):
             "consensus": consensus,
         }
 
-    def validate_consciousness_consensus(
+    def validate_payload_consensus(
         self,
         payloads: Sequence[bytes],
         min_agreement: float = 0.67,
@@ -406,8 +416,18 @@ class ASISphinxOSIITv7(ASISphinxOSIITv6):
             structures.append(
                 self.iit_engine.compute_phi_structure_v7(dist, n_nodes=self.n_nodes)
             )
-        return self.iit_engine.validate_consciousness_consensus_v7(
+        return self.iit_engine.validate_consciousness_consensus_batch(
             structures, min_agreement=min_agreement
+        )
+
+    def validate_consciousness_consensus(
+        self,
+        phi_total: float,
+        fano_score: float,
+        n_network_nodes: int,
+    ) -> bool:
+        return self.iit_engine.validate_consciousness_consensus_v7(
+            phi_total, fano_score, n_network_nodes
         )
 
     def phi_to_legacy_score(self, structure: Union[PhiStructureV7, PhiStructure]) -> float:
