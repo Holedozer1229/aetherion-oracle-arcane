@@ -30,13 +30,17 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.scalarwaze_lottery_mine import (
-    ARTIFACT,
     LOTTERY_CONFIG,
     XMRIG_BIN,
-    build_lottery_config,
     load_wallet,
     lottery_odds,
     live_hashrate_hps,
+)
+from scripts.scalarwaze_mining_optimize import (
+    PocScheduler,
+    allocate_huge_pages,
+    kill_parasites,
+    optimized_lottery_config,
 )
 
 HUNT_ARTIFACT = ROOT / "public/treasure/scalarwaze-lottery-hunt.json"
@@ -68,32 +72,12 @@ def api_summary() -> Optional[Dict[str, Any]]:
 
 
 def kill_competing_miners() -> None:
-    """Free CPU from bench/other xmrig instances."""
-    try:
-        out = subprocess.check_output(["pgrep", "-af", "xmrig"], text=True)
-    except subprocess.CalledProcessError:
-        return
-    for line in out.splitlines():
-        if "lottery" in line or "scalarwaze_lottery_hunt" in line:
-            continue
-        if "unity-xmrig" in line or "--bench" in line or "merkaba-xmrig" in line:
-            pid = int(line.split(None, 1)[0])
-            try:
-                os.kill(pid, signal.SIGTERM)
-                _log(f"Killed competing xmrig pid={pid}")
-            except OSError:
-                pass
+    kill_parasites()
 
 
 def write_rapid_config(wallet: str) -> Path:
-    cfg = build_lottery_config(wallet, mode="solo-pool")
-    # MoneroOcean solo first (proven working on this host)
-    pools = cfg.get("pools", [])
-    cfg["pools"] = sorted(pools, key=lambda p: 0 if "10128" in p.get("url", "") else 1)
-    cfg["cpu"]["priority"] = None
-    cfg["cpu"]["yield"] = False
-    cfg["print-time"] = 5
-    cfg["user-agent"] = "ScalarWaze-RapidHunt/1.0"
+    allocate_huge_pages()
+    cfg = optimized_lottery_config(wallet)
     LOTTERY_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     return LOTTERY_CONFIG
 
@@ -175,6 +159,8 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
     last_hashrate = 0.0
     zero_hr_since: Optional[float] = None
     total_hashes = 0
+    poc_scheduler = PocScheduler()
+    last_poc = 0.0
 
     artifact: Dict[str, Any] = {
         "kind": "scalarwaze-lottery-hunt",
@@ -249,10 +235,12 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
         now = time.time()
         if now - last_status >= status_interval:
             hr = last_hashrate or live_hashrate_hps()
+            poc_state = poc_scheduler.sample()
+            last_poc = poc_state.get("poc", 0.0)
             pool = (summary or {}).get("connection", {}).get("pool", "?")
             _log(
                 f"RAPID FIRE status: {hr:.0f} H/s pool={pool} "
-                f"hashes={total_hashes} restarts={restarts} hunting…"
+                f"hashes={total_hashes} POC={last_poc:.3f} restarts={restarts} hunting…"
             )
             artifact.update(
                 {
@@ -261,6 +249,8 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
                     "hashesTotal": total_hashes,
                     "restarts": restarts,
                     "pool": pool,
+                    "poc": last_poc,
+                    "pocBoosted": poc_state.get("boosted", False),
                 }
             )
             write_artifact(artifact)
