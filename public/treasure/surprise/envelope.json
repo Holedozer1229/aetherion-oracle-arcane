@@ -1,11 +1,13 @@
 {
   "envelope": "surprise-sealed",
-  "seal": "0xb1d07974f7b75f8e",
-  "opens": "/treasure/surprise/revel-helix.html",
-  "word": "surprise",
-  "metal": "Iron",
+  "seal": "0xb8de850dbc43a45f",
+  "opens": "/treasure/surprise/unity-continuity.html",
+  "word": "continuity",
+  "metal": "Quicksilver",
   "hexagrams": [
-    "Work on What Has Been Spoiled",
-    "Biting Through"
-  ]
+    "Return",
+    "The Creative"
+  ],
+  "previous": "/treasure/surprise/revel-helix.html",
+  "note": "You asked for a break. The gift is continuity."
 }

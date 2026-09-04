@@ -88,6 +88,7 @@
     "unity:field:harden": "npx --yes tsx ./scripts/unity-field-harden.mjs",
     "mining:unity-xmr": "npx --yes tsx ./scripts/unity-monero-mining.mjs",
     "mining:instant-xmr": "npx --yes tsx ./scripts/instant-mine-xmr.mjs",
+    "surprise:unity": "npx --yes tsx ./scripts/unity-surprise.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {
