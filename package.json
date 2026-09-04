@@ -87,6 +87,7 @@
     "scalarwaze:lottery:start": "python3 ./scripts/scalarwaze_lottery_mine.py --start --json",
     "scalarwaze:lottery:hunt": "python3 ./scripts/scalarwaze_lottery_hunt.py",
     "scalarwaze:mining:optimize": "python3 ./scripts/scalarwaze_mining_optimize.py --apply --json",
+    "scalarwaze:mining:scale": "python3 ./scripts/scalarwaze_mining_scale.py --max --json",
     "scalarwaze:stratum:test": "python3 ./scripts/test_scalarwaze_stratum.py",
     "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_scalarwaze_stratum.py"
   },
