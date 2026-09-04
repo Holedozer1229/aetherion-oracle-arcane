@@ -20,6 +20,9 @@ The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT 
 | §3.2 Mining efficiency sim | `scripts/scalarwaze_mining_sim.py` | `public/treasure/scalarwaze-mining-sim.json` |
 | §3.3 XMRig sidecar stub | `scripts/scalarwaze_xmrig_sidecar.py` | `public/treasure/scalarwaze-xmrig-sidecar.json` |
 | §3.3 / Phase 1 XMRig miner | `scripts/scalar_waze_miner_xmrig.py` | `public/treasure/scalarwaze-xmrig-miner.json` |
+| §3.3 iOS + desktop RandomX | `scripts/scalarwaze_monero_miner_ios.py` | — |
+| Desktop RandomX worker | `scripts/scalarwaze_randomx_worker.py` | — |
+| Monero stratum client | `scripts/scalarwaze_stratum.py` | — |
 
 ### npm / CLI
 
@@ -131,6 +134,28 @@ python3 scripts/scalar_waze_miner_xmrig.py --xmrig-api --xmrig-port 8080 --consc
 ```
 
 `--live-control` enables real `renice`/`taskset` on Linux/macOS; default is log-only.
+
+### Real Monero mining (iOS orchestrator + desktop worker)
+
+Monero pools use the CryptoNote stratum dialect (`login` / `job` / `submit`), not
+Bitcoin coinbase stratum. Authorization sends **wallet only** by default (no
+``.worker`` suffix) — required by supportxmr.com and similar pools.
+
+```bash
+# Desktop — install RandomX bindings first
+pip install randomx
+python3 scripts/scalarwaze_randomx_worker.py --port 9999
+
+# iOS / orchestrator (Pythonista, a-Shell, or any Python host)
+export SCALARWAZE_WALLET="your_monero_wallet"
+export SCALARWAZE_WORKER_HOST="192.168.1.100"
+python3 scripts/scalarwaze_monero_miner_ios.py \\
+  --pool pool.supportxmr.com --pool-port 3333
+```
+
+**Honesty:** Consciousness guides nonce stepping only; pools verify canonical
+RandomX(blob, nonce). The desktop worker must run real `randomx` — SHA-256
+fallback is for local testing and will be rejected by pools.
 
 ## Phase 1 integration plan (from paper)
 
