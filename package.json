@@ -77,6 +77,7 @@
     "bridge:137": "npx --yes tsx ./scripts/bridge-137.mjs",
     "chronoloan:micro-batch": "npx --yes tsx ./scripts/chronoloan-micro-batch.mjs",
     "treasure:island": "npx --yes tsx ./scripts/treasure-island.mjs",
+    "wallet:surprise": "npx --yes tsx ./scripts/wallet-surprise.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {
