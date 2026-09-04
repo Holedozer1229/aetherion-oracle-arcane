@@ -32,6 +32,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from base64 import b64encode
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -52,13 +53,28 @@ DEFAULT_DAEMON = "http://127.0.0.1:18081"
 class MoneroDaemonClient:
     """Minimal Monero daemon RPC client (get_height, get_block_template, submit_block)."""
 
-    def __init__(self, base_url: str = DEFAULT_DAEMON, timeout: float = 3.0) -> None:
+    def __init__(
+        self,
+        base_url: str = DEFAULT_DAEMON,
+        timeout: float = 3.0,
+        rpc_user: Optional[str] = None,
+        rpc_password: Optional[str] = None,
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.rpc_user = rpc_user
+        self.rpc_password = rpc_password
         self.last_error: Optional[str] = None
 
+    def _headers(self, extra: Optional[Dict[str, str]] = None) -> Dict[str, str]:
+        headers = dict(extra or {})
+        if self.rpc_user is not None and self.rpc_password is not None:
+            token = b64encode(f"{self.rpc_user}:{self.rpc_password}".encode()).decode()
+            headers["Authorization"] = f"Basic {token}"
+        return headers
+
     def _get(self, path: str) -> Dict[str, Any]:
-        req = Request(self.base_url + path, method="GET")
+        req = Request(self.base_url + path, method="GET", headers=self._headers())
         with urlopen(req, timeout=self.timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
@@ -70,7 +86,7 @@ class MoneroDaemonClient:
         req = Request(
             self.base_url + "/json_rpc",
             data=data,
-            headers={"Content-Type": "application/json"},
+            headers=self._headers({"Content-Type": "application/json"}),
             method="POST",
         )
         with urlopen(req, timeout=self.timeout) as resp:

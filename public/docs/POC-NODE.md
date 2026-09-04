@@ -34,4 +34,16 @@ python3 scripts/poc_monero_rpc.py --proxy --listen 18089 --monerod http://127.0.
 
 With `--monerod`, height/template/submit are forwarded. Without it, templates are simulated and `submit_block` mines a **PoC** block. Forwarding a simulated blob to real monerod returns `Block not accepted`.
 
-Tari-style merge mining (append merge-mining tag, min of Monero vs aux difficulty, RandomX verify) is **not** implemented. This proxy only matches the RPC surface XMRig expects.
+Tari-style merge mining (append merge-mining tag, min of Monero vs aux difficulty, RandomX verify) is **not** implemented in the HTTP RPC proxy.
+
+## Stratum merge-mining proxy
+
+XMRig pool-style endpoint (`-o 127.0.0.1:4444`) is `scripts/poc_merge_proxy.py`. See `public/docs/POC-MERGE-MINING.md`.
+
+```bash
+python3 scripts/poc_merge_proxy.py --simulate --json
+python3 scripts/poc_merge_proxy.py --wallet "$MONERO_WALLET" --monero-port 28081 --listen-port 4444
+xmrig -o 127.0.0.1:4444 -u "$MONERO_WALLET" -p x -a rx/0 -k
+```
+
+PoC ≥ 0.25 is an aux-chain accept. **XMR is paid only if monerod accepts a RandomX block.**

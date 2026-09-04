@@ -22,6 +22,7 @@ The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT 
 | §3.3 / Phase 1 XMRig miner | `scripts/scalar_waze_miner_xmrig.py` | `public/treasure/scalarwaze-xmrig-miner.json` |
 | PoC full node | `scripts/poc_node.py` | `public/treasure/poc_chain.json` |
 | Monero merge-mining RPC | `scripts/poc_monero_rpc.py` | `public/treasure/poc-monero-rpc.json` |
+| Stratum merge proxy | `scripts/poc_merge_proxy.py` | `public/treasure/poc-merge-proxy.json` |
 
 ### npm / CLI
 
@@ -34,6 +35,7 @@ npm run scalarwaze:sidecar
 npm run scalarwaze:miner
 npm run poc:node
 npm run poc:rpc
+npm run poc:proxy
 npm run scalarwaze:test
 ```
 

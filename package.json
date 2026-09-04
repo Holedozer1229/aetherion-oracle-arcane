@@ -79,11 +79,14 @@
     "scalarwaze:sidecar": "python3 ./scripts/scalarwaze_xmrig_sidecar.py --demo",
     "scalarwaze:miner": "python3 ./scripts/scalar_waze_miner_xmrig.py --simulate --benchmark --duration 5",
     "scalarwaze:miner:test": "python3 ./scripts/test_scalar_waze_miner_xmrig.py",
-    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_poc_node.py && python3 ./scripts/test_poc_monero_rpc.py",
+    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_poc_node.py && python3 ./scripts/test_poc_monero_rpc.py && python3 ./scripts/test_poc_merge_proxy.py",
     "poc:node": "python3 ./scripts/poc_node.py --mine-blocks 3 --json",
     "poc:node:test": "python3 ./scripts/test_poc_node.py",
     "poc:rpc": "python3 ./scripts/poc_monero_rpc.py --simulate --json",
-    "poc:rpc:test": "python3 ./scripts/test_poc_monero_rpc.py"
+    "poc:rpc:test": "python3 ./scripts/test_poc_monero_rpc.py",
+    "poc:proxy": "python3 ./scripts/poc_merge_proxy.py --simulate --json",
+    "poc:proxy:test": "python3 ./scripts/test_poc_merge_proxy.py",
+    "poc:monerod:setup": "bash ./scripts/setup-monerod.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
