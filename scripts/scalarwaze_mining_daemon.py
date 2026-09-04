@@ -32,6 +32,8 @@ XMRIG_BIN = ROOT / "vendor/xmrig-6.26.0/xmrig"
 DEFAULT_CONFIG = ROOT / "public/treasure/merkaba-xmrig-config.json"
 ARTIFACT = ROOT / "public/treasure/scalarwaze-mining-daemon.json"
 ENV_FILE = ROOT / ".env.mining"
+XMRIG_API_HOST = os.environ.get("XMRIG_API_HOST", "127.0.0.1")
+XMRIG_API_PORT = int(os.environ.get("XMRIG_API_PORT", "18080"))
 
 _xmrig_proc: Optional[subprocess.Popen] = None
 _stop = False
@@ -72,7 +74,15 @@ def start_xmrig(config: Path) -> Optional[subprocess.Popen]:
     if xmrig_running(config):
         print(f"XMRig already running with {config.name}")
         return None
-    cmd = [str(XMRIG_BIN), "--config", str(config), "--donate-level", "0"]
+    cmd = [
+        str(XMRIG_BIN),
+        "--config",
+        str(config),
+        "--donate-level",
+        "0",
+        "--http-port",
+        str(XMRIG_API_PORT),
+    ]
     print(f"Starting XMRig: {' '.join(cmd)}")
     return subprocess.Popen(
         cmd,
@@ -98,15 +108,23 @@ def tail_xmrig(proc: subprocess.Popen, lines: list[str], limit: int = 8) -> None
             lines.pop(0)
 
 
-def run_consciousness_cycle(duration: int, signal_name: str) -> Dict[str, Any]:
+def run_consciousness_cycle(
+    duration: int,
+    signal_name: str,
+    api_host: str = XMRIG_API_HOST,
+    api_port: int = XMRIG_API_PORT,
+    use_api: bool = True,
+) -> Dict[str, Any]:
     from scripts.scalar_waze_miner_xmrig import ScalarWazeMiner, XMRigController
 
-    controller = XMRigController(use_api=False)
+    controller = XMRigController(host=api_host, port=api_port, use_api=use_api)
     miner = ScalarWazeMiner(num_threads=4, conscious=True, controller=controller, signal=signal_name)
     stats = miner.run(duration_seconds=duration)
     return {
         "consciousness_cycles": 1,
         "stats": stats,
+        "api": f"http://{api_host}:{api_port}",
+        "mode": "api" if use_api else "simulate",
         "at": _utc(),
     }
 
@@ -126,6 +144,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--conscious-duration", type=int, default=15, help="Seconds per consciousness cycle")
     parser.add_argument("--signal", choices=("poc", "iit"), default="poc")
     parser.add_argument("--status-interval", type=int, default=60)
+    parser.add_argument("--xmrig-api-host", default=XMRIG_API_HOST)
+    parser.add_argument("--xmrig-api-port", type=int, default=XMRIG_API_PORT)
+    parser.add_argument("--no-api", action="store_true", help="Use simulated telemetry instead of XMRig API")
     args = parser.parse_args(argv)
 
     mining_env = load_mining_env()
@@ -144,6 +165,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(f"Config:  {args.config}")
     print(f"Wallet:  {wallet[:16]}…" if wallet else "Wallet:  (not set)")
     print(f"Signal:  {args.signal}")
+    print(f"API:     http://{args.xmrig_api_host}:{args.xmrig_api_port} ({'off' if args.no_api else 'on'})")
     print("=" * 60)
 
     log_lines: list[str] = []
@@ -162,6 +184,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         "walletPrefix": f"{wallet[:8]}…" if wallet else None,
         "configPath": str(args.config),
         "signal": args.signal,
+        "api": f"http://{args.xmrig_api_host}:{args.xmrig_api_port}",
+        "apiEnabled": not args.no_api,
         "restarts": 0,
         "consciousnessCycles": 0,
     }
@@ -197,7 +221,13 @@ def main(argv: Optional[list[str]] = None) -> int:
 
         now = time.time()
         if now - last_conscious >= args.conscious_interval:
-            cycle = run_consciousness_cycle(args.conscious_duration, args.signal)
+            cycle = run_consciousness_cycle(
+                args.conscious_duration,
+                args.signal,
+                api_host=args.xmrig_api_host,
+                api_port=args.xmrig_api_port,
+                use_api=not args.no_api,
+            )
             artifact["consciousnessCycles"] = artifact.get("consciousnessCycles", 0) + 1
             artifact["lastConsciousness"] = cycle
             last_conscious = now

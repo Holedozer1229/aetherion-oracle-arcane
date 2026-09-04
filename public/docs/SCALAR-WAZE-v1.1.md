@@ -130,7 +130,7 @@ HTTP API integration with simulated fallback:
 
 ```bash
 python3 scripts/scalar_waze_miner_xmrig.py --simulate --benchmark --duration 30
-python3 scripts/scalar_waze_miner_xmrig.py --xmrig-api --xmrig-port 8080 --conscious --duration 60
+  python3 scripts/scalar_waze_miner_xmrig.py --xmrig-api --xmrig-port 18080 --conscious --duration 60
 ```
 
 `--live-control` enables real `renice`/`taskset` on Linux/macOS; default is log-only.

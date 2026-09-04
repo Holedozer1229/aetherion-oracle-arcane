@@ -107,22 +107,27 @@ class XMRigController:
         if not self.use_api or self.session is None:
             return self._simulate_telemetry()
         try:
-            resp = self.session.get(f"{self.base_url}/api/1/threads", timeout=2)
+            resp = self.session.get(f"{self.base_url}/2/backends", timeout=2)
             if resp.status_code == 200:
-                data = resp.json()
+                backends = resp.json()
                 telemetry: Dict[int, Dict[str, Any]] = {}
-                for thread in data:
-                    tid = int(thread.get("id", 0))
-                    telemetry[tid] = {
-                        "hashrate": float(thread.get("hashrate", 0)),
-                        "cache_misses": int(thread.get("cache_misses", 0)),
-                        "ipc": float(thread.get("ipc", 0.0)),
-                        "cpu_time": float(thread.get("cpu_time", 0)),
-                        "thread_id": int(thread.get("thread_id", -1)),
-                        "affinity": int(thread.get("affinity", 0)),
-                    }
-                self.last_telemetry = telemetry
-                return telemetry
+                tid = 0
+                for backend in backends if isinstance(backends, list) else []:
+                    for thread in backend.get("threads") or []:
+                        hr = thread.get("hashrate") or [0]
+                        rate = float(hr[0] or 0) if isinstance(hr, list) else float(hr or 0)
+                        telemetry[tid] = {
+                            "hashrate": rate,
+                            "cache_misses": 0,
+                            "ipc": float(thread.get("av", 1.0)),
+                            "cpu_time": 0.0,
+                            "thread_id": tid,
+                            "affinity": int(thread.get("affinity", 0) or 0),
+                        }
+                        tid += 1
+                if telemetry:
+                    self.last_telemetry = telemetry
+                    return telemetry
         except Exception as exc:
             print(f"API connection failed: {exc}", file=sys.stderr)
         return self._simulate_telemetry()
@@ -313,11 +318,12 @@ class ScalarWazeMiner:
     def _update_stats(self) -> None:
         if self.controller.use_api and requests is not None:
             try:
-                resp = requests.get(f"{self.controller.base_url}/api/1/summary", timeout=2)
+                resp = requests.get(f"{self.controller.base_url}/1/summary", timeout=2)
                 if resp.status_code == 200:
                     summary = resp.json()
                     elapsed = max(time.time() - self.start_time, 1e-9)
-                    hashrate = float(summary.get("hashrate", {}).get("total", [0])[0] or 0)
+                    hr = summary.get("hashrate", [0])
+                    hashrate = float(hr[0] or 0) if isinstance(hr, list) else float(hr or 0)
                     self.total_hashes = hashrate * elapsed
                     self.total_power = 1.0
             except Exception:
@@ -376,7 +382,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="ScalarWaze Miner with XMRig control")
     parser.add_argument("--xmrig-api", action="store_true", help="Use XMRig HTTP API")
     parser.add_argument("--xmrig-host", default="127.0.0.1")
-    parser.add_argument("--xmrig-port", type=int, default=8080)
+    parser.add_argument("--xmrig-port", type=int, default=18080)
     parser.add_argument("--simulate", action="store_true", help="Force simulated telemetry")
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--duration", type=int, default=60)
