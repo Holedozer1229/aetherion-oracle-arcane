@@ -66,6 +66,8 @@
     "bench:scalarwaze:secp256k1:limit": "python3 ./scripts/scalarwaze-secp256k1-kangaroo.py --push-limit --min-bits 16 --max-bits 26 --seed 42 --json",
     "scalarwaze:scaling-law": "python3 ./scripts/scalarwaze_scaling_law.py --json",
     "scalarwaze:scaling-law:test": "python3 ./scripts/test_scalarwaze_scaling_law.py",
+    "scalarwaze:surprise": "python3 ./scripts/scalarwaze_surprise.py",
+    "scalarwaze:surprise:test": "python3 ./scripts/test_scalarwaze_surprise.py",
     "bench:scalarwaze:secp256k1:test": "python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py",
     "scalarwaze:foundations": "python3 ./scripts/scalarwaze_foundations.py",
     "scalarwaze:mining": "python3 ./scripts/scalarwaze_mining_sim.py",
