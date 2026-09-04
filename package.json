@@ -59,7 +59,9 @@
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
-    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs"
+    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
+    "bench:scalarwaze": "python3 ./scripts/scalarwaze-kangaroo-benchmark.py",
+    "bench:scalarwaze:test": "python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
