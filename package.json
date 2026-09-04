@@ -74,7 +74,8 @@
     "upload:verify": "npx --yes tsx ./scripts/verify-upload-bundle.mjs",
     "sovereign:verify": "npx --yes tsx ./scripts/verify-sovereign-wallet.mjs",
     "gas:wallet:verify": "npx --yes tsx ./scripts/verify-gas-wallet.mjs",
-    "bridge:137": "npx --yes tsx ./scripts/bridge-137.mjs"
+    "bridge:137": "npx --yes tsx ./scripts/bridge-137.mjs",
+    "chronoloan:micro-batch": "npx --yes tsx ./scripts/chronoloan-micro-batch.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
