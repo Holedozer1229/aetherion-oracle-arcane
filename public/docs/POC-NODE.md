@@ -43,6 +43,7 @@ XMRig pool-style endpoint (`-o 127.0.0.1:4444`) is `scripts/poc_merge_proxy.py`.
 ```bash
 python3 scripts/poc_merge_proxy.py --simulate --json
 python3 scripts/poc_merge_proxy.py --wallet "$MONERO_WALLET" --monero-port 28081 --listen-port 4444
+python3 scripts/poc_merge_proxy.py --triplebit --wallet "$MONERO_WALLET" --listen-port 4444
 xmrig -o 127.0.0.1:4444 -u "$MONERO_WALLET" -p x -a rx/0 -k
 ```
 

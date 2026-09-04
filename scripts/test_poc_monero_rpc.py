@@ -57,6 +57,14 @@ class PoCMoneroRPCTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_resolve_triplebit_preset(self) -> None:
+        url = rpc.resolve_daemon_url(preset="triplebit")
+        self.assertEqual(url, "https://xmr.triplebit.org:443")
+        self.assertTrue(url.startswith("https://"))
+        onion = rpc.resolve_daemon_url(preset="triplebit-onion")
+        self.assertIn(".onion", onion)
+        self.assertNotIn("tiplebit", url)
+
 
 if __name__ == "__main__":
     unittest.main()

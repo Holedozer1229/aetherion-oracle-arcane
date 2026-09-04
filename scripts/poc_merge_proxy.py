@@ -32,14 +32,18 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import poc_node as _poc  # noqa: E402
-from poc_monero_rpc import MoneroDaemonClient  # noqa: E402
+from poc_monero_rpc import (  # noqa: E402
+    DAEMON_PRESETS,
+    MoneroDaemonClient,
+    resolve_daemon_url,
+)
 
 MINER_ADDRESS = _poc.MINER_ADDRESS
 Blockchain = _poc.Blockchain
@@ -124,6 +128,7 @@ class MergeMiningProxy:
     def __init__(
         self,
         wallet: str,
+        daemon_url: Optional[str] = None,
         monero_host: str = "127.0.0.1",
         monero_port: int = 28081,
         poc_difficulty: float = POC_SHARE_DIFFICULTY,
@@ -138,9 +143,9 @@ class MergeMiningProxy:
         self.share_difficulty = share_difficulty
         self.simulate = simulate
         self.poc = Blockchain(storage=storage, persist=bool(storage), difficulty=min(0.32, poc_difficulty))
-        base = f"http://{monero_host}:{monero_port}"
+        self.daemon_url = daemon_url or f"http://{monero_host}:{monero_port}"
         self.client: Optional[MoneroDaemonClient] = None if simulate else MoneroDaemonClient(
-            base, rpc_user=rpc_user, rpc_password=rpc_password
+            self.daemon_url, rpc_user=rpc_user, rpc_password=rpc_password
         )
         self.current_job: Optional[Job] = None
         self.jobs: Dict[str, Job] = {}
@@ -373,16 +378,14 @@ class StratumServer:
 
 def _recv_json_lines(sock: socket.socket, timeout: float = 3.0) -> List[Dict[str, Any]]:
     sock.settimeout(timeout)
-    buf = b""
     try:
         chunk = sock.recv(8192)
     except socket.timeout:
         return []
     if not chunk:
         return []
-    buf += chunk
     out: List[Dict[str, Any]] = []
-    for line in buf.decode("utf-8").split("\n"):
+    for line in chunk.decode("utf-8").split("\n"):
         line = line.strip()
         if not line:
             continue
@@ -391,6 +394,19 @@ def _recv_json_lines(sock: socket.socket, timeout: float = 3.0) -> List[Dict[str
         except json.JSONDecodeError:
             continue
     return out
+
+
+def _recv_until_id(sock: socket.socket, want_id: Any, timeout: float = 3.0) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    deadline = time.time() + timeout
+    collected: List[Dict[str, Any]] = []
+    while time.time() < deadline:
+        remaining = max(0.05, deadline - time.time())
+        msgs = _recv_json_lines(sock, timeout=remaining)
+        collected.extend(msgs)
+        for m in msgs:
+            if m.get("id") == want_id:
+                return m, collected
+    return ({}, collected)
 
 
 def stratum_roundtrip(host: str, port: int, wallet: str, nonce: str = "0000000b") -> Dict[str, Any]:
@@ -404,8 +420,7 @@ def stratum_roundtrip(host: str, port: int, wallet: str, nonce: str = "0000000b"
         "params": {"login": wallet, "pass": "x", "agent": "poc-test"},
     }
     sock.sendall((json.dumps(login) + "\n").encode("utf-8"))
-    messages = _recv_json_lines(sock)
-    login_resp = next((m for m in messages if m.get("id") == 1), messages[0] if messages else {})
+    login_resp, messages = _recv_until_id(sock, 1)
     job = (login_resp.get("result") or {}).get("job") or {}
     for m in messages:
         if m.get("method") == "job":
@@ -422,8 +437,7 @@ def stratum_roundtrip(host: str, port: int, wallet: str, nonce: str = "0000000b"
         },
     }
     sock.sendall((json.dumps(submit) + "\n").encode("utf-8"))
-    replies = _recv_json_lines(sock)
-    submit_resp = next((m for m in replies if m.get("id") == 2), replies[0] if replies else {})
+    submit_resp, _ = _recv_until_id(sock, 2)
     sock.close()
     return {"login": login_resp, "submit": submit_resp, "job": job}
 
@@ -431,8 +445,12 @@ def stratum_roundtrip(host: str, port: int, wallet: str, nonce: str = "0000000b"
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="PoC + Monero Stratum merge-mining proxy")
     parser.add_argument("--wallet", default=os.environ.get("MONERO_WALLET", MINER_ADDRESS))
+    parser.add_argument("--daemon", choices=sorted(DAEMON_PRESETS), help="Named daemon (triplebit = TLS :443)")
+    parser.add_argument("--daemon-url", help="Explicit daemon base URL (https://xmr.triplebit.org:443)")
+    parser.add_argument("--triplebit", action="store_true", help="Use Triplebit public TLS node")
     parser.add_argument("--monero-host", default="127.0.0.1")
     parser.add_argument("--monero-port", type=int, default=28081)
+    parser.add_argument("--tls", action="store_true", help="Use https:// when building host:port URL")
     parser.add_argument("--listen-host", default="127.0.0.1")
     parser.add_argument("--listen-port", type=int, default=4444)
     parser.add_argument("--poc-difficulty", type=float, default=POC_SHARE_DIFFICULTY)
@@ -448,10 +466,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.rpc_login and ":" in args.rpc_login:
         rpc_user, rpc_pass = args.rpc_login.split(":", 1)
 
+    preset = "triplebit" if args.triplebit else args.daemon
+    daemon_url = resolve_daemon_url(
+        preset=preset,
+        explicit=args.daemon_url,
+        host=None if (preset or args.daemon_url) else args.monero_host,
+        port=None if (preset or args.daemon_url) else args.monero_port,
+        tls=args.tls,
+    )
+
     proxy = MergeMiningProxy(
         wallet=args.wallet,
-        monero_host=args.monero_host,
-        monero_port=args.monero_port,
+        daemon_url=daemon_url,
         poc_difficulty=args.poc_difficulty,
         share_difficulty=args.share_difficulty,
         simulate=args.simulate,
@@ -465,6 +491,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         port = server.start()
         try:
             demo = stratum_roundtrip(args.listen_host, port, args.wallet)
+            demo["daemon_url"] = daemon_url
             demo["stats"] = proxy.stats
             demo["honesty"] = HONESTY
             demo["stratum"] = f"{args.listen_host}:{port}"
@@ -490,7 +517,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     server = StratumServer(proxy, args.listen_host, args.listen_port)
     port = server.start()
     print(f"PoC merge proxy Stratum on {args.listen_host}:{port}")
-    print(f"monerod {args.monero_host}:{args.monero_port}  simulate={args.simulate}")
+    print(f"daemon {proxy.daemon_url}  simulate={args.simulate}")
     print(HONESTY)
     print(f"xmrig -o {args.listen_host}:{port} -u {args.wallet} -p x -a rx/0 -k")
     try:

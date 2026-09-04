@@ -86,7 +86,8 @@
     "poc:rpc:test": "python3 ./scripts/test_poc_monero_rpc.py",
     "poc:proxy": "python3 ./scripts/poc_merge_proxy.py --simulate --json",
     "poc:proxy:test": "python3 ./scripts/test_poc_merge_proxy.py",
-    "poc:monerod:setup": "bash ./scripts/setup-monerod.sh"
+    "poc:monerod:setup": "bash ./scripts/setup-monerod.sh",
+    "poc:triplebit": "python3 ./scripts/poc_monero_rpc.py --probe-triplebit"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

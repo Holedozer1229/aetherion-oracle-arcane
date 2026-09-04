@@ -50,6 +50,12 @@ class PoCMergeProxyTests(unittest.TestCase):
     def test_target_hex_length(self) -> None:
         self.assertEqual(len(mp.difficulty_to_target_hex32(1000)), 8)
 
+    def test_triplebit_daemon_url(self) -> None:
+        self.assertEqual(
+            mp.resolve_daemon_url(preset="triplebit"),
+            "https://xmr.triplebit.org:443",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

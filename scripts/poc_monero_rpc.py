@@ -49,6 +49,75 @@ generate_telemetry = _poc.generate_telemetry
 
 DEFAULT_DAEMON = "http://127.0.0.1:18081"
 
+# Triplebit public mainnet remote node (https://xmr.triplebit.org).
+# Prefer TLS :443 or the .onion; clearnet :18081 is unencrypted.
+# Typo: "xmr.tiplebit.org" is not the hostname — use xmr.triplebit.org.
+TRIPLEBIT_ENDPOINTS = (
+    {
+        "id": "tls",
+        "url": "https://xmr.triplebit.org:443",
+        "label": "TLS/SSL (recommended)",
+        "recommended": True,
+    },
+    {
+        "id": "clearnet",
+        "url": "http://xmr.triplebit.org:18081",
+        "label": "Clearnet RPC (no TLS)",
+        "recommended": False,
+    },
+    {
+        "id": "ipv4",
+        "url": "http://23.188.56.111:18081",
+        "label": "IPv4 literal",
+        "recommended": False,
+    },
+    {
+        "id": "ipv6",
+        "url": "http://[2602:f81c:8::111]:18081",
+        "label": "IPv6 literal",
+        "recommended": False,
+    },
+    {
+        "id": "onion",
+        "url": "http://un4yrhwq4d53caoiaadeiur5e5wgkgp74zw3p3twqh3nxh6ztz347dad.onion:18081",
+        "label": "Tor onion (needs SOCKS)",
+        "tor": True,
+        "recommended": True,
+    },
+)
+
+DAEMON_PRESETS = {
+    "local": "http://127.0.0.1:18081",
+    "local-testnet": "http://127.0.0.1:28081",
+    "triplebit": "https://xmr.triplebit.org:443",
+    "triplebit-plain": "http://xmr.triplebit.org:18081",
+    "triplebit-ip": "http://23.188.56.111:18081",
+    "triplebit-onion": TRIPLEBIT_ENDPOINTS[-1]["url"],
+}
+
+
+def resolve_daemon_url(
+    preset: Optional[str] = None,
+    explicit: Optional[str] = None,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    tls: bool = False,
+) -> str:
+    if explicit:
+        return explicit.rstrip("/")
+    if preset:
+        key = preset.strip().lower()
+        if key not in DAEMON_PRESETS:
+            raise ValueError(f"unknown daemon preset {preset!r}; choose {sorted(DAEMON_PRESETS)}")
+        return DAEMON_PRESETS[key]
+    if host:
+        scheme = "https" if tls or int(port or 0) == 443 else "http"
+        p = int(port or (443 if scheme == "https" else 18081))
+        if host.startswith("[") or ":" in host and not host.startswith("http"):
+            return f"{scheme}://{host}:{p}"
+        return f"{scheme}://{host}:{p}"
+    return DEFAULT_DAEMON
+
 
 class MoneroDaemonClient:
     """Minimal Monero daemon RPC client (get_height, get_block_template, submit_block)."""
@@ -56,7 +125,7 @@ class MoneroDaemonClient:
     def __init__(
         self,
         base_url: str = DEFAULT_DAEMON,
-        timeout: float = 3.0,
+        timeout: float = 8.0,
         rpc_user: Optional[str] = None,
         rpc_password: Optional[str] = None,
     ) -> None:
@@ -121,6 +190,50 @@ class MoneroDaemonClient:
         except Exception as exc:
             self.last_error = str(exc)
             return {"error": {"code": -7, "message": f"submit failed: {exc}"}}
+
+    def get_info(self) -> Dict[str, Any]:
+        try:
+            result = self._json_rpc("get_info")
+            self.last_error = None
+            return result
+        except Exception as exc:
+            self.last_error = str(exc)
+            return {}
+
+
+def probe_daemon(base_url: str, timeout: float = 8.0) -> Dict[str, Any]:
+    client = MoneroDaemonClient(base_url, timeout=timeout)
+    height = client.get_height()
+    info = client.get_info()
+    result = info.get("result") if isinstance(info, dict) else None
+    return {
+        "url": base_url,
+        "ok": bool(height.get("status") == "OK" or height.get("height")),
+        "height": height.get("height"),
+        "untrusted": height.get("untrusted"),
+        "nettype": (result or {}).get("nettype") if isinstance(result, dict) else None,
+        "error": client.last_error,
+    }
+
+
+def probe_triplebit(include_onion: bool = False) -> Dict[str, Any]:
+    rows = []
+    for ep in TRIPLEBIT_ENDPOINTS:
+        if ep.get("tor") and not include_onion:
+            rows.append({"id": ep["id"], "url": ep["url"], "skipped": "tor", "ok": False})
+            continue
+        rows.append({"id": ep["id"], **probe_daemon(ep["url"])})
+    preferred = next((r for r in rows if r.get("ok") and r.get("id") == "tls"), None)
+    if preferred is None:
+        preferred = next((r for r in rows if r.get("ok")), None)
+    return {
+        "provider": "Triplebit",
+        "preferred_url": (preferred or {}).get("url") or DAEMON_PRESETS["triplebit"],
+        "typo_note": "Use xmr.triplebit.org — not xmr.tiplebit.org.",
+        "privacy": "A public remote node sees RPC (including get_block_template wallet). Prefer TLS :443 or Tor.",
+        "honesty": "Remote node ≠ your node. PoC aux chain is still not RandomX. Mining still needs rx/0.",
+        "endpoints": rows,
+    }
 
 
 def simulate_get_height(poc_height: int) -> Dict[str, Any]:
@@ -301,18 +414,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--listen", type=int, default=18089)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--monerod", help="Live monerod base URL, e.g. http://127.0.0.1:18081")
+    parser.add_argument("--daemon", choices=sorted(DAEMON_PRESETS), help="Named daemon preset")
+    parser.add_argument("--probe-triplebit", action="store_true", help="Ping Triplebit public RPC endpoints")
     parser.add_argument("--storage", help="PoC chain JSON path")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--out", default="public/treasure/poc-monero-rpc.json")
     args = parser.parse_args(argv)
 
+    if args.probe_triplebit:
+        result = probe_triplebit()
+        print(json.dumps(result, indent=2))
+        out = Path("public/treasure/triplebit-monero-rpc.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        return 0 if any(r.get("ok") for r in result["endpoints"]) else 1
+
+    daemon_url = args.monerod or (DAEMON_PRESETS[args.daemon] if args.daemon else None)
+
     poc = Blockchain(storage=args.storage, persist=bool(args.storage or args.proxy))
-    client = MoneroDaemonClient(args.monerod) if args.monerod else None
+    client = MoneroDaemonClient(daemon_url) if daemon_url else None
     proxy = MergeMiningProxy(poc, monerod=client)
 
     if args.proxy:
         server, bound = serve_proxy(proxy, args.host, args.listen)
-        print(json.dumps({"listening": f"http://{args.host}:{bound}", "monerod": args.monerod or None}, indent=2))
+        print(json.dumps({"listening": f"http://{args.host}:{bound}", "monerod": daemon_url}, indent=2))
         try:
             while True:
                 time.sleep(1)

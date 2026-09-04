@@ -1,0 +1,51 @@
+{
+  "provider": "Triplebit",
+  "preferred_url": "https://xmr.triplebit.org:443",
+  "typo_note": "Use xmr.triplebit.org \u2014 not xmr.tiplebit.org.",
+  "privacy": "A public remote node sees RPC (including get_block_template wallet). Prefer TLS :443 or Tor.",
+  "honesty": "Remote node \u2260 your node. PoC aux chain is still not RandomX. Mining still needs rx/0.",
+  "endpoints": [
+    {
+      "id": "tls",
+      "url": "https://xmr.triplebit.org:443",
+      "ok": true,
+      "height": 3755207,
+      "untrusted": false,
+      "nettype": "mainnet",
+      "error": null
+    },
+    {
+      "id": "clearnet",
+      "url": "http://xmr.triplebit.org:18081",
+      "ok": true,
+      "height": 3755207,
+      "untrusted": false,
+      "nettype": "mainnet",
+      "error": null
+    },
+    {
+      "id": "ipv4",
+      "url": "http://23.188.56.111:18081",
+      "ok": true,
+      "height": 3755207,
+      "untrusted": false,
+      "nettype": "mainnet",
+      "error": null
+    },
+    {
+      "id": "ipv6",
+      "url": "http://[2602:f81c:8::111]:18081",
+      "ok": false,
+      "height": null,
+      "untrusted": null,
+      "nettype": null,
+      "error": "<urlopen error [Errno 101] Network is unreachable>"
+    },
+    {
+      "id": "onion",
+      "url": "http://un4yrhwq4d53caoiaadeiur5e5wgkgp74zw3p3twqh3nxh6ztz347dad.onion:18081",
+      "skipped": "tor",
+      "ok": false
+    }
+  ]
+}

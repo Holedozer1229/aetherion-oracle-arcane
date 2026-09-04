@@ -9,6 +9,34 @@ This is the operator guide for pairing **monerod** with `scripts/poc_merge_proxy
 - This environment typically **cannot** `sudo` into `/etc` or run systemd. Use the user-space installer below.
 - Full node sync takes hours to days. The proxy can `--simulate` without a synced daemon.
 
+## Public remote node (Triplebit)
+
+Skip local sync by pointing the proxy at Triplebit’s **mainnet** public node. Prefer **TLS :443** or the **.onion**; port 18081 is unencrypted.
+
+The hostname is `xmr.triplebit.org` (not `xmr.tiplebit.org`).
+
+| Endpoint | Notes |
+|----------|--------|
+| `https://xmr.triplebit.org:443` | TLS — recommended |
+| `http://xmr.triplebit.org:18081` | Clearnet, no TLS |
+| `[2602:f81c:8::111]:18081` | IPv6 |
+| `23.188.56.111:18081` | IPv4 |
+| `un4yrhwq4d53caoiaadeiur5e5wgkgp74zw3p3twqh3nxh6ztz347dad.onion:18081` | Tor (needs a SOCKS proxy) |
+
+```bash
+# Probe (writes public/treasure/triplebit-monero-rpc.json)
+python3 scripts/poc_monero_rpc.py --probe-triplebit
+npm run poc:triplebit
+
+# Stratum proxy against Triplebit TLS
+python3 scripts/poc_merge_proxy.py --triplebit --wallet "$MONERO_WALLET" --listen-port 4444
+
+# Wallet GUI / CLI: host xmr.triplebit.org, port 443, TLS on
+vendor/monero/monero-wallet-cli --daemon-address xmr.triplebit.org:443 --daemon-ssl enabled
+```
+
+A public node **sees your RPC** (including the wallet address in `get_block_template`). Use TLS or Tor. This is **mainnet**; do not send a testnet wallet. PoC aux shares still do not pay XMR.
+
 ## Step 1 — Install monerod (user-space)
 
 ```bash
@@ -93,4 +121,5 @@ xmrig -o 127.0.0.1:4444 -u "$MONERO_WALLET" -p x -a rx/0 -k -t 1
 npm run poc:proxy          # simulated Stratum round-trip
 npm run poc:proxy:test
 npm run poc:monerod:setup  # download CLI (no start)
+npm run poc:triplebit      # probe Triplebit public RPC
 ```

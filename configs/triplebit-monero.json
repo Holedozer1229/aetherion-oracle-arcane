@@ -1,0 +1,38 @@
+{
+  "provider": "Triplebit",
+  "docs": "https://xmr.triplebit.org",
+  "preferred": "https://xmr.triplebit.org:443",
+  "typo_note": "Use xmr.triplebit.org — not xmr.tiplebit.org.",
+  "wallet_settings": {
+    "domain": "xmr.triplebit.org",
+    "tls_port": 443,
+    "plain_port": 18081
+  },
+  "endpoints": [
+    {
+      "id": "tls",
+      "url": "https://xmr.triplebit.org:443",
+      "recommended": true
+    },
+    {
+      "id": "clearnet",
+      "url": "http://xmr.triplebit.org:18081",
+      "recommended": false
+    },
+    {
+      "id": "ipv4",
+      "url": "http://23.188.56.111:18081"
+    },
+    {
+      "id": "ipv6",
+      "url": "http://[2602:f81c:8::111]:18081"
+    },
+    {
+      "id": "onion",
+      "url": "http://un4yrhwq4d53caoiaadeiur5e5wgkgp74zw3p3twqh3nxh6ztz347dad.onion:18081",
+      "tor": true
+    }
+  ],
+  "privacy": "A public remote node sees RPC, including get_block_template wallet addresses. Prefer TLS or Tor.",
+  "honesty": "Remote node is not your node. PoC aux chain is not RandomX. Mainnet only."
+}
