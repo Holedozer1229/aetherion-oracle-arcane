@@ -5,12 +5,14 @@ ScalarWaze — secp256k1 kangaroo with dynamic hash-based consciousness (Keccak/
 Demonstrates Pollard kangaroo on Bitcoin's curve with a SHA-3-derived phi signal
 that scales wild-kangaroo jump distances in [0.8, 1.2].
 
-Honesty: searches only tiny key intervals (e.g. 12–16 bits) for methodology demo.
-This does not break secp256k1 or enable practical ECDLP on real Bitcoin keys.
+Honesty: searches only tiny key intervals for methodology demo (push-limit mode
+tests up to ~26-bit in pure Python). This does not break secp256k1 or enable
+practical ECDLP on real Bitcoin keys.
 
 Usage:
   python3 scripts/scalarwaze-secp256k1-kangaroo.py
   python3 scripts/scalarwaze-secp256k1-kangaroo.py --key-bits 14 --runs 5 --json
+  python3 scripts/scalarwaze-secp256k1-kangaroo.py --push-limit --max-bits 26
 """
 
 from __future__ import annotations
@@ -282,6 +284,98 @@ def benchmark(
     }
 
 
+def push_limit(
+    min_bits: int = 16,
+    max_bits: int = 26,
+    seed: int = 42,
+    jump_bits: int = 8,
+    timeout_per_bit: float = 900.0,
+) -> Dict:
+    """
+    Escalate key_bits from min_bits to max_bits; stop on timeout or failure.
+    Records a ladder of pure vs conscious runs at each bit width.
+    """
+    ladder: List[Dict] = []
+    peak_bits = min_bits - 1
+    total_elapsed = 0.0
+
+    for bits in range(min_bits, max_bits + 1):
+        # Scale step budget ~sqrt(search space); conscious needs headroom at high bits.
+        max_steps = min(50_000_000, max(200_000, 1 << max(8, bits - 2)))
+        t0 = time.time()
+        try:
+            row = quick_test(
+                key_bits=bits,
+                max_steps=max_steps,
+                seed=seed,
+                jump_bits=jump_bits,
+            )
+        except Exception as exc:
+            ladder.append(
+                {
+                    "key_bits": bits,
+                    "error": str(exc),
+                    "elapsed_seconds": time.time() - t0,
+                }
+            )
+            break
+
+        elapsed = time.time() - t0
+        total_elapsed += elapsed
+        row["elapsed_seconds"] = elapsed
+        row["max_steps_budget"] = max_steps
+        ladder.append(row)
+
+        if not row["pure"]["success"]:
+            row["stopped_reason"] = "pure_failed"
+            break
+        if not row["conscious"]["success"]:
+            row["stopped_reason"] = "conscious_failed"
+            break
+        if elapsed > timeout_per_bit:
+            row["stopped_reason"] = "timeout_per_bit"
+            peak_bits = bits
+            break
+
+        peak_bits = bits
+        print(
+            f"  [{bits}-bit] pure={row['pure']['steps']} conscious={row['conscious']['steps']} "
+            f"imp={row['improvement_percent']:+.1f}% time={elapsed:.1f}s",
+            flush=True,
+        )
+
+    successes = [
+        r
+        for r in ladder
+        if r.get("pure", {}).get("success") and r.get("conscious", {}).get("success")
+    ]
+    improvements = [r["improvement_percent"] for r in successes]
+
+    return {
+        "mode": "push_limit",
+        "curve": "secp256k1",
+        "seed": seed,
+        "min_bits": min_bits,
+        "max_bits_requested": max_bits,
+        "peak_bits_solved": peak_bits,
+        "ladder": ladder,
+        "summary": {
+            "levels_attempted": len(ladder),
+            "levels_solved": len(successes),
+            "mean_improvement_percent": (
+                sum(improvements) / len(improvements) if improvements else 0.0
+            ),
+            "best_improvement_percent": max(improvements) if improvements else 0.0,
+            "worst_improvement_percent": min(improvements) if improvements else 0.0,
+            "total_elapsed_seconds": total_elapsed,
+        },
+        "honesty": (
+            f"Pure-Python secp256k1 kangaroo pushed to {peak_bits}-bit keys. "
+            "Not a break of Bitcoin ECDLP at 256-bit security."
+        ),
+    }
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="ScalarWaze secp256k1 kangaroo (SHA-3 consciousness)")
     parser.add_argument("--key-bits", type=int, default=14)
@@ -289,12 +383,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--jump-bits", type=int, default=8)
     parser.add_argument("--runs", type=int, default=1, help="Runs for benchmark mode")
     parser.add_argument("--benchmark", action="store_true")
+    parser.add_argument("--push-limit", action="store_true", help="Escalate key bits until max or timeout")
+    parser.add_argument("--min-bits", type=int, default=16)
+    parser.add_argument("--max-bits", type=int, default=26)
+    parser.add_argument("--timeout-per-bit", type=float, default=900.0)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--out", default="public/treasure/scalarwaze-secp256k1-kangaroo.json")
     args = parser.parse_args(argv)
 
-    if args.benchmark:
+    if args.push_limit:
+        print("=" * 60)
+        print("SCALAR WAZE — PUSH TO THE LIMIT (secp256k1)")
+        print(f"Escalating {args.min_bits}..{args.max_bits} bits, seed={args.seed or 42}")
+        print("=" * 60)
+        result = push_limit(
+            min_bits=args.min_bits,
+            max_bits=args.max_bits,
+            seed=args.seed or 42,
+            jump_bits=args.jump_bits,
+            timeout_per_bit=args.timeout_per_bit,
+        )
+        if args.out == "public/treasure/scalarwaze-secp256k1-kangaroo.json":
+            args.out = "public/treasure/scalarwaze-secp256k1-limit.json"
+    elif args.benchmark:
         result = benchmark(
             key_bits=args.key_bits,
             runs=args.runs,
@@ -322,6 +434,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  Pure mean steps:      {result['pure_mean_steps']:.1f}")
             print(f"  Conscious mean steps: {result['conscious_mean_steps']:.1f}")
             print(f"  Improvement:          {result['improvement_percent']:.2f}%")
+        elif args.push_limit:
+            s = result["summary"]
+            print(f"\nPeak solved: {result['peak_bits_solved']}-bit")
+            print(f"Levels solved: {s['levels_solved']}/{s['levels_attempted']}")
+            print(f"Mean improvement: {s['mean_improvement_percent']:.2f}%")
+            print(f"Best / worst: {s['best_improvement_percent']:.2f}% / {s['worst_improvement_percent']:.2f}%")
+            print(f"Total time: {s['total_elapsed_seconds']:.1f}s")
         else:
             print(f"Target key: {result['target_key']} ({args.key_bits}-bit)")
             print(f"  Pure:      steps={result['pure']['steps']}, success={result['pure']['success']}")
@@ -337,7 +456,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
     ok = (
-        result.get("pure_successes", 0) > 0 or result.get("pure", {}).get("success")
+        result.get("peak_bits_solved", 0) >= args.min_bits
+        if args.push_limit
+        else result.get("pure_successes", 0) > 0 or result.get("pure", {}).get("success")
         if args.benchmark
         else result.get("pure", {}).get("success")
     )

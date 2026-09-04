@@ -40,6 +40,11 @@ class Secp256k1KangarooTests(unittest.TestCase):
         result = sw.quick_test(key_bits=12, max_steps=100_000, seed=0, jump_bits=6)
         self.assertTrue(result["pure"]["success"])
 
+    def test_push_limit_single_level(self) -> None:
+        result = sw.push_limit(min_bits=12, max_bits=12, seed=0, jump_bits=6, timeout_per_bit=60.0)
+        self.assertEqual(result["peak_bits_solved"], 12)
+        self.assertEqual(result["summary"]["levels_solved"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

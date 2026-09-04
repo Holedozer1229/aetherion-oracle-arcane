@@ -63,6 +63,7 @@
     "bench:scalarwaze": "python3 ./scripts/scalarwaze-kangaroo-benchmark.py",
     "bench:scalarwaze:test": "python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py",
     "bench:scalarwaze:secp256k1": "python3 ./scripts/scalarwaze-secp256k1-kangaroo.py --key-bits 14 --benchmark --runs 3",
+    "bench:scalarwaze:secp256k1:limit": "python3 ./scripts/scalarwaze-secp256k1-kangaroo.py --push-limit --min-bits 16 --max-bits 26 --seed 42 --json",
     "bench:scalarwaze:secp256k1:test": "python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py",
     "scalarwaze:foundations": "python3 ./scripts/scalarwaze_foundations.py",
     "scalarwaze:mining": "python3 ./scripts/scalarwaze_mining_sim.py",

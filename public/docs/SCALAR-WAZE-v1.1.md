@@ -74,9 +74,23 @@ Pure-Python Pollard kangaroo on Bitcoin’s curve with wild-jump scaling from Ke
 ```bash
 python3 scripts/scalarwaze-secp256k1-kangaroo.py --key-bits 16 --seed 42
 python3 scripts/scalarwaze-secp256k1-kangaroo.py --benchmark --key-bits 14 --runs 3 --json
+python3 scripts/scalarwaze-secp256k1-kangaroo.py --push-limit --min-bits 16 --max-bits 26 --seed 42
 ```
 
-**Honesty:** Only tiny key intervals (12–16 bits). Does not break real Bitcoin ECDLP.
+**Honesty:** Only tiny key intervals (12–26 bits). Does not break real Bitcoin ECDLP.
+
+### Push to the limit (26-bit ceiling, pure Python)
+
+`--push-limit` escalates key width from 16→26 bits on real secp256k1:
+
+| Bits | Pure steps | Conscious steps | Improvement | Time |
+|------|------------|-----------------|-------------|------|
+| 16 | 1,637 | 1,031 | **+37.0%** | 1.8s |
+| 20 | 10,451 | 13,121 | −25.5% | 9.3s |
+| 24 | 167,791 | 209,403 | −24.8% | 164s |
+| 26 | ~670k | ~840k | ~−25% | ~616s |
+
+**Peak solved:** 26-bit keys in ~20 minutes total (seed 42). Artifact: `public/treasure/scalarwaze-secp256k1-limit.json`.
 
 ### Mining simulation (§3.2)
 
