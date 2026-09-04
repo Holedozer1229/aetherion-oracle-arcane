@@ -84,6 +84,7 @@
     "unity:field": "npx --yes tsx ./scripts/unity-field.mjs",
     "unity:field:inscribe": "npx --yes tsx ./scripts/unity-field-inscribe.mjs",
     "unity:field:verify": "npx --yes tsx ./scripts/unity-field-verify.mjs",
+    "mining:unity-xmr": "npx --yes tsx ./scripts/unity-monero-mining.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {
