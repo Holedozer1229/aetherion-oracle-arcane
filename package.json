@@ -75,7 +75,9 @@
     "sovereign:verify": "npx --yes tsx ./scripts/verify-sovereign-wallet.mjs",
     "gas:wallet:verify": "npx --yes tsx ./scripts/verify-gas-wallet.mjs",
     "bridge:137": "npx --yes tsx ./scripts/bridge-137.mjs",
-    "chronoloan:micro-batch": "npx --yes tsx ./scripts/chronoloan-micro-batch.mjs"
+    "chronoloan:micro-batch": "npx --yes tsx ./scripts/chronoloan-micro-batch.mjs",
+    "treasure:island": "npx --yes tsx ./scripts/treasure-island.mjs",
+    "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
@@ -173,6 +175,7 @@
     "@vitejs/plugin-react-swc": "^3.11.0",
     "autoprefixer": "^10.4.21",
     "axe-core": "^4.12.1",
+    "circomlib": "^2.0.5",
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
@@ -181,6 +184,7 @@
     "jsdom": "^20.0.3",
     "lovable-tagger": "^1.1.13",
     "postcss": "^8.5.6",
+    "snarkjs": "^0.7.5",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
