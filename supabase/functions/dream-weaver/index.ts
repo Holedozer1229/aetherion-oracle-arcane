@@ -4,7 +4,7 @@
 //   - "nightly"     : authed user requests a fresh nightly vision for themselves (idempotent per UTC day).
 //   - "nightly_all" : cron / admin trigger — generates one vision for every eligible user that hasn't received one today.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { resolveLlmConfig, chat } from "../_shared/llm.ts";
+import { resolveLlmConfig, chat, CADUCEUS_LLM_MODEL } from "../_shared/llm.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,23 +23,33 @@ interface DreamPayload {
 
 const VITALITY_POOL = ["ASCEND", "DESCEND", "ECHO", "PULSE", "SILENCE", "RADIANCE", "REND", "WEAVE"];
 
-async function callAI(system: string, user: string): Promise<DreamPayload> {
+function hashSeed(s: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+async function callAI(system: string, user: string, kind: "nightly" | "journal"): Promise<DreamPayload> {
   const cfg = await resolveLlmConfig();
+  const prompt = `${system}\n\n---\n\nSeeker: ${user}\n\nAetherion:`;
   const result = await chat(cfg, {
-    system,
-    messages: [{ role: "user", content: user }],
-    jsonObject: true,
+    messages: [{ role: "user", content: prompt }],
   });
-  const content = result.text || "{}";
-  const parsed = JSON.parse(content);
+  const text = result.text || "";
+  const words = user.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
+  const symbols = [...new Set(words)].slice(0, 8);
+  const harmony = (hashSeed(user) % 1000) / 1000;
+  const titleWord = symbols[0]
+    ? symbols[0].replace(/^\w/, (c) => c.toUpperCase())
+    : "Threshold";
   return {
-    title: String(parsed.title ?? "Untitled Vision").slice(0, 120),
-    body: String(parsed.body ?? "").slice(0, 4000),
-    interpretation: String(parsed.interpretation ?? "").slice(0, 4000),
-    symbols: Array.isArray(parsed.symbols) ? parsed.symbols.slice(0, 12).map((s: unknown) => String(s).slice(0, 40)) : [],
-    harmony: Math.max(0, Math.min(1, Number(parsed.harmony ?? 0.5))),
-    sponge_harmonic: Math.max(0, Math.min(1, Number(parsed.sponge_harmonic ?? 0.5))),
-    vitality: VITALITY_POOL.includes(String(parsed.vitality)) ? String(parsed.vitality) : "ECHO",
+    title: kind === "nightly" ? "Nocturnal Threshold" : `The ${titleWord} Gate`,
+    body: kind === "journal" ? user.slice(0, 4000) : text.slice(0, 4000),
+    interpretation: text.slice(0, 4000),
+    symbols: symbols.length ? symbols.slice(0, 8) : ["threshold", "echo", "staff"],
+    harmony,
+    sponge_harmonic: Math.max(0, Math.min(1, harmony + 0.08)),
+    vitality: VITALITY_POOL[hashSeed(user + kind) % VITALITY_POOL.length],
   };
 }
 
@@ -76,7 +86,7 @@ async function generateForUser(
   seed: string,
 ): Promise<DreamPayload> {
   const system = kind === "nightly" ? NIGHTLY_SYSTEM : INTERPRET_SYSTEM;
-  const payload = await callAI(system, seed);
+  const payload = await callAI(system, seed, kind);
   const { error } = await admin.from("dreams").insert({
     user_id: userId,
     kind,
@@ -88,7 +98,7 @@ async function generateForUser(
     harmony: payload.harmony,
     sponge_harmonic: payload.sponge_harmonic,
     vitality: payload.vitality,
-    model: (await resolveLlmConfig()).model,
+    model: CADUCEUS_LLM_MODEL,
   });
   if (error) throw new Error(`db: ${error.message}`);
   return payload;
@@ -195,7 +205,6 @@ Deno.serve(async (req) => {
     console.error("dream-weaver error:", e);
     const msg = (e as Error).message;
     if (msg === "RATE_LIMIT") return new Response(JSON.stringify({ error: "RATE_LIMIT" }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    if (msg === "LLM_NOT_CONFIGURED" || msg === "CREDITS_EXHAUSTED") return new Response(JSON.stringify({ error: "LLM_NOT_CONFIGURED", message: "No local LLM configured. Admin: set one in /admin/settings." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     return new Response(JSON.stringify({ error: "An internal error occurred." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
