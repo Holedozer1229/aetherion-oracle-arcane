@@ -24,6 +24,7 @@ import {
   UNITY_FIELD_RECEIPT_PATH,
 } from "../src/lib/qai/unityFieldReceipt.ts";
 import { resolveGasOperatorKey } from "./lib/resolve-bridge-key.mjs";
+import { guardEthereumMainnetRpc } from "./lib/mainnet-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public", UNITY_FIELD_RECEIPT_PATH.replace(/^\//, ""));
@@ -62,7 +63,7 @@ async function main() {
   const receipt = buildUnityFieldReceipt({ x, v, u });
   for (const line of unityFieldReceiptTraceLines(receipt)) console.log(line);
 
-  const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
+  const client = await guardEthereumMainnetRpc(RPC);
   const signer = await resolveGasOperatorKey(client);
   if (!signer) {
     console.error("\nno signing key — set GAS_EXPORT_PRIVATE_KEY in .env.chronoloan");

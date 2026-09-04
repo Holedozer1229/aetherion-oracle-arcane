@@ -27,6 +27,7 @@ import {
 import { TREASURE_VAULT } from "../src/lib/pirateTreasureFunding.ts";
 import { SKYNT_SOURCE_WALLET } from "../src/lib/zkStarknetClaim.ts";
 import { resolveGasOperatorKey } from "./lib/resolve-bridge-key.mjs";
+import { guardEthereumMainnetRpc, guardZkSyncEraMainnetRpc } from "./lib/mainnet-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public", SPENDABLE_LOOT_PATH.replace(/^\//, ""));
@@ -70,8 +71,8 @@ function parseTo(argv) {
 async function main() {
   Object.assign(process.env, loadEnvFile(join(ROOT, ".env")), loadEnvFile(join(ROOT, ".env.chronoloan")));
 
-  const ethClient = createPublicClient({ chain: mainnet, transport: http(RPC) });
-  const zkClient = createPublicClient({ chain: zksync, transport: http(ZKSYNC_RPC) });
+  const ethClient = await guardEthereumMainnetRpc(RPC);
+  const zkClient = await guardZkSyncEraMainnetRpc(ZKSYNC_RPC);
 
   const signer = await resolveGasOperatorKey(ethClient);
   const vaultKeySet = Boolean(process.env.TREASURE_BRIDGE_PRIVATE_KEY);

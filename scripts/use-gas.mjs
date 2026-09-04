@@ -15,6 +15,7 @@ import { createPublicClient, createWalletClient, http, formatEther } from "viem"
 import { privateKeyToAccount } from "viem/accounts";
 import { mainnet } from "viem/chains";
 import { resolveGasOperatorKey } from "./lib/resolve-bridge-key.mjs";
+import { guardEthereumMainnetRpc } from "./lib/mainnet-guard.mjs";
 import {
   CREATE2_FACTORY,
   CREATE2_SALT32,
@@ -71,7 +72,7 @@ async function main() {
     );
   }
 
-  const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
+  const client = await guardEthereumMainnetRpc(RPC);
   const signer = await resolveGasOperatorKey(client);
   const block = await client.getBlock();
   const deployGas = 2_500_000n;

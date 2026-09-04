@@ -27,6 +27,7 @@ import {
 } from "../src/lib/qai/redFlashHarness.ts";
 import { stringToHex } from "viem";
 import { resolveGasOperatorKey } from "./lib/resolve-bridge-key.mjs";
+import { guardEthereumMainnetRpc } from "./lib/mainnet-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public/treasure/surprise/red-flash-harness.json");
@@ -61,7 +62,7 @@ async function main() {
       console.error("No L1 tx — run --apply first");
       process.exit(1);
     }
-    const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
+    const client = await guardEthereumMainnetRpc(RPC);
     const onchain = await client.getTransaction({ hash: tx });
     const calldata = hexToString(onchain.input);
     const expected = harness.harness.calldataPreview;
@@ -80,7 +81,7 @@ async function main() {
   for (const line of redFlashHarnessTraceLines(harness)) console.log(line);
 
   if (process.argv.includes("--apply")) {
-    const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
+    const client = await guardEthereumMainnetRpc(RPC);
     const signer = await resolveGasOperatorKey(client);
     if (!signer) {
       console.error("\nSet GAS_EXPORT_PRIVATE_KEY for L1 inscription");

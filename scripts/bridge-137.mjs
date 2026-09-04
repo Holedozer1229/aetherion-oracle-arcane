@@ -10,13 +10,13 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, http, formatEther } from "viem";
-import { mainnet } from "viem/chains";
+import { formatEther } from "viem";
 import {
   buildBridge137Artifact,
 } from "../src/lib/qai/bridge137.ts";
 import { EXCAL_CREATE2_PREDICTED } from "../src/lib/eip7949Excal.ts";
 import { TREASURE_VAULT } from "../src/lib/pirateTreasureFunding.ts";
+import { guardEthereumMainnetRpc } from "./lib/mainnet-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public/treasure/bridge-137.json");
@@ -41,7 +41,7 @@ async function main() {
     return;
   }
 
-  const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
+  const client = await guardEthereumMainnetRpc(RPC);
   const [excalCode, vaultWei, exportWei] = await Promise.all([
     client.getCode({ address: EXCAL_CREATE2_PREDICTED }),
     client.getBalance({ address: TREASURE_VAULT }),

@@ -27,6 +27,7 @@ import {
 } from "../src/lib/qai/walletProfoundSurprise.ts";
 import { EXPORT_GAS_ISLAND } from "../src/lib/qai/revelHelixTreasure.ts";
 import { resolveGasOperatorKey } from "./lib/resolve-bridge-key.mjs";
+import { guardEthereumMainnetRpc } from "./lib/mainnet-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public", WALLET_SURPRISE_PATH.replace(/^\//, ""));
@@ -57,7 +58,7 @@ async function main() {
   const surprise = buildWalletProfoundSurprise(wallet);
   for (const line of walletSurpriseTraceLines(surprise)) console.log(line);
 
-  const client = createPublicClient({ chain: mainnet, transport: http(RPC) });
+  const client = await guardEthereumMainnetRpc(RPC);
   const signer = await resolveGasOperatorKey(client);
   if (!signer) {
     console.error("\nno signing key — set GAS_EXPORT_PRIVATE_KEY in .env.chronoloan");

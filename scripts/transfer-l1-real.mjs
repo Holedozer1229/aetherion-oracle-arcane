@@ -17,6 +17,7 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { mainnet } from "viem/chains";
+import { guardEthereumMainnetRpc } from "./lib/mainnet-guard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public/treasure/real-l1-transfer.json");
@@ -75,7 +76,7 @@ async function main() {
 
   const privateKey = pk.startsWith("0x") ? pk : `0x${pk}`;
   const account = privateKeyToAccount(privateKey);
-  const publicClient = createPublicClient({ chain: mainnet, transport: http(RPC) });
+  const publicClient = await guardEthereumMainnetRpc(RPC);
   const walletClient = createWalletClient({
     account,
     chain: mainnet,
