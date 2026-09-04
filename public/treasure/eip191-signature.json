@@ -1,0 +1,35 @@
+{
+  "kind": "eip191-signature",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T00:36:53.272Z",
+  "signer": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+  "message": "AETHERION_EIP191_WALLET_ATTEST_v1\nwallet=0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5\nseal=bce154ec88f4171f29c6e745ddd132938576c17e00fbbb190493b7694aef6895\n137-proof-ledger-not-l1-wei",
+  "personal": {
+    "eip191": {
+      "version": 69,
+      "versionLabel": "ethereum-signed-message",
+      "messagePreview": "AETHERION_EIP191_WALLET_ATTEST_v1\nwallet=0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5\nseal=bce154ec88f4171f29c6e745ddd1329…",
+      "payloadHex": "0x19457468657265756d205369676e6564204d6573736167653a0a313831414554484552494f4e5f4549503139315f57414c4c45545f4154544553545f76310a77616c6c65743d3078306138666336613831313566376633323864373237326363353162626431336664313338616561350a7365616c3d626365313534656338386634313731663239633665373435646464313332393338353736633137653030666262623139303439336237363934616566363839350a3133372d70726f6f662d6c65646765722d6e6f742d6c312d776569",
+      "hash": "0x6132fe0a58932c8122bd3900d392e87ab521f7dc5caeee4dcd567359c8163eee"
+    },
+    "signature": "0x5f9d8a11d3059a1963b0b7a57b54b4fa955053da6183a8061577de3a66ce697f3c712cf72cd8a2a6b9464cfaa73290aad87b6f9ef29ce7216feb2441fe7506301c",
+    "verifiedLocally": true
+  },
+  "validatorBound": {
+    "eip191": {
+      "version": 0,
+      "versionLabel": "data-with-intended-validator",
+      "intendedValidator": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+      "messagePreview": "hash:0x6132fe0a58932c81…",
+      "payloadHex": "0x19000a8fc6a8115f7f328d7272cc51bbd13fd138aea5307836313332666530613538393332633831323262643339303064333932653837616235323166376463356361656565346463643536373335396338313633656565",
+      "hash": "0x8841123ada75858e58472db462204fd8d4952dab01aae96973c7bc1e6e1c7cc0"
+    },
+    "signature": "0xfb14c244696da64bbb0141118232b8ed92e0b8f2abebdb13c0247acb01cababe168a08e51f35fb4219bdbd9c553e78b4e0e10425d9beb14f8210441c9639ff3e1c",
+    "verifiedLocally": true
+  },
+  "honesty": {
+    "notL1Mint": true,
+    "not137EthClaim": true,
+    "note": "EIP-191 signatures attest wallet intent. They do not mint L1 ETH or bridge 137 proof-ledger."
+  }
+}

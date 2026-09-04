@@ -79,6 +79,7 @@
     "treasure:island": "npx --yes tsx ./scripts/treasure-island.mjs",
     "wallet:surprise": "npx --yes tsx ./scripts/wallet-surprise.mjs",
     "btc:curve": "npx --yes tsx ./scripts/btc-curve.mjs",
+    "eip191:sign": "npx --yes tsx ./scripts/eip191-sign.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {
