@@ -82,6 +82,9 @@
     "scalarwaze:randomx-worker": "python3 ./scripts/scalarwaze_randomx_worker.py --port 9999",
     "scalarwaze:monero-miner": "python3 ./scripts/scalarwaze_monero_miner_ios.py --help",
     "scalarwaze:mine:247": "python3 ./scripts/scalarwaze_mining_daemon.py",
+    "scalarwaze:mine:lottery": "python3 ./scripts/scalarwaze_mining_daemon.py --lottery",
+    "scalarwaze:lottery": "python3 ./scripts/scalarwaze_lottery_mine.py --odds",
+    "scalarwaze:lottery:start": "python3 ./scripts/scalarwaze_lottery_mine.py --start --json",
     "scalarwaze:stratum:test": "python3 ./scripts/test_scalarwaze_stratum.py",
     "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_scalarwaze_stratum.py"
   },

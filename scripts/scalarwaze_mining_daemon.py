@@ -30,6 +30,7 @@ if str(ROOT) not in sys.path:
 
 XMRIG_BIN = ROOT / "vendor/xmrig-6.26.0/xmrig"
 DEFAULT_CONFIG = ROOT / "public/treasure/merkaba-xmrig-config.json"
+LOTTERY_CONFIG = ROOT / "public/treasure/scalarwaze-lottery-xmrig-config.json"
 ARTIFACT = ROOT / "public/treasure/scalarwaze-mining-daemon.json"
 ENV_FILE = ROOT / ".env.mining"
 XMRIG_API_HOST = os.environ.get("XMRIG_API_HOST", "127.0.0.1")
@@ -65,7 +66,7 @@ def xmrig_running(config: Path) -> bool:
     except subprocess.CalledProcessError:
         return False
     for line in out.splitlines():
-        if cfg_name in line and "merkaba" in line:
+        if cfg_name in line and ("merkaba" in line or "lottery" in line):
             return True
     return False
 
@@ -142,6 +143,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     parser = argparse.ArgumentParser(description="ScalarWaze 24/7 mining supervisor")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--lottery", action="store_true", help="Use solo lottery config (full blocks)")
     parser.add_argument("--no-xmrig", action="store_true", help="Skip XMRig supervision")
     parser.add_argument("--conscious-interval", type=int, default=300, help="Seconds between consciousness cycles")
     parser.add_argument("--conscious-duration", type=int, default=15, help="Seconds per consciousness cycle")
@@ -151,6 +153,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--xmrig-api-port", type=int, default=XMRIG_API_PORT)
     parser.add_argument("--no-api", action="store_true", help="Use simulated telemetry instead of XMRig API")
     args = parser.parse_args(argv)
+
+    if args.lottery:
+        args.config = LOTTERY_CONFIG
 
     mining_env = load_mining_env()
     wallet = mining_env.get("MONERO_WALLET", os.environ.get("SCALARWAZE_WALLET", ""))
