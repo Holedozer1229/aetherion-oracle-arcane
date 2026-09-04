@@ -59,12 +59,15 @@ def load_mining_env() -> Dict[str, str]:
 
 
 def xmrig_running(config: Path) -> bool:
-    cfg = str(config)
+    cfg_name = config.name
     try:
         out = subprocess.check_output(["pgrep", "-af", "xmrig"], text=True)
     except subprocess.CalledProcessError:
         return False
-    return cfg in out
+    for line in out.splitlines():
+        if cfg_name in line and "merkaba" in line:
+            return True
+    return False
 
 
 def start_xmrig(config: Path) -> Optional[subprocess.Popen]:

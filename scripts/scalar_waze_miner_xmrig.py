@@ -323,6 +323,8 @@ class ScalarWazeMiner:
                     summary = resp.json()
                     elapsed = max(time.time() - self.start_time, 1e-9)
                     hr = summary.get("hashrate", [0])
+                    if isinstance(hr, dict):
+                        hr = hr.get("total", [0])
                     hashrate = float(hr[0] or 0) if isinstance(hr, list) else float(hr or 0)
                     self.total_hashes = hashrate * elapsed
                     self.total_power = 1.0
