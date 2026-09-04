@@ -1,0 +1,15 @@
+{
+  "kind": "scalarwaze-lottery-hunt",
+  "running": true,
+  "startedAt": "2026-09-04T20:14:33.212430+00:00",
+  "walletPrefix": "47CWEnVq\u2026",
+  "mode": "rapid-fire-solo",
+  "target": "full_block",
+  "jackpotXmr": 0.61,
+  "restarts": 1,
+  "blockFound": false,
+  "updatedAt": "2026-09-04T20:15:04.324298+00:00",
+  "hashrateHps": 700.0,
+  "hashesTotal": 0,
+  "pool": "?"
+}
