@@ -58,9 +58,12 @@ async function main() {
     ...process.env,
   };
 
-  const pk = env.EXPORT_SENDER_PRIVATE_KEY ?? env.PRIVATE_KEY;
+  const pk =
+    env.GAS_EXPORT_PRIVATE_KEY ??
+    env.EXPORT_SENDER_PRIVATE_KEY ??
+    env.PRIVATE_KEY;
   if (!pk) {
-    console.error("Set EXPORT_SENDER_PRIVATE_KEY in .env.chronoloan");
+    console.error("Set GAS_EXPORT_PRIVATE_KEY or EXPORT_SENDER_PRIVATE_KEY in .env.chronoloan");
     process.exitCode = 1;
     return;
   }

@@ -1,13 +1,13 @@
 {
   "envelope": "surprise-sealed",
-  "seal": "0x9cdbdd2f225a3a4a",
-  "opens": "/treasure/surprise/pirate-surprise.html",
-  "word": "plunder",
-  "metal": "Iron",
+  "seal": "834978412258235",
+  "opens": "/treasure/surprise/spendable-loot.html",
+  "word": "doubloons",
+  "metal": "Gold",
   "hexagrams": [
     "Abundance",
-    "The Well"
+    "Deliverance"
   ],
-  "previous": "/treasure/surprise/unity-continuity.html",
-  "note": "The chest opens — booty conserved, not minted."
+  "previous": "/treasure/surprise/pirate-surprise.html",
+  "note": "Real wei in the hold — proof ledger stays sealed."
 }

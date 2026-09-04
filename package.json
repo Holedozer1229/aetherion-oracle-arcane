@@ -91,6 +91,7 @@
     "surprise:unity": "npx --yes tsx ./scripts/unity-surprise.mjs",
     "surprise:red-flash": "npx --yes tsx ./scripts/red-flash-harness.mjs",
     "surprise:pirate": "npx --yes tsx ./scripts/pirate-surprise.mjs",
+    "loot:spendable": "npx --yes tsx ./scripts/spendable-loot.mjs",
     "zk:strainer": "node ./scripts/zk-strainer.mjs"
   },
   "dependencies": {
