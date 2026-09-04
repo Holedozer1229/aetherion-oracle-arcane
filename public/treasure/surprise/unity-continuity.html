@@ -161,12 +161,12 @@
     }
     .flash {
       position: fixed; inset: 0; z-index: 10;
-      background: #ff2244;
+      background: #ff0022;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.15s;
+      transition: opacity 0.12s;
     }
-    .flash.on { opacity: 0.35; }
+    .flash.on { /* opacity set inline from harness artifact */ }
     .flash.green { background: #22ffaa; opacity: 0.25; }
   </style>
 </head>
@@ -289,19 +289,40 @@
     breakBtn.addEventListener('click', async () => {
       breakBtn.disabled = true;
       breakBtn.textContent = 'Fracturing…';
-      flash.classList.add('on');
-      await new Promise(r => setTimeout(r, 400));
-      flash.classList.remove('on');
 
+      let flashParams = { color: '#ff0022', opacity: 0.65, ms: 750, resolveMs: 300, resolveColor: '#22ffaa' };
       let data = {};
       try {
-        const res = await fetch('/treasure/surprise/unity-continuity.json');
-        data = await res.json();
+        const [hRes, cRes] = await Promise.all([
+          fetch('/treasure/surprise/red-flash-harness.json'),
+          fetch('/treasure/surprise/unity-continuity.json'),
+        ]);
+        const h = await hRes.json();
+        data = await cRes.json();
+        if (h.phases?.fracture) {
+          flashParams.color = h.phases.fracture.color;
+          flashParams.opacity = h.phases.fracture.opacity;
+          flashParams.ms = h.phases.fracture.ms;
+        }
+        if (h.phases?.resolve) {
+          flashParams.resolveColor = h.phases.resolve.color;
+          flashParams.resolveMs = h.phases.resolve.ms;
+        }
       } catch (_) {}
 
+      flash.style.background = flashParams.color;
+      flash.style.opacity = String(flashParams.opacity);
+      flash.classList.add('on');
+      await new Promise(r => setTimeout(r, flashParams.ms));
+      flash.classList.remove('on');
+      flash.style.opacity = '0';
+
+      flash.style.background = flashParams.resolveColor;
+      flash.style.opacity = String(Math.min(flashParams.opacity * 0.7, 0.5));
       flash.classList.add('green');
-      await new Promise(r => setTimeout(r, 300));
+      await new Promise(r => setTimeout(r, flashParams.resolveMs));
       flash.classList.remove('green');
+      flash.style.opacity = '0';
 
       document.getElementById('revelation').textContent =
         data.revelation || 'Nothing broke. Unity holds; secp256k1 still signs.';
@@ -328,9 +349,21 @@
         a.textContent = 'Wallet inscription on Etherscan →';
         links.appendChild(a);
       }
+      if (data.redFlash?.explorer) {
+        const a = document.createElement('a');
+        a.href = data.redFlash.explorer;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Red flash harness on Etherscan →';
+        links.appendChild(a);
+      }
 
-      document.getElementById('seal').textContent =
-        (data.seals?.unity || '') + '\n' + (data.seals?.bundle || '');
+      const sealParts = [
+        data.seals?.unity || '',
+        data.seals?.bundle || '',
+        data.redFlash?.harnessSeal ? `harness · ${data.redFlash.harnessSeal}` : '',
+      ].filter(Boolean);
+      document.getElementById('seal').textContent = sealParts.join('\n');
 
       reveal.classList.add('show');
       breakBtn.textContent = 'Continuity holds';

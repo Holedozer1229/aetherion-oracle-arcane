@@ -1,7 +1,7 @@
 {
   "kind": "unity-continuity-surprise",
   "version": "1.0.0",
-  "updatedAt": "2026-09-04T01:44:34.863Z",
+  "updatedAt": "2026-09-04T01:53:37.663Z",
   "title": "The continuity surprise",
   "revelation": "You asked for a break. What arrived was proof that nothing broke — unity math, hardened on Etherscan, secp256k1 still signs.",
   "equation": "f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x",
@@ -28,5 +28,10 @@
     "notABreak": true,
     "surpriseIsContinuity": true,
     "note": "Interactive reveal only. No mint, no puzzle solved, no 137 ETH — continuity as the gift."
+  },
+  "redFlash": {
+    "harnessSeal": "0xd58db1bec3f400c09f6a835064a258b5a3ee1833fc5945f89dcc81e252c202f5",
+    "explorer": "https://etherscan.io/tx/0x1f70aecd8cb7f7bedcdb8496ff56f17bb95757be48655d4643b7b16b54634fc1",
+    "inscriptionWei": "255"
   }
 }
