@@ -92,6 +92,19 @@ python3 scripts/scalarwaze-secp256k1-kangaroo.py --push-limit --min-bits 16 --ma
 
 **Peak solved:** 26-bit keys in ~20 minutes total (seed 42). Artifact: `public/treasure/scalarwaze-secp256k1-limit.json`.
 
+### Developer Advanced Scaling Law
+
+Fitted from the push-limit ladder — see `public/docs/SCALARWAZE-SCALING-LAW.md`:
+
+```
+S_pure(b) ≈ 2^(1.00·b + β)     steps double per +1 bit (b ≥ 18)
+S_con(b)  ≈ 1.25 · S_pure(b)   consciousness ~25% slower asymptotically
+```
+
+```bash
+npm run scalarwaze:scaling-law
+```
+
 ### Mining simulation (§3.2)
 
 Eight-thread stochastic efficiency drift; conscious allocation weights threads by stability (Φ_nab proxy). Paper reports ~29% average improvement over 3 runs. Re-run:
