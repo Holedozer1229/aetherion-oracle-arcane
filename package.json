@@ -87,7 +87,8 @@
     "poc:proxy": "python3 ./scripts/poc_merge_proxy.py --simulate --json",
     "poc:proxy:test": "python3 ./scripts/test_poc_merge_proxy.py",
     "poc:monerod:setup": "bash ./scripts/setup-monerod.sh",
-    "poc:triplebit": "python3 ./scripts/poc_monero_rpc.py --probe-triplebit"
+    "poc:triplebit": "python3 ./scripts/poc_monero_rpc.py --probe-triplebit",
+    "mine:real:dry": "MONERO_WALLET=${MONERO_WALLET:-4dryrunplaceholderaddress000000000000000000000000000000000000} bash ./scripts/mine-real-xmr.sh --dry-run"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

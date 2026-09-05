@@ -35,7 +35,7 @@ python3 scripts/poc_merge_proxy.py --triplebit --wallet "$MONERO_WALLET" --liste
 vendor/monero/monero-wallet-cli --daemon-address xmr.triplebit.org:443 --daemon-ssl enabled
 ```
 
-A public node **sees your RPC** (including the wallet address in `get_block_template`). Use TLS or Tor. This is **mainnet**; do not send a testnet wallet. PoC aux shares still do not pay XMR.
+Do **not** point XMRig at `poc_merge_proxy.py` if you want consensus XMR. For real RandomX work see `public/docs/REAL-XMR-MINING.md` (`scripts/mine-real-xmr.sh`).
 
 ## Step 1 — Install monerod (user-space)
 
