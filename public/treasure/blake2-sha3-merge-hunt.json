@@ -1,0 +1,43 @@
+{
+  "kind": "blake2-sha3-secp256k1-merge-mine",
+  "domain": "AETHERION|BLAKE2+SHA3→secp256k1",
+  "prevHash": "fd5dc37da62708f3b384d15843af13c62ec3d7fb9f6c3d3e910841b0ef51f86f",
+  "merkleRoot": "a23c0e0bc979af552b0a878ea3eb56166cb493d7d20cf4d51e6c6d555fbe13b7",
+  "time": 1700000000,
+  "bits": 486604799,
+  "hashesTried": 20000,
+  "shareBits": 12,
+  "blake2ShareBits": 8,
+  "sha3ShareBits": 8,
+  "mergeShareHits": 8,
+  "dualShareHits": 1,
+  "blake2ShareHits": 67,
+  "sha3ShareHits": 81,
+  "bestWorkHex": "00009a5173f059c6ad0b7f5376688d97fdbf377344eb5b9087c4aff0608ba36b",
+  "bestWorkZeros": 16,
+  "bestBlake2Zeros": 1,
+  "bestSha3Zeros": 0,
+  "bestProof": {
+    "nonce": 18168,
+    "blake2Hex": "6701ec3b3398069c2c537952b63e2aebf1d89a00c1623464935bb6c606ca83b1",
+    "sha3Hex": "e43fe15a474e3d8aeb38cb90a819e880c3c1b0910c0c7c399de7a49c713ec5a9",
+    "workHex": "00009a5173f059c6ad0b7f5376688d97fdbf377344eb5b9087c4aff0608ba36b",
+    "blake2Zeros": 1,
+    "sha3Zeros": 0,
+    "workZeros": 16,
+    "curve": {
+      "scalarHex": "00009a5173f059c6ad0b7f5376688d97fdbf377344eb5b9087c4aff0608ba36b",
+      "compressedHex": "03e1422c14b1be53f05dd8a58bc9837afad11fc184dbe28f13e800fc099deb6d23",
+      "xHex": "e1422c14b1be53f05dd8a58bc9837afad11fc184dbe28f13e800fc099deb6d23",
+      "yHex": "6b56f6cfcf66387fc58a146e69b7ad2c35a6d5cbc8924f21d8c874ebd904aaef",
+      "equalSecp256k1": true
+    }
+  },
+  "allCurveBindingsValid": true,
+  "honesty": "Blake2b-256 and SHA3-256 are independent hashes. Merge-mining them binds one nonce to both digests and to k·G on secp256k1. That is a commitment on the same curve Bitcoin uses — not algorithm identity, not an ECDLP break, not SHA256d, not RandomX, and not a spendable BTC/XMR share.",
+  "updatedAt": "2026-09-05T02:30:11.352Z",
+  "elapsedMs": 528,
+  "hashrateHps": 37879,
+  "expectedMergeShares": 4.883,
+  "expectedDualShares": 0.305
+}

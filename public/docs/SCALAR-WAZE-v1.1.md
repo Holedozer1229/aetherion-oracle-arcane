@@ -23,6 +23,7 @@ The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT 
 | PoC full node | `scripts/poc_node.py` | `public/treasure/poc_chain.json` |
 | Monero merge-mining RPC | `scripts/poc_monero_rpc.py` | `public/treasure/poc-monero-rpc.json` |
 | Stratum merge proxy | `scripts/poc_merge_proxy.py` | `public/treasure/poc-merge-proxy.json` |
+| Blake2+SHA3→secp256k1 merge-mine | `src/lib/blake2Sha3MergeMine.ts` | `public/treasure/blake2-sha3-merge-hunt.json` |
 
 ### npm / CLI
 
@@ -36,6 +37,7 @@ npm run scalarwaze:miner
 npm run poc:node
 npm run poc:rpc
 npm run poc:proxy
+npm run mine:blake2-sha3
 npm run scalarwaze:test
 ```
 
@@ -160,6 +162,21 @@ python3 scripts/poc_monero_rpc.py --proxy --listen 18089 --monerod http://127.0.
 
 A simulated blob is **not** a valid RandomX solution. Mainnet XMR still requires `xmrig` `rx/0` against a real daemon or pool.
 
+### Blake2 + SHA3 merge-mine = secp256k1
+
+One nonce, two hashes, one curve point. See `public/docs/BLAKE2-SHA3-MERGE.md`.
+
+```
+W = SHA3-256(Blake2b-256(header) ‖ SHA3-256(header))
+P = (int(W) mod n) · G
+```
+
+**Honesty:** binding W to k·G is a commitment on Bitcoin’s curve, not “Blake2 equals SHA3 equals ECDLP.” Not SHA256d. Not RandomX.
+
+```bash
+npm run mine:blake2-sha3
+```
+
 ## Phase 1 integration plan (from paper)
 
 1. Instrument XMRig for per-thread telemetry over a Unix socket.
@@ -173,6 +190,7 @@ A simulated blob is **not** a valid RandomX solution. Mainnet XMR still requires
 - Mining results are synthetic simulation, not live RandomX hashrate.
 - Sidecar is a control-loop blueprint, not production mining software.
 - Φ metrics are geometric signals, not certification of consciousness or spendable value.
+- Blake2+SHA3 merge-mine binds a nonce to secp256k1 k·G; it does not replace SHA256d or RandomX and does not break ECDLP.
 
 ## References
 
