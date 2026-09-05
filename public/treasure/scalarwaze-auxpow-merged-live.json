@@ -1,0 +1,49 @@
+{
+  "poolId": "solopool-btc-nmc",
+  "pool": "btc.solopool.eu:3337",
+  "label": "SoloPool BTC+NMC merged mining (main BTC stratum)",
+  "tcpProbe": {
+    "ok": true
+  },
+  "usernameFormat": "btcAddress.workerName.nmcAddress",
+  "usernamePreview": "bc1qar0srrr7\u2026.hex53.NJctztfiXxn7\u2026",
+  "hexagram53": {
+    "number": 53,
+    "name": "Development",
+    "chinese": "\u6f38",
+    "symbol": "\u4df4",
+    "meaning": "Gradual Progress",
+    "linePatternBottomUp": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "linePatternInt": 43,
+    "gradualStep": 106,
+    "coinbaseTag": "\u6f3853|Development",
+    "workerSuffix": "hex53"
+  },
+  "namecoinChainId": 1,
+  "subscribed": true,
+  "authorized": true,
+  "ready": true,
+  "hasJob": true,
+  "difficulty": 512.0,
+  "extranonce1Len": 8,
+  "extranonce2Size": 4,
+  "jobPreview": {
+    "job_id": "00006c81",
+    "prev_hash": "41b2534d603b7c4be1c4c9af27d30ea285929b8b",
+    "coinb1": "0100000001000000000000000000000000000000",
+    "coinb2": "ffffffff03a2268a1200000000160014e8df018c",
+    "merkle_branch": "['c30b1bea10216f543ebb81e2acad9831d4b374",
+    "version": "20000000",
+    "nbits": "17023cc1",
+    "ntime": "6a9b9f25",
+    "clean": "True"
+  },
+  "lastError": null
+}

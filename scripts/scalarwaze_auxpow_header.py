@@ -26,6 +26,11 @@ AUX_CHAIN_ID = 0x53415741  # "SAWA" — ScalarWaze AuxPoW lab
 AUX_CHAIN_NAME = "scalarwaze-aux-lab"
 AUX_CHAIN_VERSION = 1
 
+# Real Namecoin merged-mining (BTC parent)
+NAMECOIN_CHAIN_ID = 0x0001
+NAMECOIN_CHAIN_NAME = "namecoin"
+MERGED_MINING_MAGIC = bytes([0xfa, 0xbe, 0x6d, 0x6d])  # "fabe mmed"
+
 AUXPOW_HONESTY = (
     "AuxPoW lab: parent SHA256d work on Bitcoin/signet header may satisfy a child "
     "chain only when the aux commitment in coinbase is valid per that chain's rules. "
@@ -93,10 +98,17 @@ def height_push(height: int) -> bytes:
 
 
 def build_auxpow_commitment(aux_header_hash: bytes, chain_id: int = AUX_CHAIN_ID) -> bytes:
-    """Merged-mining commitment blob embedded in parent coinbase scriptSig."""
+    """Lab merged-mining commitment blob embedded in parent coinbase scriptSig."""
     if len(aux_header_hash) != 32:
         raise ValueError("aux_header_hash must be 32 bytes")
     return b"auxpow" + struct.pack("<I", chain_id) + aux_header_hash
+
+
+def build_namecoin_merged_commitment(aux_header_hash: bytes) -> bytes:
+    """Namecoin mainnet merged-mining commitment (fabe6d6d + chain id 1)."""
+    if len(aux_header_hash) != 32:
+        raise ValueError("aux_header_hash must be 32 bytes")
+    return MERGED_MINING_MAGIC + struct.pack("<I", NAMECOIN_CHAIN_ID) + aux_header_hash
 
 
 @dataclass

@@ -40,6 +40,11 @@ from scripts.scalarwaze_auxpow_header import (
 )
 from scripts.scalarwaze_signet_template import fetch_tip
 from scripts.scalarwaze_signet_stratum import DEFAULT_SIGNET_POOL, diagnose_pool
+from scripts.scalarwaze_hexagram53 import (
+    COINBASE_TAG,
+    hexagram53_chipset_sequence,
+    hexagram53_metadata,
+)
 
 ARTIFACT = ROOT / "public/treasure/scalarwaze-auxpow-lab.json"
 
@@ -54,8 +59,10 @@ def _utc() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def chipset_nonce_sequence(count: int, seed_blob: str = "auxpow") -> List[int]:
+def chipset_nonce_sequence(count: int, seed_blob: str = "auxpow", use_hexagram53: bool = True) -> List[int]:
     """Chipset advanced orchestration → parent header nonce candidates."""
+    if use_hexagram53:
+        return hexagram53_chipset_sequence(count, seed_blob=f"{seed_blob}-hex53")
     from scripts.scalarwaze_chipset_advanced import ChipsetAdvancedSearcher
 
     searcher = ChipsetAdvancedSearcher(seed=42)
@@ -136,6 +143,8 @@ def run_lab(
     use_chipset: bool = True,
     lab_easy_target: bool = True,
     stratum_diagnose: bool = False,
+    merged_pool: Optional[str] = None,
+    merged_diagnose: bool = False,
 ) -> Dict[str, Any]:
     tip = fetch_tip(network)
     aux_prev = "0" * 63 + "1"  # lab aux chain genesis-ish prev
@@ -157,12 +166,28 @@ def run_lab(
         host, port = DEFAULT_SIGNET_POOL
         stratum = diagnose_pool(host, port)
 
+    merged = None
+    if merged_pool or merged_diagnose:
+        from scripts.scalarwaze_auxpow_merged_pool import (
+            DEFAULT_POOL,
+            diagnose_merged_pool,
+            run_merged_session,
+        )
+
+        pool_id = merged_pool or DEFAULT_POOL
+        if merged_diagnose and not merged_pool:
+            merged = diagnose_merged_pool(pool_id)
+        else:
+            merged = run_merged_session(pool_id=pool_id, max_hashes=max_hashes, seconds=20.0)
+
     return {
         "kind": "scalarwaze-auxpow-lab",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "updatedAt": _utc(),
         "honesty": LAB_HONESTY,
         "auxpowHonesty": AUXPOW_HONESTY,
+        "hexagram53": hexagram53_metadata(),
+        "coinbaseTag": COINBASE_TAG,
         "network": tip,
         "auxChain": {
             "name": AUX_CHAIN_NAME,
@@ -177,11 +202,14 @@ def run_lab(
         },
         "hunt": hunt,
         "stratumDiagnose": stratum,
+        "mergedPool": merged,
         "rails": [
             "Parent PoW = dual SHA256 on 80-byte header",
             "Aux commitment in coinbase scriptSig — lab format",
             "Signet/testnet for learning; mainnet CPU odds ≈ 0",
             "NOT RandomX merge — Monero unrelated",
+            "Hexagram 53 (漸 Development) — gradual merged-mining nonce orchestration",
+            "Real merged pool: SoloPool btc.solopool.eu:3333 (BTC+NMC)",
         ],
     }
 
@@ -193,6 +221,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--no-chipset", action="store_true")
     parser.add_argument("--network-bits", action="store_true", help="Use real network bits (very hard)")
     parser.add_argument("--stratum-diagnose", action="store_true")
+    parser.add_argument("--merged-pool", default=None, metavar="POOL_ID",
+                        help="Run live merged-mining session (e.g. solopool-btc-nmc)")
+    parser.add_argument("--merged-diagnose", action="store_true",
+                        help="Diagnose merged-mining pool connectivity only")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -206,6 +238,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         use_chipset=not args.no_chipset,
         lab_easy_target=not args.network_bits,
         stratum_diagnose=args.stratum_diagnose,
+        merged_pool=args.merged_pool,
+        merged_diagnose=args.merged_diagnose,
     )
 
     ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
@@ -220,6 +254,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Parent hash: {h['block']['parent']['hash'][:20]}…")
         if report.get("stratumDiagnose"):
             print(f"Stratum: {report['stratumDiagnose']}")
+        if report.get("mergedPool"):
+            mp = report["mergedPool"]
+            print(f"Merged pool: authorized={mp.get('authorized', mp.get('diagnose', {}).get('authorized'))}")
+        h53 = report.get("hexagram53", {})
+        if h53:
+            print(f"Hexagram {h53.get('number')} {h53.get('symbol')} {h53.get('chinese')} — {h53.get('name')}")
         print(f"Wrote {ARTIFACT}")
     return 0
 

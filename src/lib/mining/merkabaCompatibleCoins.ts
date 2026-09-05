@@ -253,11 +253,12 @@ export const MERKABA_COIN_REGISTRY: MerkabaCompatibleCoin[] = [
     maskVerdict: "COMPATIBLE_AUXPOW_SHA256D",
     profitabilityTier: "pool_auxpow_merged",
     cpuViabilityScore: 1,
-    poolUrls: ["stratum+tcp://nmc.emercoin.com:3333"],
+    poolUrls: ["stratum+tcp://btc.solopool.eu:3337", "stratum+tcp://nmc.emercoin.com:3333"],
     soloMineable: false,
     notes: [
       "AuxPoW parent block uses SHA256d — Merkaba matches parent hash work.",
       "Rewards require merge-mining via BTC pool infrastructure; not solo CPU.",
+      "SoloPool BTC+NMC: btc.solopool.eu:3337, username btc.worker.nmc",
     ],
   },
   {

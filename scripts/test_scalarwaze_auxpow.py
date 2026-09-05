@@ -44,6 +44,12 @@ class AuxPowHeaderTests(unittest.TestCase):
         b2 = hdr.patch_parent_nonce(b, 999)
         self.assertNotEqual(b.parent.hash_hex, b2.parent.hash_hex)
 
+    def test_namecoin_merged_commitment(self) -> None:
+        h = bytes([0xab] * 32)
+        c = hdr.build_namecoin_merged_commitment(h)
+        self.assertEqual(len(c), 4 + 4 + 32)
+        self.assertEqual(c[:4], hdr.MERGED_MINING_MAGIC)
+
 
 if __name__ == "__main__":
     unittest.main()
