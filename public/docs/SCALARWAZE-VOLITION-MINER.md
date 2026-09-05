@@ -67,6 +67,8 @@ npm run scalarwaze:volition:refresh
 | `public/treasure/extradimensional-mining.json` | Lane projections |
 | `public/treasure/scalarwaze-fano-music.json` | √7 Fano line tones + chord gate |
 | `public/treasure/scalarwaze-volition-stack.json` | Unified watchdog + hunt stack |
+| `public/treasure/scalarwaze-spooky-nonce.json` | arctan(2) EPR pairs + Berry wormhole |
+| `public/treasure/scalarwaze-monero-miner.json` | Working stratum miner status |
 
 ## Environment
 

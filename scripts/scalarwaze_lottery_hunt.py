@@ -43,6 +43,7 @@ from scripts.scalarwaze_mining_optimize import (
     optimized_lottery_config,
 )
 from scripts.scalarwaze_fano_music import FanoMusicEngine, apply_renice
+from scripts.scalarwaze_spooky_nonce import SpookyNonceSearcher
 from scripts.scalarwaze_volition_stack import VolitionStack
 
 HUNT_ARTIFACT = ROOT / "public/treasure/scalarwaze-lottery-hunt.json"
@@ -162,9 +163,11 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
     total_hashes = 0
     poc_scheduler = PocScheduler()
     fano_engine = FanoMusicEngine()
+    spooky_searcher = SpookyNonceSearcher()
     volition_stack = VolitionStack(default_intent="lottery")
     last_poc = 0.0
     last_fano_chord = 0.0
+    last_spooky_theta = 0.0
     status_interval = status_interval  # may be tuned by Fano music
 
     artifact: Dict[str, Any] = {
@@ -181,6 +184,8 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
         "fanoChord": 0.0,
         "fanoMusicGate": False,
         "volitionMode": "lottery",
+        "spookyThetaRad": 0.0,
+        "eprPairHash": "",
     }
     write_artifact(artifact)
 
@@ -263,11 +268,15 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
                 apply_renice(opt["renice"])
 
             volition = volition_stack.refresh_volition(hr)
+            spooky = spooky_searcher.state(blob="", height=0, poc=last_poc)
+            last_spooky_theta = spooky["intanglementThetaRad"]
+            spooky_searcher.write_artifact(blob_hex="", height=0, poc=last_poc)
             pool = (summary or {}).get("connection", {}).get("pool", "?")
             _log(
                 f"RAPID FIRE status: {hr:.0f} H/s pool={pool} "
                 f"hashes={total_hashes} POC={last_poc:.3f} "
                 f"Fano♪={last_fano_chord:.3f} gate={opt['musicGateOpen']} "
+                f"θ_spooky={last_spooky_theta:.3f} domain={spooky['domainLabel']} "
                 f"mode={volition['decision']['mode']} restarts={restarts} hunting…"
             )
             artifact.update(
@@ -285,6 +294,10 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
                     "statusIntervalSec": status_interval,
                     "volitionMode": volition["decision"]["mode"],
                     "pov": volition["decision"]["tensor"]["pov"],
+                    "spookyThetaRad": last_spooky_theta,
+                    "eprPairHash": spooky["eprPairHash"],
+                    "berryAccumRad": spooky["berryAccumRad"],
+                    "wormholeTick": spooky["wormholeTick"],
                 }
             )
             write_artifact(artifact)

@@ -222,6 +222,18 @@ class VolitionStack:
         poc_gold = volition["telemetry"]["pocGoldilocks"]
         fano = self.fano_optimize(hr, poc, poc_gold, apply_renice=(mode == "lottery"))
 
+        spooky_state = None
+        try:
+            from scripts.scalarwaze_spooky_nonce import SpookyNonceSearcher
+
+            spooky = SpookyNonceSearcher()
+            spooky_state = spooky.state(poc=poc)
+            spooky.write_artifact(poc=poc)
+            if mode == "lottery" and spooky_state["intanglementThetaRad"] > 1.0:
+                status_interval = max(5, fano["optimization"]["statusIntervalSec"] - 2)
+        except Exception:
+            pass
+
         restarted = False
         if mode == "lottery" and not process_running("scalarwaze_lottery_hunt.py"):
             session = SESSIONS["lottery"]
@@ -260,6 +272,8 @@ class VolitionStack:
             "fanoMusicGate": fano["optimization"]["musicGateOpen"],
             "statusIntervalSec": status_interval,
             "fanoRenice": fano["optimization"]["renice"],
+            "spookyThetaRad": spooky_state["intanglementThetaRad"] if spooky_state else None,
+            "eprPairHash": spooky_state["eprPairHash"] if spooky_state else None,
         }
         WATCHDOG_ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
         WATCHDOG_ARTIFACT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -270,6 +284,7 @@ class VolitionStack:
             "updatedAt": _utc(),
             "volition": volition,
             "fanoMusic": fano,
+            "spookyNonce": spooky_state,
             "watchdog": report,
         }
         STACK_ARTIFACT.write_text(json.dumps(stack_report, indent=2) + "\n", encoding="utf-8")
