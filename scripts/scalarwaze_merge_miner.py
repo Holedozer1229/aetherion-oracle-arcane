@@ -534,7 +534,7 @@ class MultiPoolMiner:
         for nonce, hash_hex in zip(nonces, hashes):
             if meets_target(hash_hex, target):
                 nonce_hex = struct.pack("<I", nonce).hex()
-                if pool.client.submit_share(job_id, nonce_hex, hash_hex):
+                if pool.client.submit_share(job_id, nonce_hex, hash_hex) is not None:
                     self.shares_found[pool.name] += 1
                     self.shares_since_last += 1
 

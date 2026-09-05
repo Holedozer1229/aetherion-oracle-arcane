@@ -96,6 +96,8 @@
     "scalarwaze:spooky-nonce": "python3 ./scripts/scalarwaze_spooky_nonce.py --json",
     "scalarwaze:spooky-nonce:test": "python3 ./scripts/test_scalarwaze_spooky_nonce.py",
     "scalarwaze:monero-miner:working": "python3 ./scripts/scalarwaze_monero_miner.py --help",
+    "scalarwaze:randomx-mask:live": "python3 ./scripts/scalarwaze_randomx_mask_live.py --json",
+    "scalarwaze:randomx-mask:try": "python3 ./scripts/scalarwaze_randomx_mask_live.py --mask scalarwaze-composite --mask spooky --count 3 --json",
     "scalarwaze:volition-stack": "python3 ./scripts/scalarwaze_volition_stack.py --intent lottery --json",
     "scalarwaze:volition-stack:apply": "python3 ./scripts/scalarwaze_volition_stack.py --intent lottery --apply --json",
     "mining:profit-gate": "npx --yes tsx ./scripts/mining-profit-orchestrator.mjs",

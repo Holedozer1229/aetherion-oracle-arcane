@@ -173,7 +173,7 @@ class WorkingMoneroMiner:
                 self.nonces_tested += 1
 
                 if meets_target(hash_hex, target):
-                    if self.client.submit_share(job_id, nonce_hex, hash_hex):
+                    if self.client.submit_share(job_id, nonce_hex, hash_hex) is not None:
                         self.shares_submitted += 1
                         self.shares_found += 1
                         print(f"Share accepted nonce={nonce_hex} POC={self.consciousness:.3f}")
