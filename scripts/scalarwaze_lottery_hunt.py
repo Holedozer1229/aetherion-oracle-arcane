@@ -268,7 +268,7 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
                 apply_renice(opt["renice"])
 
             volition = volition_stack.refresh_volition(hr)
-            spooky = spooky_searcher.state(blob="", height=0, poc=last_poc)
+            spooky = spooky_searcher.state(blob_hex="", height=0, poc=last_poc)
             last_spooky_theta = spooky["intanglementThetaRad"]
             spooky_searcher.write_artifact(blob_hex="", height=0, poc=last_poc)
             pool = (summary or {}).get("connection", {}).get("pool", "?")
