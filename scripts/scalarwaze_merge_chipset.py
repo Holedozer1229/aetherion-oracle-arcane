@@ -43,7 +43,7 @@ from scripts.scalarwaze_hexagram_orchestra import (
 )
 
 MERGE_CHIPSET_KIND = "scalarwaze-merge-chipset"
-MERGE_CHIPSET_VERSION = "1.2.0"
+MERGE_CHIPSET_VERSION = "1.3.0"
 
 MERGE_CHIPSET_HONESTY = (
     "Merge chipset applies full advanced AQAI orchestration + 8-hex vortex "
@@ -69,6 +69,21 @@ def _sha256d_batch_turbo(prefix: bytes, nonces: List[int]) -> List[Tuple[int, by
         h = digest(digest(header).digest()).digest()
         out.append((n, h))
     return out
+
+
+def _sha256d_linear_scan(
+    prefix: bytes,
+    count: int,
+    start_nonce: int = 0,
+) -> Iterator[Tuple[int, bytes]]:
+    """Fastest path — linear nonce sweep, no list materialization."""
+    header = bytearray(prefix) + bytearray(4)
+    digest = hashlib.sha256
+    pack = struct.pack
+    for i in range(count):
+        nonce = (start_nonce + i) & 0xFFFFFFFF
+        header[76:80] = pack("<I", nonce)
+        yield nonce, digest(digest(header).digest()).digest()
 
 
 def _sha256d_batch_worker(args: Tuple[bytes, List[int]]) -> List[Tuple[int, bytes]]:
@@ -240,8 +255,132 @@ def hash_meets_target(hash_be: bytes, target_int: int) -> bool:
     return int.from_bytes(hash_be, "big") <= target_int
 
 
-# Prior VM benchmark ceiling (dual merge, pre push-limit turbo)
+# Prior VM benchmark ceiling (dual merge, pre-accelerated linear turbo)
 KNOWN_LIMIT_HPS = 1652.64
+ACCELERATED_BASELINE_HPS = 110962.3
+
+
+def hunt_sha256d_accelerated(
+    ctx: Sha256dJobContext,
+    max_hashes: int = 250_000,
+    start_nonce: int = 0,
+    extranonce2_lanes_count: int = 1,
+    rebuild_ctx_fn: Optional[Any] = None,
+    linear: bool = True,
+    orchestrator: Optional[MergeChipsetOrchestrator] = None,
+    check_block: bool = True,
+) -> Dict[str, Any]:
+    """
+    Accelerated SHA256d hunt — linear nonce turbo (max H/s) with optional
+    dual block+share target checks on every hash.
+    """
+    from scripts.scalarwaze_auxpow_merged_pool import count_leading_zero_bits
+
+    block_target = ctx.block_target_int if check_block else None
+    share_target = ctx.target_int
+    start = time.perf_counter()
+    tried = 0
+    best_hash_int = (1 << 256) - 1
+    best_hash = "f" * 64
+    best_leading_zeros = 0
+    block_hits: List[Dict[str, Any]] = []
+    share_hits: List[Dict[str, Any]] = []
+
+    en2_size = len(ctx.extranonce2) // 2
+    lanes = (
+        [ctx.extranonce2]
+        if extranonce2_lanes_count <= 1
+        else extranonce2_lanes(en2_size, extranonce2_lanes_count)
+        if en2_size > 0
+        else [ctx.extranonce2]
+    )
+    per_lane = max_hashes // max(len(lanes), 1)
+    from_bytes = int.from_bytes
+
+    def scan_lane(lane_idx: int, en2: str, lane_ctx: Sha256dJobContext, lane_count: int) -> bool:
+        nonlocal tried, best_hash_int, best_hash, best_leading_zeros
+        extranonce2 = en2
+
+        def record_hit(kind: str, nonce: int, hash_be: bytes, hash_hex: str) -> None:
+            hit = {
+                "kind": kind,
+                "nonce": nonce,
+                "nonceHex": format(nonce, "08x"),
+                "hashHex": hash_hex,
+                "extranonce2": extranonce2,
+                "lane": lane_idx,
+                "leadingZeroBits": best_leading_zeros,
+            }
+            if kind == "block":
+                block_hits.append(hit)
+            else:
+                share_hits.append(hit)
+
+        if linear:
+            for nonce, hash_be in _sha256d_linear_scan(
+                lane_ctx.header_prefix, lane_count, start_nonce
+            ):
+                tried += 1
+                h_int = from_bytes(hash_be, "big")
+                if h_int < best_hash_int:
+                    best_hash_int = h_int
+                    best_hash = hash_be[::-1].hex()
+                    if hash_be[0] == 0 or tried % 8192 == 0:
+                        best_leading_zeros = max(
+                            best_leading_zeros, count_leading_zero_bits(hash_be)
+                        )
+                if block_target is not None and h_int <= block_target:
+                    record_hit("block", nonce, hash_be, hash_be[::-1].hex())
+                    return True
+                if h_int <= share_target:
+                    record_hit("share", nonce, hash_be, hash_be[::-1].hex())
+        else:
+            orch = orchestrator or MergeChipsetOrchestrator(job_seal=lane_ctx.job_seal)
+            nonces = list(orch.iter_nonces(lane_count))
+            for nonce, hash_be in _sha256d_batch_turbo(lane_ctx.header_prefix, nonces):
+                tried += 1
+                h_int = from_bytes(hash_be, "big")
+                if h_int < best_hash_int:
+                    best_hash_int = h_int
+                    best_hash = hash_be[::-1].hex()
+                if block_target is not None and h_int <= block_target:
+                    record_hit("block", nonce, hash_be, hash_be[::-1].hex())
+                    return True
+                if h_int <= share_target:
+                    record_hit("share", nonce, hash_be, hash_be[::-1].hex())
+        return False
+
+    for lane_idx, en2 in enumerate(lanes):
+        lane_ctx = rebuild_ctx_fn(en2) if rebuild_ctx_fn and en2 != ctx.extranonce2 else ctx
+        if scan_lane(lane_idx, en2, lane_ctx, per_lane):
+            break
+        if tried >= max_hashes:
+            break
+
+    elapsed = max(time.perf_counter() - start, 1e-9)
+    hps = round(tried / elapsed, 2)
+    all_hits = block_hits + share_hits
+    return {
+        "hashesTried": tried,
+        "hashesPerSec": hps,
+        "elapsedSec": round(elapsed, 3),
+        "bestHash": best_hash,
+        "bestLeadingZeroBits": best_leading_zeros,
+        "blockHits": len(block_hits),
+        "localShareHits": len(share_hits),
+        "hits": all_hits[:10],
+        "blockHit": block_hits[0] if block_hits else None,
+        "extranonce2Lanes": len(lanes),
+        "linear": linear,
+        "accelerated": True,
+        "checkBlock": check_block,
+        "knownLimitHps": KNOWN_LIMIT_HPS,
+        "acceleratedBaselineHps": ACCELERATED_BASELINE_HPS,
+        "pastKnownLimit": hps > KNOWN_LIMIT_HPS,
+        "pastAcceleratedBaseline": hps > ACCELERATED_BASELINE_HPS,
+        "speedupVsKnownLimit": round(hps / KNOWN_LIMIT_HPS, 3) if KNOWN_LIMIT_HPS else None,
+        "speedupVsAcceleratedBaseline": round(hps / ACCELERATED_BASELINE_HPS, 3),
+    }
 
 
 def hunt_sha256d_push_limit(

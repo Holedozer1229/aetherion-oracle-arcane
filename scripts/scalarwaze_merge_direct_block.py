@@ -59,7 +59,7 @@ def run_direct_block(max_hashes: int = 80_000) -> Dict[str, Any]:
     )
     from scripts.scalarwaze_merge_chipset import (
         MergeChipsetOrchestrator,
-        hunt_sha256d_direct_block,
+        hunt_sha256d_accelerated,
     )
 
     _load_dotenv(ROOT / ".env.nmc")
@@ -99,14 +99,13 @@ def run_direct_block(max_hashes: int = 80_000) -> Dict[str, Any]:
         ctx = rebuild_ctx(extranonce2)
         orch = MergeChipsetOrchestrator(job_seal=ctx.job_seal)
 
-        hunt = hunt_sha256d_direct_block(
+        hunt = hunt_sha256d_accelerated(
             ctx,
-            orch,
             max_hashes=max_hashes,
-            workers=1,
-            extranonce2_lanes_count=8,
+            extranonce2_lanes_count=1,
             rebuild_ctx_fn=rebuild_ctx,
-            turbo=True,
+            linear=True,
+            check_block=True,
         )
 
         submissions = []

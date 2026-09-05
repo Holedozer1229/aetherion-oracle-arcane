@@ -112,10 +112,10 @@ def run_reward_hunt(
         share_target_from_difficulty,
     )
     from scripts.scalarwaze_merge_chipset import (
+        ACCELERATED_BASELINE_HPS,
         KNOWN_LIMIT_HPS,
         MergeChipsetOrchestrator,
-        hunt_sha256d_direct_block,
-        hunt_sha256d_push_limit,
+        hunt_sha256d_accelerated,
     )
     from scripts.scalarwaze_merge_push_limit import sweep_push_config
     from scripts.scalarwaze_hexagram_orchestra import WORKER_SUFFIX
@@ -138,29 +138,23 @@ def run_reward_hunt(
     last_hps = 0.0
     reconnects = 0
     errors: List[str] = []
-    config: Dict[str, Any] = {"workers": 1, "maxHashes": burst_hashes, "extranonce2Lanes": 8}
+    config: Dict[str, Any] = {
+        "maxHashes": burst_hashes,
+        "extranonce2Lanes": 1,
+        "linear": True,
+    }
     sweep_history: List[Dict[str, Any]] = []
     current_job_id: Optional[str] = None
+    nonce_offset = 0
     block_attempts = 0
     best_block_zeros = 0
     last_block_attempt: Optional[Dict[str, Any]] = None
+    ctx_cache: Dict[str, Any] = {}
 
-    def direct_block_on_job(active_job: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """Immediate SHA256d burst against network block target after job receive."""
-        nonlocal total_hashes, last_hps, peak_hps, local_hits, pool_accepts, block_attempts
-        nonlocal best_block_zeros, last_block_attempt
-
-        block_target = block_target_from_job(active_job)
-        meta = job_block_metadata(active_job)
-        _log(
-            f"NEW JOB {meta['jobId']} nbits={meta['nbits']} "
-            f"target~{meta['blockTargetBits']}b — direct block compute…"
-        )
-
-        share_target = share_target_from_difficulty(client.difficulty)
-
-        def rebuild_for_block(en2: str):
-            return build_job_context(
+    def cached_rebuild(active_job: Dict[str, Any], en2: str, share_target: int, block_target: int):
+        key = f"{active_job.get('job_id')}|{en2}"
+        if key not in ctx_cache:
+            ctx_cache[key] = build_job_context(
                 active_job,
                 client.extranonce1,
                 en2,
@@ -168,65 +162,90 @@ def run_reward_hunt(
                 share_target,
                 block_target,
             )
+        return ctx_cache[key]
 
-        block_ctx = rebuild_for_block(extranonce2)
-        orch.bind_job(block_ctx.job_seal)
+    def accelerated_burst(
+        active_job: Dict[str, Any],
+        is_new_job: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        """Fused accelerated burst — block + share targets in one linear turbo pass."""
+        nonlocal total_hashes, last_hps, peak_hps, local_hits, pool_accepts
+        nonlocal block_attempts, best_block_zeros, last_block_attempt, nonce_offset
 
-        block_hunt = hunt_sha256d_direct_block(
-            block_ctx,
-            orch,
+        block_target = block_target_from_job(active_job)
+        share_target = share_target_from_difficulty(client.difficulty)
+        meta = job_block_metadata(active_job)
+
+        if is_new_job:
+            ctx_cache.clear()
+            _log(
+                f"NEW JOB {meta['jobId']} nbits={meta['nbits']} "
+                f"target~{meta['blockTargetBits']}b — accelerated direct block…"
+            )
+            block_attempts += 1
+
+        def rebuild(en2: str):
+            return cached_rebuild(active_job, en2, share_target, block_target)
+
+        burst_ctx = rebuild(extranonce2)
+        hunt = hunt_sha256d_accelerated(
+            burst_ctx,
             max_hashes=config["maxHashes"],
-            workers=config["workers"],
+            start_nonce=nonce_offset,
             extranonce2_lanes_count=config["extranonce2Lanes"],
-            rebuild_ctx_fn=rebuild_for_block,
-            turbo=True,
+            rebuild_ctx_fn=rebuild,
+            linear=config.get("linear", True),
+            check_block=True,
         )
-        block_attempts += 1
-        tried = int(block_hunt.get("hashesTried") or 0)
-        hps = float(block_hunt.get("hashesPerSec") or 0)
+        nonce_offset = (nonce_offset + int(hunt.get("hashesTried") or 0)) & 0xFFFFFFFF
+
+        tried = int(hunt.get("hashesTried") or 0)
+        hps = float(hunt.get("hashesPerSec") or 0)
         total_hashes += tried
         last_hps = hps
         peak_hps = max(peak_hps, hps)
-        lz = int(block_hunt.get("bestLeadingZeroBits") or 0)
+        lz = int(hunt.get("bestLeadingZeroBits") or 0)
         if lz > best_block_zeros:
             best_block_zeros = lz
 
-        last_block_attempt = {
-            "at": _utc(),
-            "job": meta,
-            "hashesTried": tried,
-            "hashesPerSec": hps,
-            "bestLeadingZeroBits": lz,
-            "blockHits": block_hunt.get("blockHits", 0),
-            "shareHits": block_hunt.get("localShareHits", 0),
-            "bestHash": block_hunt.get("bestHash", "")[:24] + "…",
-        }
+        if is_new_job:
+            last_block_attempt = {
+                "at": _utc(),
+                "job": meta,
+                "hashesTried": tried,
+                "hashesPerSec": hps,
+                "bestLeadingZeroBits": lz,
+                "blockHits": hunt.get("blockHits", 0),
+                "shareHits": hunt.get("localShareHits", 0),
+                "bestHash": hunt.get("bestHash", "")[:24] + "…",
+                "accelerated": True,
+            }
+            _log(
+                f"accel burst +{tried} H/s={hps:.0f} best_zeros={lz} "
+                f"block={hunt.get('blockHits', 0)} share={hunt.get('localShareHits', 0)}"
+            )
 
-        _log(
-            f"block burst +{tried} H/s={hps:.0f} best_zeros={lz} "
-            f"block_hits={block_hunt.get('blockHits', 0)} share_hits={block_hunt.get('localShareHits', 0)}"
-        )
-
-        hits = block_hunt.get("hits", [])
+        hits = hunt.get("hits", [])
         if hits:
             local_hits += len(hits)
-            subs = submit_hits(client, active_job, block_ctx, extranonce2, hits)
+            subs = submit_hits(client, active_job, burst_ctx, extranonce2, hits)
             if any(s.get("poolResponse", {}).get("accepted") for s in subs):
                 pool_accepts += 1
                 global _reward_found
                 _reward_found = True
                 kind = hits[0].get("kind", "share")
                 _log(f"REWARD FOUND — pool accepted {kind}! Dual BTC+NMC path active.")
-                return {"accepted": True, "kind": kind, "submission": subs[0], "hunt": block_hunt}
+                return {"accepted": True, "kind": kind, "submission": subs[0], "hunt": hunt}
 
-        return {"accepted": False, "hunt": block_hunt, "meta": meta}
+        return {"accepted": False, "hunt": hunt, "meta": meta}
 
     _log("=" * 60)
     _log("MERGE REWARD HUNT — optimize until pool accepts share")
     _log(f"Pool: {pool['host']}:{pool['port']}  Worker: {WORKER_SUFFIX}")
     _log(f"BTC: {btc}")
     _log(f"NMC: {nmc}")
-    _log(f"Known limit: {KNOWN_LIMIT_HPS} H/s — push-limit turbo enabled")
+    _log(f"Known limit: {KNOWN_LIMIT_HPS} H/s | accelerated baseline: {ACCELERATED_BASELINE_HPS} H/s")
+    _log("Mode: linear turbo — fused block+share per hash")
     _log("")
 
     status: Dict[str, Any] = {
@@ -242,8 +261,9 @@ def run_reward_hunt(
         "pool": f"{pool['host']}:{pool['port']}",
         "dualRewards": True,
         "knownLimitHps": KNOWN_LIMIT_HPS,
+        "acceleratedBaselineHps": ACCELERATED_BASELINE_HPS,
         "honesty": (
-            "Push-limit optimizer + dual BTC+NMC merged mining until pool accepts a share. "
+            "Accelerated linear SHA256d turbo + dual block/share target checks. "
             "PoW odds per hash are fixed; only hashrate and uptime increase ticket rate. "
             "CPU mainnet block odds remain astronomically tiny."
         ),
@@ -294,23 +314,23 @@ def run_reward_hunt(
         ctx = rebuild_ctx(extranonce2)
         orch = MergeChipsetOrchestrator(job_seal=ctx.job_seal)
 
-        _log("Running initial push-limit config sweep…")
+        _log("Running accelerated config sweep…")
         sweep = sweep_push_config(client, job, target, orch, rebuild_ctx, fast=True)
         sweep_history.append({"at": _utc(), **sweep})
         best = sweep.get("best", {})
         config = {
-            "workers": best.get("workers", 1),
             "maxHashes": best.get("maxHashes", burst_hashes),
-            "extranonce2Lanes": best.get("extranonce2Lanes", 8),
+            "extranonce2Lanes": best.get("extranonce2Lanes", 1),
+            "linear": True,
         }
         _log(
-            f"Best config: workers={config['workers']} hashes={config['maxHashes']} "
-            f"lanes={config['extranonce2Lanes']} peak={best.get('hashesPerSec', 0)} H/s"
+            f"Best config: hashes={config['maxHashes']} lanes={config['extranonce2Lanes']} "
+            f"peak={best.get('hashesPerSec', 0)} H/s"
         )
 
         if job:
             current_job_id = str(job.get("job_id", ""))
-            block_result = direct_block_on_job(job)
+            block_result = accelerated_burst(job, is_new_job=True)
             if block_result and block_result.get("accepted"):
                 status.update({
                     "rewardFound": True,
@@ -318,10 +338,11 @@ def run_reward_hunt(
                     "rewardKind": block_result.get("kind"),
                     "rewardSubmission": block_result.get("submission"),
                     "running": False,
-                    "directBlockOnJob": True,
+                    "accelerated": True,
                 })
                 write_status(status)
                 return 0
+            cycles += 1
 
         deadline = (
             start_mono + max_runtime_hours * 3600.0 if max_runtime_hours > 0 else float("inf")
@@ -341,83 +362,58 @@ def run_reward_hunt(
                 current_job_id = None
 
             job_id = str(client.job.get("job_id", "")) if client.job else ""
-            if job_id and job_id != current_job_id:
+            is_new_job = bool(job_id and job_id != current_job_id)
+            if is_new_job:
                 job = client.job
                 target = share_target_from_difficulty(client.difficulty)
                 current_job_id = job_id
-                block_result = direct_block_on_job(job)
-                if block_result and block_result.get("accepted"):
-                    status.update({
-                        "rewardFound": True,
-                        "rewardAt": _utc(),
-                        "rewardKind": block_result.get("kind"),
-                        "rewardSubmission": block_result.get("submission"),
-                        "running": False,
-                        "directBlockOnJob": True,
-                    })
-                    write_status(status)
-                    return 0
+                nonce_offset = 0
 
-            if cycles > 0 and cycles % reopt_every == 0:
+            if cycles > 0 and cycles % reopt_every == 0 and not is_new_job:
                 _log(f"Re-optimizing config (cycle {cycles})…")
                 sweep = sweep_push_config(client, job, target, orch, rebuild_ctx)
                 sweep_history.append({"at": _utc(), **sweep})
                 best = sweep.get("best", {})
                 new_hps = best.get("hashesPerSec", 0)
-                if new_hps >= last_hps * 0.9 or new_hps > peak_hps * 0.85:
+                if new_hps >= last_hps * 0.85:
                     config = {
-                        "workers": best.get("workers", config["workers"]),
                         "maxHashes": best.get("maxHashes", config["maxHashes"]),
                         "extranonce2Lanes": best.get("extranonce2Lanes", config["extranonce2Lanes"]),
+                        "linear": True,
                     }
                     _log(f"Updated config peak={new_hps} H/s")
 
-            hunt = hunt_sha256d_push_limit(
-                rebuild_ctx(extranonce2),
-                orch,
-                max_hashes=config["maxHashes"],
-                workers=config["workers"],
-                extranonce2_lanes_count=config["extranonce2Lanes"],
-                rebuild_ctx_fn=rebuild_ctx,
-                turbo=True,
-            )
+            result = accelerated_burst(job, is_new_job=is_new_job)
+            if result and result.get("accepted"):
+                status.update({
+                    "rewardFound": True,
+                    "rewardAt": _utc(),
+                    "rewardKind": result.get("kind"),
+                    "rewardSubmission": result.get("submission"),
+                    "running": False,
+                    "accelerated": True,
+                })
+                write_status(status)
+                return 0
+
+            hunt = result.get("hunt", {}) if result else {}
             cycles += 1
             tried = int(hunt.get("hashesTried") or 0)
             hps = float(hunt.get("hashesPerSec") or 0)
-            total_hashes += tried
-            last_hps = hps
-            peak_hps = max(peak_hps, hps)
-
-            hits = hunt.get("hits", [])
-            if hits:
-                local_hits += len(hits)
-                subs = submit_hits(client, job, ctx, extranonce2, hits)
-                if any(s.get("poolResponse", {}).get("accepted") for s in subs):
-                    pool_accepts += 1
-                    global _reward_found
-                    _reward_found = True
-                    _log("REWARD FOUND — pool accepted share! Dual BTC+NMC path active.")
-                    status.update({
-                        "rewardFound": True,
-                        "rewardAt": _utc(),
-                        "rewardSubmission": subs[0],
-                        "running": False,
-                    })
-                    write_status(status)
-                    return 0
 
             elapsed_h = max((time.monotonic() - start_mono) / 3600.0, 1e-9)
             avg_hps = total_hashes / (elapsed_h * 3600) if elapsed_h > 0 else 0
 
-            if cycles % 3 == 0 or hunt.get("pastKnownLimit"):
+            if cycles % 5 == 0 or hunt.get("pastAcceleratedBaseline"):
                 _log(
                     f"cycle={cycles} +{tried} H/s={hps:.0f} peak={peak_hps:.0f} "
-                    f"total={total_hashes:,} local_hits={local_hits} accepts={pool_accepts}"
+                    f"total={total_hashes:,} zeros={best_block_zeros} accepts={pool_accepts}"
                 )
 
             status.update({
                 "updatedAt": _utc(),
                 "running": True,
+                "accelerated": True,
                 "cycles": cycles,
                 "totalHashes": total_hashes,
                 "lastHps": last_hps,
@@ -425,7 +421,9 @@ def run_reward_hunt(
                 "avgHps": round(avg_hps, 2),
                 "uptimeHours": round(elapsed_h, 4),
                 "pastKnownLimit": peak_hps > KNOWN_LIMIT_HPS,
+                "pastAcceleratedBaseline": peak_hps > ACCELERATED_BASELINE_HPS,
                 "speedupVsKnownLimit": round(peak_hps / KNOWN_LIMIT_HPS, 3),
+                "speedupVsAcceleratedBaseline": round(peak_hps / ACCELERATED_BASELINE_HPS, 3),
                 "poolAccepts": pool_accepts,
                 "localShareHits": local_hits,
                 "directBlock": {
@@ -439,7 +437,8 @@ def run_reward_hunt(
                     "hashesTried": tried,
                     "hashesPerSec": hps,
                     "bestHash": hunt.get("bestHash", "")[:20] + "…",
-                    "pastKnownLimit": hunt.get("pastKnownLimit"),
+                    "bestLeadingZeroBits": hunt.get("bestLeadingZeroBits"),
+                    "pastAcceleratedBaseline": hunt.get("pastAcceleratedBaseline"),
                 },
                 "reconnects": reconnects,
                 "errors": errors[-5:],
@@ -474,7 +473,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     parser = argparse.ArgumentParser(description="Optimize merge-miner until pool accepts share")
     parser.add_argument("--reopt-every", type=int, default=20, help="Re-sweep config every N cycles")
-    parser.add_argument("--burst-hashes", type=int, default=120_000)
+    parser.add_argument("--burst-hashes", type=int, default=250_000)
     parser.add_argument("--max-hours", type=float, default=0.0, help="0 = run until reward or stop")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)

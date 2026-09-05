@@ -54,53 +54,64 @@ def sweep_push_config(
     rebuild_ctx,
     fast: bool = False,
 ) -> Dict[str, Any]:
-    """Find fastest push-limit configuration on this machine."""
+    """Find fastest accelerated configuration on this machine."""
     from scripts.scalarwaze_merge_chipset import (
+        ACCELERATED_BASELINE_HPS,
         KNOWN_LIMIT_HPS,
         build_job_context,
-        hunt_sha256d_push_limit,
+        hunt_sha256d_accelerated,
     )
 
     extranonce2 = "0" * (client.extranonce2_size * 2)
-    ctx = build_job_context(job, client.extranonce1, extranonce2, client.difficulty, target)
+    block_target = None
+    try:
+        from scripts.scalarwaze_auxpow_merged_pool import block_target_from_job
+        block_target = block_target_from_job(job)
+    except Exception:
+        pass
 
-    cpu = os.cpu_count() or 2
+    ctx = build_job_context(
+        job, client.extranonce1, extranonce2, client.difficulty, target, block_target
+    )
+
     if fast:
-        worker_opts = [1]
-        hash_opts = [60_000]
-        lane_opts = [8]
+        hash_opts = [120_000]
+        lane_opts = [1]
     else:
-        worker_opts = [1, 2] if cpu <= 4 else [1, 2, cpu]
-        hash_opts = [80_000, 150_000]
-        lane_opts = [8]
+        hash_opts = [150_000, 250_000, 400_000]
+        lane_opts = [1, 2]
 
     trials: List[Dict[str, Any]] = []
-    for workers in worker_opts:
-        for max_h in hash_opts:
-            for lanes in lane_opts:
-                hunt = hunt_sha256d_push_limit(
-                    ctx,
-                    orchestrator,
-                    max_hashes=max_h,
-                    workers=workers,
-                    extranonce2_lanes_count=lanes,
-                    rebuild_ctx_fn=rebuild_ctx,
-                    turbo=True,
-                )
-                trials.append({
-                    "workers": workers,
-                    "maxHashes": max_h,
-                    "extranonce2Lanes": lanes,
-                    **{k: hunt[k] for k in ("hashesPerSec", "hashesTried", "pastKnownLimit", "speedupVsKnownLimit")},
-                })
+    for max_h in hash_opts:
+        for lanes in lane_opts:
+            hunt = hunt_sha256d_accelerated(
+                ctx,
+                max_hashes=max_h,
+                extranonce2_lanes_count=lanes,
+                rebuild_ctx_fn=rebuild_ctx,
+                linear=True,
+                check_block=False,
+            )
+            trials.append({
+                "workers": 1,
+                "maxHashes": max_h,
+                "extranonce2Lanes": lanes,
+                "linear": True,
+                **{k: hunt[k] for k in (
+                    "hashesPerSec", "hashesTried", "pastKnownLimit",
+                    "pastAcceleratedBaseline", "speedupVsKnownLimit",
+                )},
+            })
 
     trials.sort(key=lambda t: t["hashesPerSec"], reverse=True)
     best = trials[0] if trials else {}
     return {
         "knownLimitHps": KNOWN_LIMIT_HPS,
+        "acceleratedBaselineHps": ACCELERATED_BASELINE_HPS,
         "best": best,
         "trials": trials[:12],
         "pastKnownLimit": best.get("pastKnownLimit", False),
+        "pastAcceleratedBaseline": best.get("pastAcceleratedBaseline", False),
         "peakHps": best.get("hashesPerSec", 0),
     }
 
