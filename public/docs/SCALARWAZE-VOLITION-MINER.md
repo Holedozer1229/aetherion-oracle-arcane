@@ -47,6 +47,11 @@ npm run scalarwaze:volition:merge
 # Auto-route + apply (start/stop tmux miners)
 npm run scalarwaze:volition:apply
 
+# Lottery stack (volition + Fano music + watchdog)
+MINING_LOTTERY=1 npm run scalarwaze:volition-stack:apply
+npm run scalarwaze:mining:watchdog:247
+npm run scalarwaze:fano-music
+
 # Refresh profit gate then route
 npm run scalarwaze:volition:refresh
 ```
@@ -60,6 +65,8 @@ npm run scalarwaze:volition:refresh
 | `public/treasure/scalarwaze-merge.json` | Merge miner status |
 | `public/treasure/mining-profit-gate.json` | Economics oracle |
 | `public/treasure/extradimensional-mining.json` | Lane projections |
+| `public/treasure/scalarwaze-fano-music.json` | √7 Fano line tones + chord gate |
+| `public/treasure/scalarwaze-volition-stack.json` | Unified watchdog + hunt stack |
 
 ## Environment
 
@@ -89,6 +96,8 @@ VOLITION_INTENT=auto    # pool | lottery | merge | idle | auto
 | Extradimensional lanes | `src/lib/mining/extraDimensionalMine.ts` |
 | Merge miner | `scripts/scalarwaze_merge_miner.py` |
 | Watchdog integration | `scripts/scalarwaze_mining_watchdog.py` |
+| Volition stack | `scripts/scalarwaze_volition_stack.py` |
+| Fano music optimizer | `scripts/scalarwaze_fano_music.py` |
 
 ## Related doctrine
 

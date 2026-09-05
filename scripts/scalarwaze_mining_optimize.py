@@ -259,6 +259,21 @@ def apply_optimizations(restart: bool = True) -> Dict[str, Any]:
     scheduler = PocScheduler()
     poc_state = scheduler.sample()
 
+    fano_state = None
+    try:
+        from scripts.scalarwaze_fano_music import FanoMusicEngine
+
+        fano = FanoMusicEngine()
+        hr = after.get("hashrate60sHps", 0) or before.get("hashrate60sHps", 0)
+        fano_state = fano.sample(
+            hr,
+            poc=poc_state.get("poc", 0.0),
+            poc_goldilocks=poc_state.get("inGoldilocks", False),
+        )
+        fano.write_artifact(fano_state)
+    except Exception:
+        pass
+
     improvement = 0.0
     if before["hashrate60sHps"] > 0 and after["hashrate60sHps"] > 0:
         improvement = (after["hashrate60sHps"] - before["hashrate60sHps"]) / before["hashrate60sHps"] * 100
@@ -272,6 +287,7 @@ def apply_optimizations(restart: bool = True) -> Dict[str, Any]:
             "yield=false, priority=null",
             "kill_parasite_miners",
             "poc_goldilocks_renice (ScalarWaze commutator gate)",
+            "fano_music_sqrt7_chord (oriented Fano line tones)",
         ],
         "before": before,
         "after": after,
@@ -280,6 +296,7 @@ def apply_optimizations(restart: bool = True) -> Dict[str, Any]:
         "parasitesKilled": killed,
         "xmrigPid": pid,
         "pocScheduler": poc_state,
+        "fanoMusic": fano_state,
         "honesty": (
             "Optimizations maximize hashrate (more lottery tickets/sec). "
             "They do not change solo block probability per hash. "

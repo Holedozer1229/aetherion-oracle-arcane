@@ -257,6 +257,19 @@ def build_status(intent: str, poc: float, hr: Optional[float]) -> Dict[str, Any]
         }
 
     best = gate.get("bestWorthwhile") or {}
+    fano_music = None
+    try:
+        from scripts.scalarwaze_fano_music import FanoMusicEngine
+
+        fano = FanoMusicEngine()
+        fano_music = fano.sample(
+            hr or 1950.0,
+            poc=poc,
+            poc_goldilocks=in_poc_goldilocks(poc),
+        )
+    except Exception:
+        pass
+
     return {
         "kind": "scalarwaze-volition-miner",
         "version": "1.0.0",
@@ -282,9 +295,11 @@ def build_status(intent: str, poc: float, hr: Optional[float]) -> Dict[str, Any]
             "mergedLanePriorities": lanes,
         },
         "modes": modes,
+        "fanoMusic": fano_music,
         "rails": [
             VOLITION_MANTRA,
             "PoV tensor: Economics × Consciousness × Lanes × Intent",
+            "Fano music: √7 line tones gate renice and sample intervals",
             VOLITION_HONESTY,
         ],
     }

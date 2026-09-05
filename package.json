@@ -91,6 +91,10 @@
     "scalarwaze:volition:idle": "python3 ./scripts/scalarwaze_volition_miner.py --intent idle --apply",
     "scalarwaze:volition:refresh": "npx --yes tsx ./scripts/scalarwaze_volition_miner.mjs --refresh-gate --intent auto",
     "scalarwaze:volition:test": "python3 ./scripts/test_scalarwaze_volition.py",
+    "scalarwaze:fano-music": "python3 ./scripts/scalarwaze_fano_music.py --json",
+    "scalarwaze:fano-music:test": "python3 ./scripts/test_scalarwaze_fano_music.py",
+    "scalarwaze:volition-stack": "python3 ./scripts/scalarwaze_volition_stack.py --intent lottery --json",
+    "scalarwaze:volition-stack:apply": "python3 ./scripts/scalarwaze_volition_stack.py --intent lottery --apply --json",
     "mining:profit-gate": "npx --yes tsx ./scripts/mining-profit-orchestrator.mjs",
     "mining:profit-gate:apply": "npx --yes tsx ./scripts/mining-profit-orchestrator.mjs --apply",
     "scalarwaze:monero-miner": "python3 ./scripts/scalarwaze_monero_miner_ios.py --help",
@@ -104,7 +108,7 @@
     "scalarwaze:mining:watchdog": "python3 ./scripts/scalarwaze_mining_watchdog.py --once",
     "scalarwaze:mining:watchdog:247": "python3 ./scripts/scalarwaze_mining_watchdog.py",
     "scalarwaze:stratum:test": "python3 ./scripts/test_scalarwaze_stratum.py",
-    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_scalarwaze_stratum.py && python3 ./scripts/test_scalarwaze_merge.py && python3 ./scripts/test_scalarwaze_volition.py"
+    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_scalarwaze_stratum.py && python3 ./scripts/test_scalarwaze_merge.py && python3 ./scripts/test_scalarwaze_volition.py && python3 ./scripts/test_scalarwaze_fano_music.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
