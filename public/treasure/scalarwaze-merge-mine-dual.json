@@ -1,7 +1,7 @@
 {
   "kind": "scalarwaze-auxpow-merged-live",
   "version": "1.0.0",
-  "updatedAt": "2026-09-05T06:28:57.734544+00:00",
+  "updatedAt": "2026-09-05T06:37:59.326591+00:00",
   "honesty": "Live merged-mining pool session: parent SHA256d work from SoloPool BTC stratum. Namecoin AuxPoW rewards require pool-side aux commitment \u2014 hexagram orchestra (1\u00b72\u00b717\u00b735\u00b746\u00b753\u00b762\u00b763) orchestrates gradual nonce progression. CPU mainnet odds \u2248 0; connectivity and share submit path only.",
   "poolId": "solopool-btc-nmc",
   "pool": {
@@ -415,8 +415,8 @@
       "arctan2": 1.1071487177940904
     }
   },
-  "username": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
-  "btcPayout": "bc1qar0srrr7xfkv\u2026",
+  "username": "13ShSVf84kochi9VqHLR8kv5L6rEfmxJzT.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+  "btcPayout": "13ShSVf84kochi9V\u2026",
   "nmcPayout": "N6YWGttH3aaetHYd\u2026",
   "diagnose": {
     "subscribed": true,
@@ -425,8 +425,8 @@
     "difficulty": 512.0
   },
   "hunt": {
-    "hashesTried": 133320,
-    "hashesPerSec": 1652.64,
+    "hashesTried": 79995,
+    "hashesPerSec": 1093.83,
     "submissions": [],
     "poolAccepted": false,
     "advancedChipset": true
@@ -439,9 +439,9 @@
     "NOT RandomX \u2014 Monero unrelated"
   ],
   "dualRewards": {
-    "btcPayoutAddress": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+    "btcPayoutAddress": "13ShSVf84kochi9VqHLR8kv5L6rEfmxJzT",
     "nmcPayoutAddress": "N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
-    "username": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+    "username": "13ShSVf84kochi9VqHLR8kv5L6rEfmxJzT.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
     "btcReward": "99% of BTC block if your share finds solo block",
     "nmcReward": "NMC aux block \u2014 0% pool fee on Namecoin side",
     "sameHashes": true

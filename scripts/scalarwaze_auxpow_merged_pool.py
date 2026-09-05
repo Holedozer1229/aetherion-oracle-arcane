@@ -78,7 +78,7 @@ MERGED_POOLS: Dict[str, Dict[str, Any]] = {
 }
 
 DEFAULT_POOL = "solopool-btc-nmc"
-DEFAULT_BTC = os.environ.get("BTC_PAYOUT_ADDRESS", "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq")
+DEFAULT_BTC = os.environ.get("BTC_PAYOUT_ADDRESS", "13ShSVf84kochi9VqHLR8kv5L6rEfmxJzT")
 DEFAULT_NMC = os.environ.get("NMC_PAYOUT_ADDRESS", "NJctztfiXxn7r7zhL")
 
 

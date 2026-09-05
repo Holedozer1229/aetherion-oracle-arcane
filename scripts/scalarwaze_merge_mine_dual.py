@@ -48,9 +48,14 @@ def _load_dotenv(path: Path) -> None:
                 os.environ[k] = v
 
 
-def main(argv=None) -> int:
+def load_mining_env() -> None:
+    """Load BTC/NMC payout addresses from gitignored env files."""
     _load_dotenv(ROOT / ".env.nmc")
     _load_dotenv(ROOT / ".env.mining")
+
+
+def main(argv=None) -> int:
+    load_mining_env()
 
     parser = argparse.ArgumentParser(description="Dual-reward BTC+NMC merge miner")
     parser.add_argument("--seconds", type=float, default=90.0)
@@ -82,9 +87,8 @@ def main(argv=None) -> int:
     print(f"Worker:   {WORKER_SUFFIX}")
     print("")
 
-    if btc == DEFAULT_BTC:
-        print("NOTE: Set BTC_PAYOUT_ADDRESS to YOUR Bitcoin wallet for BTC rewards.")
-        print("      NMC rewards route via NMC_PAYOUT_ADDRESS in .env.nmc")
+    if not btc:
+        print("NOTE: Set BTC_PAYOUT_ADDRESS in .env.mining or .env.nmc for BTC rewards.")
         print("")
 
     report = run_merged_session(
