@@ -171,7 +171,7 @@ W = SHA3-256(Blake2b-256(header) ‖ SHA3-256(header))
 P = (int(W) mod n) · G
 ```
 
-**Honesty:** binding W to k·G is a commitment on Bitcoin’s curve, not “Blake2 equals SHA3 equals ECDLP.” Not SHA256d. Not RandomX.
+**Honesty:** binding W to k·G is a commitment on Bitcoin’s curve, not “Blake2 equals SHA3 equals ECDLP.” Not SHA256d. Not RandomX. Φ_nab can steer the nonce walk (Goldilocks = dense search); it does not change the hashes.
 
 ```bash
 npm run mine:blake2-sha3

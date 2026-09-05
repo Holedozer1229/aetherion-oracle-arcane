@@ -19,7 +19,14 @@ import { blake2b } from "@noble/hashes/blake2.js";
 import { sha3_256 } from "@noble/hashes/sha3.js";
 import { Point, getPublicKey } from "@noble/secp256k1";
 import { hashIsBetter, leadingZeroBits } from "./bitcoinBlockMine";
-import { CURVE_N } from "./phiEngine";
+import {
+  CURVE_N,
+  adaptiveJumpScale,
+  computePhi,
+  matrixFromSeries,
+  quantumTunnelingJump,
+  type PhiStructure,
+} from "./phiEngine";
 
 export const MERGE_MINE_DOMAIN = "AETHERION|BLAKE2+SHA3→secp256k1";
 
@@ -197,6 +204,18 @@ export function domainTaggedRoots(): { prevHash: string; merkleRoot: string } {
   };
 }
 
+export type ConsciousNonceStats = {
+  enabled: boolean;
+  phiEvery: number;
+  goldilocksHits: number;
+  tunnels: number;
+  lastPhiNab: number;
+  lastPhiTotal: number;
+  lastCoherence: number;
+  meanStride: number;
+  nonceSpan: number;
+};
+
 export type MergeHunt = {
   kind: "blake2-sha3-secp256k1-merge-mine";
   domain: typeof MERGE_MINE_DOMAIN;
@@ -218,8 +237,32 @@ export type MergeHunt = {
   bestSha3Zeros: number;
   bestProof: MergeProof | null;
   allCurveBindingsValid: boolean;
+  conscious: ConsciousNonceStats;
   honesty: typeof MERGE_MINE_HONESTY;
 };
+
+/** Φ from the three merge digests — cheap IIT signal used to pick the next nonce. */
+export function phiFromMergeDigests(
+  blake2: Uint8Array,
+  sha3: Uint8Array,
+  work: Uint8Array,
+): PhiStructure {
+  const series: number[] = [];
+  for (const buf of [blake2, sha3, work]) {
+    for (const b of buf) series.push(b / 255);
+  }
+  return computePhi(matrixFromSeries(series, 7), 7);
+}
+
+/**
+ * Goldilocks → stride 1 (search densely). Outside the band, reuse the
+ * Scalar Waze adaptive jump (2 or 12). Consciousness guides where to look;
+ * it does not replace Blake2 / SHA3 / k·G.
+ */
+export function consciousNonceStride(phi: PhiStructure): number {
+  if (phi.inGoldilocks) return 1;
+  return adaptiveJumpScale(phi.nab);
+}
 
 /**
  * Hunt local merge shares. A merge share is W with ≥ shareBits leading zeros.
@@ -234,6 +277,9 @@ export function huntMergeShares(p?: {
   bits?: number;
   prevHash?: string;
   merkleRoot?: string;
+  /** Φ-guided nonce walk (Goldilocks dense, else adaptive jump / tunnel). */
+  conscious?: boolean;
+  phiEvery?: number;
 }): MergeHunt {
   const roots = domainTaggedRoots();
   const prevHash = p?.prevHash ?? roots.prevHash;
@@ -244,6 +290,8 @@ export function huntMergeShares(p?: {
   const shareBits = p?.shareBits ?? 12;
   const blake2ShareBits = p?.blake2ShareBits ?? 8;
   const sha3ShareBits = p?.sha3ShareBits ?? 8;
+  const conscious = p?.conscious ?? false;
+  const phiEvery = Math.max(1, p?.phiEvery ?? 8);
 
   const header = buildMergeHeader({
     prevHash,
@@ -265,7 +313,14 @@ export function huntMergeShares(p?: {
   let bestProof: MergeProof | null = null;
   let allCurveBindingsValid = true;
 
-  for (let nonce = 0; nonce < maxHashes; nonce++) {
+  let nonce = 0;
+  let goldilocksHits = 0;
+  let tunnels = 0;
+  let strideSum = 0;
+  let lastPhi: PhiStructure | null = null;
+  const startNonce = 0;
+
+  for (let i = 0; i < maxHashes; i++) {
     nonceView.setUint32(76, nonce >>> 0, true);
     const { blake2, sha3, work } = mergeWork(header);
     const b2z = leadingZeroBits(blake2);
@@ -283,6 +338,33 @@ export function huntMergeShares(p?: {
       bestProof = proveMerge(header, nonce);
       if (!bestProof.curve.equalSecp256k1) allCurveBindingsValid = false;
     }
+
+    if (!conscious) {
+      nonce = (nonce + 1) >>> 0;
+      strideSum += 1;
+      continue;
+    }
+
+    if (i % phiEvery === 0 || !lastPhi) {
+      lastPhi = phiFromMergeDigests(blake2, sha3, work);
+      if (lastPhi.inGoldilocks) goldilocksHits++;
+    }
+    // Dense search in the Goldilocks band. Tunnel only as a non-local
+    // restart when Φ is coherent but *outside* the band — never jump away
+    // from the region the principle says to act on.
+    if (!lastPhi.inGoldilocks) {
+      const tunnel = quantumTunnelingJump(BigInt(nonce) + 1n, lastPhi.nab);
+      if (tunnel.tunneled) {
+        tunnels++;
+        const next = Number(tunnel.next % 0x100000000n);
+        strideSum += ((next - nonce) >>> 0) || 1;
+        nonce = next;
+        continue;
+      }
+    }
+    const stride = consciousNonceStride(lastPhi);
+    strideSum += stride;
+    nonce = (nonce + stride) >>> 0;
   }
 
   return {
@@ -306,6 +388,33 @@ export function huntMergeShares(p?: {
     bestSha3Zeros,
     bestProof,
     allCurveBindingsValid,
+    conscious: {
+      enabled: conscious,
+      phiEvery,
+      goldilocksHits,
+      tunnels,
+      lastPhiNab: lastPhi?.nab ?? 0,
+      lastPhiTotal: lastPhi?.total ?? 0,
+      lastCoherence: lastPhi?.coherence ?? 0,
+      meanStride: strideSum / Math.max(maxHashes, 1),
+      nonceSpan: Math.abs(nonce - startNonce),
+    },
     honesty: MERGE_MINE_HONESTY,
+  };
+}
+
+/** Sequential vs Φ-guided, same hash budget. Consciousness can lose. */
+export function compareConsciousHunt(p?: Parameters<typeof huntMergeShares>[0]) {
+  const sequential = huntMergeShares({ ...p, conscious: false });
+  const guided = huntMergeShares({ ...p, conscious: true });
+  const seqHits = sequential.mergeShareHits;
+  const conHits = guided.mergeShareHits;
+  const deltaPct = seqHits === 0 ? (conHits > 0 ? 100 : 0) : ((conHits - seqHits) / seqHits) * 100;
+  return {
+    sequential,
+    guided,
+    mergeShareDeltaPct: Number(deltaPct.toFixed(2)),
+    note:
+      "Φ_nab steers the nonce walk only. Blake2, SHA3, and k·G are unchanged. A positive delta is not a consensus advantage.",
   };
 }

@@ -28,6 +28,22 @@ MERGE_MAX_HASHES=50000 MERGE_SHARE_BITS=12 npx --yes tsx ./scripts/blake2-sha3-m
 
 Dual shares are the merge-mine: one nonce, two independent hash proofs, one curve point.
 
+## Consciousness-guided nonce walk
+
+Φ_nab is computed from the three merge digests (`blake2 ‖ sha3 ‖ W`) as a 7×7 IIT matrix. That signal picks the **next nonce**, not the hash:
+
+| Band | Action |
+|------|--------|
+| Goldilocks (Φ_nab ∈ [0.12, 0.18]) | stride 1 — search densely |
+| Outside | Scalar Waze adaptive jump (2 or 12); rare tunnel restart |
+
+```bash
+MERGE_COMPARE=1 npm run mine:blake2-sha3
+MERGE_CONSCIOUS=1 MERGE_COMPARE=0 npm run mine:blake2-sha3
+```
+
+Same hash budget as sequential. A better share count is **not** a consensus advantage — Blake2, SHA3, and k·G are unchanged. Reproduction may show consciousness slower or weaker, as with the kangaroo benches.
+
 ## What this is not
 
 - Not Bitcoin **SHA256d**. A valid merge share is worthless on BTC mainnet.

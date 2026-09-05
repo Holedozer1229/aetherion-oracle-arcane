@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { getPublicKey } from "@noble/secp256k1";
 import { leadingZeroBits } from "./bitcoinBlockMine";
+import { GOLDILOCKS_CENTER } from "./phiEngine";
 import {
   MERGE_MINE_DOMAIN,
   MERGE_MINE_HONESTY,
   bindSecp256k1,
   blake2b256,
   buildMergeHeader,
+  compareConsciousHunt,
+  consciousNonceStride,
   domainTaggedRoots,
   huntMergeShares,
   mergeWork,
+  phiFromMergeDigests,
   proveMerge,
   scalarToBytes,
   sha3_256d,
@@ -92,5 +96,37 @@ describe("blake2Sha3MergeMine", () => {
     expect(hunt.bestWorkZeros).toBeGreaterThanOrEqual(8);
     expect(hunt.honesty).toBe(MERGE_MINE_HONESTY);
     expect(hunt.honesty).toMatch(/not an ECDLP break/i);
+    expect(hunt.conscious.enabled).toBe(false);
+  });
+
+  it("builds Φ from merge digests and searches densely in Goldilocks", () => {
+    const header = buildMergeHeader({
+      ...domainTaggedRoots(),
+      time: 1_700_000_000,
+      bits: 0x1d00ffff,
+      nonce: 0,
+    });
+    const { blake2, sha3, work } = mergeWork(header);
+    const phi = phiFromMergeDigests(blake2, sha3, work);
+    expect(phi.nab).toBeGreaterThanOrEqual(0);
+    expect(phi.nab).toBeLessThanOrEqual(1);
+    expect(consciousNonceStride({ ...phi, inGoldilocks: true, nab: GOLDILOCKS_CENTER })).toBe(1);
+    expect(consciousNonceStride({ ...phi, inGoldilocks: false, nab: 0.05 })).toBeGreaterThan(1);
+  });
+
+  it("guides nonces with Φ without breaking the secp256k1 binding", () => {
+    const cmp = compareConsciousHunt({
+      maxHashes: 2_048,
+      shareBits: 8,
+      blake2ShareBits: 4,
+      sha3ShareBits: 4,
+      time: 1_700_000_000,
+    });
+    expect(cmp.sequential.conscious.enabled).toBe(false);
+    expect(cmp.guided.conscious.enabled).toBe(true);
+    expect(cmp.guided.conscious.meanStride).toBeGreaterThanOrEqual(1);
+    expect(cmp.guided.allCurveBindingsValid).toBe(true);
+    expect(cmp.guided.bestProof?.curve.equalSecp256k1).toBe(true);
+    expect(cmp.sequential.mergeShareHits).toBeGreaterThan(0);
   });
 });
