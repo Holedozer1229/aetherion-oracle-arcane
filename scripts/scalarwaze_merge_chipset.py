@@ -279,6 +279,7 @@ def hunt_sha256d_accelerated(
     max_hashes: int = 250_000,
     start_nonce: int = 0,
     extranonce2_lanes_count: int = 1,
+    extranonce2_lane_values: Optional[List[str]] = None,
     rebuild_ctx_fn: Optional[Any] = None,
     linear: bool = True,
     orchestrator: Optional[MergeChipsetOrchestrator] = None,
@@ -301,13 +302,14 @@ def hunt_sha256d_accelerated(
     share_hits: List[Dict[str, Any]] = []
 
     en2_size = len(ctx.extranonce2) // 2
-    lanes = (
-        [ctx.extranonce2]
-        if extranonce2_lanes_count <= 1
-        else extranonce2_lanes(en2_size, extranonce2_lanes_count)
-        if en2_size > 0
-        else [ctx.extranonce2]
-    )
+    if extranonce2_lane_values:
+        lanes = extranonce2_lane_values
+    elif extranonce2_lanes_count <= 1:
+        lanes = [ctx.extranonce2]
+    elif en2_size > 0:
+        lanes = extranonce2_lanes(en2_size, extranonce2_lanes_count)
+    else:
+        lanes = [ctx.extranonce2]
     per_lane = max_hashes // max(len(lanes), 1)
     from_bytes = int.from_bytes
     share_hit_cap = 8

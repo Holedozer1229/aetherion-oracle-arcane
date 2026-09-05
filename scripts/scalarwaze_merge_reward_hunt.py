@@ -119,6 +119,10 @@ def run_reward_hunt(
     )
     from scripts.scalarwaze_merge_push_limit import sweep_push_config
     from scripts.scalarwaze_hexagram_orchestra import WORKER_SUFFIX
+    from scripts.scalarwaze_height_of_light_trace import (
+        apply_null_trace,
+        height_of_light_metadata,
+    )
 
     _load_dotenv(ROOT / ".env.nmc")
     _load_dotenv(ROOT / ".env.mining")
@@ -141,10 +145,15 @@ def run_reward_hunt(
     config: Dict[str, Any] = {
         "maxHashes": burst_hashes,
         "extranonce2Lanes": 1,
+        "thetaLanes": 4,
         "linear": True,
     }
     sweep_history: List[Dict[str, Any]] = []
     current_job_id: Optional[str] = None
+    prev_job_id: Optional[str] = None
+    null_segment_index = 0
+    hol_trace_state: Optional[Dict[str, Any]] = None
+    hol_lane_values: Optional[List[str]] = None
     nonce_offset = 0
     block_attempts = 0
     best_block_zeros = 0
@@ -171,6 +180,7 @@ def run_reward_hunt(
         """Fused accelerated burst — block + share targets in one linear turbo pass."""
         nonlocal total_hashes, last_hps, peak_hps, local_hits, pool_accepts
         nonlocal block_attempts, best_block_zeros, last_block_attempt, nonce_offset
+        nonlocal hol_trace_state, hol_lane_values, prev_job_id, null_segment_index
 
         block_target = block_target_from_job(active_job)
         share_target = share_target_from_difficulty(client.difficulty)
@@ -178,6 +188,25 @@ def run_reward_hunt(
 
         if is_new_job:
             ctx_cache.clear()
+            hol = apply_null_trace(
+                active_job,
+                prev_job_id,
+                null_segment_index,
+                client.extranonce2_size,
+                lane_count=config.get("thetaLanes", 4),
+            )
+            hol_trace_state = hol
+            hol_lane_values = hol["extranonce2Lanes"]
+            nonce_offset = hol["nonceOffset"]
+            prev_job_id = str(active_job.get("job_id", ""))
+            null_segment_index += 1
+            seg = hol["segment"]
+            tr = hol["trace"]
+            _log(
+                f"NULL TRACE {seg['label']} id={seg['nullPathId']} "
+                f"job={meta['jobId']} H_L={tr['H_L']:.4f} Θ_L={tr['theta_L']:.4f} "
+                f"band={tr['resonanceBand']} nonce@{nonce_offset}"
+            )
             _log(
                 f"NEW JOB {meta['jobId']} nbits={meta['nbits']} "
                 f"target~{meta['blockTargetBits']}b — accelerated direct block…"
@@ -198,6 +227,7 @@ def run_reward_hunt(
             max_hashes=burst_hashes_job,
             start_nonce=nonce_offset,
             extranonce2_lanes_count=config["extranonce2Lanes"],
+            extranonce2_lane_values=hol_lane_values if is_new_job else None,
             rebuild_ctx_fn=rebuild,
             linear=config.get("linear", True),
             check_block=is_new_job,
@@ -217,6 +247,8 @@ def run_reward_hunt(
             last_block_attempt = {
                 "at": _utc(),
                 "job": meta,
+                "nullTrace": hol_trace_state.get("segment") if hol_trace_state else None,
+                "heightOfLight": hol_trace_state.get("trace") if hol_trace_state else None,
                 "hashesTried": tried,
                 "hashesPerSec": hps,
                 "bestLeadingZeroBits": lz,
@@ -250,7 +282,7 @@ def run_reward_hunt(
     _log(f"BTC: {btc}")
     _log(f"NMC: {nmc}")
     _log(f"Known limit: {KNOWN_LIMIT_HPS} H/s | accelerated baseline: {ACCELERATED_BASELINE_HPS} H/s")
-    _log("Mode: linear turbo — fused block+share per hash")
+    _log("Mode: linear turbo + 6D null trace (H_L nonce, Θ_L lanes)")
     _log("")
 
     status: Dict[str, Any] = {
@@ -267,6 +299,7 @@ def run_reward_hunt(
         "dualRewards": True,
         "knownLimitHps": KNOWN_LIMIT_HPS,
         "acceleratedBaselineHps": ACCELERATED_BASELINE_HPS,
+        "heightOfLight": height_of_light_metadata(),
         "honesty": (
             "Accelerated linear SHA256d turbo + dual block/share target checks. "
             "PoW odds per hash are fixed; only hashrate and uptime increase ticket rate. "
@@ -372,7 +405,6 @@ def run_reward_hunt(
                 job = client.job
                 target = share_target_from_difficulty(client.difficulty)
                 current_job_id = job_id
-                nonce_offset = 0
 
             if cycles > 0 and cycles % reopt_every == 0 and not is_new_job:
                 _log(f"Re-optimizing config (cycle {cycles})…")
@@ -436,6 +468,8 @@ def run_reward_hunt(
                     "bestLeadingZeroBits": best_block_zeros,
                     "lastAttempt": last_block_attempt,
                 },
+                "heightOfLightTrace": hol_trace_state,
+                "nullSegmentIndex": null_segment_index,
                 "config": config,
                 "lastSweep": sweep_history[-1] if sweep_history else None,
                 "lastHunt": {
