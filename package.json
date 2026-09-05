@@ -97,6 +97,8 @@
     "scalarwaze:spooky-nonce:test": "python3 ./scripts/test_scalarwaze_spooky_nonce.py",
     "scalarwaze:spooky-math": "python3 ./scripts/scalarwaze_spooky_math.py --json",
     "scalarwaze:spooky-math:mine": "python3 ./scripts/scalarwaze_spooky_math.py --mine --seconds 20 --json",
+    "scalarwaze:chipset-randomx": "python3 ./scripts/scalarwaze_chipset_randomx.py --plan --json",
+    "scalarwaze:chipset-randomx:apply": "python3 ./scripts/scalarwaze_chipset_randomx.py --plan --apply --json",
     "scalarwaze:monero-miner:working": "python3 ./scripts/scalarwaze_monero_miner.py --help",
     "scalarwaze:randomx-mask:live": "python3 ./scripts/scalarwaze_randomx_mask_live.py --json",
     "scalarwaze:randomx-mask:try": "python3 ./scripts/scalarwaze_randomx_mask_live.py --mask scalarwaze-composite --mask spooky --count 3 --json",
