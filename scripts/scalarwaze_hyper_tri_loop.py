@@ -197,23 +197,21 @@ def run_hyper_tri_loop(
     _log(f"Waiting {xmrig_warmup_sec}s for RandomX warmup before Anubis loop…")
     time.sleep(xmrig_warmup_sec)
 
-    # Loop β — Anubis: BTC merge turbo
+    # Loop β — Anubis: isomorphic Fano scaling block hunt
     anubis_proc = subprocess.Popen(
         [
             "nice", "-n", "19",
             "python3",
-            str(ROOT / "scripts/scalarwaze_merge_reward_hunt.py"),
-            "--reopt-every", "15",
-            "--burst-hashes", str(burst_hashes),
+            str(ROOT / "scripts/scalarwaze_fano_scaling_block_hunt.py"),
         ],
         cwd=str(ROOT),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
-    _log(f"Anubis loop PID={anubis_proc.pid} burst={burst_hashes}")
+    _log(f"Anubis loop PID={anubis_proc.pid} (Fano isomorphic scaling law)")
     artifact["loops"]["anubis"]["status"] = "active"
-    artifact["loops"]["anubis"]["burstHashes"] = burst_hashes
+    artifact["loops"]["anubis"]["engine"] = "isomorphic-fano-scaling-law"
     write_artifact(artifact)
 
     # Loop γ — Aetherion: equilibrium thread
@@ -231,13 +229,14 @@ def run_hyper_tri_loop(
     last_status = time.time()
     while not _stop and not _target_found:
         lottery = _read_json(ROOT / "public/treasure/scalarwaze-lottery-hunt.json")
-        merge = _read_json(ROOT / "public/treasure/scalarwaze-merge-reward-hunt.json")
+        merge = _read_json(ROOT / "public/treasure/scalarwaze-fano-scaling-block-hunt.json")
+        fano_scale = _read_json(ROOT / "public/treasure/scalarwaze-fano-scaling-law.json")
         direct = _read_json(ROOT / "public/treasure/scalarwaze-merge-direct-block.json")
 
         if lottery.get("blockFound"):
             _target_found = True
             _log("*** SPHINX LOOP — SOLO BLOCK FOUND ***")
-        if merge.get("rewardFound") or (merge.get("poolAccepts") or 0) > 0:
+        if merge.get("targetFound") or merge.get("poolAccepts", 0) > 0:
             _target_found = True
             _log("*** ANUBIS LOOP — POOL TARGET ACCEPTED ***")
         if direct.get("poolAccepted") or direct.get("blockFound"):
@@ -263,6 +262,8 @@ def run_hyper_tri_loop(
                     "peakHps": merge.get("peakHps"),
                     "poolAccepts": merge.get("poolAccepts", 0),
                     "totalHashes": merge.get("totalHashes"),
+                    "fanoChord": (fano_scale.get("fanoMusic") or {}).get("chord"),
+                    "primaryBurst": fano_scale.get("primaryBurst"),
                 },
                 "aetherion": {
                     "directBlock": direct.get("blockHits"),
@@ -273,7 +274,10 @@ def run_hyper_tri_loop(
             write_artifact(artifact)
             _log(
                 f"TRI LOOP status: sphinx={hr:.0f}H/s "
-                f"anubis={merge.get('lastHps', 0):.0f}H/s accepts={merge.get('poolAccepts', 0)} "
+                f"anubis={merge.get('lastHps', 0):.0f}H/s "
+                f"fano_chord={(fano_scale.get('fanoMusic') or {}).get('chord', 0):.3f} "
+                f"burst={fano_scale.get('primaryBurst', 0)} "
+                f"accepts={merge.get('poolAccepts', 0)} "
                 f"aetherion_block={direct.get('blockHits', 0)} hunting…"
             )
             last_status = now
@@ -288,14 +292,12 @@ def run_hyper_tri_loop(
                 start_new_session=True,
             )
         if anubis_proc.poll() is not None:
-            _log("Anubis loop exited — restarting merge turbo…")
+            _log("Anubis loop exited — restarting Fano scaling hunt…")
             anubis_proc = subprocess.Popen(
                 [
                     "nice", "-n", "19",
                     "python3",
-                    str(ROOT / "scripts/scalarwaze_merge_reward_hunt.py"),
-                    "--reopt-every", "15",
-                    "--burst-hashes", str(burst_hashes),
+                    str(ROOT / "scripts/scalarwaze_fano_scaling_block_hunt.py"),
                 ],
                 cwd=str(ROOT),
                 stdout=subprocess.DEVNULL,
