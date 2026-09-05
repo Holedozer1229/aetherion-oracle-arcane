@@ -111,6 +111,45 @@ def share_target_from_difficulty(difficulty: float) -> int:
     return int(max_target / difficulty)
 
 
+def block_target_from_nbits(nbits: int) -> int:
+    """Network block target from compact bits (job nbits field)."""
+    from scripts.scalarwaze_auxpow_header import bits_to_target
+
+    return int.from_bytes(bits_to_target(nbits), "big")
+
+
+def block_target_from_job(job: Dict[str, Any]) -> int:
+    nbits = int(job.get("nbits") or "1d00ffff", 16)
+    return block_target_from_nbits(nbits)
+
+
+def job_block_metadata(job: Dict[str, Any]) -> Dict[str, Any]:
+    nbits = int(job.get("nbits") or "1d00ffff", 16)
+    target_int = block_target_from_nbits(nbits)
+    return {
+        "jobId": str(job.get("job_id", "")),
+        "prevHash": str(job.get("prev_hash", ""))[:16] + "…",
+        "nbits": format(nbits, "08x"),
+        "blockTargetBits": target_int.bit_length(),
+        "blockTargetHex": hex(target_int)[:22] + "…",
+    }
+
+
+def count_leading_zero_bits(hash_be: bytes) -> int:
+    """Leading zero bits in big-endian hash (mining progress metric)."""
+    bits = 0
+    for byte in hash_be:
+        if byte == 0:
+            bits += 8
+            continue
+        for shift in range(7, -1, -1):
+            if byte & (1 << shift):
+                break
+            bits += 1
+        break
+    return bits
+
+
 def hash_meets_share_target(hash_be: bytes, target_int: int) -> bool:
     h = int.from_bytes(hash_be, "big")
     return h <= target_int

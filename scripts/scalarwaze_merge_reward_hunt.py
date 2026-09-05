@@ -105,13 +105,16 @@ def run_reward_hunt(
         MergedMiningStratumClient,
         MERGED_POOLS,
         DEFAULT_POOL,
+        block_target_from_job,
         build_job_context,
         build_merged_username,
+        job_block_metadata,
         share_target_from_difficulty,
     )
     from scripts.scalarwaze_merge_chipset import (
         KNOWN_LIMIT_HPS,
         MergeChipsetOrchestrator,
+        hunt_sha256d_direct_block,
         hunt_sha256d_push_limit,
     )
     from scripts.scalarwaze_merge_push_limit import sweep_push_config
@@ -137,6 +140,86 @@ def run_reward_hunt(
     errors: List[str] = []
     config: Dict[str, Any] = {"workers": 1, "maxHashes": burst_hashes, "extranonce2Lanes": 8}
     sweep_history: List[Dict[str, Any]] = []
+    current_job_id: Optional[str] = None
+    block_attempts = 0
+    best_block_zeros = 0
+    last_block_attempt: Optional[Dict[str, Any]] = None
+
+    def direct_block_on_job(active_job: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Immediate SHA256d burst against network block target after job receive."""
+        nonlocal total_hashes, last_hps, peak_hps, local_hits, pool_accepts, block_attempts
+        nonlocal best_block_zeros, last_block_attempt
+
+        block_target = block_target_from_job(active_job)
+        meta = job_block_metadata(active_job)
+        _log(
+            f"NEW JOB {meta['jobId']} nbits={meta['nbits']} "
+            f"target~{meta['blockTargetBits']}b — direct block compute…"
+        )
+
+        share_target = share_target_from_difficulty(client.difficulty)
+
+        def rebuild_for_block(en2: str):
+            return build_job_context(
+                active_job,
+                client.extranonce1,
+                en2,
+                client.difficulty,
+                share_target,
+                block_target,
+            )
+
+        block_ctx = rebuild_for_block(extranonce2)
+        orch.bind_job(block_ctx.job_seal)
+
+        block_hunt = hunt_sha256d_direct_block(
+            block_ctx,
+            orch,
+            max_hashes=config["maxHashes"],
+            workers=config["workers"],
+            extranonce2_lanes_count=config["extranonce2Lanes"],
+            rebuild_ctx_fn=rebuild_for_block,
+            turbo=True,
+        )
+        block_attempts += 1
+        tried = int(block_hunt.get("hashesTried") or 0)
+        hps = float(block_hunt.get("hashesPerSec") or 0)
+        total_hashes += tried
+        last_hps = hps
+        peak_hps = max(peak_hps, hps)
+        lz = int(block_hunt.get("bestLeadingZeroBits") or 0)
+        if lz > best_block_zeros:
+            best_block_zeros = lz
+
+        last_block_attempt = {
+            "at": _utc(),
+            "job": meta,
+            "hashesTried": tried,
+            "hashesPerSec": hps,
+            "bestLeadingZeroBits": lz,
+            "blockHits": block_hunt.get("blockHits", 0),
+            "shareHits": block_hunt.get("localShareHits", 0),
+            "bestHash": block_hunt.get("bestHash", "")[:24] + "…",
+        }
+
+        _log(
+            f"block burst +{tried} H/s={hps:.0f} best_zeros={lz} "
+            f"block_hits={block_hunt.get('blockHits', 0)} share_hits={block_hunt.get('localShareHits', 0)}"
+        )
+
+        hits = block_hunt.get("hits", [])
+        if hits:
+            local_hits += len(hits)
+            subs = submit_hits(client, active_job, block_ctx, extranonce2, hits)
+            if any(s.get("poolResponse", {}).get("accepted") for s in subs):
+                pool_accepts += 1
+                global _reward_found
+                _reward_found = True
+                kind = hits[0].get("kind", "share")
+                _log(f"REWARD FOUND — pool accepted {kind}! Dual BTC+NMC path active.")
+                return {"accepted": True, "kind": kind, "submission": subs[0], "hunt": block_hunt}
+
+        return {"accepted": False, "hunt": block_hunt, "meta": meta}
 
     _log("=" * 60)
     _log("MERGE REWARD HUNT — optimize until pool accepts share")
@@ -199,7 +282,14 @@ def run_reward_hunt(
         extranonce2 = "0" * (client.extranonce2_size * 2)
 
         def rebuild_ctx(en2: str):
-            return build_job_context(job, client.extranonce1, en2, client.difficulty, target)
+            return build_job_context(
+                job,
+                client.extranonce1,
+                en2,
+                client.difficulty,
+                target,
+                block_target_from_job(job),
+            )
 
         ctx = rebuild_ctx(extranonce2)
         orch = MergeChipsetOrchestrator(job_seal=ctx.job_seal)
@@ -218,6 +308,21 @@ def run_reward_hunt(
             f"lanes={config['extranonce2Lanes']} peak={best.get('hashesPerSec', 0)} H/s"
         )
 
+        if job:
+            current_job_id = str(job.get("job_id", ""))
+            block_result = direct_block_on_job(job)
+            if block_result and block_result.get("accepted"):
+                status.update({
+                    "rewardFound": True,
+                    "rewardAt": _utc(),
+                    "rewardKind": block_result.get("kind"),
+                    "rewardSubmission": block_result.get("submission"),
+                    "running": False,
+                    "directBlockOnJob": True,
+                })
+                write_status(status)
+                return 0
+
         deadline = (
             start_mono + max_runtime_hours * 3600.0 if max_runtime_hours > 0 else float("inf")
         )
@@ -233,6 +338,25 @@ def run_reward_hunt(
                 extranonce2 = "0" * (client.extranonce2_size * 2)
                 ctx = rebuild_ctx(extranonce2)
                 orch.bind_job(ctx.job_seal)
+                current_job_id = None
+
+            job_id = str(client.job.get("job_id", "")) if client.job else ""
+            if job_id and job_id != current_job_id:
+                job = client.job
+                target = share_target_from_difficulty(client.difficulty)
+                current_job_id = job_id
+                block_result = direct_block_on_job(job)
+                if block_result and block_result.get("accepted"):
+                    status.update({
+                        "rewardFound": True,
+                        "rewardAt": _utc(),
+                        "rewardKind": block_result.get("kind"),
+                        "rewardSubmission": block_result.get("submission"),
+                        "running": False,
+                        "directBlockOnJob": True,
+                    })
+                    write_status(status)
+                    return 0
 
             if cycles > 0 and cycles % reopt_every == 0:
                 _log(f"Re-optimizing config (cycle {cycles})…")
@@ -304,6 +428,11 @@ def run_reward_hunt(
                 "speedupVsKnownLimit": round(peak_hps / KNOWN_LIMIT_HPS, 3),
                 "poolAccepts": pool_accepts,
                 "localShareHits": local_hits,
+                "directBlock": {
+                    "attempts": block_attempts,
+                    "bestLeadingZeroBits": best_block_zeros,
+                    "lastAttempt": last_block_attempt,
+                },
                 "config": config,
                 "lastSweep": sweep_history[-1] if sweep_history else None,
                 "lastHunt": {

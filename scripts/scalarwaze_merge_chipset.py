@@ -58,9 +58,22 @@ def _sha256d_from_prefix(prefix: bytes, nonce: int) -> bytes:
     return sha256d(header)
 
 
+def _sha256d_batch_turbo(prefix: bytes, nonces: List[int]) -> List[Tuple[int, bytes]]:
+    """Tight SHA256d loop — reuse 80-byte buffer (push-limit path)."""
+    header = bytearray(prefix) + bytearray(4)
+    digest = hashlib.sha256
+    out: List[Tuple[int, bytes]] = []
+    pack = struct.pack
+    for n in nonces:
+        header[76:80] = pack("<I", n)
+        h = digest(digest(header).digest()).digest()
+        out.append((n, h))
+    return out
+
+
 def _sha256d_batch_worker(args: Tuple[bytes, List[int]]) -> List[Tuple[int, bytes]]:
     prefix, nonces = args
-    return [(n, _sha256d_from_prefix(prefix, n)) for n in nonces]
+    return _sha256d_batch_turbo(prefix, nonces)
 
 
 @dataclass
@@ -76,6 +89,7 @@ class Sha256dJobContext:
     difficulty: float
     job_seal: str
     prev_hash: str = ""
+    block_target_int: Optional[int] = None
 
 
 def build_job_context(
@@ -84,6 +98,7 @@ def build_job_context(
     extranonce2: str,
     difficulty: float,
     target_int: int,
+    block_target_int: Optional[int] = None,
 ) -> Sha256dJobContext:
     """Build header prefix from stratum job (merkle fixed for extranonce2 lane)."""
     from scripts.scalarwaze_auxpow_merged_pool import build_header_from_job
@@ -105,6 +120,7 @@ def build_job_context(
         difficulty=difficulty,
         job_seal=seal,
         prev_hash=str(job.get("prev_hash", "")),
+        block_target_int=block_target_int,
     )
 
 
@@ -224,6 +240,211 @@ def hash_meets_target(hash_be: bytes, target_int: int) -> bool:
     return int.from_bytes(hash_be, "big") <= target_int
 
 
+# Prior VM benchmark ceiling (dual merge, pre push-limit turbo)
+KNOWN_LIMIT_HPS = 1652.64
+
+
+def hunt_sha256d_push_limit(
+    ctx: Sha256dJobContext,
+    orchestrator: MergeChipsetOrchestrator,
+    max_hashes: int = 200_000,
+    workers: int = 1,
+    extranonce2_lanes_count: int = 8,
+    rebuild_ctx_fn: Optional[Any] = None,
+    turbo: bool = True,
+) -> Dict[str, Any]:
+    """
+    Push-limit hunt — max H/s burst past prior benchmark ceiling.
+    Default: single-worker turbo (often beats multiprocessing on small VMs).
+    """
+    batch_fn = _sha256d_batch_turbo if turbo else _sha256d_batch_worker
+    start = time.perf_counter()
+    tried = 0
+    best_hash = "f" * 64
+    local_hits: List[Dict[str, Any]] = []
+
+    en2_size = len(ctx.extranonce2) // 2
+    lanes = extranonce2_lanes(en2_size, extranonce2_lanes_count) if en2_size > 0 else [ctx.extranonce2]
+    per_lane = max_hashes // max(len(lanes), 1)
+
+    for lane_idx, en2 in enumerate(lanes):
+        lane_ctx = rebuild_ctx_fn(en2) if rebuild_ctx_fn and en2 != ctx.extranonce2 else ctx
+        if rebuild_ctx_fn and en2 != ctx.extranonce2:
+            orchestrator.bind_job(lane_ctx.job_seal, orchestrator.height)
+
+        nonces = list(orchestrator.iter_nonces(per_lane))
+        if workers > 1 and len(nonces) > 2000:
+            chunk = max(500, len(nonces) // workers)
+            batches = [nonces[i : i + chunk] for i in range(0, len(nonces), chunk)]
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                futures = [
+                    pool.submit(_sha256d_batch_worker, (lane_ctx.header_prefix, b))
+                    for b in batches
+                ]
+                for fut in as_completed(futures):
+                    for nonce, hash_be in fut.result():
+                        tried += 1
+                        hash_hex = hash_be[::-1].hex()
+                        if hash_hex < best_hash:
+                            best_hash = hash_hex
+                        if hash_meets_target(hash_be, lane_ctx.target_int):
+                            local_hits.append({
+                                "nonce": nonce,
+                                "nonceHex": format(nonce, "08x"),
+                                "hashHex": hash_hex,
+                                "extranonce2": en2,
+                                "lane": lane_idx,
+                            })
+        else:
+            for nonce, hash_be in batch_fn(lane_ctx.header_prefix, nonces):
+                tried += 1
+                hash_hex = hash_be[::-1].hex()
+                if hash_hex < best_hash:
+                    best_hash = hash_hex
+                if hash_meets_target(hash_be, lane_ctx.target_int):
+                    local_hits.append({
+                        "nonce": nonce,
+                        "nonceHex": format(nonce, "08x"),
+                        "hashHex": hash_hex,
+                        "extranonce2": en2,
+                        "lane": lane_idx,
+                    })
+        if tried >= max_hashes:
+            break
+
+    elapsed = max(time.perf_counter() - start, 1e-9)
+    hps = round(tried / elapsed, 2)
+    return {
+        "hashesTried": tried,
+        "hashesPerSec": hps,
+        "elapsedSec": round(elapsed, 3),
+        "bestHash": best_hash,
+        "localShareHits": len(local_hits),
+        "hits": local_hits[:10],
+        "workers": workers,
+        "extranonce2Lanes": len(lanes),
+        "turbo": turbo,
+        "knownLimitHps": KNOWN_LIMIT_HPS,
+        "pastKnownLimit": hps > KNOWN_LIMIT_HPS,
+        "speedupVsKnownLimit": round(hps / KNOWN_LIMIT_HPS, 3) if KNOWN_LIMIT_HPS else None,
+        "pushLimit": True,
+    }
+
+
+def hunt_sha256d_direct_block(
+    ctx: Sha256dJobContext,
+    orchestrator: MergeChipsetOrchestrator,
+    max_hashes: int = 120_000,
+    workers: int = 1,
+    extranonce2_lanes_count: int = 8,
+    rebuild_ctx_fn: Optional[Any] = None,
+    turbo: bool = True,
+) -> Dict[str, Any]:
+    """
+    Direct block compute on fresh stratum job — checks network block target (nbits)
+    and pool share target on every hash. Runs immediately after job receive.
+    """
+    from scripts.scalarwaze_auxpow_merged_pool import count_leading_zero_bits
+
+    block_target = ctx.block_target_int
+    if block_target is None:
+        raise ValueError("Sha256dJobContext.block_target_int required for direct block hunt")
+
+    batch_fn = _sha256d_batch_turbo if turbo else _sha256d_batch_worker
+    start = time.perf_counter()
+    tried = 0
+    best_hash = "f" * 64
+    best_leading_zeros = 0
+    block_hits: List[Dict[str, Any]] = []
+    share_hits: List[Dict[str, Any]] = []
+
+    en2_size = len(ctx.extranonce2) // 2
+    lanes = extranonce2_lanes(en2_size, extranonce2_lanes_count) if en2_size > 0 else [ctx.extranonce2]
+    per_lane = max_hashes // max(len(lanes), 1)
+
+    def process_hash(nonce: int, hash_be: bytes, en2: str, lane_idx: int, lane_ctx: Sha256dJobContext) -> None:
+        nonlocal best_hash, best_leading_zeros
+        hash_hex = hash_be[::-1].hex()
+        if hash_hex < best_hash:
+            best_hash = hash_hex
+        lz = count_leading_zero_bits(hash_be)
+        if lz > best_leading_zeros:
+            best_leading_zeros = lz
+        if hash_meets_target(hash_be, block_target):
+            block_hits.append({
+                "kind": "block",
+                "nonce": nonce,
+                "nonceHex": format(nonce, "08x"),
+                "hashHex": hash_hex,
+                "extranonce2": en2,
+                "lane": lane_idx,
+                "leadingZeroBits": lz,
+            })
+        elif hash_meets_target(hash_be, lane_ctx.target_int):
+            share_hits.append({
+                "kind": "share",
+                "nonce": nonce,
+                "nonceHex": format(nonce, "08x"),
+                "hashHex": hash_hex,
+                "extranonce2": en2,
+                "lane": lane_idx,
+                "leadingZeroBits": lz,
+            })
+
+    for lane_idx, en2 in enumerate(lanes):
+        lane_ctx = rebuild_ctx_fn(en2) if rebuild_ctx_fn and en2 != ctx.extranonce2 else ctx
+        if rebuild_ctx_fn and en2 != ctx.extranonce2:
+            orchestrator.bind_job(lane_ctx.job_seal, orchestrator.height)
+
+        nonces = list(orchestrator.iter_nonces(per_lane))
+        if workers > 1 and len(nonces) > 2000:
+            chunk = max(500, len(nonces) // workers)
+            batches = [nonces[i : i + chunk] for i in range(0, len(nonces), chunk)]
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                futures = [
+                    pool.submit(_sha256d_batch_worker, (lane_ctx.header_prefix, b))
+                    for b in batches
+                ]
+                for fut in as_completed(futures):
+                    for nonce, hash_be in fut.result():
+                        tried += 1
+                        process_hash(nonce, hash_be, en2, lane_idx, lane_ctx)
+                        if block_hits:
+                            break
+                    if block_hits:
+                        break
+        else:
+            for nonce, hash_be in batch_fn(lane_ctx.header_prefix, nonces):
+                tried += 1
+                process_hash(nonce, hash_be, en2, lane_idx, lane_ctx)
+                if block_hits:
+                    break
+        if tried >= max_hashes or block_hits:
+            break
+
+    elapsed = max(time.perf_counter() - start, 1e-9)
+    hps = round(tried / elapsed, 2)
+    all_hits = block_hits + share_hits
+    return {
+        "hashesTried": tried,
+        "hashesPerSec": hps,
+        "elapsedSec": round(elapsed, 3),
+        "bestHash": best_hash,
+        "bestLeadingZeroBits": best_leading_zeros,
+        "blockTargetInt": block_target,
+        "blockHits": len(block_hits),
+        "localShareHits": len(share_hits),
+        "hits": all_hits[:10],
+        "blockHit": block_hits[0] if block_hits else None,
+        "directBlock": True,
+        "workers": workers,
+        "extranonce2Lanes": len(lanes),
+        "turbo": turbo,
+        "knownLimitHps": KNOWN_LIMIT_HPS,
+        "pastKnownLimit": hps > KNOWN_LIMIT_HPS,
+    }
+
+
 def hunt_sha256d_advanced(
     ctx: Sha256dJobContext,
     orchestrator: MergeChipsetOrchestrator,
@@ -278,7 +499,7 @@ def hunt_sha256d_advanced(
                             })
         else:
             for batch in batches:
-                for nonce, hash_be in _sha256d_batch_worker((lane_ctx.header_prefix, batch)):
+                for nonce, hash_be in _sha256d_batch_turbo(lane_ctx.header_prefix, batch):
                     tried += 1
                     hash_hex = hash_be[::-1].hex()
                     if hash_hex < best_hash:

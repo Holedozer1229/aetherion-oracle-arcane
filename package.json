@@ -112,6 +112,7 @@
     "scalarwaze:merge-mine:push-limit": "python3 ./scripts/scalarwaze_merge_push_limit.py --seconds 120 --json",
     "scalarwaze:merge-mine:reward-hunt": "python3 ./scripts/scalarwaze_merge_reward_hunt.py",
     "scalarwaze:merge-mine:reward-hunt:json": "python3 ./scripts/scalarwaze_merge_reward_hunt.py --json",
+    "scalarwaze:merge-mine:direct-block": "python3 ./scripts/scalarwaze_merge_direct_block.py --json",
     "scalarwaze:merge-mine:247": "python3 ./scripts/scalarwaze_merge_mine_daemon.py",
     "scalarwaze:merge-mine:247:start": "python3 ./scripts/scalarwaze_merge_mine_tmux.py start",
     "scalarwaze:merge-mine:247:stop": "python3 ./scripts/scalarwaze_merge_mine_tmux.py stop",
