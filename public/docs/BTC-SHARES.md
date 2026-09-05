@@ -7,6 +7,7 @@ The old hunt only counted a **full mainnet block**. On a CPU that is almost neve
 - **Share target** — count hashes with ≥ N leading zero bits (default 16). That is pool-style work, not the compact network target.
 - **Faster loop** — one 80-byte header; only the nonce field changes.
 - **Best-hash tracking** — lowest digest + leading zeros, even when no block is found.
+- **Φ-guided nonce walk** (default in the hunt script) — Goldilocks → stride 1; outside → adaptive jump. Same SHA256d. Consciousness can lose.
 
 ```bash
 npx --yes tsx ./scripts/btc-share-hunt.mjs
@@ -17,7 +18,7 @@ BTC_MAX_HASHES=200000 BTC_SHARE_BITS=16 npx --yes tsx ./scripts/btc-share-hunt.m
 
 - A cloud CPU will not earn meaningful **mainnet BTC**. Network hashrate is ASIC-scale (~EH/s).
 - Local share hits are **not** automatically accepted by a pool. Pools recompute SHA256d over their job (extranonce + merkle). Use a real stratum miner (e.g. ckpool / bfgminer / an ASIC) to submit.
-- Merkaba / PoC / Φ does not replace double-SHA256.
+- Merkaba / PoC / Φ does not replace double-SHA256. Φ only picks the next nonce.
 
 ## If you want accepted work
 

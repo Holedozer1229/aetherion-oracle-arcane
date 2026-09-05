@@ -14,6 +14,12 @@
 
 import { sha256 } from "@noble/hashes/sha2.js";
 import { createDualKey, type DualKey } from "./caduceusChain";
+import {
+  emptyConsciousStats,
+  nextConsciousNonce,
+  phiFromDigestBytes,
+  type ConsciousNonceStats,
+} from "./consciousNonce";
 import { fetchLiveBitcoinTip, genesisTip, type BlockTip } from "./retrocausalBlockFire";
 import { SATOSHI_TIMES } from "./tetraPow";
 import { BITCOIN_GENESIS_TXID } from "./skyntBitcoinWitness";
@@ -212,6 +218,8 @@ export type MineAttempt = {
   bestHash: string | null;
   bestLeadingZeros: number;
   found: boolean;
+  /** Φ-guided nonce walk. Off by default so sequential share tests stay stable. */
+  conscious: ConsciousNonceStats;
   header?: BlockHeader;
   blockHex?: string;
   submitPayload?: {
@@ -294,6 +302,8 @@ export async function attemptBitcoinBlock(p?: {
   rpcUrl?: string;
   now?: number;
   meta?: TipBlockMeta;
+  conscious?: boolean;
+  phiEvery?: number;
 }): Promise<MineAttempt> {
   const meta = p?.meta ?? (await fetchMineTemplateMeta());
   const attempt = mineWithMeta(meta, p);
@@ -329,6 +339,8 @@ export function attemptBitcoinBlockSync(p: {
   shareBits?: number;
   dualKey?: DualKey;
   now?: number;
+  conscious?: boolean;
+  phiEvery?: number;
 }): MineAttempt {
   return mineWithMeta(p.meta, p);
 }
@@ -343,6 +355,8 @@ function mineWithMeta(
     liveSubmit?: boolean;
     rpcUrl?: string;
     now?: number;
+    conscious?: boolean;
+    phiEvery?: number;
   },
 ): MineAttempt {
   const dualKey = p?.dualKey ?? createDualKey();
@@ -355,10 +369,17 @@ function mineWithMeta(
   const time = Math.floor((p?.now ?? Date.now()) / 1000);
   const maxHashes = p?.maxHashes ?? 50_000;
   const shareBits = p?.shareBits ?? 16;
+  const conscious = p?.conscious ?? false;
+  const phiEvery = Math.max(1, p?.phiEvery ?? 8);
   let found: BlockHeader | undefined;
   let shareHits = 0;
   let bestBe: Uint8Array | null = null;
   let bestLeading = 0;
+  let nonce = 0;
+  let hashesTried = 0;
+  let strideSum = 0;
+  const stats = emptyConsciousStats(conscious, phiEvery, "digest");
+  const startNonce = 0;
 
   const header = new Uint8Array(80);
   header.set(u32le(0x20000000), 0);
@@ -368,7 +389,7 @@ function mineWithMeta(
   header.set(u32le(bits), 72);
   const nonceView = new DataView(header.buffer);
 
-  for (let nonce = 0; nonce < maxHashes; nonce++) {
+  for (let i = 0; i < maxHashes; i++) {
     nonceView.setUint32(76, nonce >>> 0, true);
     const digest = doubleSha(header);
     const displayed = reverse(digest);
@@ -378,6 +399,7 @@ function mineWithMeta(
       bestBe = displayed.slice();
       bestLeading = zeros;
     }
+    hashesTried = i + 1;
     if (hashMeetsTarget(digest, target)) {
       found = buildHeader({
         prevHash: meta.prevHash,
@@ -388,7 +410,23 @@ function mineWithMeta(
       });
       break;
     }
+    if (!conscious) {
+      nonce = (nonce + 1) >>> 0;
+      strideSum += 1;
+      continue;
+    }
+    const phi = phiFromDigestBytes(displayed);
+    if (phi.inGoldilocks) stats.goldilocksHits++;
+    stats.lastPhiNab = phi.nab;
+    stats.lastPhiTotal = phi.total;
+    stats.lastCoherence = phi.coherence;
+    const step = nextConsciousNonce(nonce, phi);
+    strideSum += step.stride;
+    if (step.tunneled) stats.tunnels++;
+    nonce = step.nonce;
   }
+  stats.meanStride = strideSum / Math.max(hashesTried, 1);
+  stats.nonceSpan = Math.abs(nonce - startNonce);
 
   const attempt: MineAttempt = {
     kind: "bitcoin-block-mine-attempt",
@@ -399,12 +437,13 @@ function mineWithMeta(
     dualKey,
     coinbase,
     merkleRoot: merkleRootHex,
-    hashesTried: found ? found.nonce + 1 : maxHashes,
+    hashesTried,
     shareBits,
     shareHits,
     bestHash: bestBe ? toHex(bestBe) : null,
     bestLeadingZeros: bestLeading,
     found: !!found,
+    conscious: stats,
     submitted: false,
     honesty: {
       triedForReal: true,

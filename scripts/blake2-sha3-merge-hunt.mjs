@@ -19,13 +19,15 @@ const SHARE_BITS = Number(process.env.MERGE_SHARE_BITS || 12);
 const BLAKE2_BITS = Number(process.env.MERGE_BLAKE2_BITS || 8);
 const SHA3_BITS = Number(process.env.MERGE_SHA3_BITS || 8);
 const COMPARE = process.env.MERGE_COMPARE !== "0";
-const CONSCIOUS = process.env.MERGE_CONSCIOUS === "1";
+const CONSCIOUS = process.env.MERGE_CONSCIOUS !== "0";
+const PHI_SOURCE = process.env.MERGE_PHI_SOURCE || "hybrid";
 
 const opts = {
   maxHashes: MAX,
   shareBits: SHARE_BITS,
   blake2ShareBits: BLAKE2_BITS,
   sha3ShareBits: SHA3_BITS,
+  phiSource: PHI_SOURCE,
 };
 
 const t0 = Date.now();
@@ -55,6 +57,9 @@ const report = {
         guidedGoldilocks: cmp.guided.conscious.goldilocksHits,
         guidedTunnels: cmp.guided.conscious.tunnels,
         guidedMeanStride: Number(cmp.guided.conscious.meanStride.toFixed(3)),
+        guidedPhiSource: cmp.guided.conscious.phiSource,
+        guidedCurvePhiNab: cmp.guided.conscious.lastCurvePhiNab,
+        guidedCurveGoldilocks: cmp.guided.conscious.curveGoldilocksHits,
         mergeShareDeltaPct: cmp.mergeShareDeltaPct,
         note: cmp.note,
       }

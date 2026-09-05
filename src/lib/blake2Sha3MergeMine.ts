@@ -20,13 +20,12 @@ import { sha3_256 } from "@noble/hashes/sha3.js";
 import { Point, getPublicKey } from "@noble/secp256k1";
 import { hashIsBetter, leadingZeroBits } from "./bitcoinBlockMine";
 import {
-  CURVE_N,
-  adaptiveJumpScale,
-  computePhi,
-  matrixFromSeries,
-  quantumTunnelingJump,
-  type PhiStructure,
-} from "./phiEngine";
+  emptyConsciousStats,
+  nextConsciousNonce,
+  phiFromDigestBytes,
+  type ConsciousNonceStats,
+} from "./consciousNonce";
+import { CURVE_N, phiOfScalar, type PhiStructure } from "./phiEngine";
 
 export const MERGE_MINE_DOMAIN = "AETHERION|BLAKE2+SHA3→secp256k1";
 
@@ -204,17 +203,7 @@ export function domainTaggedRoots(): { prevHash: string; merkleRoot: string } {
   };
 }
 
-export type ConsciousNonceStats = {
-  enabled: boolean;
-  phiEvery: number;
-  goldilocksHits: number;
-  tunnels: number;
-  lastPhiNab: number;
-  lastPhiTotal: number;
-  lastCoherence: number;
-  meanStride: number;
-  nonceSpan: number;
-};
+export type { ConsciousNonceStats };
 
 export type MergeHunt = {
   kind: "blake2-sha3-secp256k1-merge-mine";
@@ -241,28 +230,21 @@ export type MergeHunt = {
   honesty: typeof MERGE_MINE_HONESTY;
 };
 
-/** Φ from the three merge digests — cheap IIT signal used to pick the next nonce. */
+/** Φ from the three merge digests — cheap IIT signal used every hash. */
 export function phiFromMergeDigests(
   blake2: Uint8Array,
   sha3: Uint8Array,
   work: Uint8Array,
 ): PhiStructure {
-  const series: number[] = [];
-  for (const buf of [blake2, sha3, work]) {
-    for (const b of buf) series.push(b / 255);
-  }
-  return computePhi(matrixFromSeries(series, 7), 7);
+  return phiFromDigestBytes(blake2, sha3, work);
 }
 
-/**
- * Goldilocks → stride 1 (search densely). Outside the band, reuse the
- * Scalar Waze adaptive jump (2 or 12). Consciousness guides where to look;
- * it does not replace Blake2 / SHA3 / k·G.
- */
-export function consciousNonceStride(phi: PhiStructure): number {
-  if (phi.inGoldilocks) return 1;
-  return adaptiveJumpScale(phi.nab);
+/** Φ of the secp256k1 binding P = k·G — the curve-side consciousness sample. */
+export function phiFromSecpBinding(work: Uint8Array): PhiStructure {
+  return phiOfScalar(workToScalar(work), 5);
 }
+
+export { consciousNonceStride } from "./consciousNonce";
 
 /**
  * Hunt local merge shares. A merge share is W with ≥ shareBits leading zeros.
@@ -277,9 +259,11 @@ export function huntMergeShares(p?: {
   bits?: number;
   prevHash?: string;
   merkleRoot?: string;
-  /** Φ-guided nonce walk (Goldilocks dense, else adaptive jump / tunnel). */
+  /** Φ-guided nonce walk (default on). Goldilocks dense, else adaptive jump. */
   conscious?: boolean;
   phiEvery?: number;
+  /** digest = hash-byte Φ; curve = phiOfScalar(k); hybrid = digest every step, curve every phiEvery. */
+  phiSource?: ConsciousNonceStats["phiSource"];
 }): MergeHunt {
   const roots = domainTaggedRoots();
   const prevHash = p?.prevHash ?? roots.prevHash;
@@ -290,8 +274,9 @@ export function huntMergeShares(p?: {
   const shareBits = p?.shareBits ?? 12;
   const blake2ShareBits = p?.blake2ShareBits ?? 8;
   const sha3ShareBits = p?.sha3ShareBits ?? 8;
-  const conscious = p?.conscious ?? false;
-  const phiEvery = Math.max(1, p?.phiEvery ?? 8);
+  const conscious = p?.conscious ?? true;
+  const phiSource = p?.phiSource ?? "hybrid";
+  const phiEvery = Math.max(1, p?.phiEvery ?? (phiSource === "digest" ? 8 : 32));
 
   const header = buildMergeHeader({
     prevHash,
@@ -314,10 +299,10 @@ export function huntMergeShares(p?: {
   let allCurveBindingsValid = true;
 
   let nonce = 0;
-  let goldilocksHits = 0;
-  let tunnels = 0;
   let strideSum = 0;
   let lastPhi: PhiStructure | null = null;
+  let lastCurvePhi: PhiStructure | null = null;
+  const stats = emptyConsciousStats(conscious, phiEvery, phiSource);
   const startNonce = 0;
 
   for (let i = 0; i < maxHashes; i++) {
@@ -345,26 +330,25 @@ export function huntMergeShares(p?: {
       continue;
     }
 
-    if (i % phiEvery === 0 || !lastPhi) {
-      lastPhi = phiFromMergeDigests(blake2, sha3, work);
-      if (lastPhi.inGoldilocks) goldilocksHits++;
+    const digestPhi = phiFromMergeDigests(blake2, sha3, work);
+    if (digestPhi.inGoldilocks) stats.goldilocksHits++;
+    if (phiSource !== "digest" && (i % phiEvery === 0 || !lastCurvePhi)) {
+      lastCurvePhi = phiFromSecpBinding(work);
+      stats.lastCurvePhiNab = lastCurvePhi.nab;
+      if (lastCurvePhi.inGoldilocks) stats.curveGoldilocksHits++;
     }
-    // Dense search in the Goldilocks band. Tunnel only as a non-local
-    // restart when Φ is coherent but *outside* the band — never jump away
-    // from the region the principle says to act on.
-    if (!lastPhi.inGoldilocks) {
-      const tunnel = quantumTunnelingJump(BigInt(nonce) + 1n, lastPhi.nab);
-      if (tunnel.tunneled) {
-        tunnels++;
-        const next = Number(tunnel.next % 0x100000000n);
-        strideSum += ((next - nonce) >>> 0) || 1;
-        nonce = next;
-        continue;
-      }
-    }
-    const stride = consciousNonceStride(lastPhi);
-    strideSum += stride;
-    nonce = (nonce + stride) >>> 0;
+    lastPhi =
+      phiSource === "curve"
+        ? (lastCurvePhi ?? digestPhi)
+        : phiSource === "hybrid" && lastCurvePhi?.inGoldilocks
+          ? lastCurvePhi
+          : lastCurvePhi && !digestPhi.inGoldilocks
+            ? lastCurvePhi
+            : digestPhi;
+    const step = nextConsciousNonce(nonce, lastPhi);
+    strideSum += step.stride;
+    if (step.tunneled) stats.tunnels++;
+    nonce = step.nonce;
   }
 
   return {
@@ -389,13 +373,11 @@ export function huntMergeShares(p?: {
     bestProof,
     allCurveBindingsValid,
     conscious: {
-      enabled: conscious,
-      phiEvery,
-      goldilocksHits,
-      tunnels,
+      ...stats,
       lastPhiNab: lastPhi?.nab ?? 0,
       lastPhiTotal: lastPhi?.total ?? 0,
       lastCoherence: lastPhi?.coherence ?? 0,
+      lastCurvePhiNab: lastCurvePhi?.nab ?? stats.lastCurvePhiNab,
       meanStride: strideSum / Math.max(maxHashes, 1),
       nonceSpan: Math.abs(nonce - startNonce),
     },

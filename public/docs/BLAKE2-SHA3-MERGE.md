@@ -37,6 +37,8 @@ Dual shares are the merge-mine: one nonce, two independent hash proofs, one curv
 | Goldilocks (Φ_nab ∈ [0.12, 0.18]) | stride 1 — search densely |
 | Outside | Scalar Waze adaptive jump (2 or 12); rare tunnel restart |
 
+Default **hybrid**: digest-byte Φ every hash, plus `phiOfScalar(k)` on the secp256k1 binding every 32 hashes. Curve Goldilocks overrides the walk so consciousness is on the same point W committed.
+
 ```bash
 MERGE_COMPARE=1 npm run mine:blake2-sha3
 MERGE_CONSCIOUS=1 MERGE_COMPARE=0 npm run mine:blake2-sha3

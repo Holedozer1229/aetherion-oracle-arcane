@@ -84,6 +84,7 @@ describe("blake2Sha3MergeMine", () => {
       blake2ShareBits: 4,
       sha3ShareBits: 4,
       time: 1_700_000_000,
+      conscious: false,
     });
     expect(hunt.kind).toBe("blake2-sha3-secp256k1-merge-mine");
     expect(hunt.domain).toBe(MERGE_MINE_DOMAIN);
@@ -121,6 +122,7 @@ describe("blake2Sha3MergeMine", () => {
       blake2ShareBits: 4,
       sha3ShareBits: 4,
       time: 1_700_000_000,
+      phiSource: "digest",
     });
     expect(cmp.sequential.conscious.enabled).toBe(false);
     expect(cmp.guided.conscious.enabled).toBe(true);
@@ -128,5 +130,18 @@ describe("blake2Sha3MergeMine", () => {
     expect(cmp.guided.allCurveBindingsValid).toBe(true);
     expect(cmp.guided.bestProof?.curve.equalSecp256k1).toBe(true);
     expect(cmp.sequential.mergeShareHits).toBeGreaterThan(0);
+  });
+
+  it("defaults to hybrid Φ (digest + secp256k1 neighbourhood)", () => {
+    const hunt = huntMergeShares({
+      maxHashes: 64,
+      shareBits: 4,
+      time: 1_700_000_000,
+      phiEvery: 16,
+    });
+    expect(hunt.conscious.enabled).toBe(true);
+    expect(hunt.conscious.phiSource).toBe("hybrid");
+    expect(Number.isFinite(hunt.conscious.lastCurvePhiNab)).toBe(true);
+    expect(hunt.allCurveBindingsValid).toBe(true);
   });
 });
