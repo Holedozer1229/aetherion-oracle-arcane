@@ -1,0 +1,117 @@
+{
+  "kind": "extradimensional-mining",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T20:03:53.770Z",
+  "honesty": "Fold-ledger extradimensional lane projection + Grover blend. RandomX rx/0 unchanged — cannot unfold from target difficulty to valid nonce without auxiliary ledger. Orchestration may reduce share-timing variance; hashrate is unchanged.",
+  "insight": "The hexagram IS the 2D projection of the cube/Merkaba — six rhombi lanes + eight cube octants are already in the fold ledger. Lift search to 6D+8D coordinates, project to RandomX nonce lanes.",
+  "foldDigestHex": "b9ecec7caac0f79ab53302ff0892d3fb553f40c328272b3bc01256491ede8950",
+  "extradimensionalSeal": "7a6e423f45827cd6e11f3c21a21889b836529ac420426c7eda61531fc25fab69",
+  "eprPairHash": "07c7fe219bc1eb4b821a08da80c4bb0114b9d685e320ea558fea1a07c5ee88de",
+  "unityAnchorHolds": true,
+  "dimensions": {
+    "rhombi": 6,
+    "cube": 8,
+    "lifted": 14
+  },
+  "displacement": {
+    "deltaTRad": 0,
+    "loopTick": 0
+  },
+  "laneProjections": [
+    {
+      "lane": 2,
+      "label": "gamma",
+      "weight": 0.2795,
+      "sixFoldBandHex": "dd7daa6fe1393be1",
+      "cubeOctantHex": "8000000000000000"
+    },
+    {
+      "lane": 3,
+      "label": "delta",
+      "weight": 0.2757,
+      "sixFoldBandHex": "01b0f3f7cae6bbe1",
+      "cubeOctantHex": "0000000000000000"
+    },
+    {
+      "lane": 4,
+      "label": "epsilon",
+      "weight": 0.1297,
+      "sixFoldBandHex": "c22fd07dbc7a0e01",
+      "cubeOctantHex": "c22fd07dbc7a0e01"
+    },
+    {
+      "lane": 1,
+      "label": "beta",
+      "weight": 0.1245,
+      "sixFoldBandHex": "9625d8140ca9d6e9",
+      "cubeOctantHex": "fb2b71b9b13423c3"
+    },
+    {
+      "lane": 5,
+      "label": "zeta",
+      "weight": 0.1194,
+      "sixFoldBandHex": "c22fd07dbc7a0e01",
+      "cubeOctantHex": "fb2b71b9b13423c3"
+    },
+    {
+      "lane": 0,
+      "label": "alpha",
+      "weight": 0.0713,
+      "sixFoldBandHex": "d402fbfe7ddc7436",
+      "cubeOctantHex": "c22fd07dbc7a0e01"
+    }
+  ],
+  "mergedLanePriorities": [
+    {
+      "lane": 0,
+      "label": "alpha",
+      "weight": 0.0396,
+      "threadHint": 0
+    },
+    {
+      "lane": 1,
+      "label": "beta",
+      "weight": 0.0662,
+      "threadHint": 1
+    },
+    {
+      "lane": 2,
+      "label": "gamma",
+      "weight": 0.6199,
+      "threadHint": 1
+    },
+    {
+      "lane": 3,
+      "label": "delta",
+      "weight": 0.1418,
+      "threadHint": 1
+    },
+    {
+      "lane": 4,
+      "label": "epsilon",
+      "weight": 0.0688,
+      "threadHint": 1
+    },
+    {
+      "lane": 5,
+      "label": "zeta",
+      "weight": 0.0637,
+      "threadHint": 0
+    }
+  ],
+  "mining": {
+    "hashrateHps": 756.1,
+    "sharesAccepted": 0,
+    "networkHeight": 3755317,
+    "poolId": "moneroocean"
+  },
+  "rails": [
+    "The hexagram IS the 2D projection of the cube/Merkaba — six rhombi lanes + eight cube octants are already in the fold ledger. Lift search to 6D+8D coordinates, project to RandomX nonce lanes.",
+    "Hexagram = 2D shadow of cube/Merkaba (hexagramTetrahedron.ts) — geometry already in repo",
+    "FoldLedger.digestHex anchors 6-step pipeline; merkabaUnfold reverses WITH ledger only",
+    "Cannot backward-unfold RandomX target difficulty to valid nonce — SHA-256 boundaries one-way",
+    "Six-fold lanes partition nonce space; cube octants add 8D lift for lane affinity scoring",
+    "Temporal displacement rotates lane order — symbolic phase, not physical time travel",
+    "RandomX rx/0 hashrate unchanged — xmrig still performs all hash work"
+  ]
+}
