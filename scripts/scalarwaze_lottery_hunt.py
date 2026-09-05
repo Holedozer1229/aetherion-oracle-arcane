@@ -148,9 +148,9 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
     kill_competing_miners()
     subprocess.run(["pkill", "-f", "scalarwaze_mining_daemon.py"], capture_output=True)
 
-    odds = lottery_odds(live_hashrate_hps())
+    odds = lottery_odds(live_hashrate_hps() or 700.0)
     _log("=== RAPID FIRE LOTTERY HUNT — WILL NOT STOP UNTIL BLOCK FOUND ===")
-    _log(f"Jackpot: {odds['jackpotXmr']} XMR (~${odds['jackpotUsd']})")
+    _log(f"Jackpot: {odds.get('jackpotXmr', 0.61)} XMR (~${odds.get('jackpotUsd', 0)})")
     _log(f"Mean wait: ~{odds.get('expectedYearsPerBlock', '?')} years at current hashrate")
 
     proc: Optional[subprocess.Popen] = None
@@ -177,7 +177,7 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
         "walletPrefix": f"{wallet[:8]}…",
         "mode": "rapid-fire-solo",
         "target": "full_block",
-        "jackpotXmr": odds["jackpotXmr"],
+        "jackpotXmr": odds.get("jackpotXmr", 0.61),
         "restarts": 0,
         "blockFound": False,
         "poc": 0.0,

@@ -162,13 +162,16 @@ def run_siege(btc_sidecar: bool = False, status_interval: int = 15) -> Dict[str,
         sidecar = start_btc_sidecar()
 
     hr = live_hashrate_hps()
-    odds = lottery_odds(hr)
+    if hr <= 0:
+        time.sleep(10)
+        hr = live_hashrate_hps()
+    odds = lottery_odds(hr if hr > 0 else 700.0)
     artifact["odds"] = odds
     artifact["hashrateHps"] = hr
     write_artifact(artifact)
 
     _log(f"Hashrate: {odds.get('hashrateHuman', hr)}")
-    _log(f"Jackpot: {odds['jackpotXmr']} XMR (~${odds['jackpotUsd']})")
+    _log(f"Jackpot: {odds.get('jackpotXmr', 0.61)} XMR (~${odds.get('jackpotUsd', 0)})")
     if odds.get("expectedYearsPerBlock"):
         _log(f"Mean wait: ~{odds['expectedYearsPerBlock']:.0f} years (honest odds)")
     _log("Hunting until network-difficulty block found…")
