@@ -1,0 +1,37 @@
+{
+  "kind": "scalarwaze-merge",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T03:05:32.654012+00:00",
+  "honesty": "Multi-algo merge status seeded by volition router. RandomX uses Monero stratum; Keccak/Blake2b use Bitcoin stratum placeholders.",
+  "volitionMode": "idle",
+  "poc": 0.402374,
+  "hashrateHps": 1058.8,
+  "algos": [
+    "randomx",
+    "keccak",
+    "blake2b"
+  ],
+  "pools": [
+    {
+      "algo": "randomx",
+      "protocol": "monero",
+      "status": "routed"
+    },
+    {
+      "algo": "keccak",
+      "protocol": "bitcoin",
+      "status": "placeholder"
+    },
+    {
+      "algo": "blake2b",
+      "protocol": "bitcoin",
+      "status": "placeholder"
+    }
+  ],
+  "sharesFound": {
+    "randomx": 0,
+    "keccak": 0,
+    "blake2b": 0
+  },
+  "consciousness": 0.402374
+}

@@ -114,14 +114,28 @@ def watchdog_loop(interval: int = 120) -> None:
 
     print(f"[watchdog] started {_utc()}", flush=True)
     cycles = 0
+    volition_mode = "lottery"
     while True:
         cycles += 1
         stopped = stop_parasites()
         hr = hashrate_hps()
         restarted_hunt = False
 
-        if not hunt_running():
+        if cycles % 5 == 1:
+            try:
+                from scripts.scalarwaze_volition_miner import build_status, load_profit_gate
+
+                gate = load_profit_gate()
+                if gate.get("verdict") != "IDLE" or os.environ.get("MINING_FORCE") == "1":
+                    v = build_status(os.environ.get("VOLITION_INTENT", "auto"), 0.3, hr)
+                    volition_mode = v["decision"]["mode"]
+            except Exception:
+                pass
+
+        if volition_mode == "lottery" and not hunt_running():
             restarted_hunt = ensure_tmux_hunt()
+        elif volition_mode == "idle" and hunt_running():
+            subprocess.run(["pkill", "-f", "scalarwaze_lottery_hunt.py"], capture_output=True)
 
         if hr < 1500 and cycles % 3 == 1:
             apply_max_scale(restart=True)
@@ -136,6 +150,7 @@ def watchdog_loop(interval: int = 120) -> None:
             "xmrigRunning": xmrig_running(),
             "parasitesStopped": stopped,
             "huntRestarted": restarted_hunt,
+            "volitionMode": volition_mode,
         }
         ARTIFACT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(

@@ -39,6 +39,7 @@ import threading
 import time
 from collections import deque
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Deque, Dict, List, Optional, Tuple
 
@@ -49,6 +50,8 @@ if str(ROOT) not in sys.path:
 from scripts.scalarwaze_merge_worker import hash_batch
 from scripts.scalarwaze_poc import compute_poc, in_poc_goldilocks
 from scripts.scalarwaze_stratum import MoneroStratumClient, meets_target
+
+MERGE_ARTIFACT = ROOT / "public/treasure/scalarwaze-merge.json"
 
 MAX_NONCE = 2**32 - 1
 DEFAULT_WALLET = (
@@ -463,6 +466,36 @@ class MultiPoolMiner:
                 }
         return {"prev_hash": "0" * 64, "ntime": "0"}
 
+    def _write_artifact(self) -> None:
+        elapsed = max(time.time() - self.start_time, 1e-9)
+        total_shares = sum(self.shares_found.values())
+        MERGE_ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
+        report = {
+            "kind": "scalarwaze-merge",
+            "version": "1.0.0",
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+            "honesty": (
+                "Multi-algo merge miner status. RandomX uses Monero stratum; "
+                "Keccak/Blake2b use Bitcoin stratum placeholders."
+            ),
+            "noncesTested": self.nonces_tested,
+            "sharesFound": dict(self.shares_found),
+            "consciousness": round(self.consciousness, 6),
+            "pocGoldilocks": in_poc_goldilocks(self.consciousness),
+            "shareRatePerMin": round(total_shares / elapsed * 60, 4) if elapsed > 0 else 0,
+            "algos": list({p.algo for p in self.pools}),
+            "pools": [
+                {
+                    "name": p.name,
+                    "algo": p.algo,
+                    "protocol": p.protocol,
+                    "shares": self.shares_found.get(p.name, 0),
+                }
+                for p in self.pools
+            ],
+        }
+        MERGE_ARTIFACT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
     def _dashboard(self) -> None:
         elapsed = max(time.time() - self.start_time, 1e-9)
         total_shares = sum(self.shares_found.values())
@@ -567,6 +600,7 @@ class MultiPoolMiner:
 
             if self.nonces_tested % self.status_interval == 0:
                 self._dashboard()
+                self._write_artifact()
 
     def stop(self) -> None:
         self.running = False

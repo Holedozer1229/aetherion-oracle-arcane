@@ -90,7 +90,6 @@ function rotateBytes(state: Uint8Array, shift: number): Uint8Array {
   return out;
 }
 
-function mixXor(arrays: Uint8Array[]): Uint8Array {
 export function mixXor(arrays: Uint8Array[]): Uint8Array {
   const out = new Uint8Array(32);
   for (const a of arrays) {
