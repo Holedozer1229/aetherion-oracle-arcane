@@ -100,6 +100,7 @@
     "scalarwaze:chipset-randomx": "python3 ./scripts/scalarwaze_chipset_randomx.py --plan --json",
     "scalarwaze:chipset-randomx:apply": "python3 ./scripts/scalarwaze_chipset_randomx.py --plan --apply --json",
     "scalarwaze:chipset-randomx:advanced": "python3 ./scripts/scalarwaze_chipset_randomx.py --advanced --plan --mine --seconds 20 --json",
+    "scalarwaze:honest-ab": "python3 ./scripts/scalarwaze_honest_ab_live.py --seconds 25 --json",
     "scalarwaze:chipset-advanced:test": "python3 ./scripts/test_scalarwaze_chipset_advanced.py",
     "scalarwaze:monero-miner:working": "python3 ./scripts/scalarwaze_monero_miner.py --help",
     "scalarwaze:randomx-mask:live": "python3 ./scripts/scalarwaze_randomx_mask_live.py --json",

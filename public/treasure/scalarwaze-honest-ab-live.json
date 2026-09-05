@@ -1,0 +1,76 @@
+{
+  "kind": "scalarwaze-honest-ab-live",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T04:25:41.139316+00:00",
+  "honesty": "This experiment compares chipset orchestration to random nonce search under identical RandomX hashing. If advanced modes do not beat random in share rate, that is the truth. PoW economics are not scared of fancy phase equations \u2014 only hashrate \u00d7 time \u00d7 luck matter.",
+  "verdict": "tie",
+  "brutalTruth": {
+    "avgHashrateHps": 7512.2,
+    "soloBlockExpectedYears": 0.0,
+    "soloBlockExpectedDays": 0.0,
+    "networkHashrateAssumed": 6000000000.0,
+    "poolShareCentsPerDayApprox": 0.0001,
+    "note": "At ~3 kH/s, solo block \u2248 centuries. Pool shares \u2248 fractions of a cent/day. Chipset orchestration cannot change PoW math \u2014 only hashrate and uptime."
+  },
+  "arms": [
+    {
+      "arm": "random",
+      "strategy": "uniform-random",
+      "seconds": 25.0,
+      "noncesTested": 297674,
+      "noncesPerSec": 11906.96,
+      "sharesAtTarget": 4,
+      "poolAccepted": 0,
+      "poolRejected": 4,
+      "acceptRate": 0.0,
+      "responses": [
+        {
+          "nonce": "e5259768",
+          "accepted": false,
+          "reason": "{'code': -1, 'message': 'Low difficulty share'}"
+        },
+        {
+          "nonce": "e76f8426",
+          "accepted": false,
+          "reason": "{'code': -1, 'message': 'Low difficulty share'}"
+        },
+        {
+          "nonce": "b589cfc3",
+          "accepted": false,
+          "reason": "{'code': -1, 'message': 'Low difficulty share'}"
+        },
+        {
+          "nonce": "c54aaf68",
+          "accepted": false,
+          "reason": "{'code': -1, 'message': 'Low difficulty share'}"
+        }
+      ],
+      "hashAlgorithm": "RandomX rx/0"
+    },
+    {
+      "arm": "advanced",
+      "strategy": "chipset-advanced",
+      "seconds": 25.0,
+      "noncesTested": 77936,
+      "noncesPerSec": 3117.44,
+      "sharesAtTarget": 1,
+      "poolAccepted": 0,
+      "poolRejected": 1,
+      "acceptRate": 0.0,
+      "responses": [
+        {
+          "nonce": "1b75c813",
+          "accepted": false,
+          "reason": "{'code': -1, 'message': 'Low difficulty share'}"
+        }
+      ],
+      "hashAlgorithm": "RandomX rx/0"
+    }
+  ],
+  "scaredOf": [
+    "Publishing that orchestration may not beat random in short windows",
+    "Showing solo block math at cloud CPU hashrate",
+    "Waiting for real pool accept/reject instead of assuming success",
+    "Admitting \u03bb\u00b7(75/17) is poetry on the scheduling layer, not a consensus break"
+  ]
+}
