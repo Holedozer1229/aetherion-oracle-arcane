@@ -64,6 +64,8 @@ async function main() {
   console.log(`    Tip:         h${btc.tip.height} ${btc.tip.hash.slice(0, 16)}… (${btc.tip.source})`);
   console.log(`    Target:      next h${btc.height} bits 0x${btc.bits.toString(16)}`);
   console.log(`    Hashes:      ${btc.hashesTried}`);
+  console.log(`    Shares:      ${btc.shareHits} (≥${btc.shareBits} leading zero bits)`);
+  console.log(`    Best hash:   ${btc.bestLeadingZeros} zeros ${btc.bestHash?.slice(0, 16) ?? "?"}…`);
   console.log(`    Found:       ${btc.found ? "YES — submitblock payload ready" : "no (expected on mainnet CPU)"}`);
   console.log(`    Miner addr:  ${btc.coinbase.minerAddress}`);
   console.log(`    Subsidy:     ${Number(btc.coinbase.valueSats) / 1e8} BTC (if accepted)`);

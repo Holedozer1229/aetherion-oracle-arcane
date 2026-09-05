@@ -206,6 +206,11 @@ export type MineAttempt = {
   coinbase: BtcCoinbase;
   merkleRoot: string;
   hashesTried: number;
+  /** Pool-style share target in leading-zero bits (not mainnet compact bits). */
+  shareBits: number;
+  shareHits: number;
+  bestHash: string | null;
+  bestLeadingZeros: number;
   found: boolean;
   header?: BlockHeader;
   blockHex?: string;
@@ -256,9 +261,34 @@ export async function fetchMineTemplateMeta(): Promise<TipBlockMeta> {
  * @param maxHashes CPU hashes to try this call (default 50_000 — a real try, not a pretend win).
  * @param bitsOverride if set (e.g. GENESIS_BITS), use that target — for tests / regtest-shaped demos.
  */
+export function leadingZeroBits(hashBe: Uint8Array): number {
+  let n = 0;
+  for (const b of hashBe) {
+    if (b === 0) {
+      n += 8;
+      continue;
+    }
+    for (let bit = 7; bit >= 0; bit--) {
+      if ((b >> bit) & 1) return n;
+      n++;
+    }
+  }
+  return n;
+}
+
+export function hashIsBetter(candidate: Uint8Array, best: Uint8Array | null): boolean {
+  if (!best) return true;
+  for (let i = 0; i < 32; i++) {
+    if (candidate[i]! < best[i]!) return true;
+    if (candidate[i]! > best[i]!) return false;
+  }
+  return false;
+}
+
 export async function attemptBitcoinBlock(p?: {
   maxHashes?: number;
   bitsOverride?: number;
+  shareBits?: number;
   dualKey?: DualKey;
   liveSubmit?: boolean;
   rpcUrl?: string;
@@ -296,6 +326,7 @@ export function attemptBitcoinBlockSync(p: {
   meta: TipBlockMeta;
   maxHashes?: number;
   bitsOverride?: number;
+  shareBits?: number;
   dualKey?: DualKey;
   now?: number;
 }): MineAttempt {
@@ -307,6 +338,7 @@ function mineWithMeta(
   p?: {
     maxHashes?: number;
     bitsOverride?: number;
+    shareBits?: number;
     dualKey?: DualKey;
     liveSubmit?: boolean;
     rpcUrl?: string;
@@ -322,19 +354,38 @@ function mineWithMeta(
 
   const time = Math.floor((p?.now ?? Date.now()) / 1000);
   const maxHashes = p?.maxHashes ?? 50_000;
+  const shareBits = p?.shareBits ?? 16;
   let found: BlockHeader | undefined;
+  let shareHits = 0;
+  let bestBe: Uint8Array | null = null;
+  let bestLeading = 0;
+
+  const header = new Uint8Array(80);
+  header.set(u32le(0x20000000), 0);
+  header.set(reverse(fromHex(meta.prevHash)), 4);
+  header.set(reverse(fromHex(merkleRootHex)), 36);
+  header.set(u32le(time), 68);
+  header.set(u32le(bits), 72);
+  const nonceView = new DataView(header.buffer);
 
   for (let nonce = 0; nonce < maxHashes; nonce++) {
-    const header = buildHeader({
-      prevHash: meta.prevHash,
-      merkleRoot: merkleRootHex,
-      time,
-      bits,
-      nonce,
-    });
-    const hashBe = reverse(fromHex(header.hash));
-    if (hashMeetsTarget(hashBe, target)) {
-      found = header;
+    nonceView.setUint32(76, nonce >>> 0, true);
+    const digest = doubleSha(header);
+    const displayed = reverse(digest);
+    const zeros = leadingZeroBits(displayed);
+    if (zeros >= shareBits) shareHits++;
+    if (hashIsBetter(displayed, bestBe)) {
+      bestBe = displayed.slice();
+      bestLeading = zeros;
+    }
+    if (hashMeetsTarget(digest, target)) {
+      found = buildHeader({
+        prevHash: meta.prevHash,
+        merkleRoot: merkleRootHex,
+        time,
+        bits,
+        nonce,
+      });
       break;
     }
   }
@@ -349,6 +400,10 @@ function mineWithMeta(
     coinbase,
     merkleRoot: merkleRootHex,
     hashesTried: found ? found.nonce + 1 : maxHashes,
+    shareBits,
+    shareHits,
+    bestHash: bestBe ? toHex(bestBe) : null,
+    bestLeadingZeros: bestLeading,
     found: !!found,
     submitted: false,
     honesty: {
