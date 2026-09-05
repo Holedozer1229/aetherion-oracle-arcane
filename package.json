@@ -80,6 +80,9 @@
     "scalarwaze:miner": "python3 ./scripts/scalar_waze_miner_xmrig.py --simulate --benchmark --duration 5",
     "scalarwaze:miner:test": "python3 ./scripts/test_scalar_waze_miner_xmrig.py",
     "scalarwaze:randomx-worker": "python3 ./scripts/scalarwaze_randomx_worker.py --port 9999",
+    "scalarwaze:merge-worker": "python3 ./scripts/scalarwaze_merge_worker.py --port 9999",
+    "scalarwaze:merge-miner": "python3 ./scripts/scalarwaze_merge_miner.py --mode both --monero-only",
+    "scalarwaze:merge:test": "python3 ./scripts/test_scalarwaze_merge.py",
     "scalarwaze:monero-miner": "python3 ./scripts/scalarwaze_monero_miner_ios.py --help",
     "scalarwaze:mine:247": "python3 ./scripts/scalarwaze_mining_daemon.py",
     "scalarwaze:mine:lottery": "python3 ./scripts/scalarwaze_mining_daemon.py --lottery",
@@ -91,7 +94,7 @@
     "scalarwaze:mining:watchdog": "python3 ./scripts/scalarwaze_mining_watchdog.py --once",
     "scalarwaze:mining:watchdog:247": "python3 ./scripts/scalarwaze_mining_watchdog.py",
     "scalarwaze:stratum:test": "python3 ./scripts/test_scalarwaze_stratum.py",
-    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_scalarwaze_stratum.py"
+    "scalarwaze:test": "python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py && python3 ./scripts/test_scalarwaze_secp256k1_kangaroo.py && python3 ./scripts/test_scalarwaze_scaling_law.py && python3 ./scripts/test_scalarwaze_poc.py && python3 ./scripts/test_scalarwaze_stratum.py && python3 ./scripts/test_scalarwaze_merge.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
