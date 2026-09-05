@@ -50,6 +50,7 @@ if str(ROOT) not in sys.path:
 from scripts.scalarwaze_merge_worker import hash_batch
 from scripts.scalarwaze_poc import compute_poc, in_poc_goldilocks
 from scripts.scalarwaze_stratum import MoneroStratumClient, meets_target
+from scripts.scalarwaze_chipset_advanced import ChipsetAdvancedSearcher, ADVANCED_MODES
 
 MERGE_ARTIFACT = ROOT / "public/treasure/scalarwaze-merge.json"
 
@@ -383,6 +384,8 @@ class MultiPoolMiner:
         self.shares_since_last = 0
         self._last_hash_time = 0.0
         self._hashrate_window: Deque[float] = deque(maxlen=10)
+        self._chipset_searcher: Optional[ChipsetAdvancedSearcher] = None
+        self._advanced_modes = list(ADVANCED_MODES)
 
         for pool in pools:
             pool.client.set_job_callback(lambda job, p=pool: self.on_new_job(p, job))
@@ -413,7 +416,31 @@ class MultiPoolMiner:
             else:
                 self.prediction_nonce = -1
 
+    def _chipset_blob(self) -> Tuple[str, int]:
+        for pool in self.pools:
+            job = self.jobs.get(pool.name)
+            if not job:
+                continue
+            if job.get("blob"):
+                return str(job["blob"]), int(job.get("height", 0) or 0)
+            if job.get("prev_hash"):
+                return str(job["prev_hash"]), 0
+        return "merge-miner", 0
+
     def _next_nonce_batch(self) -> List[int]:
+        if self.conscious and self._chipset_searcher is None:
+            self._chipset_searcher = ChipsetAdvancedSearcher(seed=53, modes=self._advanced_modes)
+
+        if self._chipset_searcher:
+            blob, height = self._chipset_blob()
+            poc = max(0.1, self.consciousness) if self.consciousness > 0 else 0.53
+            nonces: List[int] = []
+            while len(nonces) < self.batch_size:
+                nonces.extend(
+                    self._chipset_searcher.nonces_to_try(blob, height=height, poc=poc)
+                )
+            return nonces[: self.batch_size]
+
         nonces: List[int] = []
         for _ in range(self.batch_size):
             if not self.conscious:
@@ -493,6 +520,15 @@ class MultiPoolMiner:
                 }
                 for p in self.pools
             ],
+            "chipsetAdvanced": (
+                self._chipset_searcher.status(
+                    self._chipset_blob()[0],
+                    self._chipset_blob()[1],
+                    max(0.1, self.consciousness),
+                )
+                if self._chipset_searcher
+                else None
+            ),
         }
         MERGE_ARTIFACT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 

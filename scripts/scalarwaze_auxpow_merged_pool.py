@@ -5,7 +5,7 @@ Real merged-mining pool connector — BTC parent SHA256d + Namecoin AuxPoW.
 Primary pool: SoloPool BTC+NMC (btc.solopool.eu:3333)
 Username format: btcAddress.workerName.nmcAddress
 
-Includes I Ching hexagram 53 (Development / 漸) in worker suffix and coinbase tag.
+Includes I Ching hexagram orchestra: 17, 35, 46, 53, 62 in worker suffix and coinbase tag.
 
 Honest rails:
   - Parent PoW = SHA256d on Bitcoin block header (pool work)
@@ -41,11 +41,15 @@ from scripts.scalarwaze_auxpow_header import (
     build_namecoin_merged_commitment,
     sha256d,
 )
-from scripts.scalarwaze_hexagram53 import (
+from scripts.scalarwaze_hexagram_orchestra import (
     COINBASE_TAG,
     WORKER_SUFFIX,
-    hexagram53_chipset_sequence,
-    hexagram53_metadata,
+    hexagram_orchestra_metadata,
+)
+from scripts.scalarwaze_merge_chipset import (
+    MergeChipsetOrchestrator,
+    build_job_context,
+    hunt_sha256d_advanced,
 )
 
 ARTIFACT = ROOT / "public/treasure/scalarwaze-auxpow-merged-live.json"
@@ -320,63 +324,78 @@ class MergedMiningStratumClient:
 def hunt_pool_shares(
     client: MergedMiningStratumClient,
     max_hashes: int = 20_000,
-    use_hexagram53: bool = True,
+    use_advanced: bool = True,
+    workers: Optional[int] = None,
 ) -> Dict[str, Any]:
     if not client.job:
         return {"error": "no job", "hashesTried": 0}
 
     job = client.job
     target = share_target_from_difficulty(client.difficulty)
-    ntime = job.get("ntime") or format(int(time.time()), "08x")
     extranonce2 = "0" * (client.extranonce2_size * 2)
 
-    if use_hexagram53:
-        nonces = hexagram53_chipset_sequence(max_hashes)
+    def _rebuild_ctx(en2: str):
+        return build_job_context(job, client.extranonce1, en2, client.difficulty, target)
+
+    ctx = _rebuild_ctx(extranonce2)
+    orchestrator = MergeChipsetOrchestrator(job_seal=ctx.job_seal, poc=0.53)
+    orchestrator.bind_job(ctx.job_seal)
+
+    if use_advanced:
+        hunt = hunt_sha256d_advanced(
+            ctx,
+            orchestrator,
+            max_hashes=max_hashes,
+            workers=workers,
+            extranonce2_lanes_count=4,
+            rebuild_ctx_fn=_rebuild_ctx,
+        )
     else:
-        nonces = list(range(max_hashes))
-
-    tried = 0
-    best_hash = "f" * 64
-    submissions: List[Dict[str, Any]] = []
-    local_hits = 0
-
-    for nonce in nonces:
-        if tried >= max_hashes:
-            break
-        tried += 1
-        header = build_header_from_job(job, client.extranonce1, extranonce2, ntime, nonce)
-        hash_be = sha256d(header)
-        hash_hex = hash_be[::-1].hex()
-        if hash_hex < best_hash:
-            best_hash = hash_hex
-
-        if hash_meets_share_target(hash_be, target):
-            local_hits += 1
-            nonce_hex = format(nonce, "08x")
-            req_id = client.submit_share(job["job_id"], extranonce2, ntime, nonce_hex)
-            resp = client.wait_submit_response(req_id, timeout=6.0)
-            submissions.append({
-                "nonce": nonce,
-                "nonceHex": nonce_hex,
-                "hashHex": hash_hex,
-                "localMeetsTarget": True,
-                "poolResponse": resp,
-            })
-            if resp.get("accepted"):
+        hunt = {"hashesTried": 0, "hashesPerSec": 0, "localShareHits": 0, "hits": []}
+        start = time.perf_counter()
+        for i in range(max_hashes):
+            header = build_header_from_job(job, client.extranonce1, extranonce2, ctx.ntime, i)
+            hash_be = sha256d(header)
+            if hash_meets_share_target(hash_be, target):
+                hunt["hits"] = [{
+                    "nonce": i,
+                    "nonceHex": format(i, "08x"),
+                    "hashHex": hash_be[::-1].hex(),
+                    "extranonce2": extranonce2,
+                }]
+                hunt["localShareHits"] = 1
                 break
+        hunt["hashesTried"] = max_hashes if not hunt.get("hits") else hunt["hits"][0]["nonce"] + 1
+        hunt["hashesPerSec"] = round(hunt["hashesTried"] / max(time.perf_counter() - start, 1e-9), 2)
+        hunt["bestHash"] = "f" * 64
 
-    # Namecoin commitment preview (educational — pool builds real coinbase)
+    submissions: List[Dict[str, Any]] = []
+    for hit in hunt.get("hits", []):
+        req_id = client.submit_share(
+            job["job_id"],
+            hit.get("extranonce2", extranonce2),
+            ctx.ntime,
+            hit["nonceHex"],
+        )
+        resp = client.wait_submit_response(req_id, timeout=6.0)
+        submissions.append({**hit, "poolResponse": resp})
+
+    hash_be = bytes.fromhex(hunt.get("bestHash", "ff" * 32))[::-1] if hunt.get("bestHash") else b"\xff" * 32
     nmc_commitment = build_namecoin_merged_commitment(hash_be).hex()
 
     return {
-        "hashesTried": tried,
+        "hashesTried": hunt.get("hashesTried", 0),
+        "hashesPerSec": hunt.get("hashesPerSec", 0),
         "difficulty": client.difficulty,
         "shareTargetBits": hex(target)[:18] + "…",
-        "bestHash": best_hash,
-        "localShareHits": local_hits,
+        "bestHash": hunt.get("bestHash", "f" * 64),
+        "localShareHits": hunt.get("localShareHits", 0),
         "submissions": submissions,
-        "poolAccepted": any(s["poolResponse"].get("accepted") for s in submissions),
-        "hexagram53Orchestration": use_hexagram53,
+        "poolAccepted": any(s.get("poolResponse", {}).get("accepted") for s in submissions),
+        "advancedChipset": use_advanced,
+        "workers": hunt.get("workers"),
+        "extranonce2Lanes": hunt.get("extranonce2Lanes"),
+        "chipsetTrace": hunt.get("chipsetTrace"),
         "namecoinCommitmentPreview": nmc_commitment[:40] + "…",
         "coinbaseTag": COINBASE_TAG,
     }
@@ -402,7 +421,7 @@ def diagnose_merged_pool(
         "tcpProbe": probe,
         "usernameFormat": pool["usernameFormat"],
         "usernamePreview": f"{btc_address[:12]}….{WORKER_SUFFIX}.{nmc_address[:12]}…",
-        "hexagram53": hexagram53_metadata(),
+        "hexagramOrchestra": hexagram_orchestra_metadata(),
         "namecoinChainId": NAMECOIN_CHAIN_ID,
     }
 
@@ -441,6 +460,8 @@ def run_merged_session(
     nmc_address: str = DEFAULT_NMC,
     max_hashes: int = 25_000,
     seconds: float = 30.0,
+    workers: Optional[int] = None,
+    advanced: bool = True,
 ) -> Dict[str, Any]:
     pool = MERGED_POOLS[pool_id]
     host, port = pool["host"], pool["port"]
@@ -463,19 +484,31 @@ def run_merged_session(
         deadline = time.time() + seconds
         total_tried = 0
         all_submissions: List[Dict[str, Any]] = []
+        total_hps = 0.0
+        hps_samples = 0
         while time.time() < deadline and client.job:
-            burst = hunt_pool_shares(client, max_hashes=max_hashes // 3, use_hexagram53=True)
+            burst = hunt_pool_shares(
+                client,
+                max_hashes=max_hashes // 3,
+                use_advanced=advanced,
+                workers=workers,
+            )
             total_tried += burst.get("hashesTried", 0)
+            if burst.get("hashesPerSec"):
+                total_hps += burst["hashesPerSec"]
+                hps_samples += 1
             all_submissions.extend(burst.get("submissions", []))
             if burst.get("poolAccepted"):
                 hunt = burst
                 break
-            time.sleep(0.5)
+            time.sleep(0.2)
         if not hunt:
             hunt = {
                 "hashesTried": total_tried,
+                "hashesPerSec": round(total_hps / max(hps_samples, 1), 2),
                 "submissions": all_submissions,
                 "poolAccepted": any(s.get("poolResponse", {}).get("accepted") for s in all_submissions),
+                "advancedChipset": advanced,
             }
     except Exception as exc:
         diagnose["error"] = str(exc)
@@ -488,12 +521,14 @@ def run_merged_session(
         "updatedAt": _utc(),
         "honesty": (
             "Live merged-mining pool session: parent SHA256d work from SoloPool BTC stratum. "
-            "Namecoin AuxPoW rewards require pool-side aux commitment — hexagram 53 orchestrates "
-            "gradual nonce progression. CPU mainnet odds ≈ 0; connectivity and share submit path only."
+            "Namecoin AuxPoW rewards require pool-side aux commitment — hexagram orchestra "
+            "(17·35·46·53·62) orchestrates gradual nonce progression. CPU mainnet odds ≈ 0; "
+            "connectivity and share submit path only."
         ),
         "poolId": pool_id,
         "pool": pool,
-        "hexagram53": hexagram53_metadata(),
+        "hexagramOrchestra": hexagram_orchestra_metadata(),
+        "mergeChipset": MergeChipsetOrchestrator(job_seal="live").status(),
         "username": username,
         "btcPayout": btc_address[:16] + "…",
         "nmcPayout": nmc_address[:16] + "…",
@@ -501,7 +536,8 @@ def run_merged_session(
         "hunt": hunt,
         "rails": [
             "SoloPool username: btcAddress.worker.nmcAddress",
-            "Hexagram 53 (漸 Development) — gradual nonce stepping",
+            "Hexagram orchestra: 17 Following, 35 Progress, 46 Pushing Upward, 53 Development, 62 Preponderance of the Small",
+            "Full advanced chipset: 7 AQAI modes + parallel SHA256d lanes",
             "Namecoin chain id 0x0001 + fabe6d6d merged-mining magic",
             "NOT RandomX — Monero unrelated",
         ],
@@ -509,19 +545,21 @@ def run_merged_session(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Merged-mining pool — BTC+NMC + hexagram 53")
+    parser = argparse.ArgumentParser(description="Merged-mining pool — BTC+NMC + hexagram orchestra")
     parser.add_argument("--pool", default=DEFAULT_POOL, choices=list(MERGED_POOLS.keys()))
     parser.add_argument("--diagnose", action="store_true")
     parser.add_argument("--mine", action="store_true")
     parser.add_argument("--hashes", type=int, default=25_000)
     parser.add_argument("--seconds", type=float, default=30.0)
+    parser.add_argument("--workers", type=int, default=None, help="Parallel SHA256d lanes")
+    parser.add_argument("--no-advanced", action="store_true", help="Disable full advanced chipset")
     parser.add_argument("--btc", default=DEFAULT_BTC)
     parser.add_argument("--nmc", default=DEFAULT_NMC)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     print("=" * 60)
-    print("MERGED MINING — SoloPool BTC+NMC + hexagram 53 (漸 Development)")
+    print("MERGED MINING — SoloPool BTC+NMC + hexagram orchestra (17·35·46·53·62)")
     print("=" * 60)
 
     if args.mine:
@@ -531,6 +569,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             nmc_address=args.nmc,
             max_hashes=args.hashes,
             seconds=args.seconds,
+            workers=args.workers,
+            advanced=not args.no_advanced,
         )
     else:
         report = diagnose_merged_pool(args.pool, args.btc, args.nmc)
@@ -541,13 +581,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        h53 = report.get("hexagram53") or hexagram53_metadata()
-        print(f"Hexagram {h53['number']} {h53['symbol']} {h53['chinese']} — {h53['name']}")
+        orch = report.get("hexagramOrchestra") or hexagram_orchestra_metadata()
+        nums = orch.get("numbers", [17, 35, 46, 53, 62])
+        print(f"Hexagram orchestra: {nums}")
         if "tcpProbe" in report:
             print(f"TCP: {report['tcpProbe']}  Authorized: {report.get('authorized')}")
         if report.get("hunt"):
             h = report["hunt"]
-            print(f"Hashes: {h.get('hashesTried')}  Pool accepted: {h.get('poolAccepted')}")
+            print(f"Hashes: {h.get('hashesTried')} @ {h.get('hashesPerSec', '?')} H/s  Pool accepted: {h.get('poolAccepted')}")
         print(f"Wrote {ARTIFACT}")
     return 0
 

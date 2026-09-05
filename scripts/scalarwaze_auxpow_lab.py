@@ -40,10 +40,10 @@ from scripts.scalarwaze_auxpow_header import (
 )
 from scripts.scalarwaze_signet_template import fetch_tip
 from scripts.scalarwaze_signet_stratum import DEFAULT_SIGNET_POOL, diagnose_pool
-from scripts.scalarwaze_hexagram53 import (
+from scripts.scalarwaze_hexagram_orchestra import (
     COINBASE_TAG,
-    hexagram53_chipset_sequence,
-    hexagram53_metadata,
+    hexagram_orchestra_sequence,
+    hexagram_orchestra_metadata,
 )
 
 ARTIFACT = ROOT / "public/treasure/scalarwaze-auxpow-lab.json"
@@ -62,7 +62,7 @@ def _utc() -> str:
 def chipset_nonce_sequence(count: int, seed_blob: str = "auxpow", use_hexagram53: bool = True) -> List[int]:
     """Chipset advanced orchestration → parent header nonce candidates."""
     if use_hexagram53:
-        return hexagram53_chipset_sequence(count, seed_blob=f"{seed_blob}-hex53")
+        return hexagram_orchestra_sequence(count, seed_blob=f"{seed_blob}-hex-orchestra")
     from scripts.scalarwaze_chipset_advanced import ChipsetAdvancedSearcher
 
     searcher = ChipsetAdvancedSearcher(seed=42)
@@ -186,7 +186,7 @@ def run_lab(
         "updatedAt": _utc(),
         "honesty": LAB_HONESTY,
         "auxpowHonesty": AUXPOW_HONESTY,
-        "hexagram53": hexagram53_metadata(),
+        "hexagramOrchestra": hexagram_orchestra_metadata(),
         "coinbaseTag": COINBASE_TAG,
         "network": tip,
         "auxChain": {
@@ -208,7 +208,7 @@ def run_lab(
             "Aux commitment in coinbase scriptSig — lab format",
             "Signet/testnet for learning; mainnet CPU odds ≈ 0",
             "NOT RandomX merge — Monero unrelated",
-            "Hexagram 53 (漸 Development) — gradual merged-mining nonce orchestration",
+            "Hexagram orchestra: 17·35·46·53·62 — merge-mining nonce orchestration",
             "Real merged pool: SoloPool btc.solopool.eu:3333 (BTC+NMC)",
         ],
     }
@@ -257,9 +257,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         if report.get("mergedPool"):
             mp = report["mergedPool"]
             print(f"Merged pool: authorized={mp.get('authorized', mp.get('diagnose', {}).get('authorized'))}")
-        h53 = report.get("hexagram53", {})
-        if h53:
-            print(f"Hexagram {h53.get('number')} {h53.get('symbol')} {h53.get('chinese')} — {h53.get('name')}")
+        horch = report.get("hexagramOrchestra", {})
+        if horch:
+            print(f"Hexagram orchestra: {horch.get('numbers', [])}")
         print(f"Wrote {ARTIFACT}")
     return 0
 

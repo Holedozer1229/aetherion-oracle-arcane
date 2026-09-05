@@ -19,6 +19,7 @@ def _load(name: str, rel: str):
 
 
 hex53 = _load("scalarwaze_hexagram53", "scripts/scalarwaze_hexagram53.py")
+orch = _load("scalarwaze_hexagram_orchestra", "scripts/scalarwaze_hexagram_orchestra.py")
 hdr = _load("scalarwaze_auxpow_header", "scripts/scalarwaze_auxpow_header.py")
 
 
@@ -38,10 +39,10 @@ class Hexagram53Tests(unittest.TestCase):
         self.assertIn("漸", hex53.COINBASE_TAG)
         self.assertIn("53", hex53.COINBASE_TAG)
 
-    def test_metadata(self) -> None:
+    def test_metadata_includes_orchestra(self) -> None:
         m = hex53.hexagram53_metadata()
-        self.assertEqual(m["number"], 53)
-        self.assertEqual(m["name"], "Development")
+        self.assertIn("hexagrams", m)
+        self.assertEqual(len(m["hexagrams"]), 5)
 
     def test_namecoin_commitment_magic(self) -> None:
         h = bytes(range(32))
