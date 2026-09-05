@@ -146,6 +146,8 @@
     "scalarwaze:block-siege": "python3 ./scripts/scalarwaze_block_siege.py",
     "scalarwaze:block-siege:btc": "python3 ./scripts/scalarwaze_block_siege.py --btc-sidecar",
     "scalarwaze:block-siege:turbo": "python3 ./scripts/scalarwaze_block_siege.py --turbo",
+    "scalarwaze:warp-miner": "python3 ./scripts/scalarwaze_warp_miner.py",
+    "scalarwaze:warp-miner:json": "python3 ./scripts/scalarwaze_warp_miner.py --json",
     "scalarwaze:fano-scaling-law": "python3 ./scripts/scalarwaze_fano_scaling_law.py --json",
     "scalarwaze:fano-scaling-block-hunt": "python3 ./scripts/scalarwaze_fano_scaling_block_hunt.py",
     "scalarwaze:hyper-tri-loop": "python3 ./scripts/scalarwaze_hyper_tri_loop.py",
