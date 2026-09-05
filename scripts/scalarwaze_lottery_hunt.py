@@ -46,7 +46,7 @@ from scripts.scalarwaze_mining_optimize import (
 HUNT_ARTIFACT = ROOT / "public/treasure/scalarwaze-lottery-hunt.json"
 LOG_PATH = Path("/tmp/scalarwaze-lottery-hunt.log")
 API_URL = "http://127.0.0.1:18080/1/summary"
-NETWORK_DIFF_THRESHOLD = 500_000  # solo block diff floor
+NETWORK_DIFF_THRESHOLD = 1_000_000  # Monero solo ~1M+; reject pool-style low diff
 
 _stop = False
 _block_found = False
@@ -115,18 +115,17 @@ def start_xmrig(config: Path) -> Optional[subprocess.Popen]:
 
 
 def block_found(summary: Dict[str, Any], baseline_shares: int) -> bool:
+    """True only when a network-difficulty solo share is accepted (full block)."""
     conn = summary.get("connection") or {}
     results = summary.get("results") or {}
     shares = int(results.get("shares_good") or conn.get("accepted") or 0)
     diff = int(conn.get("diff") or results.get("diff_current") or 0)
-    if shares > baseline_shares and diff >= NETWORK_DIFF_THRESHOLD:
-        return True
-    # XMRig sometimes reports block via results.best
-    best = results.get("best")
-    if best and isinstance(best, list) and len(best) >= 2:
-        if best[0] and best[0] > 0:
-            return True
-    return False
+    if shares <= baseline_shares:
+        return False
+    if diff < NETWORK_DIFF_THRESHOLD:
+        return False
+    # best[0] is top hash value, not a block flag — do not use alone
+    return True
 
 
 def write_artifact(payload: Dict[str, Any]) -> None:
@@ -193,8 +192,12 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
                 if line:
                     _log(f"[xmrig] {line}")
                     if "accepted" in line.lower() and "diff" in line.lower():
-                        # Possible block — verify via API
-                        pass
+                        import re
+
+                        m = re.search(r"diff\s+(\d+)", line, re.I)
+                        if m and int(m.group(1)) >= NETWORK_DIFF_THRESHOLD:
+                            _block_found = True
+                            _log("*** BLOCK FOUND — network-difficulty solo accept ***")
 
         if proc and proc.poll() is not None:
             _log(f"XMRig exited code={proc.returncode}, rapid restart…")
