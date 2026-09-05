@@ -78,9 +78,9 @@ def kill_competing_miners() -> None:
     kill_parasites()
 
 
-def write_rapid_config(wallet: str) -> Path:
+def write_rapid_config(wallet: str, hashvault_only: bool = False) -> Path:
     allocate_huge_pages()
-    cfg = optimized_lottery_config(wallet)
+    cfg = optimized_lottery_config(wallet, hashvault_only=hashvault_only)
     LOTTERY_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     return LOTTERY_CONFIG
 
@@ -136,7 +136,7 @@ def write_artifact(payload: Dict[str, Any]) -> None:
     HUNT_ARTIFACT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
-def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
+def hunt_loop(status_interval: int = 10, hashvault_only: bool = False) -> Dict[str, Any]:
     global _stop, _block_found
 
     wallet = load_wallet()
@@ -144,7 +144,7 @@ def hunt_loop(status_interval: int = 10) -> Dict[str, Any]:
         _log("ERROR: No Monero wallet configured")
         return {"error": "no_wallet"}
 
-    config = write_rapid_config(wallet)
+    config = write_rapid_config(wallet, hashvault_only=hashvault_only)
     kill_competing_miners()
     subprocess.run(["pkill", "-f", "scalarwaze_mining_daemon.py"], capture_output=True)
 

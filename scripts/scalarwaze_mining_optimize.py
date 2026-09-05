@@ -168,12 +168,15 @@ def kill_siege_competitors() -> int:
     return killed
 
 
-def optimized_lottery_config(wallet: str) -> Dict[str, Any]:
+def optimized_lottery_config(wallet: str, hashvault_only: bool = False) -> Dict[str, Any]:
     cfg = build_lottery_config(wallet, mode="solo-pool")
     cores = os.cpu_count() or 4
-    # True solo (hashvault) first — MoneroOcean reports low-diff shares, not full blocks
     pools = cfg.get("pools", [])
-    cfg["pools"] = sorted(pools, key=lambda p: 0 if "hashvault" in p.get("url", "") else 1)
+    if hashvault_only:
+        cfg["pools"] = [p for p in pools if "hashvault" in p.get("url", "")]
+    else:
+        # True solo (hashvault) first — MoneroOcean reports low-diff shares, not full blocks
+        cfg["pools"] = sorted(pools, key=lambda p: 0 if "hashvault" in p.get("url", "") else 1)
 
     rx_threads = []
     for i in range(cores):
@@ -184,7 +187,7 @@ def optimized_lottery_config(wallet: str) -> Dict[str, Any]:
         "huge-pages": True,
         "huge-pages-jit": False,
         "hw-aes": None,
-        "priority": None,
+        "priority": -1,
         "yield": False,
         "asm": True,
         "msr": True,
@@ -200,6 +203,25 @@ def optimized_lottery_config(wallet: str) -> Dict[str, Any]:
     cfg["print-time"] = 5
     cfg["user-agent"] = "ScalarWaze-Optimized/1.0"
     return cfg
+
+
+def renice_xmrig(nice_level: int = -20) -> bool:
+    """Boost XMRig OS scheduling priority for max solo hashrate."""
+    try:
+        out = subprocess.check_output(["pgrep", "-n", "xmrig"], text=True).strip()
+        pid = int(out)
+        subprocess.run(["sudo", "renice", "-n", str(nice_level), "-p", str(pid)], check=False, capture_output=True)
+        return True
+    except (subprocess.CalledProcessError, ValueError):
+        return False
+
+
+def siege_prepare(wallet: str, hashvault_only: bool = True) -> Path:
+    """Max-prep for earth-priority solo block hunt: huge pages + hashvault-only config."""
+    allocate_huge_pages()
+    cfg = optimized_lottery_config(wallet, hashvault_only=hashvault_only)
+    LOTTERY_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    return LOTTERY_CONFIG
 
 
 def restart_lottery_xmrig() -> Optional[int]:

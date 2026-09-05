@@ -63,17 +63,17 @@ def kill_all_competitors() -> int:
     return killed
 
 
-def restart_lottery_xmrig() -> None:
+def restart_lottery_xmrig(hashvault_only: bool = True) -> None:
     """Force XMRig onto hashvault solo config with all cores."""
-    from scripts.scalarwaze_lottery_hunt import write_rapid_config
+    from scripts.scalarwaze_mining_optimize import renice_xmrig, siege_prepare
     from scripts.scalarwaze_lottery_mine import load_wallet, XMRIG_BIN, LOTTERY_CONFIG
 
     wallet = load_wallet()
     if not wallet:
         raise RuntimeError("No Monero wallet configured for block siege")
 
-    write_rapid_config(wallet)
-    _log(f"Wrote solo config → {LOTTERY_CONFIG}")
+    siege_prepare(wallet, hashvault_only=hashvault_only)
+    _log(f"Wrote solo config → {LOTTERY_CONFIG} (hashvault_only={hashvault_only})")
 
     subprocess.run(["pkill", "-f", "xmrig"], check=False, capture_output=True)
     time.sleep(2)
@@ -96,7 +96,8 @@ def restart_lottery_xmrig() -> None:
         stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
-    time.sleep(5)
+    time.sleep(14)  # RandomX dataset init
+    renice_xmrig(-20)
 
 
 def start_btc_sidecar() -> Optional[subprocess.Popen]:
@@ -122,7 +123,7 @@ def start_btc_sidecar() -> Optional[subprocess.Popen]:
     )
 
 
-def run_siege(btc_sidecar: bool = False, status_interval: int = 15) -> Dict[str, Any]:
+def run_siege(btc_sidecar: bool = False, status_interval: int = 15, hashvault_only: bool = True) -> Dict[str, Any]:
     from scripts.scalarwaze_lottery_hunt import hunt_loop
     from scripts.scalarwaze_lottery_mine import live_hashrate_hps, lottery_odds, load_wallet
 
@@ -137,7 +138,7 @@ def run_siege(btc_sidecar: bool = False, status_interval: int = 15) -> Dict[str,
         "running": True,
         "startedAt": started,
         "updatedAt": started,
-        "mode": "all-cpu-monero-solo",
+        "mode": "all-cpu-monero-solo" + ("-hashvault" if hashvault_only else ""),
         "btcSidecar": btc_sidecar,
         "walletPrefix": f"{wallet[:8]}…",
         "target": "full_block",
@@ -152,10 +153,10 @@ def run_siege(btc_sidecar: bool = False, status_interval: int = 15) -> Dict[str,
     write_artifact(artifact)
 
     _log("=" * 60)
-    _log("BLOCK SIEGE — ALL CPU TO SOLO BLOCK HUNT")
+    _log("BLOCK SIEGE — ALL CPU TO SOLO BLOCK HUNT (EARTH PRIORITY)")
     killed = kill_all_competitors()
     _log(f"Killed {killed} competing miner process(es)")
-    restart_lottery_xmrig()
+    restart_lottery_xmrig(hashvault_only=hashvault_only)
 
     sidecar: Optional[subprocess.Popen] = None
     if btc_sidecar:
@@ -176,7 +177,7 @@ def run_siege(btc_sidecar: bool = False, status_interval: int = 15) -> Dict[str,
         _log(f"Mean wait: ~{odds['expectedYearsPerBlock']:.0f} years (honest odds)")
     _log("Hunting until network-difficulty block found…")
 
-    result = hunt_loop(status_interval=status_interval)
+    result = hunt_loop(status_interval=status_interval, hashvault_only=hashvault_only)
 
     if sidecar and sidecar.poll() is None:
         sidecar.terminate()
@@ -212,11 +213,16 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     parser = argparse.ArgumentParser(description="All-CPU block siege until reward found")
     parser.add_argument("--btc-sidecar", action="store_true", help="Low-priority BTC merge hunt")
-    parser.add_argument("--status-interval", type=int, default=15)
+    parser.add_argument("--allow-failover", action="store_true", help="Allow MoneroOcean failover pool")
+    parser.add_argument("--status-interval", type=int, default=10)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    result = run_siege(btc_sidecar=args.btc_sidecar, status_interval=args.status_interval)
+    result = run_siege(
+        btc_sidecar=args.btc_sidecar,
+        status_interval=args.status_interval,
+        hashvault_only=not args.allow_failover,
+    )
     if args.json:
         print(json.dumps(result, indent=2))
     return 0 if result.get("blockFound") else 1
