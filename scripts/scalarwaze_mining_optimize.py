@@ -213,7 +213,10 @@ def optimized_lottery_config(wallet: str, hashvault_only: bool = False, solo_poo
     cfg = build_lottery_config(wallet, mode="solo-pool")
     cores = os.cpu_count() or 4
     if hashvault_only:
-        cfg["pools"] = solo_pool_urls(wallet, prefer="hashvault")
+        if _dns_resolves("solo.hashvault.pro"):
+            cfg["pools"] = solo_pool_urls(wallet, prefer="hashvault")
+        else:
+            cfg["pools"] = solo_pool_urls(wallet, prefer="moneroocean")
     elif solo_pool != "auto":
         cfg["pools"] = solo_pool_urls(wallet, prefer=solo_pool)
     else:

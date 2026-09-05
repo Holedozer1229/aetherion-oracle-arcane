@@ -79,8 +79,12 @@ def kill_competing_miners() -> None:
 
 
 def write_rapid_config(wallet: str, hashvault_only: bool = False) -> Path:
+    from scripts.scalarwaze_mining_optimize import siege_prepare, optimized_lottery_config, allocate_huge_pages
+
     allocate_huge_pages()
-    cfg = optimized_lottery_config(wallet, hashvault_only=hashvault_only)
+    if hashvault_only:
+        return siege_prepare(wallet, hashvault_only=True)
+    cfg = optimized_lottery_config(wallet, solo_pool="auto")
     LOTTERY_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     return LOTTERY_CONFIG
 
