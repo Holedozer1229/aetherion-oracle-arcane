@@ -1,0 +1,449 @@
+{
+  "kind": "scalarwaze-auxpow-merged-live",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T06:28:57.734544+00:00",
+  "honesty": "Live merged-mining pool session: parent SHA256d work from SoloPool BTC stratum. Namecoin AuxPoW rewards require pool-side aux commitment \u2014 hexagram orchestra (1\u00b72\u00b717\u00b735\u00b746\u00b753\u00b762\u00b763) orchestrates gradual nonce progression. CPU mainnet odds \u2248 0; connectivity and share submit path only.",
+  "poolId": "solopool-btc-nmc",
+  "pool": {
+    "host": "btc.solopool.eu",
+    "port": 3337,
+    "label": "SoloPool BTC+NMC merged mining (main BTC stratum)",
+    "parent": "Bitcoin SHA256d",
+    "aux": "Namecoin AuxPoW",
+    "usernameFormat": "btcAddress.workerName.nmcAddress",
+    "reachable": true,
+    "note": "Port 3337 = BTC solo + NMC merge; 3333 may reject authorize"
+  },
+  "hexagramOrchestra": {
+    "kind": "hexagram-vortex-8",
+    "vortexSize": 8,
+    "numbers": [
+      1,
+      2,
+      17,
+      35,
+      46,
+      53,
+      62,
+      63
+    ],
+    "design": "8-hex orchestral vortex: \u4e7e\u5764 open the cycle (parent/aux), 17\u219262 carry merge-mining ascent, 63 After Completion seals before hex 64. Aligns with octonion-lane (8D) and 8-fold CPU parallelism.",
+    "workerSuffix": "hex8vortex",
+    "coinbaseTag": "\u4e7e1|\u57642|\u968f17|\u664935|\u534746|\u6f3853|\u5c0f\u8fc762|\u65e2\u6d4e63",
+    "hexagrams": [
+      {
+        "number": 1,
+        "name": "The Creative",
+        "chinese": "\u4e7e",
+        "symbol": "\u4dc0",
+        "meaning": "Heaven over Heaven \u2014 parent chain origin",
+        "vortexRole": "vortex-origin",
+        "linePatternBottomUp": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "linePatternInt": 63,
+        "gradualStep": 1,
+        "pocWeight": 0.01
+      },
+      {
+        "number": 2,
+        "name": "The Receptive",
+        "chinese": "\u5764",
+        "symbol": "\u4dc1",
+        "meaning": "Earth over Earth \u2014 aux chain ground",
+        "vortexRole": "vortex-ground",
+        "linePatternBottomUp": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "linePatternInt": 0,
+        "gradualStep": 2,
+        "pocWeight": 0.02
+      },
+      {
+        "number": 17,
+        "name": "Following",
+        "chinese": "\u968f",
+        "symbol": "\u4dd0",
+        "meaning": "Lake over Thunder \u2014 adaptive follow",
+        "vortexRole": "merge-follow",
+        "linePatternBottomUp": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "linePatternInt": 38,
+        "gradualStep": 68,
+        "pocWeight": 0.17
+      },
+      {
+        "number": 35,
+        "name": "Progress",
+        "chinese": "\u6649",
+        "symbol": "\u4de2",
+        "meaning": "Fire over Earth \u2014 radiant advance",
+        "vortexRole": "merge-progress",
+        "linePatternBottomUp": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "linePatternInt": 5,
+        "gradualStep": 210,
+        "pocWeight": 0.35
+      },
+      {
+        "number": 46,
+        "name": "Pushing Upward",
+        "chinese": "\u5347",
+        "symbol": "\u4ded",
+        "meaning": "Earth over Wind \u2014 steady ascent",
+        "vortexRole": "merge-ascent",
+        "linePatternBottomUp": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "linePatternInt": 24,
+        "gradualStep": 184,
+        "pocWeight": 0.46
+      },
+      {
+        "number": 53,
+        "name": "Development",
+        "chinese": "\u6f38",
+        "symbol": "\u4df4",
+        "meaning": "Wind over Mountain \u2014 gradual progress",
+        "vortexRole": "merge-develop",
+        "linePatternBottomUp": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "linePatternInt": 43,
+        "gradualStep": 106,
+        "pocWeight": 0.53
+      },
+      {
+        "number": 62,
+        "name": "Preponderance of the Small",
+        "chinese": "\u5c0f\u8fc7",
+        "symbol": "\u4dfd",
+        "meaning": "Thunder over Mountain \u2014 careful small steps",
+        "vortexRole": "merge-refine",
+        "linePatternBottomUp": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "linePatternInt": 12,
+        "gradualStep": 372,
+        "pocWeight": 0.62
+      },
+      {
+        "number": 63,
+        "name": "After Completion",
+        "chinese": "\u65e2\u6d4e",
+        "symbol": "\u4dfe",
+        "meaning": "Water over Fire \u2014 cycle seal before 64",
+        "vortexRole": "vortex-seal",
+        "linePatternBottomUp": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "linePatternInt": 21,
+        "gradualStep": 63,
+        "pocWeight": 0.63
+      }
+    ]
+  },
+  "mergeChipset": {
+    "kind": "scalarwaze-merge-chipset",
+    "version": "1.2.0",
+    "honesty": "Merge chipset applies full advanced AQAI orchestration + 8-hex vortex (1\u00b72\u00b717\u00b735\u00b746\u00b753\u00b762\u00b763: \u4e7e\u5764 \u2192 merge arc \u2192 \u65e2\u6d4e) to SHA256d parent header nonce/extranonce search. PoW hash is unchanged; lanes reorder search only.",
+    "chipsetAdvanced": {
+      "kind": "scalarwaze-chipset-advanced",
+      "version": "1.0.0",
+      "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes.",
+      "constants": {
+        "phaseAtan2Rad": 1.1071487177940904,
+        "lambda": 0.33333333326,
+        "theta7517Rad": 4.411764705882353,
+        "theta7517Deg": 252.7754978518338
+      },
+      "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 + modes = 4.296459 rad",
+      "activeModes": [
+        "unity-field",
+        "twin-braid",
+        "skin-edge",
+        "ep-switch",
+        "pom-epoch",
+        "sphinx-fold",
+        "octonion-lane"
+      ],
+      "entanglementThetaRad": 4.296459,
+      "jobSealHex": "",
+      "unityField": {
+        "leftSide": 1.333333,
+        "rightSideRaw": 0.050204,
+        "rightSideBalanced": 0.111075,
+        "cFromLeft": 5.666667,
+        "unityAtOrigin": false
+      },
+      "domain": 0,
+      "wormholeTick": 0,
+      "berryAccumRad": 0.0,
+      "pairsTested": 0,
+      "primaryNonce": 3823115994,
+      "extraNonce": 3055460182
+    },
+    "hexagramOrchestra": {
+      "kind": "hexagram-vortex-8",
+      "vortexSize": 8,
+      "numbers": [
+        1,
+        2,
+        17,
+        35,
+        46,
+        53,
+        62,
+        63
+      ],
+      "design": "8-hex orchestral vortex: \u4e7e\u5764 open the cycle (parent/aux), 17\u219262 carry merge-mining ascent, 63 After Completion seals before hex 64. Aligns with octonion-lane (8D) and 8-fold CPU parallelism.",
+      "workerSuffix": "hex8vortex",
+      "coinbaseTag": "\u4e7e1|\u57642|\u968f17|\u664935|\u534746|\u6f3853|\u5c0f\u8fc762|\u65e2\u6d4e63",
+      "hexagrams": [
+        {
+          "number": 1,
+          "name": "The Creative",
+          "chinese": "\u4e7e",
+          "symbol": "\u4dc0",
+          "meaning": "Heaven over Heaven \u2014 parent chain origin",
+          "vortexRole": "vortex-origin",
+          "linePatternBottomUp": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "linePatternInt": 63,
+          "gradualStep": 1,
+          "pocWeight": 0.01
+        },
+        {
+          "number": 2,
+          "name": "The Receptive",
+          "chinese": "\u5764",
+          "symbol": "\u4dc1",
+          "meaning": "Earth over Earth \u2014 aux chain ground",
+          "vortexRole": "vortex-ground",
+          "linePatternBottomUp": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "linePatternInt": 0,
+          "gradualStep": 2,
+          "pocWeight": 0.02
+        },
+        {
+          "number": 17,
+          "name": "Following",
+          "chinese": "\u968f",
+          "symbol": "\u4dd0",
+          "meaning": "Lake over Thunder \u2014 adaptive follow",
+          "vortexRole": "merge-follow",
+          "linePatternBottomUp": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          "linePatternInt": 38,
+          "gradualStep": 68,
+          "pocWeight": 0.17
+        },
+        {
+          "number": 35,
+          "name": "Progress",
+          "chinese": "\u6649",
+          "symbol": "\u4de2",
+          "meaning": "Fire over Earth \u2014 radiant advance",
+          "vortexRole": "merge-progress",
+          "linePatternBottomUp": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "linePatternInt": 5,
+          "gradualStep": 210,
+          "pocWeight": 0.35
+        },
+        {
+          "number": 46,
+          "name": "Pushing Upward",
+          "chinese": "\u5347",
+          "symbol": "\u4ded",
+          "meaning": "Earth over Wind \u2014 steady ascent",
+          "vortexRole": "merge-ascent",
+          "linePatternBottomUp": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "linePatternInt": 24,
+          "gradualStep": 184,
+          "pocWeight": 0.46
+        },
+        {
+          "number": 53,
+          "name": "Development",
+          "chinese": "\u6f38",
+          "symbol": "\u4df4",
+          "meaning": "Wind over Mountain \u2014 gradual progress",
+          "vortexRole": "merge-develop",
+          "linePatternBottomUp": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "linePatternInt": 43,
+          "gradualStep": 106,
+          "pocWeight": 0.53
+        },
+        {
+          "number": 62,
+          "name": "Preponderance of the Small",
+          "chinese": "\u5c0f\u8fc7",
+          "symbol": "\u4dfd",
+          "meaning": "Thunder over Mountain \u2014 careful small steps",
+          "vortexRole": "merge-refine",
+          "linePatternBottomUp": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "linePatternInt": 12,
+          "gradualStep": 372,
+          "pocWeight": 0.62
+        },
+        {
+          "number": 63,
+          "name": "After Completion",
+          "chinese": "\u65e2\u6d4e",
+          "symbol": "\u4dfe",
+          "meaning": "Water over Fire \u2014 cycle seal before 64",
+          "vortexRole": "vortex-seal",
+          "linePatternBottomUp": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "linePatternInt": 21,
+          "gradualStep": 63,
+          "pocWeight": 0.63
+        }
+      ]
+    },
+    "activeModes": [
+      "unity-field",
+      "twin-braid",
+      "skin-edge",
+      "ep-switch",
+      "pom-epoch",
+      "sphinx-fold",
+      "octonion-lane"
+    ],
+    "laneCount": 3,
+    "jobSeal": "live",
+    "tick": 0,
+    "poc": 0.53,
+    "constants": {
+      "lambda": 0.33333333326,
+      "theta7517": 4.411764705882353,
+      "arctan2": 1.1071487177940904
+    }
+  },
+  "username": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+  "btcPayout": "bc1qar0srrr7xfkv\u2026",
+  "nmcPayout": "N6YWGttH3aaetHYd\u2026",
+  "diagnose": {
+    "subscribed": true,
+    "authorized": true,
+    "hasJob": true,
+    "difficulty": 512.0
+  },
+  "hunt": {
+    "hashesTried": 133320,
+    "hashesPerSec": 1652.64,
+    "submissions": [],
+    "poolAccepted": false,
+    "advancedChipset": true
+  },
+  "rails": [
+    "SoloPool username: btcAddress.worker.nmcAddress",
+    "8-hex vortex: 1 Creative \u00b7 2 Receptive \u00b7 17\u00b735\u00b746\u00b753\u00b762 merge arc \u00b7 63 After Completion",
+    "Full advanced chipset: 7 AQAI modes + parallel SHA256d lanes",
+    "Namecoin chain id 0x0001 + fabe6d6d merged-mining magic",
+    "NOT RandomX \u2014 Monero unrelated"
+  ],
+  "dualRewards": {
+    "btcPayoutAddress": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+    "nmcPayoutAddress": "N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+    "username": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+    "btcReward": "99% of BTC block if your share finds solo block",
+    "nmcReward": "NMC aux block \u2014 0% pool fee on Namecoin side",
+    "sameHashes": true
+  }
+}
