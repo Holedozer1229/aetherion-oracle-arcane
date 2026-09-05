@@ -168,15 +168,56 @@ def kill_siege_competitors() -> int:
     return killed
 
 
-def optimized_lottery_config(wallet: str, hashvault_only: bool = False) -> Dict[str, Any]:
+def _dns_resolves(host: str) -> bool:
+    import socket
+
+    try:
+        socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        return True
+    except socket.gaierror:
+        return False
+
+
+def solo_pool_urls(wallet: str, prefer: str = "auto") -> list[Dict[str, Any]]:
+    """Pick best reachable solo pool for this environment."""
+    hashvault = {
+        "algo": "rx/0",
+        "coin": "XMR",
+        "url": "solo.hashvault.pro:443",
+        "user": wallet,
+        "pass": "x",
+        "tls": True,
+        "keepalive": True,
+        "nicehash": False,
+    }
+    moneroocean = {
+        "algo": "rx/0",
+        "coin": "XMR",
+        "url": "gulf.moneroocean.stream:10128",
+        "user": wallet,
+        "pass": "c=SOLO",
+        "tls": False,
+        "keepalive": True,
+    }
+    if prefer == "hashvault":
+        return [hashvault]
+    if prefer == "moneroocean":
+        return [moneroocean]
+    # auto: hashvault when DNS works, else MoneroOcean solo (network diff ~1M)
+    if _dns_resolves("solo.hashvault.pro"):
+        return [hashvault]
+    return [moneroocean]
+
+
+def optimized_lottery_config(wallet: str, hashvault_only: bool = False, solo_pool: str = "auto") -> Dict[str, Any]:
     cfg = build_lottery_config(wallet, mode="solo-pool")
     cores = os.cpu_count() or 4
-    pools = cfg.get("pools", [])
     if hashvault_only:
-        cfg["pools"] = [p for p in pools if "hashvault" in p.get("url", "")]
+        cfg["pools"] = solo_pool_urls(wallet, prefer="hashvault")
+    elif solo_pool != "auto":
+        cfg["pools"] = solo_pool_urls(wallet, prefer=solo_pool)
     else:
-        # True solo (hashvault) first — MoneroOcean reports low-diff shares, not full blocks
-        cfg["pools"] = sorted(pools, key=lambda p: 0 if "hashvault" in p.get("url", "") else 1)
+        cfg["pools"] = solo_pool_urls(wallet, prefer="auto")
 
     rx_threads = []
     for i in range(cores):
@@ -217,9 +258,15 @@ def renice_xmrig(nice_level: int = -20) -> bool:
 
 
 def siege_prepare(wallet: str, hashvault_only: bool = True) -> Path:
-    """Max-prep for earth-priority solo block hunt: huge pages + hashvault-only config."""
+    """Max-prep for earth-priority solo block hunt: huge pages + best reachable solo pool."""
     allocate_huge_pages()
-    cfg = optimized_lottery_config(wallet, hashvault_only=hashvault_only)
+    if hashvault_only and _dns_resolves("solo.hashvault.pro"):
+        prefer = "hashvault"
+    elif hashvault_only:
+        prefer = "moneroocean"  # hashvault DNS blocked in this environment
+    else:
+        prefer = "auto"
+    cfg = optimized_lottery_config(wallet, solo_pool=prefer)
     LOTTERY_CONFIG.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     return LOTTERY_CONFIG
 

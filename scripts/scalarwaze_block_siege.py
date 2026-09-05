@@ -73,7 +73,14 @@ def restart_lottery_xmrig(hashvault_only: bool = True) -> None:
         raise RuntimeError("No Monero wallet configured for block siege")
 
     siege_prepare(wallet, hashvault_only=hashvault_only)
-    _log(f"Wrote solo config → {LOTTERY_CONFIG} (hashvault_only={hashvault_only})")
+    _log(f"Wrote solo config → {LOTTERY_CONFIG}")
+    pool_url = ""
+    try:
+        pool_url = json.loads(LOTTERY_CONFIG.read_text())["pools"][0]["url"]
+    except (json.JSONDecodeError, KeyError, IndexError):
+        pass
+    if pool_url:
+        _log(f"Solo pool: {pool_url}")
 
     subprocess.run(["pkill", "-f", "xmrig"], check=False, capture_output=True)
     time.sleep(2)
