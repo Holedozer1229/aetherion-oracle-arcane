@@ -1,21 +1,34 @@
 #!/usr/bin/env python3
 """
-I Ching hexagram orchestra for merge-miner orchestration.
+I Ching hexagram orchestra — 8-hex vortex for merge-miner orchestration.
 
-Active set: 17 Following, 35 Progress, 46 Pushing Upward, 53 Development,
-             62 Preponderance of the Small.
+Vortex cycle (octonion-closed):
+  1 Creative → 2 Receptive → 17 Following → 35 Progress → 46 Pushing Upward
+  → 53 Development → 62 Preponderance of the Small → 63 After Completion → …
 
-Each hexagram contributes line-pattern stepping, POC weight, and lane rotation.
+Spine: original merge-mining arc (17·35·46·53·62).
+Closure: 1·2 (乾坤 parent/aux poles) + 63 (既济 cycle seal before 64).
+
 Hash unchanged — nonce search order only.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Dict, Iterator, List, Tuple
 
-# Merge-mining orchestra — King Wen numbers
-MERGE_HEXAGRAM_NUMBERS: Tuple[int, ...] = (17, 35, 46, 53, 62)
+# 8-hex vortex — ordered spiral (not sorted by number)
+VORTEX_HEXAGRAM_NUMBERS: Tuple[int, ...] = (1, 2, 17, 35, 46, 53, 62, 63)
+VORTEX_SIZE = 8
+
+# Backward-compat alias
+MERGE_HEXAGRAM_NUMBERS = VORTEX_HEXAGRAM_NUMBERS
+
+VORTEX_DESIGN = (
+    "8-hex orchestral vortex: 乾坤 open the cycle (parent/aux), "
+    "17→62 carry merge-mining ascent, 63 After Completion seals before hex 64. "
+    "Aligns with octonion-lane (8D) and 8-fold CPU parallelism."
+)
 
 
 @dataclass(frozen=True)
@@ -26,6 +39,7 @@ class HexagramSpec:
     symbol: str
     meaning: str
     lines_bottom_up: Tuple[int, ...]
+    vortex_role: str = ""
 
     @property
     def line_pattern_int(self) -> int:
@@ -52,12 +66,33 @@ class HexagramSpec:
             "chinese": self.chinese,
             "symbol": self.symbol,
             "meaning": self.meaning,
+            "vortexRole": self.vortex_role,
             "linePatternBottomUp": list(self.lines_bottom_up),
             "linePatternInt": self.line_pattern_int,
             "gradualStep": self.gradual_step,
             "pocWeight": self.poc_weight,
         }
 
+
+HEXAGRAM_1 = HexagramSpec(
+    number=1,
+    name="The Creative",
+    chinese="乾",
+    symbol="䷀",
+    meaning="Heaven over Heaven — parent chain origin",
+    lines_bottom_up=(1, 1, 1, 1, 1, 1),
+    vortex_role="vortex-origin",
+)
+
+HEXAGRAM_2 = HexagramSpec(
+    number=2,
+    name="The Receptive",
+    chinese="坤",
+    symbol="䷁",
+    meaning="Earth over Earth — aux chain ground",
+    lines_bottom_up=(0, 0, 0, 0, 0, 0),
+    vortex_role="vortex-ground",
+)
 
 HEXAGRAM_17 = HexagramSpec(
     number=17,
@@ -66,6 +101,7 @@ HEXAGRAM_17 = HexagramSpec(
     symbol="䷐",
     meaning="Lake over Thunder — adaptive follow",
     lines_bottom_up=(0, 1, 1, 0, 0, 1),
+    vortex_role="merge-follow",
 )
 
 HEXAGRAM_35 = HexagramSpec(
@@ -75,6 +111,7 @@ HEXAGRAM_35 = HexagramSpec(
     symbol="䷢",
     meaning="Fire over Earth — radiant advance",
     lines_bottom_up=(1, 0, 1, 0, 0, 0),
+    vortex_role="merge-progress",
 )
 
 HEXAGRAM_46 = HexagramSpec(
@@ -84,6 +121,7 @@ HEXAGRAM_46 = HexagramSpec(
     symbol="䷭",
     meaning="Earth over Wind — steady ascent",
     lines_bottom_up=(0, 0, 0, 1, 1, 0),
+    vortex_role="merge-ascent",
 )
 
 HEXAGRAM_53 = HexagramSpec(
@@ -93,6 +131,7 @@ HEXAGRAM_53 = HexagramSpec(
     symbol="䷴",
     meaning="Wind over Mountain — gradual progress",
     lines_bottom_up=(1, 1, 0, 1, 0, 1),
+    vortex_role="merge-develop",
 )
 
 HEXAGRAM_62 = HexagramSpec(
@@ -102,26 +141,45 @@ HEXAGRAM_62 = HexagramSpec(
     symbol="䷽",
     meaning="Thunder over Mountain — careful small steps",
     lines_bottom_up=(0, 0, 1, 1, 0, 0),
+    vortex_role="merge-refine",
+)
+
+HEXAGRAM_63 = HexagramSpec(
+    number=63,
+    name="After Completion",
+    chinese="既济",
+    symbol="䷾",
+    meaning="Water over Fire — cycle seal before 64",
+    lines_bottom_up=(1, 0, 1, 0, 1, 0),
+    vortex_role="vortex-seal",
 )
 
 MERGE_HEXAGRAMS: Tuple[HexagramSpec, ...] = (
+    HEXAGRAM_1,
+    HEXAGRAM_2,
     HEXAGRAM_17,
     HEXAGRAM_35,
     HEXAGRAM_46,
     HEXAGRAM_53,
     HEXAGRAM_62,
+    HEXAGRAM_63,
 )
 
 HEXAGRAM_BY_NUMBER: Dict[int, HexagramSpec] = {h.number: h for h in MERGE_HEXAGRAMS}
 
-# Worker / coinbase tags
-WORKER_SUFFIX = "hex17-35-46-53-62"
+# Compact worker tag for SoloPool username length
+WORKER_SUFFIX = "hex8vortex"
 COINBASE_TAG = "|".join(f"{h.chinese}{h.number}" for h in MERGE_HEXAGRAMS)
 
 
 def active_hexagram(index: int) -> HexagramSpec:
-    """Rotate through the five-hexagram merge orchestra."""
-    return MERGE_HEXAGRAMS[index % len(MERGE_HEXAGRAMS)]
+    """Rotate through the 8-hex vortex."""
+    return MERGE_HEXAGRAMS[index % VORTEX_SIZE]
+
+
+def vortex_angle_deg(index: int) -> float:
+    """8-fold vortex position in degrees (0–315)."""
+    return (index % VORTEX_SIZE) * (360.0 / VORTEX_SIZE)
 
 
 def orchestra_poc(index: int, base_poc: float = 0.53) -> float:
@@ -140,10 +198,10 @@ def blend_chipset_nonce(chipset_nonce: int, index: int, tick: int = 0) -> Tuple[
 
 def iter_hexagram_orchestra_sequence(
     count: int,
-    seed_blob: str = "merge-hex-orchestra",
+    seed_blob: str = "merge-hex-vortex",
     base_poc: float = 0.53,
 ) -> Iterator[int]:
-    """Stream nonces rotating all 5 hexagrams + chipset advanced search."""
+    """Stream nonces rotating all 8 vortex hexagrams + chipset advanced search."""
     from scripts.scalarwaze_chipset_advanced import ChipsetAdvancedSearcher
 
     idx = 0
@@ -164,18 +222,20 @@ def iter_hexagram_orchestra_sequence(
             if yielded >= count:
                 return
         idx += 1
-        if idx % len(MERGE_HEXAGRAMS) == 0:
+        if idx % VORTEX_SIZE == 0:
             tick += 1
 
 
-def hexagram_orchestra_sequence(count: int, seed_blob: str = "merge-hex-orchestra") -> List[int]:
+def hexagram_orchestra_sequence(count: int, seed_blob: str = "merge-hex-vortex") -> List[int]:
     return list(iter_hexagram_orchestra_sequence(count, seed_blob))
 
 
 def hexagram_orchestra_metadata() -> Dict:
     return {
-        "kind": "hexagram-orchestra",
-        "numbers": list(MERGE_HEXAGRAM_NUMBERS),
+        "kind": "hexagram-vortex-8",
+        "vortexSize": VORTEX_SIZE,
+        "numbers": list(VORTEX_HEXAGRAM_NUMBERS),
+        "design": VORTEX_DESIGN,
         "workerSuffix": WORKER_SUFFIX,
         "coinbaseTag": COINBASE_TAG,
         "hexagrams": [h.to_dict() for h in MERGE_HEXAGRAMS],

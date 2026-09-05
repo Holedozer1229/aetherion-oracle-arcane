@@ -34,6 +34,7 @@ from scripts.scalarwaze_chipset_advanced import (
 )
 from scripts.scalarwaze_hexagram_orchestra import (
     MERGE_HEXAGRAM_NUMBERS,
+    VORTEX_SIZE,
     WORKER_SUFFIX,
     active_hexagram,
     blend_chipset_nonce,
@@ -42,12 +43,12 @@ from scripts.scalarwaze_hexagram_orchestra import (
 )
 
 MERGE_CHIPSET_KIND = "scalarwaze-merge-chipset"
-MERGE_CHIPSET_VERSION = "1.1.0"
+MERGE_CHIPSET_VERSION = "1.2.0"
 
 MERGE_CHIPSET_HONESTY = (
-    "Merge chipset applies full advanced AQAI orchestration + hexagram orchestra "
-    "(17 Following, 35 Progress, 46 Pushing Upward, 53 Development, 62 Preponderance of the Small) "
-    "to SHA256d parent header nonce/extranonce search. PoW hash is unchanged; lanes reorder search only."
+    "Merge chipset applies full advanced AQAI orchestration + 8-hex vortex "
+    "(1·2·17·35·46·53·62·63: 乾坤 → merge arc → 既济) to SHA256d parent header "
+    "nonce/extranonce search. PoW hash is unchanged; lanes reorder search only."
 )
 
 
@@ -128,7 +129,7 @@ class MergeChipsetOrchestrator:
     """
     Full advanced merge-miner chipset:
       - All 7 AQAI modes active
-      - Hexagram orchestra: 17, 35, 46, 53, 62 lane rotation
+      - Hexagram vortex: 8-fold cycle (octonion-closed)
       - Octonion lane rotation across CPU workers
       - Job-seal bound EPR channel
     """
@@ -146,11 +147,11 @@ class MergeChipsetOrchestrator:
         self.searcher = ChipsetAdvancedSearcher(seed=seed, modes=self.modes)
         self.tick = 0
         self.lane_count = max(1, (os.cpu_count() or 2) - 1)
-        self.height = MERGE_HEXAGRAM_NUMBERS[-1]  # 53 anchor
+        self.height = 53  # Development anchor in vortex spine
 
     def bind_job(self, job_seal: str, height: int = 0) -> None:
         self.job_seal = job_seal
-        self.height = height or MERGE_HEXAGRAM_NUMBERS[-1]
+        self.height = height or 53
         self.tick = 0
 
     def _blend_nonce(self, chipset_nonce: int, idx: int) -> int:
@@ -161,7 +162,7 @@ class MergeChipsetOrchestrator:
         """Stream advanced + 5-hexagram orchestra nonces."""
         yielded = 0
         idx = 0
-        blob = f"{self.job_seal}|hex-orchestra|tick={self.tick}"
+        blob = f"{self.job_seal}|hex8vortex|tick={self.tick}"
         while yielded < max_count:
             h = active_hexagram(idx)
             poc = orchestra_poc(idx, self.poc)
@@ -176,9 +177,9 @@ class MergeChipsetOrchestrator:
                 idx += 1
                 if yielded >= max_count:
                     return
-            if idx % len(MERGE_HEXAGRAM_NUMBERS) == 0:
+            if idx % VORTEX_SIZE == 0:
                 self.tick += 1
-                blob = f"{self.job_seal}|hex-orchestra|tick={self.tick}"
+                blob = f"{self.job_seal}|hex8vortex|tick={self.tick}"
 
     def next_batch(self, batch_size: int) -> List[int]:
         return list(self.iter_nonces(batch_size))

@@ -39,10 +39,11 @@ class Hexagram53Tests(unittest.TestCase):
         self.assertIn("漸", hex53.COINBASE_TAG)
         self.assertIn("53", hex53.COINBASE_TAG)
 
-    def test_metadata_includes_orchestra(self) -> None:
+    def test_metadata_includes_vortex(self) -> None:
         m = hex53.hexagram53_metadata()
         self.assertIn("hexagrams", m)
-        self.assertEqual(len(m["hexagrams"]), 5)
+        self.assertEqual(m["kind"], "hexagram-vortex-8")
+        self.assertEqual(len(m["hexagrams"]), 8)
 
     def test_namecoin_commitment_magic(self) -> None:
         h = bytes(range(32))

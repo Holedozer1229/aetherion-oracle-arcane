@@ -34,7 +34,8 @@ class MergeChipsetTests(unittest.TestCase):
         st = chip.MergeChipsetOrchestrator().status()
         self.assertEqual(st["kind"], "scalarwaze-merge-chipset")
         self.assertEqual(len(st["activeModes"]), 7)
-        self.assertEqual(len(st["hexagramOrchestra"]["numbers"]), 5)
+        self.assertEqual(len(st["hexagramOrchestra"]["numbers"]), 8)
+        self.assertEqual(st["hexagramOrchestra"]["kind"], "hexagram-vortex-8")
 
     def test_sha256d_prefix(self) -> None:
         prefix = b"\x00" * 76

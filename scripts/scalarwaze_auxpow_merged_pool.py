@@ -5,7 +5,7 @@ Real merged-mining pool connector — BTC parent SHA256d + Namecoin AuxPoW.
 Primary pool: SoloPool BTC+NMC (btc.solopool.eu:3333)
 Username format: btcAddress.workerName.nmcAddress
 
-Includes I Ching hexagram orchestra: 17, 35, 46, 53, 62 in worker suffix and coinbase tag.
+Includes 8-hex vortex orchestra (1·2·17·35·46·53·62·63) in worker suffix and coinbase tag.
 
 Honest rails:
   - Parent PoW = SHA256d on Bitcoin block header (pool work)
@@ -522,7 +522,7 @@ def run_merged_session(
         "honesty": (
             "Live merged-mining pool session: parent SHA256d work from SoloPool BTC stratum. "
             "Namecoin AuxPoW rewards require pool-side aux commitment — hexagram orchestra "
-            "(17·35·46·53·62) orchestrates gradual nonce progression. CPU mainnet odds ≈ 0; "
+            "(1·2·17·35·46·53·62·63) orchestrates gradual nonce progression. CPU mainnet odds ≈ 0; "
             "connectivity and share submit path only."
         ),
         "poolId": pool_id,
@@ -536,7 +536,7 @@ def run_merged_session(
         "hunt": hunt,
         "rails": [
             "SoloPool username: btcAddress.worker.nmcAddress",
-            "Hexagram orchestra: 17 Following, 35 Progress, 46 Pushing Upward, 53 Development, 62 Preponderance of the Small",
+            "8-hex vortex: 1 Creative · 2 Receptive · 17·35·46·53·62 merge arc · 63 After Completion",
             "Full advanced chipset: 7 AQAI modes + parallel SHA256d lanes",
             "Namecoin chain id 0x0001 + fabe6d6d merged-mining magic",
             "NOT RandomX — Monero unrelated",
@@ -559,7 +559,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     print("=" * 60)
-    print("MERGED MINING — SoloPool BTC+NMC + hexagram orchestra (17·35·46·53·62)")
+    print("MERGED MINING — SoloPool BTC+NMC + 8-hex vortex (hex8vortex)")
     print("=" * 60)
 
     if args.mine:
@@ -582,8 +582,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(report, indent=2))
     else:
         orch = report.get("hexagramOrchestra") or hexagram_orchestra_metadata()
-        nums = orch.get("numbers", [17, 35, 46, 53, 62])
-        print(f"Hexagram orchestra: {nums}")
+        nums = orch.get("numbers", [1, 2, 17, 35, 46, 53, 62, 63])
+        print(f"8-hex vortex: {nums}")
         if "tcpProbe" in report:
             print(f"TCP: {report['tcpProbe']}  Authorized: {report.get('authorized')}")
         if report.get("hunt"):

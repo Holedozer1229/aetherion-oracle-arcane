@@ -208,7 +208,7 @@ def run_lab(
             "Aux commitment in coinbase scriptSig — lab format",
             "Signet/testnet for learning; mainnet CPU odds ≈ 0",
             "NOT RandomX merge — Monero unrelated",
-            "Hexagram orchestra: 17·35·46·53·62 — merge-mining nonce orchestration",
+            "8-hex vortex (1·2·17·35·46·53·62·63) — merge-mining nonce orchestration",
             "Real merged pool: SoloPool btc.solopool.eu:3333 (BTC+NMC)",
         ],
     }
