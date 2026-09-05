@@ -16,10 +16,17 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import struct
+import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+ROOT = Path(__file__).resolve().parents[1]
+HOL_ARTIFACT = ROOT / "public/treasure/scalarwaze-height-of-light.json"
 
 HEIGHT_OF_LIGHT_KIND = "scalarwaze-height-of-light-trace"
 HEIGHT_OF_LIGHT_VERSION = "1.0.0"
@@ -248,6 +255,185 @@ def null_trace_segment(
     )
 
 
+def compute_job_seal(
+    job: Dict[str, Any],
+    extranonce1: str = "",
+    extranonce2: str = "00000000",
+    ntime: Optional[str] = None,
+) -> str:
+    """Job seal — same binding as merge chipset Sha256dJobContext."""
+    nt = ntime or str(job.get("ntime") or format(int(time.time()), "08x"))
+    return hashlib.sha256(
+        f"{job.get('prev_hash', '')}|{job.get('job_id', '')}|{extranonce1}|{extranonce2}|{nt}".encode()
+    ).hexdigest()
+
+
+def trace_from_job_seal(
+    job: Dict[str, Any],
+    job_seal: str,
+    extranonce1: str = "",
+    extranonce2: str = "00000000",
+) -> Dict[str, Any]:
+    """Compute H_L and Θ_L with explicit job seal (lab + scheduler)."""
+    trace = trace_from_job(job)
+    return {
+        "jobSeal": job_seal,
+        "jobSealPreview": job_seal[:32] + "…",
+        "extranonce1": extranonce1[:12] + "…" if len(extranonce1) > 12 else extranonce1,
+        "extranonce2": extranonce2,
+        "prevHash": str(job.get("prev_hash", "")),
+        "H_L": trace.H_L,
+        "theta_L": trace.theta_L,
+        "resonanceBand": trace.resonance_band,
+        "manifold": trace.as_dict()["manifold"],
+        "hiddenTemporal": trace.as_dict()["hiddenTemporal"],
+        "trace": trace.as_dict(),
+    }
+
+
+@dataclass
+class HeightOfLightScheduler:
+    """
+    Honest nonce-offset / extranonce2 lane scheduler for merge reward hunt.
+
+    Wired on each mining.notify (new job_id):
+      - H_L → nonce offset seed
+      - Θ_L → extranonce2 resonance-band lanes
+      - null trace segment label
+    """
+
+    extranonce2_size: int = 4
+    theta_lane_count: int = 4
+    prev_job_id: Optional[str] = None
+    segment_index: int = 0
+    state: Optional[Dict[str, Any]] = None
+    lane_values: Optional[List[str]] = None
+
+    def on_job(
+        self,
+        job: Dict[str, Any],
+        extranonce1: str = "",
+        default_extranonce2: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        en2 = default_extranonce2 or ("0" * (self.extranonce2_size * 2))
+        hol = apply_null_trace(
+            job,
+            self.prev_job_id,
+            self.segment_index,
+            self.extranonce2_size,
+            lane_count=self.theta_lane_count,
+        )
+        seal = compute_job_seal(job, extranonce1, en2)
+        hol["jobSeal"] = seal
+        hol["metrics"] = trace_from_job_seal(job, seal, extranonce1, en2)
+        self.state = hol
+        self.lane_values = hol["extranonce2Lanes"]
+        self.prev_job_id = str(job.get("job_id", ""))
+        self.segment_index += 1
+        return hol
+
+    @property
+    def nonce_offset(self) -> int:
+        return int(self.state.get("nonceOffset", 0)) if self.state else 0
+
+    def reset(self) -> None:
+        self.prev_job_id = None
+        self.segment_index = 0
+        self.state = None
+        self.lane_values = None
+
+
+def write_height_of_light_artifact(report: Dict[str, Any]) -> Path:
+    HOL_ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
+    HOL_ARTIFACT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return HOL_ARTIFACT
+
+
+def run_height_of_light_lab(
+    job: Optional[Dict[str, Any]] = None,
+    prev_job_id: Optional[str] = "00000000",
+    segment_index: int = 0,
+    extranonce2_size: int = 4,
+    lane_count: int = 4,
+    live: bool = False,
+    extranonce1: str = "",
+) -> Dict[str, Any]:
+    """Build lab report with H_L, Θ_L from job seal + prev_hash."""
+    updated_at = datetime.now(timezone.utc).isoformat()
+
+    if live:
+        from scripts.scalarwaze_auxpow_merged_pool import (
+            DEFAULT_BTC,
+            DEFAULT_NMC,
+            DEFAULT_POOL,
+            MERGED_POOLS,
+            MergedMiningStratumClient,
+            build_merged_username,
+        )
+
+        pool = MERGED_POOLS[DEFAULT_POOL]
+        username = build_merged_username(DEFAULT_BTC, DEFAULT_NMC)
+        client = MergedMiningStratumClient(pool["host"], pool["port"], username)
+        try:
+            client.connect()
+            if not client.wait_ready(20.0) or not client.wait_job(25.0):
+                return {"error": "pool_not_ready", "updatedAt": updated_at}
+            job = client.job
+            extranonce1 = client.extranonce1
+            extranonce2_size = client.extranonce2_size
+            prev_job_id = None
+        finally:
+            client.stop()
+
+    if not job:
+        job = {
+            "job_id": "00006d51",
+            "prev_hash": "a8f5058d0131aa46" + "00" * 24,
+            "nbits": "17023cc1",
+            "ntime": "68bad001",
+        }
+
+    en2 = "0" * (extranonce2_size * 2)
+    seal = compute_job_seal(job, extranonce1, en2)
+    null_trace = apply_null_trace(job, prev_job_id, segment_index, extranonce2_size, lane_count)
+    metrics = trace_from_job_seal(job, seal, extranonce1, en2)
+    scheduler = HeightOfLightScheduler(extranonce2_size, lane_count)
+    scheduler.on_job(job, extranonce1, en2)
+
+    return {
+        "kind": "scalarwaze-height-of-light",
+        "version": HEIGHT_OF_LIGHT_VERSION,
+        "updatedAt": updated_at,
+        "honesty": HEIGHT_OF_LIGHT_HONESTY,
+        "live": live,
+        "metadata": height_of_light_metadata(),
+        "jobSeal": seal,
+        "jobSealPreview": seal[:40] + "…",
+        "prevHash": str(job.get("prev_hash", "")),
+        "metrics": {
+            "H_L": metrics["H_L"],
+            "theta_L": metrics["theta_L"],
+            "resonanceBand": metrics["resonanceBand"],
+            "nonceOffset": null_trace["nonceOffset"],
+            "extranonce2Lanes": null_trace["extranonce2Lanes"],
+            "laneCount": null_trace["laneCount"],
+        },
+        "nullTrace": null_trace,
+        "scheduler": {
+            "segmentIndex": scheduler.segment_index,
+            "prevJobId": scheduler.prev_job_id,
+            "nonceOffset": scheduler.nonce_offset,
+            "laneValues": scheduler.lane_values,
+        },
+        "rails": [
+            "H_L seeds nonce offset — temporal height through search manifold",
+            "Θ_L partitions extranonce2 lanes — normalized resonance bands",
+            "job seal binds prev_hash|job_id|extranonce|ntime",
+            "PoW odds per hash unchanged",
+        ],
+    }
+
+
 def apply_null_trace(
     job: Dict[str, Any],
     prev_job_id: Optional[str],
@@ -294,29 +480,39 @@ def height_of_light_metadata() -> Dict[str, Any]:
 
 def main() -> int:
     import argparse
-    import json
 
     parser = argparse.ArgumentParser(description="Height of Light null trace lab")
-    parser.add_argument("--job-id", default="00006d51")
+    parser.add_argument("--job-id", default=None, help="Synthetic job id (offline lab)")
+    parser.add_argument("--prev-hash", default=None)
+    parser.add_argument("--live", action="store_true", help="Fetch live stratum job from SoloPool")
+    parser.add_argument("--write-artifact", action="store_true", help="Write treasure JSON artifact")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    job = {
-        "job_id": args.job_id,
-        "prev_hash": "a8f5058d0131aa46" + "00" * 24,
-        "nbits": "17023cc1",
-        "ntime": "68bad001",
-    }
-    report = {
-        "metadata": height_of_light_metadata(),
-        "nullTrace": apply_null_trace(job, "00006d50", 1, 4, lane_count=4),
-    }
+
+    job = None
+    if args.job_id and not args.live:
+        job = {
+            "job_id": args.job_id,
+            "prev_hash": args.prev_hash or ("a8f5058d0131aa46" + "00" * 24),
+            "nbits": "17023cc1",
+            "ntime": "68bad001",
+        }
+
+    report = run_height_of_light_lab(job=job, live=args.live)
+    if args.write_artifact and "error" not in report:
+        path = write_height_of_light_artifact(report)
+        report["artifactPath"] = str(path)
+
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        tr = report["nullTrace"]["trace"]
-        print(f"H_L={tr['H_L']} Θ_L={tr['theta_L']} band={tr['resonanceBand']}")
-        print(f"nonceOffset={report['nullTrace']['nonceOffset']}")
-    return 0
+        m = report.get("metrics", {})
+        print(f"H_L={m.get('H_L')} Θ_L={m.get('theta_L')} band={m.get('resonanceBand')}")
+        print(f"jobSeal={report.get('jobSealPreview')}")
+        print(f"nonceOffset={m.get('nonceOffset')}")
+        if args.write_artifact:
+            print(f"Wrote {HOL_ARTIFACT}")
+    return 0 if "error" not in report else 1
 
 
 if __name__ == "__main__":

@@ -120,8 +120,9 @@ def run_reward_hunt(
     from scripts.scalarwaze_merge_push_limit import sweep_push_config
     from scripts.scalarwaze_hexagram_orchestra import WORKER_SUFFIX
     from scripts.scalarwaze_height_of_light_trace import (
-        apply_null_trace,
+        HeightOfLightScheduler,
         height_of_light_metadata,
+        write_height_of_light_artifact,
     )
 
     _load_dotenv(ROOT / ".env.nmc")
@@ -150,15 +151,41 @@ def run_reward_hunt(
     }
     sweep_history: List[Dict[str, Any]] = []
     current_job_id: Optional[str] = None
-    prev_job_id: Optional[str] = None
-    null_segment_index = 0
-    hol_trace_state: Optional[Dict[str, Any]] = None
+    hol_scheduler = HeightOfLightScheduler(
+        extranonce2_size=4,
+        theta_lane_count=config.get("thetaLanes", 4),
+    )
     hol_lane_values: Optional[List[str]] = None
     nonce_offset = 0
     block_attempts = 0
     best_block_zeros = 0
     last_block_attempt: Optional[Dict[str, Any]] = None
     ctx_cache: Dict[str, Any] = {}
+
+    def write_hol_from_scheduler(job_meta: Optional[Dict[str, Any]] = None) -> None:
+        if not hol_scheduler.state:
+            return
+        hol = hol_scheduler.state
+        write_height_of_light_artifact({
+            "kind": "scalarwaze-height-of-light",
+            "version": "1.0.0",
+            "updatedAt": _utc(),
+            "honesty": height_of_light_metadata()["honesty"],
+            "running": True,
+            "wiredInto": "scalarwaze_merge_reward_hunt",
+            "jobSeal": hol.get("jobSeal"),
+            "metrics": hol.get("metrics"),
+            "nullTrace": {
+                "segment": hol.get("segment"),
+                "nonceOffset": hol.get("nonceOffset"),
+                "extranonce2Lanes": hol.get("extranonce2Lanes"),
+            },
+            "scheduler": {
+                "segmentIndex": hol_scheduler.segment_index,
+                "prevJobId": hol_scheduler.prev_job_id,
+            },
+            "lastJob": job_meta,
+        })
 
     def cached_rebuild(active_job: Dict[str, Any], en2: str, share_target: int, block_target: int):
         key = f"{active_job.get('job_id')}|{en2}"
@@ -179,8 +206,7 @@ def run_reward_hunt(
     ) -> Optional[Dict[str, Any]]:
         """Fused accelerated burst — block + share targets in one linear turbo pass."""
         nonlocal total_hashes, last_hps, peak_hps, local_hits, pool_accepts
-        nonlocal block_attempts, best_block_zeros, last_block_attempt, nonce_offset
-        nonlocal hol_trace_state, hol_lane_values, prev_job_id, null_segment_index
+        nonlocal block_attempts, best_block_zeros, last_block_attempt, nonce_offset, hol_lane_values
 
         block_target = block_target_from_job(active_job)
         share_target = share_target_from_difficulty(client.difficulty)
@@ -188,24 +214,16 @@ def run_reward_hunt(
 
         if is_new_job:
             ctx_cache.clear()
-            hol = apply_null_trace(
-                active_job,
-                prev_job_id,
-                null_segment_index,
-                client.extranonce2_size,
-                lane_count=config.get("thetaLanes", 4),
-            )
-            hol_trace_state = hol
-            hol_lane_values = hol["extranonce2Lanes"]
-            nonce_offset = hol["nonceOffset"]
-            prev_job_id = str(active_job.get("job_id", ""))
-            null_segment_index += 1
+            hol = hol_scheduler.on_job(active_job, client.extranonce1, extranonce2)
+            nonce_offset = hol_scheduler.nonce_offset
+            hol_lane_values = hol_scheduler.lane_values
             seg = hol["segment"]
-            tr = hol["trace"]
+            tr = hol["metrics"]
+            write_hol_from_scheduler(meta)
             _log(
                 f"NULL TRACE {seg['label']} id={seg['nullPathId']} "
                 f"job={meta['jobId']} H_L={tr['H_L']:.4f} Θ_L={tr['theta_L']:.4f} "
-                f"band={tr['resonanceBand']} nonce@{nonce_offset}"
+                f"band={tr['resonanceBand']} seal={hol.get('jobSeal', '')[:16]}… nonce@{nonce_offset}"
             )
             _log(
                 f"NEW JOB {meta['jobId']} nbits={meta['nbits']} "
@@ -247,8 +265,9 @@ def run_reward_hunt(
             last_block_attempt = {
                 "at": _utc(),
                 "job": meta,
-                "nullTrace": hol_trace_state.get("segment") if hol_trace_state else None,
-                "heightOfLight": hol_trace_state.get("trace") if hol_trace_state else None,
+                "nullTrace": hol_scheduler.state.get("segment") if hol_scheduler.state else None,
+                "heightOfLight": hol_scheduler.state.get("metrics") if hol_scheduler.state else None,
+                "jobSeal": hol_scheduler.state.get("jobSeal") if hol_scheduler.state else None,
                 "hashesTried": tried,
                 "hashesPerSec": hps,
                 "bestLeadingZeroBits": lz,
@@ -468,8 +487,8 @@ def run_reward_hunt(
                     "bestLeadingZeroBits": best_block_zeros,
                     "lastAttempt": last_block_attempt,
                 },
-                "heightOfLightTrace": hol_trace_state,
-                "nullSegmentIndex": null_segment_index,
+                "heightOfLightTrace": hol_scheduler.state,
+                "nullSegmentIndex": hol_scheduler.segment_index,
                 "config": config,
                 "lastSweep": sweep_history[-1] if sweep_history else None,
                 "lastHunt": {
