@@ -255,6 +255,20 @@ def hash_meets_target(hash_be: bytes, target_int: int) -> bool:
     return int.from_bytes(hash_be, "big") <= target_int
 
 
+def _target_int_to_bytes(target_int: int) -> bytes:
+    return target_int.to_bytes(32, "big")
+
+
+def hash_meets_target_bytes(hash_be: bytes, target_be: bytes) -> bool:
+    """Byte-wise compare — fast early exit when hash exceeds target."""
+    for a, b in zip(hash_be, target_be):
+        if a < b:
+            return True
+        if a > b:
+            return False
+    return True
+
+
 # Prior VM benchmark ceiling (dual merge, pre-accelerated linear turbo)
 KNOWN_LIMIT_HPS = 1652.64
 ACCELERATED_BASELINE_HPS = 110962.3
@@ -296,6 +310,7 @@ def hunt_sha256d_accelerated(
     )
     per_lane = max_hashes // max(len(lanes), 1)
     from_bytes = int.from_bytes
+    share_hit_cap = 8
 
     def scan_lane(lane_idx: int, en2: str, lane_ctx: Sha256dJobContext, lane_count: int) -> bool:
         nonlocal tried, best_hash_int, best_hash, best_leading_zeros
@@ -321,18 +336,19 @@ def hunt_sha256d_accelerated(
                 lane_ctx.header_prefix, lane_count, start_nonce
             ):
                 tried += 1
+                if hash_be[0] != 0:
+                    continue
                 h_int = from_bytes(hash_be, "big")
                 if h_int < best_hash_int:
                     best_hash_int = h_int
                     best_hash = hash_be[::-1].hex()
-                    if hash_be[0] == 0 or tried % 8192 == 0:
-                        best_leading_zeros = max(
-                            best_leading_zeros, count_leading_zero_bits(hash_be)
-                        )
+                    best_leading_zeros = max(
+                        best_leading_zeros, count_leading_zero_bits(hash_be)
+                    )
                 if block_target is not None and h_int <= block_target:
                     record_hit("block", nonce, hash_be, hash_be[::-1].hex())
                     return True
-                if h_int <= share_target:
+                if len(share_hits) < share_hit_cap and h_int <= share_target:
                     record_hit("share", nonce, hash_be, hash_be[::-1].hex())
         else:
             orch = orchestrator or MergeChipsetOrchestrator(job_seal=lane_ctx.job_seal)

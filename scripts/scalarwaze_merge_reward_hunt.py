@@ -188,14 +188,19 @@ def run_reward_hunt(
             return cached_rebuild(active_job, en2, share_target, block_target)
 
         burst_ctx = rebuild(extranonce2)
+        if is_new_job:
+            burst_hashes_job = min(config["maxHashes"], 120_000)
+        else:
+            burst_hashes_job = config["maxHashes"]
+
         hunt = hunt_sha256d_accelerated(
             burst_ctx,
-            max_hashes=config["maxHashes"],
+            max_hashes=burst_hashes_job,
             start_nonce=nonce_offset,
             extranonce2_lanes_count=config["extranonce2Lanes"],
             rebuild_ctx_fn=rebuild,
             linear=config.get("linear", True),
-            check_block=True,
+            check_block=is_new_job,
         )
         nonce_offset = (nonce_offset + int(hunt.get("hashesTried") or 0)) & 0xFFFFFFFF
 
