@@ -69,17 +69,29 @@ def write_status(status: Dict[str, Any]) -> None:
 
 
 def run_daemon(
-    burst_seconds: float = 300.0,
-    burst_hashes: int = 150_000,
+    burst_seconds: float = 90.0,
+    burst_hashes: int = 120_000,
+    push_limit: bool = True,
     status_interval: int = 1,
 ) -> int:
     from scripts.scalarwaze_auxpow_merged_pool import (
         DEFAULT_BTC,
         DEFAULT_NMC,
+        MergedMiningStratumClient,
+        MERGED_POOLS,
+        DEFAULT_POOL,
+        build_job_context,
         build_merged_username,
         run_merged_session,
+        share_target_from_difficulty,
     )
     from scripts.scalarwaze_hexagram_orchestra import WORKER_SUFFIX
+    from scripts.scalarwaze_merge_chipset import (
+        KNOWN_LIMIT_HPS,
+        MergeChipsetOrchestrator,
+        hunt_sha256d_push_limit,
+    )
+    from scripts.scalarwaze_merge_push_limit import sweep_push_config
 
     load_mining_env()
     btc = os.environ.get("BTC_PAYOUT_ADDRESS", DEFAULT_BTC)
@@ -105,7 +117,10 @@ def run_daemon(
     print(f"NMC:      {nmc}")
     print(f"Worker:   {WORKER_SUFFIX}")
     print(f"Burst:    {burst_seconds}s / {burst_hashes} hashes max")
+    print(f"Mode:     {'push-limit turbo' if push_limit else 'advanced chipset'}")
     print("")
+
+    push_config: Dict[str, Any] = {"workers": 1, "maxHashes": burst_hashes, "extranonce2Lanes": 8}
 
     status: Dict[str, Any] = {
         "kind": "scalarwaze-merge-mine-daemon",
@@ -127,15 +142,98 @@ def run_daemon(
 
     while not _stop:
         try:
-            report = run_merged_session(
-                btc_address=btc,
-                nmc_address=nmc,
-                max_hashes=burst_hashes,
-                seconds=burst_seconds,
-                advanced=True,
-            )
-            hunt = report.get("hunt", {})
-            diag = report.get("diagnose", {})
+            if push_limit:
+                pool = MERGED_POOLS[DEFAULT_POOL]
+                client = MergedMiningStratumClient(pool["host"], pool["port"], username)
+                hunt: Dict[str, Any] = {}
+                diag: Dict[str, Any] = {}
+                try:
+                    client.connect()
+                    client.wait_ready(15.0)
+                    client.wait_job(20.0)
+                    diag = {
+                        "subscribed": client.subscribed,
+                        "authorized": client.authorized,
+                        "hasJob": client.job is not None,
+                        "difficulty": client.difficulty,
+                    }
+                    if client.job and client.authorized:
+                        job = client.job
+                        target = share_target_from_difficulty(client.difficulty)
+                        extranonce2 = "0" * (client.extranonce2_size * 2)
+
+                        def rebuild_ctx(en2: str):
+                            return build_job_context(
+                                job, client.extranonce1, en2, client.difficulty, target
+                            )
+
+                        ctx = rebuild_ctx(extranonce2)
+                        orch = MergeChipsetOrchestrator(job_seal=ctx.job_seal)
+                        if total_bursts == 0:
+                            sweep = sweep_push_config(client, job, target, orch, rebuild_ctx, fast=True)
+                            best = sweep.get("best", {})
+                            push_config = {
+                                "workers": best.get("workers", 1),
+                                "maxHashes": best.get("maxHashes", burst_hashes),
+                                "extranonce2Lanes": best.get("extranonce2Lanes", 8),
+                            }
+                            diag["configSweep"] = sweep
+
+                        deadline = time.time() + burst_seconds
+                        total_tried = 0
+                        all_subs: list = []
+                        hps_samples: list = []
+                        while time.time() < deadline and client.job and not _stop:
+                            burst = hunt_sha256d_push_limit(
+                                rebuild_ctx(extranonce2),
+                                orch,
+                                max_hashes=push_config["maxHashes"],
+                                workers=push_config["workers"],
+                                extranonce2_lanes_count=push_config["extranonce2Lanes"],
+                                rebuild_ctx_fn=rebuild_ctx,
+                                turbo=True,
+                            )
+                            total_tried += burst.get("hashesTried", 0)
+                            if burst.get("hashesPerSec"):
+                                hps_samples.append(burst["hashesPerSec"])
+                            for hit in burst.get("hits", []):
+                                req_id = client.submit_share(
+                                    job["job_id"],
+                                    hit.get("extranonce2", extranonce2),
+                                    ctx.ntime,
+                                    hit["nonceHex"],
+                                )
+                                resp = client.wait_submit_response(req_id, timeout=8.0)
+                                all_subs.append({**hit, "poolResponse": resp})
+                            if any(s.get("poolResponse", {}).get("accepted") for s in all_subs):
+                                hunt = {**burst, "poolAccepted": True, "submissions": all_subs}
+                                break
+                        if not hunt:
+                            hunt = {
+                                "hashesTried": total_tried,
+                                "hashesPerSec": round(
+                                    sum(hps_samples) / max(len(hps_samples), 1), 2
+                                ),
+                                "submissions": all_subs,
+                                "poolAccepted": any(
+                                    s.get("poolResponse", {}).get("accepted") for s in all_subs
+                                ),
+                                "pushLimit": True,
+                                "knownLimitHps": KNOWN_LIMIT_HPS,
+                            }
+                finally:
+                    client.stop()
+            else:
+                report = run_merged_session(
+                    btc_address=btc,
+                    nmc_address=nmc,
+                    max_hashes=burst_hashes,
+                    seconds=burst_seconds,
+                    advanced=True,
+                )
+                hunt = report.get("hunt", {})
+                diag = report.get("diagnose", {})
+
             hps = float(hunt.get("hashesPerSec") or 0)
             tried = int(hunt.get("hashesTried") or 0)
             total_hashes += tried
@@ -157,6 +255,9 @@ def run_daemon(
             status.update({
                 "updatedAt": _utc(),
                 "running": True,
+                "pushLimit": push_limit,
+                "pushConfig": push_config if push_limit else None,
+                "knownLimitHps": KNOWN_LIMIT_HPS if push_limit else None,
                 "totalBursts": total_bursts,
                 "totalHashes": total_hashes,
                 "lastBurstHps": last_hps,
@@ -170,6 +271,7 @@ def run_daemon(
                     "hashesTried": tried,
                     "hashesPerSec": hps,
                     "poolAccepted": hunt.get("poolAccepted"),
+                    "pastKnownLimit": hps > KNOWN_LIMIT_HPS if push_limit else None,
                 },
                 "errors": errors[-5:],
             })
@@ -211,13 +313,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     signal.signal(signal.SIGTERM, _handle_stop)
 
     parser = argparse.ArgumentParser(description="24/7 dual-reward merge miner daemon")
-    parser.add_argument("--burst-seconds", type=float, default=300.0)
-    parser.add_argument("--burst-hashes", type=int, default=150_000)
+    parser.add_argument("--burst-seconds", type=float, default=90.0)
+    parser.add_argument("--burst-hashes", type=int, default=120_000)
+    parser.add_argument("--no-push-limit", action="store_true", help="Use legacy advanced chipset")
     args = parser.parse_args(argv)
 
     return run_daemon(
         burst_seconds=args.burst_seconds,
         burst_hashes=args.burst_hashes,
+        push_limit=not args.no_push_limit,
     )
 
 

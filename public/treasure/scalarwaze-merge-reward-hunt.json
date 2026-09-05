@@ -1,0 +1,91 @@
+{
+  "kind": "scalarwaze-merge-reward-hunt",
+  "version": "1.0.0",
+  "running": true,
+  "rewardFound": false,
+  "startedAt": "2026-09-05T06:51:29.586241+00:00",
+  "updatedAt": "2026-09-05T06:57:11.396213+00:00",
+  "username": "13ShSVf84kochi9VqHLR8kv5L6rEfmxJzT.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+  "btcPayout": "13ShSVf84kochi9VqHLR8kv5L6rEfmxJzT",
+  "nmcPayout": "N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+  "pool": "btc.solopool.eu:3337",
+  "dualRewards": true,
+  "knownLimitHps": 1652.64,
+  "honesty": "Push-limit optimizer + dual BTC+NMC merged mining until pool accepts a share. PoW odds per hash are fixed; only hashrate and uptime increase ticket rate. CPU mainnet block odds remain astronomically tiny.",
+  "cycles": 2,
+  "totalHashes": 159984,
+  "lastHps": 2188.5,
+  "peakHps": 2188.5,
+  "avgHps": 468.05,
+  "uptimeHours": 0.0949,
+  "pastKnownLimit": true,
+  "speedupVsKnownLimit": 1.324,
+  "poolAccepts": 0,
+  "localShareHits": 0,
+  "config": {
+    "workers": 1,
+    "maxHashes": 80000,
+    "extranonce2Lanes": 8
+  },
+  "lastSweep": {
+    "at": "2026-09-05T06:55:43.951534+00:00",
+    "knownLimitHps": 1652.64,
+    "best": {
+      "workers": 1,
+      "maxHashes": 80000,
+      "extranonce2Lanes": 8,
+      "hashesPerSec": 2849.73,
+      "hashesTried": 79992,
+      "pastKnownLimit": true,
+      "speedupVsKnownLimit": 1.724
+    },
+    "trials": [
+      {
+        "workers": 1,
+        "maxHashes": 80000,
+        "extranonce2Lanes": 8,
+        "hashesPerSec": 2849.73,
+        "hashesTried": 79992,
+        "pastKnownLimit": true,
+        "speedupVsKnownLimit": 1.724
+      },
+      {
+        "workers": 1,
+        "maxHashes": 150000,
+        "extranonce2Lanes": 8,
+        "hashesPerSec": 2103.23,
+        "hashesTried": 149994,
+        "pastKnownLimit": true,
+        "speedupVsKnownLimit": 1.273
+      },
+      {
+        "workers": 2,
+        "maxHashes": 150000,
+        "extranonce2Lanes": 8,
+        "hashesPerSec": 1550.44,
+        "hashesTried": 149994,
+        "pastKnownLimit": false,
+        "speedupVsKnownLimit": 0.938
+      },
+      {
+        "workers": 2,
+        "maxHashes": 80000,
+        "extranonce2Lanes": 8,
+        "hashesPerSec": 1383.46,
+        "hashesTried": 79992,
+        "pastKnownLimit": false,
+        "speedupVsKnownLimit": 0.837
+      }
+    ],
+    "pastKnownLimit": true,
+    "peakHps": 2849.73
+  },
+  "lastHunt": {
+    "hashesTried": 79992,
+    "hashesPerSec": 2188.5,
+    "bestHash": "000089dcd764fcb505be\u2026",
+    "pastKnownLimit": true
+  },
+  "reconnects": 0,
+  "errors": []
+}

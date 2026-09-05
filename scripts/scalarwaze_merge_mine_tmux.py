@@ -37,7 +37,7 @@ def cmd_start() -> int:
         ["tmux", *conf, "new-session", "-d", "-s", SESSION, "-c", str(ROOT)],
         check=True,
     )
-    daemon_cmd = "python3 ./scripts/scalarwaze_merge_mine_daemon.py --burst-seconds 300"
+    daemon_cmd = "python3 ./scripts/scalarwaze_merge_reward_hunt.py --reopt-every 20"
     subprocess.run(
         ["tmux", *conf, "send-keys", "-t", f"{SESSION}:0.0", f"cd {ROOT} && {daemon_cmd}", "C-m"],
         check=True,
