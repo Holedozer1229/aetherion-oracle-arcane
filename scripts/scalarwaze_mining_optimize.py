@@ -150,12 +150,30 @@ def kill_parasites() -> int:
     return killed
 
 
+def kill_siege_competitors() -> int:
+    """Stop miners that compete with all-CPU block siege (merge hunt, watchdog, etc.)."""
+    patterns = (
+        "scalarwaze_merge_reward_hunt",
+        "scalarwaze_merge_mine_daemon",
+        "scalarwaze_mining_watchdog",
+        "scalarwaze_mining_daemon",
+        "scalarwaze_merge_direct_block",
+        "scalarwaze_merge_push_limit",
+    )
+    killed = 0
+    for pat in patterns:
+        proc = subprocess.run(["pkill", "-f", pat], capture_output=True)
+        if proc.returncode == 0:
+            killed += 1
+    return killed
+
+
 def optimized_lottery_config(wallet: str) -> Dict[str, Any]:
     cfg = build_lottery_config(wallet, mode="solo-pool")
     cores = os.cpu_count() or 4
-    # MoneroOcean solo first
+    # True solo (hashvault) first — MoneroOcean reports low-diff shares, not full blocks
     pools = cfg.get("pools", [])
-    cfg["pools"] = sorted(pools, key=lambda p: 0 if "10128" in p.get("url", "") else 1)
+    cfg["pools"] = sorted(pools, key=lambda p: 0 if "hashvault" in p.get("url", "") else 1)
 
     rx_threads = []
     for i in range(cores):
