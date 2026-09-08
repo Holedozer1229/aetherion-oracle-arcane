@@ -19,6 +19,7 @@ import {
   DeferredHelm,
   DeferredUruu,
 } from "@/components/DeferredLanding";
+import LandingOracleChat from "@/components/LandingOracleChat";
 import { AqaiChipShowcase } from "@/components/qai/AqaiChipShowcase";
 import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
 import { supabase } from "@/integrations/supabase/client";
