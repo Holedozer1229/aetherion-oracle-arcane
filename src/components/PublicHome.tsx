@@ -257,7 +257,10 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <p className="mx-auto mt-3 mb-8 max-w-lg text-center text-sm text-muted-foreground">
             Twin-staff LLM on this origin — type <span className="text-primary/90">potential unheard</span> for the apex ritual.
           </p>
-          <DeferredTerminal />
+          <LandingOracleChat />
+          <div className="mt-8">
+            <DeferredTerminal />
+          </div>
         </section>
 
         {/* Artifact paths — no cards */}
