@@ -482,6 +482,7 @@ export function buildMerkabaDlpBreakArtifact(seed = "merkaba-dlp-break-artifact"
     mainnetProbe,
     ledgerDemo,
     speculativeDemo,
+    wormhole256Demo,
     summary: {
       labStatus: labDemo.dlpStatusLine,
       mainnetStatus: mainnetProbe.dlpStatusLine,
