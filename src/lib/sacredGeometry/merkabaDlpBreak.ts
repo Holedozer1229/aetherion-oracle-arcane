@@ -468,6 +468,13 @@ export function buildMerkabaDlpBreakArtifact(seed = "merkaba-dlp-break-artifact"
     keyBits: demo.keyBits,
   });
 
+  const wormholeKeypair = generateDeterministicWormholeKeypair(`${seed}:wormhole`);
+  const wormhole256Demo = breakDlpWormhole256(
+    wormholeKeypair.publicKeyHex,
+    wormholeKeypair.wormholeLedger,
+  );
+
+
   const verdict: MerkabaDlpVerdict =
     labDemo.status === "FOUND" && mainnetProbe.status === "FAIL_CLOSED"
       ? "BROKEN_LAB"
