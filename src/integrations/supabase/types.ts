@@ -393,6 +393,57 @@ export type Database = {
         }
         Relationships: []
       }
+      cross_chain_nodes: {
+        Row: {
+          accent: string
+          active: boolean
+          chain: string
+          created_at: string
+          edge_label: string | null
+          edge_to: string | null
+          href: string
+          id: string
+          note: string
+          sort_order: number
+          standard: string
+          tick: string
+          updated_at: string
+          venue: string
+        }
+        Insert: {
+          accent?: string
+          active?: boolean
+          chain: string
+          created_at?: string
+          edge_label?: string | null
+          edge_to?: string | null
+          href?: string
+          id?: string
+          note: string
+          sort_order?: number
+          standard: string
+          tick: string
+          updated_at?: string
+          venue: string
+        }
+        Update: {
+          accent?: string
+          active?: boolean
+          chain?: string
+          created_at?: string
+          edge_label?: string | null
+          edge_to?: string | null
+          href?: string
+          id?: string
+          note?: string
+          sort_order?: number
+          standard?: string
+          tick?: string
+          updated_at?: string
+          venue?: string
+        }
+        Relationships: []
+      }
       divination_receipts: {
         Row: {
           cards: Json | null
