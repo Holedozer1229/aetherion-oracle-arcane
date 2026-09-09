@@ -139,7 +139,7 @@ export type SkyntBitcoinWitness = {
   honesty: {
     twentyBytesIsNotASignature: true;
     costumeScriptIsNotAUtxo: true;
-    noPostedHexOverlap: true;
+    noPostedHexOverlap: boolean;
     doesNotMint137Btc: true;
     note: string;
   };

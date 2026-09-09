@@ -41,7 +41,7 @@ export type PosEvidence = {
   };
   predictedL1: {
     create2Address: typeof EXCAL_CREATE2_PREDICTED;
-    create2Salt: typeof CREATE2_SALT;
+    create2Salt: string;
     factory: typeof CREATE2_FACTORY;
     hasCode: boolean;
     wei: string;
@@ -55,7 +55,7 @@ export type PosEvidence = {
     canonicalEth: number;
     classification: "proof_ledger_only";
     spendableOnL1: false;
-    stateSig: typeof UNIFIED_STATE_SIG;
+    stateSig: string;
     skyntLedger: typeof SKYNT_LEDGER_ADDR;
     vault: typeof TREASURE_VAULT;
     artifact: typeof PROVENANCE_CHAIN_PATH;
