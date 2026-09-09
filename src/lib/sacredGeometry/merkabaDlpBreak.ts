@@ -21,6 +21,13 @@ import {
 } from "../qai/tetraGrover";
 import { deriveSchnorrKeypair } from "../qai/caduceusSchnorr";
 import { merkabaFold, merkabaUnfold, type FoldLedger } from "./merkabaUnfold";
+import {
+  experimentWormhole256,
+  generateDeterministicWormholeKeypair,
+  recoverScalarViaWormhole,
+  type EprWormholeLedger,
+  type WormholeExperimentResult,
+} from "./eprWormhole256";
 
 hashes.sha256 = sha256;
 hashes.hmacSha256 = (key, msg) => hmac(sha256, key, msg);
