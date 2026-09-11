@@ -1279,6 +1279,30 @@ export type Database = {
         }
         Relationships: []
       }
+      rpc_endpoints: {
+        Row: {
+          chain_id: number | null
+          created_at: string
+          id: string
+          label: string
+          url: string
+        }
+        Insert: {
+          chain_id?: number | null
+          created_at?: string
+          id?: string
+          label: string
+          url: string
+        }
+        Update: {
+          chain_id?: number | null
+          created_at?: string
+          id?: string
+          label?: string
+          url?: string
+        }
+        Relationships: []
+      }
       rpc_failure_log: {
         Row: {
           created_at: string
@@ -1734,6 +1758,30 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      validator_cache: {
+        Row: {
+          address: string
+          bond: number
+          id: string
+          last_seen: string
+          raw_json: Json
+        }
+        Insert: {
+          address: string
+          bond?: number
+          id?: string
+          last_seen?: string
+          raw_json?: Json
+        }
+        Update: {
+          address?: string
+          bond?: number
+          id?: string
+          last_seen?: string
+          raw_json?: Json
         }
         Relationships: []
       }

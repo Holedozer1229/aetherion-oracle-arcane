@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1789151433163,
+      "tag": "0000_uruu_dashboard_and_rls_withcheck",
+      "breakpoints": true
+    }
+  ]
+}
