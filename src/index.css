@@ -109,6 +109,9 @@
 
   .uruu-scope h1, .uruu-scope h2, .uruu-scope h3 { letter-spacing: 0.18em; }
   .uruu-hero-glow { background-image: var(--gradient-uruu); }
+}
+
+
 
 
 @layer base {
