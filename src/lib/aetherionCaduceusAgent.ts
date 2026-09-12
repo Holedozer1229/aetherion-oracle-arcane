@@ -73,7 +73,8 @@ export type AgentToolId =
   | "retrocausal"
   | "hunt"
   | "potential"
-  | "loan";
+  | "loan"
+  | "fusion";
 
 export type AgentToolTrace = {
   id: AgentToolId;
@@ -135,6 +136,12 @@ function route(prompt: string): AgentToolId[] {
     /attestation credit|gas facility|genesis loan|self.?fund.?loan/.test(p)
   ) {
     return ["loan"];
+  }
+  if (
+    /^\/?(fusion|aethernet|warp|oscillator|lane)\b/.test(p) ||
+    /warp oscillator|isa lane|caduceus lane|aethernet|fusion index|uruu head/.test(p)
+  ) {
+    return ["fusion"];
   }
   if (/^\/?glyph\b/.test(p) || /\b(glyph of|portrait|sigil)\b/.test(p)) {
     return ["glyph"];
@@ -240,6 +247,15 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       parts.push(summarizeGenesisLoan(loan));
       parts.push(
         `BIP-322 seal ${loan.bip322.seal.slice(0, 16)}… · BIP-173 ${loan.bip173.addresses[0]?.address ?? "—"}. Open /genesis-loan. Never sweep 1A1zP1…. EXCAL is not 1-to-1 BTC.`,
+      );
+      continue;
+    }
+    if (id === "fusion") {
+      const snap = latestFusion() ?? composeFusion({ warp: 1, tSeconds: Date.now() / 1000 });
+      tools.push({ id, detail: `${snap.regime} · index ${snap.fusionIndex.toFixed(3)} · ${fusionContext(snap)}` });
+      parts.push(summarizeFusion(snap));
+      parts.push(
+        `Reasoning gain ${(snap.fusionIndex * 100).toFixed(0)}% · open /aethernet to drive the warp dial and the Caduceus ISA lane live.`,
       );
       continue;
     }
