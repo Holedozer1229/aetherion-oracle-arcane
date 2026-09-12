@@ -49,6 +49,7 @@ import {
   type UnheardPotential,
 } from "./unheardPotential";
 import { composeGenesisLoan, summarizeGenesisLoan } from "./genesisLoanMechanisms";
+import { composeFusion, fusionContext, latestFusion, summarizeFusion } from "./aethernetFusion";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
