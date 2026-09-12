@@ -11,7 +11,7 @@ import {
   publishFusion,
   type FusionSnapshot,
 } from "@/lib/aethernetFusion";
-import { DEFAULT_RPC_URL, fetchStatus } from "@/lib/uruu/rpc";
+import { DEFAULT_RPC_URL, fetchBlocks, fetchStatus } from "@/lib/uruu/rpc";
 
 const AetherionChatTerminal = lazy(() => import("@/components/AetherionChatTerminal"));
 
@@ -76,16 +76,18 @@ export default function AethernetFusion() {
 
   useEffect(() => {
     let alive = true;
-    fetchStatus(DEFAULT_RPC_URL)
-      .then((s) => {
-        if (!alive) return;
-        setHead({
-          height: Number(s.height ?? 0n),
-          hash: s.latest?.hash ?? "0x00",
-          chainId: String(s.chainId ?? "—"),
-        });
-      })
-      .catch(() => alive && setHeadError("chain head unavailable — lane runs on the local seed"));
+    (async () => {
+      const s = await fetchStatus(DEFAULT_RPC_URL);
+      const blocks = await fetchBlocks(DEFAULT_RPC_URL, s.height, 1);
+      if (!alive) return;
+      setHead({
+        height: Number(s.height),
+        hash: blocks[0]?.hash ?? "0x00",
+        chainId: s.chainId.toString(),
+      });
+    })().catch(() => {
+      if (alive) setHeadError("chain head unavailable — lane runs on the local seed");
+    });
     return () => {
       alive = false;
     };
