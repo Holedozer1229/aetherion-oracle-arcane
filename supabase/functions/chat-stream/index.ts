@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  let body: { messages?: Msg[]; system?: string; include_glyph?: boolean; ground?: boolean };
+  let body: { messages?: Msg[]; system?: string; include_glyph?: boolean; ground?: boolean; model?: string };
   try {
     body = await req.json();
   } catch {
@@ -112,6 +112,7 @@ Deno.serve(async (req) => {
     const { stream, provider, model } = await chatStream(cfg, {
       system,
       messages: trimmed,
+      model: typeof body.model === "string" && body.model.trim() ? body.model.trim() : undefined,
       temperature: 0.85,
       maxTokens: 1024,
       includeGlyph: body.include_glyph === true,
