@@ -1,0 +1,377 @@
+{
+  "kind": "scalarwaze-chipset-randomx",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T04:20:10.543159+00:00",
+  "architecture": "Orchestration: Merkaba + Grover + spooky action + Fano/POC bind the mining job. Consensus: RandomX rx/0 only \u2014 chipset never substitutes the hash.",
+  "honesty": "Chipset optimizes RandomX \u2014 thread layout, nonce order, CPU scheduling, job seals. Hash function remains canonical RandomX(rx/0). Expected gains: hashrate efficiency (10\u201330% from huge pages/affinity), not PoW break.",
+  "stack": {
+    "chipset": [
+      "Merkaba seal + Grover lane weights",
+      "Extradimensional 6D+8D projection",
+      "Spooky arctan(2) EPR nonce pairs",
+      "Fano \u221a7 music + POC Goldilocks renice"
+    ],
+    "consensus": [
+      "randomx Python VM or xmrig native rx/0",
+      "Pools verify RandomX(blob, nonce) \u2014 hash never masked"
+    ]
+  },
+  "paths": {
+    "xmrigConfig": "public/treasure/scalarwaze-chipset-randomx-config.json",
+    "artifact": "public/treasure/scalarwaze-chipset-randomx.json"
+  },
+  "chipsetPlan": {
+    "kind": "scalarwaze-chipset-randomx-plan",
+    "updatedAt": "2026-09-05T04:19:50.163715+00:00",
+    "architecture": "Orchestration: Merkaba + Grover + spooky action + Fano/POC bind the mining job. Consensus: RandomX rx/0 only \u2014 chipset never substitutes the hash.",
+    "advanced": true,
+    "layers": {
+      "chipset": {
+        "merkabaLanes": 6,
+        "cpuThreads": 4,
+        "spookyPhaseDeg": 63.4349,
+        "poc": 0.320256
+      },
+      "consensus": {
+        "algorithm": "rx/0",
+        "hashFunction": "RandomX VM (unchanged)",
+        "note": "Chipset seals go in worker pass / artifact only"
+      }
+    },
+    "lanes": [
+      {
+        "lane": 0,
+        "label": "alpha",
+        "nonceStart": 0,
+        "nonceEnd": 715827881,
+        "threadHint": 1
+      },
+      {
+        "lane": 1,
+        "label": "beta",
+        "nonceStart": 715827882,
+        "nonceEnd": 1431655763,
+        "threadHint": 1
+      },
+      {
+        "lane": 2,
+        "label": "gamma",
+        "nonceStart": 1431655764,
+        "nonceEnd": 2147483645,
+        "threadHint": 1
+      },
+      {
+        "lane": 3,
+        "label": "delta",
+        "nonceStart": 2147483646,
+        "nonceEnd": 2863311527,
+        "threadHint": 1
+      },
+      {
+        "lane": 4,
+        "label": "epsilon",
+        "nonceStart": 2863311528,
+        "nonceEnd": 3579139409,
+        "threadHint": 1
+      },
+      {
+        "lane": 5,
+        "label": "zeta",
+        "nonceStart": 3579139410,
+        "nonceEnd": 4294967291,
+        "threadHint": 1
+      }
+    ],
+    "spookyNonce": {
+      "kind": "scalarwaze-chipset-advanced",
+      "version": "1.0.0",
+      "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes.",
+      "constants": {
+        "phaseAtan2Rad": 1.1071487177940904,
+        "lambda": 0.33333333326,
+        "theta7517Rad": 4.411764705882353,
+        "theta7517Deg": 252.7754978518338
+      },
+      "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 + modes = 3.966441 rad",
+      "activeModes": [
+        "unity-field",
+        "twin-braid",
+        "skin-edge",
+        "ep-switch",
+        "pom-epoch",
+        "sphinx-fold",
+        "octonion-lane"
+      ],
+      "entanglementThetaRad": 3.966441,
+      "jobSealHex": "",
+      "unityField": {
+        "leftSide": 1.333333,
+        "rightSideRaw": 0.102832,
+        "rightSideBalanced": 0.12509,
+        "cFromLeft": 5.666667,
+        "unityAtOrigin": false
+      },
+      "domain": 0,
+      "wormholeTick": 0,
+      "berryAccumRad": 0.0,
+      "pairsTested": 0,
+      "primaryNonce": 2746317213,
+      "extraNonce": 1181241943
+    },
+    "cpuDiagnose": {
+      "cores": 4,
+      "hashrate60sHps": 1722.93,
+      "hugePagesTotal": 0,
+      "hugePagesFree": 0,
+      "xmrigHugePagesUsed": 1171,
+      "xmrigHugePagesNeeded": 1172,
+      "msrEnabled": false,
+      "affinities": [
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "parasites": [],
+      "issues": [
+        "msr_mod_unavailable (kernel module)",
+        "threads_not_pinned (affinity=-1)"
+      ]
+    },
+    "xmrigConfigWritten": true,
+    "optimizations": [
+      "Grover-inspired lane \u2192 thread partition",
+      "Per-core RX affinity (1 thread/core)",
+      "Huge pages + MSR when xmrig running",
+      "Spooky arctan(2) EPR nonce pair ordering",
+      "POC Goldilocks renice gate",
+      "Unity field 75/17 lane balance",
+      "CAD.BRAID twin-pipe EPR",
+      "CAD.SKIN edge thread priority",
+      "CAD.EP exceptional-point switch",
+      "CAD.POM epoch stir",
+      "CAD.SPHINX job seal fold",
+      "CAD.OCT octonion lane permutation"
+    ],
+    "advancedChipset": {
+      "lambda": 0.33333333326,
+      "theta7517Rad": 4.411764705882353,
+      "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + modes",
+      "modes": [
+        "unity-field",
+        "twin-braid",
+        "skin-edge",
+        "ep-switch",
+        "pom-epoch",
+        "sphinx-fold",
+        "octonion-lane"
+      ]
+    }
+  },
+  "miningBurst": {
+    "mode": "chipset-advanced-randomx",
+    "pool": "pool.supportxmr.com:3333",
+    "height": 3755598,
+    "noncesTested": 65082,
+    "noncesPerSec": 3254.1,
+    "sharesAtTarget": 0,
+    "hashAlgorithm": "RandomX rx/0 (canonical)",
+    "chipsetModes": [
+      "unity-field",
+      "twin-braid",
+      "skin-edge",
+      "ep-switch",
+      "pom-epoch",
+      "sphinx-fold",
+      "octonion-lane"
+    ],
+    "constants": {
+      "lambda": 0.33333333326,
+      "theta7517": 4.411764705882353,
+      "arctan2": 1.1071487177940904
+    },
+    "trace": [
+      {
+        "kind": "scalarwaze-chipset-advanced",
+        "version": "1.0.0",
+        "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes.",
+        "constants": {
+          "phaseAtan2Rad": 1.1071487177940904,
+          "lambda": 0.33333333326,
+          "theta7517Rad": 4.411764705882353,
+          "theta7517Deg": 252.7754978518338
+        },
+        "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 + modes = 4.839479 rad",
+        "activeModes": [
+          "unity-field",
+          "twin-braid",
+          "skin-edge",
+          "ep-switch",
+          "pom-epoch",
+          "sphinx-fold",
+          "octonion-lane"
+        ],
+        "entanglementThetaRad": 4.839479,
+        "jobSealHex": "3f35da8fd5c54bfa26160ff1673521ce\u2026",
+        "unityField": {
+          "leftSide": 1.333333,
+          "rightSideRaw": 0.006543,
+          "rightSideBalanced": 0.12509,
+          "cFromLeft": 5.666667,
+          "unityAtOrigin": false
+        },
+        "domain": 1,
+        "wormholeTick": 1,
+        "berryAccumRad": 0.158164,
+        "pairsTested": 1,
+        "primaryNonce": 2562877497,
+        "extraNonce": 2248281729
+      },
+      {
+        "kind": "scalarwaze-chipset-advanced",
+        "version": "1.0.0",
+        "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes.",
+        "constants": {
+          "phaseAtan2Rad": 1.1071487177940904,
+          "lambda": 0.33333333326,
+          "theta7517Rad": 4.411764705882353,
+          "theta7517Deg": 252.7754978518338
+        },
+        "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 + modes = 0.132075 rad",
+        "activeModes": [
+          "unity-field",
+          "twin-braid",
+          "skin-edge",
+          "ep-switch",
+          "pom-epoch",
+          "sphinx-fold",
+          "octonion-lane"
+        ],
+        "entanglementThetaRad": 0.132075,
+        "jobSealHex": "3835c62aad30f8d9e1a5d3b9f2e531aa\u2026",
+        "unityField": {
+          "leftSide": 1.333333,
+          "rightSideRaw": 0.007054,
+          "rightSideBalanced": 0.12509,
+          "cFromLeft": 5.666667,
+          "unityAtOrigin": false
+        },
+        "domain": 2,
+        "wormholeTick": 2,
+        "berryAccumRad": 0.158164,
+        "pairsTested": 2,
+        "primaryNonce": 2562879849,
+        "extraNonce": 3501088555
+      },
+      {
+        "kind": "scalarwaze-chipset-advanced",
+        "version": "1.0.0",
+        "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes.",
+        "constants": {
+          "phaseAtan2Rad": 1.1071487177940904,
+          "lambda": 0.33333333326,
+          "theta7517Rad": 4.411764705882353,
+          "theta7517Deg": 252.7754978518338
+        },
+        "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 + modes = 0.802614 rad",
+        "activeModes": [
+          "unity-field",
+          "twin-braid",
+          "skin-edge",
+          "ep-switch",
+          "pom-epoch",
+          "sphinx-fold",
+          "octonion-lane"
+        ],
+        "entanglementThetaRad": 0.802614,
+        "jobSealHex": "1a7aa80dfedc4e1b38d5f5acc1d9edd0\u2026",
+        "unityField": {
+          "leftSide": 1.333333,
+          "rightSideRaw": 0.103353,
+          "rightSideBalanced": 0.12509,
+          "cFromLeft": 5.666667,
+          "unityAtOrigin": false
+        },
+        "domain": 3,
+        "wormholeTick": 3,
+        "berryAccumRad": 0.158164,
+        "pairsTested": 3,
+        "primaryNonce": 2562939184,
+        "extraNonce": 2155613343
+      },
+      {
+        "kind": "scalarwaze-chipset-advanced",
+        "version": "1.0.0",
+        "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes.",
+        "constants": {
+          "phaseAtan2Rad": 1.1071487177940904,
+          "lambda": 0.33333333326,
+          "theta7517Rad": 4.411764705882353,
+          "theta7517Deg": 252.7754978518338
+        },
+        "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 + modes = 1.951526 rad",
+        "activeModes": [
+          "unity-field",
+          "twin-braid",
+          "skin-edge",
+          "ep-switch",
+          "pom-epoch",
+          "sphinx-fold",
+          "octonion-lane"
+        ],
+        "entanglementThetaRad": 1.951526,
+        "jobSealHex": "d3708ead3775b978bf8b0214b68a0e3b\u2026",
+        "unityField": {
+          "leftSide": 1.333333,
+          "rightSideRaw": 0.049262,
+          "rightSideBalanced": 0.12509,
+          "cFromLeft": 5.666667,
+          "unityAtOrigin": false
+        },
+        "domain": 4,
+        "wormholeTick": 4,
+        "berryAccumRad": 0.158164,
+        "pairsTested": 4,
+        "primaryNonce": 2563044639,
+        "extraNonce": 38703538
+      },
+      {
+        "kind": "scalarwaze-chipset-advanced",
+        "version": "1.0.0",
+        "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes.",
+        "constants": {
+          "phaseAtan2Rad": 1.1071487177940904,
+          "lambda": 0.33333333326,
+          "theta7517Rad": 4.411764705882353,
+          "theta7517Deg": 252.7754978518338
+        },
+        "equation": "\u03b8 = arctan(2) + \u03bb\u00b7(75/17) + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 + modes = 4.206983 rad",
+        "activeModes": [
+          "unity-field",
+          "twin-braid",
+          "skin-edge",
+          "ep-switch",
+          "pom-epoch",
+          "sphinx-fold",
+          "octonion-lane"
+        ],
+        "entanglementThetaRad": 4.206983,
+        "jobSealHex": "6652dfeb1181e881ea8f5f3df9ea85ed\u2026",
+        "unityField": {
+          "leftSide": 1.333333,
+          "rightSideRaw": 0.07428,
+          "rightSideBalanced": 0.12509,
+          "cFromLeft": 5.666667,
+          "unityAtOrigin": false
+        },
+        "domain": 5,
+        "wormholeTick": 5,
+        "berryAccumRad": 0.158164,
+        "pairsTested": 5,
+        "primaryNonce": 2563177050,
+        "extraNonce": 2205571662
+      }
+    ],
+    "honesty": "Advanced chipset modes reorder nonce lanes, thread priority, and phase coupling \u2014 RandomX rx/0 hash computation is unchanged. \u03bb\u00b7(75/17) + arctan(2) are orchestration anchors from the unity field equation, not PoW substitutes."
+  }
+}

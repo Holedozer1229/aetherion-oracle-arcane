@@ -33,3 +33,9 @@ test-ledger/
 *.sln
 *.sw?
 .vercel
+
+# Wallet secrets — never commit
+secrets/
+.env.nmc
+.env.mining
+.env.chronoloan

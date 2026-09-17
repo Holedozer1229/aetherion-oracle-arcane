@@ -1,0 +1,274 @@
+{
+  "kind": "scalarwaze-merged-odds",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T06:22:58.126963+00:00",
+  "honesty": "Per-hash PoW odds are fixed by SHA256d difficulty \u2014 orchestration cannot bias them. This optimizer maximizes REAL levers: hashrate (H/s), merged dual-reward EV (BTC+NMC), and profit vs electricity. Mainnet CPU BTC odds remain \u2248 lottery-ticket tiny.",
+  "levers": {
+    "cannotChange": [
+      "Per-hash SHA256d win probability (pool re-verifies every share)",
+      "Hexagram vortex / chipset nonce order (orchestration only)",
+      "Merkaba mask on wrong algorithm (RandomX pools reject)",
+      "Mainnet BTC difficulty vs ASIC farms (~600 EH/s)"
+    ],
+    "canImprove": [
+      "Hashrate H/s \u2014 more hashes = more lottery tickets (linear)",
+      "Merged mining \u2014 BTC + NMC dual reward per same parent work",
+      "Worker tuning \u2014 parallel SHA256d lanes on this CPU",
+      "SoloPool \u2014 99% block reward to your wallet if you win",
+      "Profit gate \u2014 stop when electricity > EV",
+      "Signet/testnet \u2014 non-zero CPU block finds for learning (not mainnet $)"
+    ],
+    "bestHonestPathForCpu": "Merged SoloPool (btc.solopool.eu:3337) with NMC address in username \u2014 maximizes reward streams per hash. Still lottery odds on mainnet."
+  },
+  "poolId": "solopool-btc-nmc",
+  "username": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+  "diagnose": {
+    "poolId": "solopool-btc-nmc",
+    "pool": "btc.solopool.eu:3337",
+    "label": "SoloPool BTC+NMC merged mining (main BTC stratum)",
+    "tcpProbe": {
+      "ok": true
+    },
+    "usernameFormat": "btcAddress.workerName.nmcAddress",
+    "usernamePreview": "bc1qar0srrr7\u2026.hex8vortex.N6YWGttH3aae\u2026",
+    "hexagramOrchestra": {
+      "kind": "hexagram-vortex-8",
+      "vortexSize": 8,
+      "numbers": [
+        1,
+        2,
+        17,
+        35,
+        46,
+        53,
+        62,
+        63
+      ],
+      "design": "8-hex orchestral vortex: \u4e7e\u5764 open the cycle (parent/aux), 17\u219262 carry merge-mining ascent, 63 After Completion seals before hex 64. Aligns with octonion-lane (8D) and 8-fold CPU parallelism.",
+      "workerSuffix": "hex8vortex",
+      "coinbaseTag": "\u4e7e1|\u57642|\u968f17|\u664935|\u534746|\u6f3853|\u5c0f\u8fc762|\u65e2\u6d4e63",
+      "hexagrams": [
+        {
+          "number": 1,
+          "name": "The Creative",
+          "chinese": "\u4e7e",
+          "symbol": "\u4dc0",
+          "meaning": "Heaven over Heaven \u2014 parent chain origin",
+          "vortexRole": "vortex-origin",
+          "linePatternBottomUp": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "linePatternInt": 63,
+          "gradualStep": 1,
+          "pocWeight": 0.01
+        },
+        {
+          "number": 2,
+          "name": "The Receptive",
+          "chinese": "\u5764",
+          "symbol": "\u4dc1",
+          "meaning": "Earth over Earth \u2014 aux chain ground",
+          "vortexRole": "vortex-ground",
+          "linePatternBottomUp": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "linePatternInt": 0,
+          "gradualStep": 2,
+          "pocWeight": 0.02
+        },
+        {
+          "number": 17,
+          "name": "Following",
+          "chinese": "\u968f",
+          "symbol": "\u4dd0",
+          "meaning": "Lake over Thunder \u2014 adaptive follow",
+          "vortexRole": "merge-follow",
+          "linePatternBottomUp": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          "linePatternInt": 38,
+          "gradualStep": 68,
+          "pocWeight": 0.17
+        },
+        {
+          "number": 35,
+          "name": "Progress",
+          "chinese": "\u6649",
+          "symbol": "\u4de2",
+          "meaning": "Fire over Earth \u2014 radiant advance",
+          "vortexRole": "merge-progress",
+          "linePatternBottomUp": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "linePatternInt": 5,
+          "gradualStep": 210,
+          "pocWeight": 0.35
+        },
+        {
+          "number": 46,
+          "name": "Pushing Upward",
+          "chinese": "\u5347",
+          "symbol": "\u4ded",
+          "meaning": "Earth over Wind \u2014 steady ascent",
+          "vortexRole": "merge-ascent",
+          "linePatternBottomUp": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "linePatternInt": 24,
+          "gradualStep": 184,
+          "pocWeight": 0.46
+        },
+        {
+          "number": 53,
+          "name": "Development",
+          "chinese": "\u6f38",
+          "symbol": "\u4df4",
+          "meaning": "Wind over Mountain \u2014 gradual progress",
+          "vortexRole": "merge-develop",
+          "linePatternBottomUp": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "linePatternInt": 43,
+          "gradualStep": 106,
+          "pocWeight": 0.53
+        },
+        {
+          "number": 62,
+          "name": "Preponderance of the Small",
+          "chinese": "\u5c0f\u8fc7",
+          "symbol": "\u4dfd",
+          "meaning": "Thunder over Mountain \u2014 careful small steps",
+          "vortexRole": "merge-refine",
+          "linePatternBottomUp": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "linePatternInt": 12,
+          "gradualStep": 372,
+          "pocWeight": 0.62
+        },
+        {
+          "number": 63,
+          "name": "After Completion",
+          "chinese": "\u65e2\u6d4e",
+          "symbol": "\u4dfe",
+          "meaning": "Water over Fire \u2014 cycle seal before 64",
+          "vortexRole": "vortex-seal",
+          "linePatternBottomUp": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "linePatternInt": 21,
+          "gradualStep": 63,
+          "pocWeight": 0.63
+        }
+      ]
+    },
+    "namecoinChainId": 1,
+    "subscribed": true,
+    "authorized": true,
+    "ready": true,
+    "hasJob": true,
+    "difficulty": 512.0,
+    "extranonce1Len": 8,
+    "extranonce2Size": 4,
+    "jobPreview": {
+      "job_id": "00006ce3",
+      "prev_hash": "229fe8e26ce0e4be4df476efe1d70ec8d0d7621c",
+      "coinb1": "0100000001000000000000000000000000000000",
+      "coinb2": "ffffffff0373427a1200000000160014e8df018c",
+      "merkle_branch": "['2155498037cfa4eab4b41f21e738b11f77b0b3",
+      "version": "20000000",
+      "nbits": "17023cc1",
+      "ntime": "6a9bb4d1",
+      "clean": "True"
+    },
+    "lastError": null
+  },
+  "workerBenchmark": [
+    {
+      "workers": 1,
+      "hashesPerSec": 1612.8,
+      "hashesTried": 8000
+    },
+    {
+      "workers": 3,
+      "hashesPerSec": 873.2,
+      "hashesTried": 8000
+    },
+    {
+      "workers": 2,
+      "hashesPerSec": 849.85,
+      "hashesTried": 8000
+    },
+    {
+      "workers": 4,
+      "hashesPerSec": 831.08,
+      "hashesTried": 8000
+    }
+  ],
+  "optimalWorkers": 1,
+  "measuredHashrateHps": 1191.63,
+  "expectedValue": {
+    "hashrateHps": 1191.63,
+    "pBtcBlockPerDay": 2.470963968e-11,
+    "pNmcBlockPerDay": 2.470963968e-15,
+    "evBtcUsdPerDay": 7.262317537200001e-06,
+    "evNmcUsdPerDay": 1.853222976e-13,
+    "evTotalUsdPerDay": 7.262317722522299e-06,
+    "electricityUsdPerDay": 0.0,
+    "evNetUsdPerDay": 7.262317722522299e-06,
+    "mergedBonus": "Same hashes compete for BTC solo block + NMC aux block",
+    "btcUsdAssumed": 95000.0,
+    "nmcUsdAssumed": 1.5,
+    "honestNote": "EV is expected value over infinite time \u2014 any single day is almost certainly $0. Merged mining adds NMC lottery without extra hashes."
+  },
+  "liveSession": {
+    "hashesTried": 33330,
+    "poolAccepted": false
+  },
+  "recommendation": "Merged SoloPool (btc.solopool.eu:3337) with NMC address in username \u2014 maximizes reward streams per hash. Still lottery odds on mainnet.",
+  "rails": [
+    "Orchestration does NOT change PoW odds \u2014 only hashrate and reward paths do",
+    "Merged mining = 2 chains, 1 hash \u2014 legitimate EV multiplier on rewards",
+    "Set BTC_USD_PRICE, NMC_USD_PRICE, MINING_DAILY_ELECTRICITY_USD for EV calc"
+  ]
+}

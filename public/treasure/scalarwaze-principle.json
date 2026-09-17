@@ -1,0 +1,40 @@
+{
+  "principle": "The universe of useful computation isn't in bigger brute force \u2014 it's in knowing when a local walk has oriented non-abelian structure (\u221a7 / \u03a6_nab), and only acting on that structure in the Goldilocks band.",
+  "mantra": "Orient the lines. Measure the commutator. Gate the intervention.",
+  "steps": [
+    {
+      "step": "orient",
+      "action": "Cyclic orientation on Fano lines",
+      "sqrt7": 2.6457513110645907,
+      "sqrt7_multiplicity": 6,
+      "verified": true,
+      "insight": "Unsigned incidence gives K=I I^T - I^T I = 0. Orient the Fano lines cyclically and the spectrum appears."
+    },
+    {
+      "step": "measure",
+      "action": "\u03a6_nab = ||[T,T\u1d40]||_F / (2||T||_F||T\u1d40||_F)",
+      "phi_nab": 0.109048,
+      "goldilocks_band": [
+        0.12,
+        0.18
+      ],
+      "in_goldilocks": false,
+      "insight": "Commutator magnitude of the local walk \u2014 non-abelian structure made scalar."
+    },
+    {
+      "step": "gate",
+      "action": "Intervene only when \u03a6 \u2208 [0.12, 0.18]",
+      "goldilocks_key": 149679,
+      "phi_nab": 0.173604,
+      "gate_open": true,
+      "race": {
+        "pure_steps": 2453,
+        "always_on_steps": 3643,
+        "goldilocks_steps": 2703,
+        "winner": "pure"
+      },
+      "insight": "Pure wins this key; gating still beats always-on (avoid \u03b3\u22481.25 penalty)."
+    }
+  ],
+  "honesty": "Structural doctrine \u2014 not a 256-bit ECDLP break."
+}

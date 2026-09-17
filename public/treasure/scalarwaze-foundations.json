@@ -1,0 +1,33 @@
+{
+  "fano_steane_isomorphism": true,
+  "incidence_shape": [
+    7,
+    7
+  ],
+  "steane_x_shape": [
+    7,
+    7
+  ],
+  "spectral": {
+    "eigenvalue_magnitudes": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "zero_multiplicity": 7,
+    "sqrt7_multiplicity": 0,
+    "sqrt7": 2.6457513110645907,
+    "self_dual_incidence_commutator_zero": true,
+    "paper_claim": {
+      "zero_multiplicity": 1,
+      "sqrt7_multiplicity": 6,
+      "note": "Paper \u00a72.4; unsigned incidence yields K=0 in this repo check"
+    },
+    "matches_paper": false
+  },
+  "phi_nab_correction": "Phi_nab = ||[T,T^T]||_F / (2 ||T||_F ||T^T||_F)"
+}

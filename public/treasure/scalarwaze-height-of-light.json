@@ -1,0 +1,130 @@
+{
+  "kind": "scalarwaze-height-of-light",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T08:36:36.125218+00:00",
+  "honesty": "6D null-trace orchestration: H_L and \u0398_L derive from job manifold coordinates and reorder nonce offset + extranonce2 lanes only. SHA256d PoW odds per hash are unchanged.",
+  "live": false,
+  "metadata": {
+    "kind": "scalarwaze-height-of-light-trace",
+    "version": "1.0.0",
+    "honesty": "6D null-trace orchestration: H_L and \u0398_L derive from job manifold coordinates and reorder nonce offset + extranonce2 lanes only. SHA256d PoW odds per hash are unchanged.",
+    "metric": "ds\u00b2 = dt\u00b2 + d\u03c4\u2081\u00b2 + d\u03c4\u2082\u00b2 \u2212 dx\u00b2 \u2212 dy\u00b2 \u2212 dz\u00b2",
+    "nullCondition": "ds\u00b2 = 0",
+    "H_L": "\u221a(d\u03c4\u2081\u00b2 + d\u03c4\u2082\u00b2) \u2014 height through hidden temporal manifold",
+    "theta_L": "H_L / \u221a(x\u00b2 + y\u00b2 + z\u00b2) \u2014 normalized trace curvature",
+    "aetherionTriad": {
+      "sphinx": "spatial coherence (x, y, z)",
+      "anubis": "temporal inversion (\u03c4\u2081, \u03c4\u2082)",
+      "aetherion": "interference equilibrium (H_L, \u0398_L)"
+    },
+    "rails": [
+      "H_L \u2192 nonce offset seed per job",
+      "\u0398_L \u2192 extranonce2 resonance-band lanes",
+      "mining.notify \u2192 null trace segment label",
+      "PoW unchanged \u2014 orchestration only"
+    ]
+  },
+  "jobSeal": "83de05ca12190ba2b9fcf19ac46fbc67effc8866e015d6a0b12972139c85bd2b",
+  "jobSealPreview": "83de05ca12190ba2b9fcf19ac46fbc67effc8866\u2026",
+  "prevHash": "a8f5058d0131aa46000000000000000000000000000000000000000000000000",
+  "metrics": {
+    "H_L": 0.4333484630400492,
+    "theta_L": 0.6565997881502771,
+    "resonanceBand": "quantum-resonance-corridor",
+    "nonceOffset": 3291345082,
+    "extranonce2Lanes": [
+      "4f71c38f",
+      "2d196eb2",
+      "0ba0d8e5",
+      "eaf7c748",
+      "00000000"
+    ],
+    "laneCount": 5
+  },
+  "nullTrace": {
+    "segment": {
+      "segmentIndex": 0,
+      "nullPathId": "2b76609574798d14",
+      "jobId": "00006d69",
+      "prevJobId": "00000000",
+      "label": "null-seg-0000",
+      "trace": {
+        "jobId": "00006d69",
+        "prevHash": "a8f5058d0131aa46\u2026",
+        "nbits": "17023cc1",
+        "ntime": "68bad001",
+        "manifold": {
+          "x": 0.659988734173743,
+          "y": 0.0,
+          "z": 0.0,
+          "dt": 0.49778935185185186
+        },
+        "hiddenTemporal": {
+          "tau1": 0.053101396200503546,
+          "tau2": 0.28242923628595407
+        },
+        "H_L": 0.433348,
+        "theta_L": 0.6566,
+        "spatialRadius": 0.659989,
+        "resonanceBand": "quantum-resonance-corridor",
+        "aetherionTriad": {
+          "sphinx": "spatial coherence (x, y, z)",
+          "anubis": "temporal inversion (\u03c4\u2081, \u03c4\u2082)",
+          "aetherion": "interference equilibrium (H_L, \u0398_L)"
+        }
+      }
+    },
+    "nonceOffset": 3291345082,
+    "extranonce2Lanes": [
+      "4f71c38f",
+      "2d196eb2",
+      "0ba0d8e5",
+      "eaf7c748",
+      "00000000"
+    ],
+    "laneCount": 5,
+    "trace": {
+      "jobId": "00006d69",
+      "prevHash": "a8f5058d0131aa46\u2026",
+      "nbits": "17023cc1",
+      "ntime": "68bad001",
+      "manifold": {
+        "x": 0.659988734173743,
+        "y": 0.0,
+        "z": 0.0,
+        "dt": 0.49778935185185186
+      },
+      "hiddenTemporal": {
+        "tau1": 0.053101396200503546,
+        "tau2": 0.28242923628595407
+      },
+      "H_L": 0.433348,
+      "theta_L": 0.6566,
+      "spatialRadius": 0.659989,
+      "resonanceBand": "quantum-resonance-corridor",
+      "aetherionTriad": {
+        "sphinx": "spatial coherence (x, y, z)",
+        "anubis": "temporal inversion (\u03c4\u2081, \u03c4\u2082)",
+        "aetherion": "interference equilibrium (H_L, \u0398_L)"
+      }
+    }
+  },
+  "scheduler": {
+    "segmentIndex": 1,
+    "prevJobId": "00006d69",
+    "nonceOffset": 3291345082,
+    "laneValues": [
+      "4f71c38f",
+      "2d196eb2",
+      "0ba0d8e5",
+      "eaf7c748",
+      "00000000"
+    ]
+  },
+  "rails": [
+    "H_L seeds nonce offset \u2014 temporal height through search manifold",
+    "\u0398_L partitions extranonce2 lanes \u2014 normalized resonance bands",
+    "job seal binds prev_hash|job_id|extranonce|ntime",
+    "PoW odds per hash unchanged"
+  ]
+}

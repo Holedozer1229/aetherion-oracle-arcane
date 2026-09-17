@@ -1,0 +1,69 @@
+{
+  "kind": "scalarwaze-auxpow-lab",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T04:35:07.627212+00:00",
+  "honesty": "AuxPoW lab mines parent SHA256d (Bitcoin/signet header) with aux commitment in coinbase. Merkaba bitcoin-isomorph is valid parent PoW. Child aux chain is a lab chain (SAWA), not live Namecoin mainnet unless connected to a real merged-mining pool. RandomX is not involved.",
+  "auxpowHonesty": "AuxPoW lab: parent SHA256d work on Bitcoin/signet header may satisfy a child chain only when the aux commitment in coinbase is valid per that chain's rules. This module builds educational headers \u2014 not a production Namecoin pool client.",
+  "network": {
+    "network": "signet",
+    "label": "Bitcoin signet",
+    "height": 320756,
+    "nextHeight": 320757,
+    "tipHash": "0000000d064de9c7bb660c2a7a826a824a7359e3fdd32b9cc62a3549ea6c20c9",
+    "prevHash": "0000000d064de9c7bb660c2a7a826a824a7359e3fdd32b9cc62a3549ea6c20c9",
+    "bits": 487856556,
+    "bitsHex": "0x1d1419ac",
+    "source": "mempool.space/signet",
+    "learningNetwork": true
+  },
+  "auxChain": {
+    "name": "scalarwaze-aux-lab",
+    "algorithm": "SHA256d AuxPoW (lab child)",
+    "parentAlgorithm": "SHA256d (Bitcoin/signet header)",
+    "randomXInvolved": false
+  },
+  "chipset": {
+    "orchestration": "ChipsetAdvancedSearcher nonce sequence on parent header",
+    "merkabaValid": true,
+    "note": "Merkaba bitcoin-isomorph = SHA256(SHA256(header))"
+  },
+  "hunt": {
+    "hashesTried": 13111,
+    "found": true,
+    "bestParentHash": "000684c4eb76fbbe43cbe9926c808ad02faabe3b2259730e365334ff6b07b35a",
+    "chipsetOrchestration": true,
+    "parentBits": 520159231,
+    "auxBits": 520159231,
+    "block": {
+      "chainId": 1396791105,
+      "chainName": "scalarwaze-aux-lab",
+      "parent": {
+        "hash": "8f525b6970e7badbba2677429509fb6a3e6721dc6110935a29801ee9cadc0000",
+        "nonce": 3573854944,
+        "bits": 520159231,
+        "meetsTarget": true
+      },
+      "aux": {
+        "hash": "df109cd746146777aac08e71d306ece84c39ed16973b7376231089699147eb24",
+        "nonce": 0,
+        "bits": 520159231,
+        "meetsTarget": false
+      },
+      "coinbaseTxid": "29a6883dccb3855362f5ca245db635b597682160445cbaffe6a0328017c68c4e",
+      "merkleRoot": "29a6883dccb3855362f5ca245db635b597682160445cbaffe6a0328017c68c4e",
+      "auxCommitment": "617578706f774157415324eb47916989102376733b9716ed394ce8ec06d3718ec0aa77671446d79c10df"
+    },
+    "parentMeetsTarget": true,
+    "auxMeetsTarget": false
+  },
+  "stratumDiagnose": {
+    "pool": "signet.bitcoin.nl:4008",
+    "error": "[Errno -2] Name or service not known"
+  },
+  "rails": [
+    "Parent PoW = dual SHA256 on 80-byte header",
+    "Aux commitment in coinbase scriptSig \u2014 lab format",
+    "Signet/testnet for learning; mainnet CPU odds \u2248 0",
+    "NOT RandomX merge \u2014 Monero unrelated"
+  ]
+}

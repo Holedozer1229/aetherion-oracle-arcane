@@ -1,0 +1,61 @@
+{
+  "kind": "merkaba-randomx-mask",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T03:25:54.131198+00:00",
+  "verdict": "CANNOT_MINE_MAINNET_WITH_MERKABA_HASH",
+  "honesty": "Merkaba bitcoin-isomorph (dual SHA-256) cannot substitute RandomX on Monero mainnet. Pools and full nodes re-run the RandomX VM on blob+nonce and reject any hash that is not the canonical rx/0 output. Merkaba may mask the orchestration layer only; RandomX remains the consensus layer. Real XMR requires xmrig (or compatible miner) running rx/0.",
+  "cryptographicImpossibility": {
+    "summary": "No wrapper can produce bytes that pass RandomX verification without running RandomX.",
+    "reasons": [
+      "RandomX is a memory-hard VM hash (rx/0); Merkaba bitcoin-isomorph is SHA256(SHA256(x)) \u2014 unrelated functions with no known collision map.",
+      "Monero pools verify shares by re-computing RandomX(blob, nonce, key) and comparing to submitted hash AND difficulty target \u2014 Merkaba output will mismatch ~always (probability \u2248 1 \u2212 2\u207b\u00b2\u2075\u2076 per attempt).",
+      "RandomX uses a 2 MB scratchpad, 8 program registers, and dataset-dependent instructions; dual SHA-256 has none of this structure \u2014 output distributions are independent.",
+      "The repo's bitcoin-isomorph mode is provably dual SHA-256 (see merkaba-vs-dual-sha256.json); it is Bitcoin-compatible, not Monero-compatible.",
+      "Grover/extradimensional orchestration reorders nonce lanes \u2014 it does not transform Merkaba digest into RandomX digest.",
+      "Preimage resistance: given target T, finding nonce n with RandomX(blob,n)=h<T is the intended hard problem; Merkaba cannot shortcut this without breaking SHA-256 or RandomX."
+    ],
+    "layers": {
+      "orchestration": "Merkaba + Grover + fold-ledger \u2014 job binding, worker pass, lane priority",
+      "consensus": "RandomX rx/0 \u2014 only layer pools/nodes accept for XMR rewards"
+    }
+  },
+  "merkabaDigestHex": "0166d450dfce43de09d333c853e8110eebf6328f1f1b77751ec8aeda2341eb50",
+  "maskedAttempt": {
+    "algorithmClaimed": "rx/0-masked",
+    "actualAlgorithm": "merkaba-bitcoin-isomorph",
+    "wouldPassPoolVerification": false
+  },
+  "delegation": {
+    "algorithm": "rx/0",
+    "orchestrationSeal": "81d6bda257239ff9ea56e875c57aa2f026910e5f08a426074169e92d31a44117",
+    "workerPassField": "quantum=81d6bda257239ff9;grover=da54077e;extradim=81d6bda2;mask=orchestration-only",
+    "xmrigRequired": true
+  },
+  "poolSimulator": {
+    "blobHex": "2f70073776ad01aab11494f9936cb68f21987f7c0c13e8e9c61d1d52b7bc6cc52f70073776ad01aab11494f9936cb68f21987f7c0c13e8e9c61d1d52b7bc6cc5",
+    "nonce": 3735928559,
+    "targetHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "merkabaHashHex": "e490edf8a6600c9ea37ce02e9201cd68453d1760994970b6af7fbfc7b246ad5b",
+    "randomXHashHex": "0430149736b65ef3870b3c6cdf4456f194d90d5706b39c7a5118d8f3fd6d643a",
+    "merkabaShare": {
+      "accepted": false,
+      "reason": "REJECTED \u2014 hash below target but pool re-runs RandomX VM; Merkaba output \u2260 RandomX(blob,nonce)"
+    },
+    "randomXShare": {
+      "accepted": true,
+      "reason": "ACCEPTED \u2014 RandomX(blob,nonce) matches submitted hash and is below pool target"
+    },
+    "labNote": "Mainnet pools run the RandomX reference VM. Merkaba-as-mask always fails step 1 (hash mismatch). Lab stub RandomX is NOT mainnet RandomX \u2014 use xmrig for real share acceptance."
+  },
+  "liveExperiment": {
+    "updatedAt": "2026-09-05T03:25:54.131198+00:00",
+    "pool": "pool.supportxmr.com:3333",
+    "summary": {
+      "total": 6,
+      "accepted": 0,
+      "rejected": 6,
+      "belowTargetButRejected": 0
+    },
+    "verdict": "MASK_REJECTED"
+  }
+}

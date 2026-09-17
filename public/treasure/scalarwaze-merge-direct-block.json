@@ -1,0 +1,39 @@
+{
+  "kind": "scalarwaze-merge-direct-block",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T08:06:13.603265+00:00",
+  "honesty": "Direct block compute on live stratum job \u2014 checks network nbits target and pool share difficulty on every hash. CPU mainnet block odds unchanged.",
+  "username": "13ShSVf84kochi9VqHLR8kv5L6rEfmxJzT.hex8vortex.N6YWGttH3aaetHYduNDz9nKC5EiWZQXW6G",
+  "job": {
+    "jobId": "00006d51",
+    "prevHash": "8b2946c71a8591b8\u2026",
+    "nbits": "17023cc1",
+    "blockTargetBits": 178,
+    "blockTargetHex": "0x23cc1000000000000000\u2026"
+  },
+  "poolDifficulty": 512.0,
+  "hunt": {
+    "hashesTried": 200000,
+    "hashesPerSec": 12303.06,
+    "elapsedSec": 16.256,
+    "bestHash": "678b037f1b81d44b7ae07ddbc8615fe2800e3f0fb827ce26a2b55db63ad80000",
+    "bestLeadingZeroBits": 16,
+    "blockHits": 0,
+    "localShareHits": 0,
+    "hits": [],
+    "blockHit": null,
+    "extranonce2Lanes": 1,
+    "linear": true,
+    "accelerated": true,
+    "checkBlock": true,
+    "knownLimitHps": 1652.64,
+    "acceleratedBaselineHps": 110962.3,
+    "pastKnownLimit": true,
+    "pastAcceleratedBaseline": false,
+    "speedupVsKnownLimit": 7.444,
+    "speedupVsAcceleratedBaseline": 0.111
+  },
+  "submissions": [],
+  "poolAccepted": false,
+  "blockFound": false
+}

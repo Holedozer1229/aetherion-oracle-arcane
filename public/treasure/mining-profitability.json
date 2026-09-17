@@ -1,0 +1,132 @@
+{
+  "kind": "mining-profitability",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T20:03:53.773Z",
+  "honesty": "Profit = RandomX hashrate × uptime × network share × (1 - pool fee). Scaling threads on one VM helps until CPU-bound; real scale = more hardware. Lab Grover √N ≠ PoW break.",
+  "pools": [
+    {
+      "id": "moneroocean",
+      "url": "gulf.moneroocean.stream:443",
+      "feePct": 0,
+      "tls": true,
+      "note": "Auto-profit algo switch; 0% XMR fee",
+      "reliability": 95,
+      "score": 109.75,
+      "rank": 1,
+      "netFeeMultiplier": 1
+    },
+    {
+      "id": "supportxmr",
+      "url": "pool.supportxmr.com:443",
+      "feePct": 0.6,
+      "tls": true,
+      "note": "Stable PPLNS, low orphan rate",
+      "reliability": 98,
+      "score": 101.9,
+      "rank": 2,
+      "netFeeMultiplier": 0.994
+    },
+    {
+      "id": "hashvault",
+      "url": "pool.hashvault.pro:443",
+      "feePct": 0.9,
+      "tls": true,
+      "note": "EU-friendly, transparent stats",
+      "reliability": 88,
+      "score": 95.4,
+      "rank": 3,
+      "netFeeMultiplier": 0.991
+    },
+    {
+      "id": "2miners",
+      "url": "xmr.2miners.com:443",
+      "feePct": 1,
+      "tls": true,
+      "note": "Global nodes, transparent dashboard",
+      "reliability": 90,
+      "score": 94.5,
+      "rank": 4,
+      "netFeeMultiplier": 0.99
+    }
+  ],
+  "primaryPool": {
+    "id": "moneroocean",
+    "url": "gulf.moneroocean.stream:443",
+    "feePct": 0,
+    "tls": true,
+    "note": "Auto-profit algo switch; 0% XMR fee",
+    "reliability": 95,
+    "score": 109.75,
+    "rank": 1,
+    "netFeeMultiplier": 1
+  },
+  "failoverPools": [
+    {
+      "id": "supportxmr",
+      "url": "pool.supportxmr.com:443",
+      "feePct": 0.6,
+      "tls": true,
+      "note": "Stable PPLNS, low orphan rate",
+      "reliability": 98,
+      "score": 101.9,
+      "rank": 2,
+      "netFeeMultiplier": 0.994
+    },
+    {
+      "id": "hashvault",
+      "url": "pool.hashvault.pro:443",
+      "feePct": 0.9,
+      "tls": true,
+      "note": "EU-friendly, transparent stats",
+      "reliability": 88,
+      "score": 95.4,
+      "rank": 3,
+      "netFeeMultiplier": 0.991
+    },
+    {
+      "id": "2miners",
+      "url": "xmr.2miners.com:443",
+      "feePct": 1,
+      "tls": true,
+      "note": "Global nodes, transparent dashboard",
+      "reliability": 90,
+      "score": 94.5,
+      "rank": 4,
+      "netFeeMultiplier": 0.99
+    }
+  ],
+  "estimate": {
+    "hashrateHps": 756.1,
+    "networkHashRate": 5671605584,
+    "poolId": "moneroocean",
+    "poolFeePct": 0,
+    "grossDailyXmr": 0.0000575913,
+    "netDailyXmr": 0.0000570154,
+    "netWeeklyXmr": 0.0003991078,
+    "netMonthlyXmr": 0.0017104619,
+    "networkSharePct": 0.000013331,
+    "uptimeAssumption": 0.99
+  },
+  "breakEven": {
+    "dailyElectricityUsd": 0,
+    "xmrUsdPrice": 160,
+    "breakEvenHashrateHps": null,
+    "breakEvenHashrateHuman": null
+  },
+  "scaling": {
+    "cpuThreads": 4,
+    "cpuCores": 4,
+    "horizontalWorkers": 1,
+    "note": "Thread scaling on one VM helps until CPU-bound; horizontal scale = N VMs × threads each."
+  },
+  "runtime": {
+    "hashrateHps": 756.1,
+    "hashrateHuman": "756.10 H/s",
+    "sharesAccepted": 0,
+    "sharesRejected": 0,
+    "uptimeSeconds": 91470,
+    "restarts": 105,
+    "poolConnected": true,
+    "activePoolId": "moneroocean"
+  }
+}
