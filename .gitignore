@@ -33,3 +33,7 @@ test-ledger/
 *.sln
 *.sw?
 .vercel
+
+# Official Monero CLI downloaded by scripts/setup-monerod.sh
+vendor/monero/
+

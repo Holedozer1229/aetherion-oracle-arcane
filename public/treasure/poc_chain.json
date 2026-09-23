@@ -1,0 +1,81 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": 1788541018.9897563,
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "nonce": 0,
+      "telemetry": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "difficulty": 0.32,
+      "miner": "GENESIS",
+      "reward": 0.0,
+      "hash": "40418cbadeb595f746b51bb42c01e6a0787a15d4d1e8d2225b1bde2227e7b8f6"
+    },
+    {
+      "index": 1,
+      "timestamp": 1788541018.9926252,
+      "previous_hash": "40418cbadeb595f746b51bb42c01e6a0787a15d4d1e8d2225b1bde2227e7b8f6",
+      "nonce": 11,
+      "telemetry": [
+        94.24289274841944,
+        125.17639020991912,
+        98.32141536411093,
+        85.397114114192,
+        101.56788044417344,
+        116.55349769811772,
+        105.90504037457488
+      ],
+      "difficulty": 0.32,
+      "miner": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
+      "reward": 1.0,
+      "hash": "eeab8f07994f05a8e2d6f633e69355e8a7789ade2dc584da2081538f9b6fab62"
+    },
+    {
+      "index": 2,
+      "timestamp": 1788541018.9934816,
+      "previous_hash": "eeab8f07994f05a8e2d6f633e69355e8a7789ade2dc584da2081538f9b6fab62",
+      "nonce": 5,
+      "telemetry": [
+        102.94161378173915,
+        121.16893115409202,
+        97.04049382928491,
+        87.4444701927753,
+        96.28837796020528,
+        121.85973854275986,
+        104.75091084690901
+      ],
+      "difficulty": 0.32,
+      "miner": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
+      "reward": 1.0,
+      "hash": "d3436972f88d803277ca5529422208eb819a3fdbcd93b37fa72ef70cdcf4df13"
+    },
+    {
+      "index": 3,
+      "timestamp": 1788541018.9960465,
+      "previous_hash": "d3436972f88d803277ca5529422208eb819a3fdbcd93b37fa72ef70cdcf4df13",
+      "nonce": 3,
+      "telemetry": [
+        96.99090935318105,
+        126.5850776247747,
+        102.1793857398425,
+        85.01554309720522,
+        88.18995492872622,
+        119.31129202579629,
+        109.45347071096842
+      ],
+      "difficulty": 0.336,
+      "miner": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
+      "reward": 1.0,
+      "hash": "04a649093ea151b741c0800c3fea4f1c2c1044739f2f73b1e2fa0de4eb9145c0"
+    }
+  ],
+  "difficulty": 0.336
+}

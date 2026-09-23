@@ -1,0 +1,43 @@
+{
+  "get_height": {
+    "height": 0,
+    "status": "OK",
+    "untrusted": false,
+    "simulated": true
+  },
+  "get_block_template_keys": [
+    "blockhashing_blob",
+    "blocktemplate_blob",
+    "difficulty",
+    "expected_reward",
+    "height",
+    "honesty",
+    "prev_hash",
+    "reserved_offset",
+    "simulated",
+    "status",
+    "untrusted"
+  ],
+  "submit_block": {
+    "id": "0",
+    "jsonrpc": "2.0",
+    "status": "OK",
+    "untrusted": false,
+    "simulated": true,
+    "poc": {
+      "poc_height": 1,
+      "poc_hash": "c49ee684dde82bacbaeb2ea038e3bf758cbe839f7d94b54dfc887f590a6e3bf7",
+      "poc_score": 0.33143994358603995
+    }
+  },
+  "poc_summary": {
+    "height": 1,
+    "blocks": 2,
+    "difficulty": 0.32,
+    "tip": "c49ee684dde82bacbaeb2ea038e3bf758cbe839f7d94b54dfc887f590a6e3bf7",
+    "storage": null,
+    "valid": true,
+    "honesty": "Local PoC chain only \u2014 not Monero / RandomX / spendable XMR."
+  },
+  "honesty": "Simulated Monero RPC + local PoC chain. Not RandomX, not mainnet XMR."
+}

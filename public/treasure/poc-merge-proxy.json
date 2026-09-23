@@ -1,0 +1,56 @@
+{
+  "login": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "error": null,
+    "result": {
+      "id": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi",
+      "job": {
+        "job_id": "3641f8a8a0454f8b",
+        "blob": "32be56292bab8449a065c9f147bfd920e094a7bced521b2c3e695af7051197ee32be56292bab8449a065c9f147bfd920e094a7bced521b2c3e695af7051197ee32be56292bab8449a065c9f1",
+        "target": "37894100",
+        "algo": "rx/0",
+        "height": 1,
+        "seed_hash": "32be56292bab8449a065c9f147bfd920e094a7bced521b2c3e695af7051197ee"
+      },
+      "status": "OK"
+    }
+  },
+  "submit": {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "error": null,
+    "result": {
+      "status": "OK"
+    },
+    "poc": {
+      "poc_score": 0.32340712444867564,
+      "poc_ok": true,
+      "rx_meets_network": true,
+      "nonce": "0000000b",
+      "job_id": "3641f8a8a0454f8b",
+      "honesty": "PoC shares are local-chain only. Monero rewards require RandomX meeting network difficulty and monerod submit_block acceptance.",
+      "poc_height": 1,
+      "poc_hash": "171c6e7307aebca1df40d9051426b0a894a38ca03630ab4f109a649bbe121831",
+      "monero_accepted": false,
+      "monero_note": "Simulated template \u2014 not submitted to monerod."
+    }
+  },
+  "job": {
+    "job_id": "3641f8a8a0454f8b",
+    "blob": "32be56292bab8449a065c9f147bfd920e094a7bced521b2c3e695af7051197ee32be56292bab8449a065c9f147bfd920e094a7bced521b2c3e695af7051197ee32be56292bab8449a065c9f1",
+    "target": "37894100",
+    "algo": "rx/0",
+    "height": 1,
+    "seed_hash": "32be56292bab8449a065c9f147bfd920e094a7bced521b2c3e695af7051197ee"
+  },
+  "stats": {
+    "shares": 1,
+    "poc_accepts": 1,
+    "monero_attempts": 0,
+    "monero_accepts": 0,
+    "rejected": 0
+  },
+  "honesty": "PoC shares are local-chain only. Monero rewards require RandomX meeting network difficulty and monerod submit_block acceptance.",
+  "stratum": "127.0.0.1:39457"
+}

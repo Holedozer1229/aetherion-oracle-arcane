@@ -1,0 +1,9 @@
+{
+  "mode": "demo",
+  "command": {
+    "phi_nab": 0.157947,
+    "action": "hold",
+    "thread_count": 8,
+    "timestamp": 1788500577.926848
+  }
+}

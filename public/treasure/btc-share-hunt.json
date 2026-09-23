@@ -1,0 +1,17 @@
+{
+  "kind": "btc-share-hunt",
+  "updatedAt": "2026-09-05T02:27:02.252Z",
+  "tipHeight": 965551,
+  "nextHeight": 965552,
+  "bits": "0x17023cc1",
+  "hashesTried": 40000,
+  "elapsedMs": 544,
+  "hashrateHps": 73529,
+  "shareBits": 12,
+  "shareHits": 10,
+  "expectedShares": 9.766,
+  "bestHash": "0000c4c3933a3106eca7a5c47c7f5443f124c50b0d846a23a7db468708955ee8",
+  "bestLeadingZeros": 16,
+  "networkBlockFound": false,
+  "honesty": "Share hits are local SHA256d work below a leading-zero target. They are not pool-accepted until a real stratum miner submits them. Mainnet block target is unchanged — CPU will not beat ASICs."
+}

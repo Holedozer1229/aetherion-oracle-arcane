@@ -1,0 +1,32 @@
+{
+  "autosave": false,
+  "background": false,
+  "colors": true,
+  "donate-level": 1,
+  "cpu": {
+    "enabled": true,
+    "huge-pages": true,
+    "hw-aes": null,
+    "priority": 5,
+    "asm": true
+  },
+  "opencl": { "enabled": false },
+  "cuda": { "enabled": false },
+  "pools": [
+    {
+      "algo": "rx/0",
+      "coin": "XMR",
+      "url": "xmr.triplebit.org:443",
+      "user": "SET_MONERO_WALLET",
+      "pass": "x",
+      "rig-id": "poc-real-rx0",
+      "keepalive": true,
+      "enabled": true,
+      "tls": true,
+      "daemon": true
+    }
+  ],
+  "print-time": 10,
+  "retries": 3,
+  "retry-pause": 5
+}
