@@ -1,7 +1,7 @@
 {
   "kind": "contract-atlas",
   "version": "1.0.0",
-  "updatedAt": "2026-08-29T21:09:15.655Z",
+  "updatedAt": "2026-09-02T01:21:23.044Z",
   "nodes": [
     {
       "id": "vault",
@@ -49,13 +49,35 @@
     },
     {
       "id": "scavenger",
-      "label": "CamelotScavenger (EXCAL) counterfactual",
-      "address": "0xd8b934580fcE35a11B58C6D73aDee468a2833fa8",
+      "label": "CamelotScavenger (EXCAL) CREATE2",
+      "address": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
       "chain": "ethereum",
       "chainId": 1,
       "kind": "own_predicted",
       "deployed": false,
-      "role": "Genesis alloc comment — verify code before treating as live",
+      "role": "CREATE2 0x4e59b4… salt 0x7c2bac1d · paste 0xd08b808082feeba68090b2d4a601ff7ff909 is 18-byte tail · OP_RETURN 0xec82D08b…",
+      "explorer": "https://etherscan.io/address/0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2"
+    },
+    {
+      "id": "umbrella",
+      "label": "Umbrella backstop CREATE2",
+      "address": "0xFc6C6be808783b8e44C86474aCf7f2acAF4e9616",
+      "chain": "ethereum",
+      "chainId": 1,
+      "kind": "own_predicted",
+      "deployed": false,
+      "role": "Own recovery hierarchy · salt 0x756d6272 · pays only ETH it holds",
+      "explorer": "https://etherscan.io/address/0xFc6C6be808783b8e44C86474aCf7f2acAF4e9616"
+    },
+    {
+      "id": "remix-shaped",
+      "label": "Posted EIP-7949 alloc 0xd8b934…",
+      "address": "0xd8b934580fcE35a11B58C6D73aDee468a2833fa8",
+      "chain": "ethereum",
+      "chainId": 1,
+      "kind": "ledger_only",
+      "deployed": false,
+      "role": "Posted CREATE2 counterfactual in genesis-mainnet.json. Live: no code, ~5.94 ETH. Not compiled CamelotScavenger. Do not sweep.",
       "explorer": "https://etherscan.io/address/0xd8b934580fcE35a11B58C6D73aDee468a2833fa8"
     },
     {
@@ -178,9 +200,23 @@
     },
     {
       "from": "operator",
+      "to": "umbrella",
+      "action": "CREATE2-dock Umbrella backstop",
+      "gatedBy": "operator L1 gas + UMBRELLA_LIVE",
+      "live": false
+    },
+    {
+      "from": "operator",
+      "to": "scavenger",
+      "action": "CREATE2-dock CamelotScavenger EXCAL",
+      "gatedBy": "operator L1 gas + EXCAL_LIVE",
+      "live": false
+    },
+    {
+      "from": "operator",
       "to": "berth",
-      "action": "Wrap 85% to WETH and dock",
-      "gatedBy": "CREATE2 deploy + L1 gas",
+      "action": "Wrap 85% to WETH and dock empty berth",
+      "gatedBy": "CREATE2 deploy + L1 gas — after EXCAL",
       "live": false
     },
     {
@@ -236,13 +272,27 @@
     },
     {
       "rank": 5,
+      "id": "dock-umbrella",
+      "title": "CREATE2-dock Umbrella backstop before inventing insurance",
+      "why": "Pays only ETH the contract holds. Official path is zkSync native finalize of own leftover. Does not mint 137 ETH or sweep stranger VAAs.",
+      "unlocks": "Own merkle claim + injectLiquidity once funded."
+    },
+    {
+      "rank": 6,
+      "id": "dock-excal",
+      "title": "CREATE2-dock CamelotScavenger EXCAL before the empty berth",
+      "why": "Arachnid factory is live. Salt 0x7c2bac1d. Posted 0xd08b80… is an 18-byte OP_RETURN tail, not the CREATE2 result. Need operator gas.",
+      "unlocks": "Live ERC-20 EXCAL + genesis attestation views."
+    },
+    {
+      "rank": 7,
       "id": "dock-berth",
-      "title": "CREATE2-dock the berth only after the tank is filled",
+      "title": "CREATE2-dock the empty WETH berth only after the tank is filled",
       "why": "0xc1FDAd… is empty and has no code. Deploying first burns the pile.",
       "unlocks": "Documented WETH sink for the 85% compound cut."
     },
     {
-      "rank": 6,
+      "rank": 8,
       "id": "skip-empty-rails",
       "title": "Do not chase empty rails",
       "why": "Wormhole own ops = 0. Solana program not deployed. 137 ETH is ledger-only. Phantom dust is not profit.",

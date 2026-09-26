@@ -34,7 +34,11 @@ export function loadSolanaKeypairBytes(path = process.env.SOLANA_KEYPAIR_PATH ??
 }
 
 export function resolveBridgeKey(): ResolvedBridgeKey | null {
-  const envPk = process.env.TREASURE_BRIDGE_PRIVATE_KEY ?? process.env.PRIVATE_KEY;
+  const envPk =
+    process.env.GAS_OPERATOR_PRIVATE_KEY ??
+    process.env.EXPORT_SENDER_PRIVATE_KEY ??
+    process.env.TREASURE_BRIDGE_PRIVATE_KEY ??
+    process.env.PRIVATE_KEY;
   if (envPk) {
     const privateKey = (envPk.startsWith("0x") ? envPk : `0x${envPk}`) as `0x${string}`;
     const account = privateKeyToAccount(privateKey);

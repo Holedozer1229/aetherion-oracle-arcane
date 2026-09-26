@@ -1,6 +1,7 @@
 // /token/wuruu — Solana leg of the Aetherion cross-chain lattice.
 // Static, presentational, SEO-tuned. No wallet, no RPC.
 import { Link } from "react-router-dom";
+import CrossChainMap from "@/components/CrossChainMap";
 import { ArrowRight, ChevronRight, Activity, Link2, ShieldCheck } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
@@ -225,6 +226,10 @@ export default function TokenWuruu() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="mt-12">
+          <CrossChainMap />
         </section>
 
         <div className="mt-12 text-center">

@@ -225,7 +225,7 @@ export default function DeliberationSealPanel({
 
         {!validation.ok && (
           <p className="text-xs text-amber-200/90" data-testid="deliberation-validation-hint">
-            {validation.reason}
+            {"reason" in validation ? validation.reason : null}
           </p>
         )}
         {error && <p className="text-sm text-destructive">{error}</p>}

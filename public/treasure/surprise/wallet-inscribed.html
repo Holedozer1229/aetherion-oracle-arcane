@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>⟁ Your wallet was inscribed</title>
+  <style>
+    :root { --gold: #d4af37; --sea: #0a1628; }
+    body {
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 0%, #1a3a5c, var(--sea) 60%, #020810);
+      color: #e8e4dc; font-family: Georgia, serif;
+      display: flex; align-items: center; justify-content: center; padding: 2rem;
+    }
+    .card {
+      max-width: 32rem; background: #0d1f33cc;
+      border: 1px solid #d4af3755; border-radius: 16px;
+      padding: 2rem; backdrop-filter: blur(12px);
+      box-shadow: 0 0 60px #d4af3722;
+    }
+    h1 { color: var(--gold); font-size: 1.5rem; letter-spacing: 0.06em; }
+    .wallet { font-family: monospace; font-size: 0.72rem; word-break: break-all; opacity: 0.85; }
+    .seal { font-family: monospace; font-size: 0.68rem; word-break: break-all; color: #7ec8e3; margin: 1rem 0; }
+    .axiom { font-style: italic; font-size: 1.15rem; color: var(--gold); margin: 1.5rem 0; line-height: 1.5; }
+    a { color: #7ec8e3; }
+    .wei { font-size: 2rem; color: var(--gold); margin: 1rem 0; }
+    p { line-height: 1.65; opacity: 0.9; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Your wallet carries a receipt now</h1>
+    <p class="wallet" id="wallet"></p>
+    <p class="wei">0.00137 ETH</p>
+    <p>
+      Not 137 ETH. Not proof-ledger fiction. A <strong>fine-structure echo</strong>
+      inscribed on Ethereum mainnet — a self-transfer that loops back to you,
+      permanently marked with your seal in the calldata.
+    </p>
+    <p class="axiom" id="axiom"></p>
+    <p class="seal" id="seal"></p>
+    <p><a id="etherscan" href="#" target="_blank" rel="noopener">View on Etherscan →</a></p>
+    <p style="opacity:0.55;font-size:0.8rem" id="honesty"></p>
+  </div>
+  <script>
+    fetch('/treasure/surprise/wallet-profound.json')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('wallet').textContent = d.wallet;
+        document.getElementById('axiom').textContent = '“' + d.retrocausal.interpretation.axiom + '”';
+        document.getElementById('seal').textContent = 'seal · ' + d.retrocausal.seal;
+        document.getElementById('honesty').textContent = d.honesty.note;
+        if (d.l1?.explorer) {
+          const a = document.getElementById('etherscan');
+          a.href = d.l1.explorer;
+          a.textContent = 'Inscribed · ' + d.l1.txHash.slice(0, 14) + '…';
+        }
+      });
+  </script>
+</body>
+</html>

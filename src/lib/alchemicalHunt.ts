@@ -46,7 +46,7 @@ export type AlchemicalHunt = {
     orchestratedByCaduceusAlchemyTetra: true;
     btcRewardOnlyIfFound: true;
     alchemyMintsNothing: true;
-    note: typeof HUNT_HONESTY;
+    note: string;
   };
 };
 

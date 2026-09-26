@@ -1,0 +1,39 @@
+{
+  "kind": "chronoloan-payouts",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T23:04:55.826Z",
+  "payoutAddress": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0",
+  "totalAllocatedEth": 1.0848380833333335,
+  "payoutCount": 2,
+  "l1TxHash": null,
+  "l1BalanceAfter": "0",
+  "honesty": {
+    "proofLedgerOnly": true,
+    "doesNotMint137Eth": true,
+    "l1Note": "No L1 transfer — proof-ledger allocation only"
+  },
+  "payouts": [
+    {
+      "id": "153cb72b2affaf56fd67815f0f57c93782ed7c74d41055b4e1748f2eaa12df5d",
+      "drawReceiptId": "ab188230fa9f32d5d5cc4057a4985cf80a5f9b8ee59a4441f3baa4701e39c2ef",
+      "payoutAddress": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0",
+      "amountEth": 1.001389,
+      "amountWei": "1001389000000000128",
+      "unit": "proof_ledger_eth_not_l1",
+      "allocatedAt": "2026-09-03T23:04:55.824Z",
+      "l1TxHash": null,
+      "note": "Proof-ledger chronoloan credit allocated to payout address — not L1 wei unless bridge releases"
+    },
+    {
+      "id": "015decdd12b9aa659727094eb56f14861f4d4e9b0464673d9fcb4f88ce967a41",
+      "drawReceiptId": "d6f90e8f2dc9e5e363f62bbf86ba86dafaee97c8c1c7fe68f2425251ecf23169",
+      "payoutAddress": "0x8ECCC20b6330A0490e95d4b9A852163305bb56e0",
+      "amountEth": 0.08344908333333334,
+      "amountWei": "83449083333333344",
+      "unit": "proof_ledger_eth_not_l1",
+      "allocatedAt": "2026-09-03T23:04:55.826Z",
+      "l1TxHash": null,
+      "note": "Proof-ledger chronoloan credit allocated to payout address — not L1 wei unless bridge releases"
+    }
+  ]
+}

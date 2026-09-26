@@ -1,0 +1,899 @@
+{
+  "kind": "merkaba-compatible-coins",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T08:55:43.477Z",
+  "honesty": "Merkaba bitcoin-isomorph equals dual SHA-256 on the same preimage bytes. Only SHA256d block-header chains accept Merkaba hash as valid PoW. Mainnet BTC/BCH/BSV are ASIC-dominated — CPU has ~0 expected profit. Signet/testnet4/regtest and the repo's Tetra-PoW ledger are the honest CPU paths. No wrapper crosses algorithm families (RandomX, Scrypt, Kawpow, …).",
+  "proofArtifact": "/treasure/merkaba-vs-dual-sha256.json",
+  "incompatibleMaskProof": "/treasure/merkaba-randomx-mask.json",
+  "merkabaIsDualSha256": true,
+  "summary": {
+    "totalCoins": 19,
+    "merkabaCompatibleCount": 10,
+    "cpuRecommendedCount": 3,
+    "bestCpuCandidateId": "bitcoin-regtest",
+    "bestMainnetCompatibleId": "fractal-bitcoin"
+  },
+  "algorithmFamilies": {
+    "sha256d": {
+      "merkabaCompatible": true,
+      "examples": [
+        "BTC",
+        "BCH",
+        "BSV",
+        "XEC",
+        "signet",
+        "testnet4"
+      ]
+    },
+    "singleSha256": {
+      "merkabaCompatible": false,
+      "note": "Single SHA-256 ≠ Merkaba bitcoin-isomorph (which is double SHA-256)."
+    },
+    "randomX": {
+      "merkabaCompatible": false,
+      "note": "Monero rx/0 — fail-closed proof in merkaba-randomx-mask.json."
+    },
+    "scrypt": {
+      "merkabaCompatible": false,
+      "note": "Litecoin/Dogecoin — memory-hard Scrypt, not SHA256d."
+    },
+    "ethash": {
+      "merkabaCompatible": false,
+      "note": "ETC Etchash DAG — GPU algorithm."
+    },
+    "kawpow": {
+      "merkabaCompatible": false,
+      "note": "Ravencoin Kawpow — ProgPoW variant."
+    },
+    "tetraPow": {
+      "merkabaCompatible": false,
+      "note": "EXCAL lab chain uses tetraHash (4-lane XOR), not header SHA256d.",
+      "merkabaAdjacent": true
+    }
+  },
+  "ranked": [
+    {
+      "id": "bitcoin-regtest",
+      "name": "Bitcoin Regtest",
+      "symbol": "rBTC",
+      "network": "regtest",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "cpu_learning_testnet",
+      "cpuViabilityScore": 95,
+      "poolUrls": [],
+      "soloMineable": true,
+      "notes": [
+        "Local chain — instant difficulty retarget; ideal for header PoW unit tests."
+      ],
+      "rank": 1,
+      "merkabaWorks": true,
+      "recommendedForCpu": true
+    },
+    {
+      "id": "bitcoin-signet",
+      "name": "Bitcoin Signet",
+      "symbol": "sBTC",
+      "network": "signet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "cpu_learning_testnet",
+      "cpuViabilityScore": 92,
+      "poolUrls": [
+        "stratum+tcp://signet.bitcoin.nl:4008"
+      ],
+      "soloMineable": true,
+      "notes": [
+        "Same 80-byte header + SHA256d as mainnet; lower difficulty than testnet4 on many signets.",
+        "Best honest path to see Merkaba/dual-SHA256 find a real block header."
+      ],
+      "npmScript": "compare:merkaba-sha256",
+      "rank": 2,
+      "merkabaWorks": true,
+      "recommendedForCpu": true
+    },
+    {
+      "id": "bitcoin-testnet4",
+      "name": "Bitcoin Testnet4",
+      "symbol": "tBTC",
+      "network": "testnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "cpu_learning_testnet",
+      "cpuViabilityScore": 88,
+      "poolUrls": [
+        "stratum+tcp://testnet4.bitcoin.nl:4008"
+      ],
+      "soloMineable": true,
+      "notes": [
+        "Current Bitcoin test network; Merkaba hash validates identically to bitcoind."
+      ],
+      "rank": 3,
+      "merkabaWorks": true,
+      "recommendedForCpu": true
+    },
+    {
+      "id": "excal-tetra-pow",
+      "name": "EXCAL Tetra-PoW (lab ledger)",
+      "symbol": "EXCAL",
+      "network": "lab",
+      "algorithm": "TetraHash (4-lane SHA256 XOR mix)",
+      "merkabaCompatible": false,
+      "maskVerdict": "MERKABA_ADJACENT_NOT_IDENTICAL",
+      "profitabilityTier": "lab_ledger",
+      "cpuViabilityScore": 85,
+      "poolUrls": [],
+      "soloMineable": true,
+      "notes": [
+        "Repo-native CPU chain — NOT dual SHA-256; Merkaba orchestrates but does not substitute tetraHash.",
+        "Already mineable; pairs with BTC header hunt in mine:merkaba-tetra-btc."
+      ],
+      "npmScript": "tetra:mine",
+      "rank": 4,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "fractal-bitcoin",
+      "name": "Fractal Bitcoin",
+      "symbol": "FB",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 3,
+      "poolUrls": [
+        "stratum+tcp://fractal.unmineable.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Newer SHA256d sidechain; still ASIC-class hardware for meaningful shares."
+      ],
+      "rank": 5,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "bitcoin-mainnet",
+      "name": "Bitcoin",
+      "symbol": "BTC",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://stratum.braiins.com:3333",
+        "stratum+tcp://btc.foundryusapool.com:3333",
+        "stratum+tcp://sha256.poolbinance.com:8888"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Cryptographically identical to Merkaba bitcoin-isomorph on header bytes.",
+        "Network hashrate ~600+ EH/s — CPU expected value ≈ 0."
+      ],
+      "npmScript": "mine:mainnet",
+      "rank": 6,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "bitcoin-cash",
+      "name": "Bitcoin Cash",
+      "symbol": "BCH",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://pool.bitcoin.com:3333",
+        "stratum+tcp://bch.viabtc.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Same header PoW as BTC; ASIC-dominated; Merkaba works but CPU profit ≈ 0."
+      ],
+      "rank": 7,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "bitcoin-sv",
+      "name": "Bitcoin SV",
+      "symbol": "BSV",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://bsv.pool.bitcoin.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "SHA256d header chain; CPU not viable against ASIC farms."
+      ],
+      "rank": 8,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "ecash",
+      "name": "eCash",
+      "symbol": "XEC",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://mining.ecash.network:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "BCH-fork SHA256d; Merkaba-compatible, ASIC-only in practice."
+      ],
+      "rank": 9,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "namecoin",
+      "name": "Namecoin",
+      "symbol": "NMC",
+      "network": "mainnet",
+      "algorithm": "SHA256d AuxPoW (merge-mined with BTC)",
+      "merkabaCompatible": true,
+      "maskVerdict": "COMPATIBLE_AUXPOW_SHA256D",
+      "profitabilityTier": "pool_auxpow_merged",
+      "cpuViabilityScore": 1,
+      "poolUrls": [
+        "stratum+tcp://nmc.emercoin.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "AuxPoW parent block uses SHA256d — Merkaba matches parent hash work.",
+        "Rewards require merge-mining via BTC pool infrastructure; not solo CPU."
+      ],
+      "rank": 10,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "syscoin",
+      "name": "Syscoin",
+      "symbol": "SYS",
+      "network": "mainnet",
+      "algorithm": "SHA256d merge-mined (AuxPoW)",
+      "merkabaCompatible": true,
+      "maskVerdict": "COMPATIBLE_AUXPOW_SHA256D",
+      "profitabilityTier": "pool_auxpow_merged",
+      "cpuViabilityScore": 1,
+      "poolUrls": [],
+      "soloMineable": false,
+      "notes": [
+        "Merge-mined with Bitcoin; Merkaba applies to parent SHA256d work only."
+      ],
+      "rank": 11,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "monero",
+      "name": "Monero",
+      "symbol": "XMR",
+      "network": "mainnet",
+      "algorithm": "RandomX (rx/0)",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "gulf.moneroocean.stream:443",
+        "pool.supportxmr.com:443"
+      ],
+      "soloMineable": true,
+      "notes": [
+        "Pools re-run RandomX VM — Merkaba dual SHA-256 always rejected.",
+        "Real XMR: mine:merkaba-monero delegates to xmrig (orchestration only)."
+      ],
+      "npmScript": "mine:merkaba-monero",
+      "rank": 12,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "litecoin",
+      "name": "Litecoin",
+      "symbol": "LTC",
+      "network": "mainnet",
+      "algorithm": "Scrypt",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://ltc.f2pool.com:8888"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Scrypt memory-hard — unrelated to Merkaba SHA256d."
+      ],
+      "rank": 13,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "dogecoin",
+      "name": "Dogecoin",
+      "symbol": "DOGE",
+      "network": "mainnet",
+      "algorithm": "Scrypt (merged with LTC)",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://doge.f2pool.com:8888"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Scrypt AuxPoW with Litecoin — Merkaba cannot substitute."
+      ],
+      "rank": 14,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "ravencoin",
+      "name": "Ravencoin",
+      "symbol": "RVN",
+      "network": "mainnet",
+      "algorithm": "Kawpow",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://stratum-ravencoin.flypool.org:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "ProgPoW variant (Kawpow) — GPU algorithm, not SHA256d."
+      ],
+      "rank": 15,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "ethereum-classic",
+      "name": "Ethereum Classic",
+      "symbol": "ETC",
+      "network": "mainnet",
+      "algorithm": "Etchash",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://etc.2miners.com:1010"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Ethash DAG hash — unrelated to dual SHA-256."
+      ],
+      "rank": 16,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "zcash",
+      "name": "Zcash",
+      "symbol": "ZEC",
+      "network": "mainnet",
+      "algorithm": "Equihash",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://zec.f2pool.com:3357"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Equihash solution search — not SHA256d."
+      ],
+      "rank": 17,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "dash",
+      "name": "Dash",
+      "symbol": "DASH",
+      "network": "mainnet",
+      "algorithm": "X11",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://dash.f2pool.com:5588"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "11-hash chain — Merkaba mask impossible."
+      ],
+      "rank": 18,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "decred",
+      "name": "Decred",
+      "symbol": "DCR",
+      "network": "mainnet",
+      "algorithm": "Blake256",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://dcr.f2pool.com:5730"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Blake256 PoW — different hash family."
+      ],
+      "rank": 19,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    }
+  ],
+  "compatibleOnly": [
+    {
+      "id": "bitcoin-regtest",
+      "name": "Bitcoin Regtest",
+      "symbol": "rBTC",
+      "network": "regtest",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "cpu_learning_testnet",
+      "cpuViabilityScore": 95,
+      "poolUrls": [],
+      "soloMineable": true,
+      "notes": [
+        "Local chain — instant difficulty retarget; ideal for header PoW unit tests."
+      ],
+      "rank": 1,
+      "merkabaWorks": true,
+      "recommendedForCpu": true
+    },
+    {
+      "id": "bitcoin-signet",
+      "name": "Bitcoin Signet",
+      "symbol": "sBTC",
+      "network": "signet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "cpu_learning_testnet",
+      "cpuViabilityScore": 92,
+      "poolUrls": [
+        "stratum+tcp://signet.bitcoin.nl:4008"
+      ],
+      "soloMineable": true,
+      "notes": [
+        "Same 80-byte header + SHA256d as mainnet; lower difficulty than testnet4 on many signets.",
+        "Best honest path to see Merkaba/dual-SHA256 find a real block header."
+      ],
+      "npmScript": "compare:merkaba-sha256",
+      "rank": 2,
+      "merkabaWorks": true,
+      "recommendedForCpu": true
+    },
+    {
+      "id": "bitcoin-testnet4",
+      "name": "Bitcoin Testnet4",
+      "symbol": "tBTC",
+      "network": "testnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "cpu_learning_testnet",
+      "cpuViabilityScore": 88,
+      "poolUrls": [
+        "stratum+tcp://testnet4.bitcoin.nl:4008"
+      ],
+      "soloMineable": true,
+      "notes": [
+        "Current Bitcoin test network; Merkaba hash validates identically to bitcoind."
+      ],
+      "rank": 3,
+      "merkabaWorks": true,
+      "recommendedForCpu": true
+    },
+    {
+      "id": "fractal-bitcoin",
+      "name": "Fractal Bitcoin",
+      "symbol": "FB",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 3,
+      "poolUrls": [
+        "stratum+tcp://fractal.unmineable.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Newer SHA256d sidechain; still ASIC-class hardware for meaningful shares."
+      ],
+      "rank": 5,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "bitcoin-mainnet",
+      "name": "Bitcoin",
+      "symbol": "BTC",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://stratum.braiins.com:3333",
+        "stratum+tcp://btc.foundryusapool.com:3333",
+        "stratum+tcp://sha256.poolbinance.com:8888"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Cryptographically identical to Merkaba bitcoin-isomorph on header bytes.",
+        "Network hashrate ~600+ EH/s — CPU expected value ≈ 0."
+      ],
+      "npmScript": "mine:mainnet",
+      "rank": 6,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "bitcoin-cash",
+      "name": "Bitcoin Cash",
+      "symbol": "BCH",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://pool.bitcoin.com:3333",
+        "stratum+tcp://bch.viabtc.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Same header PoW as BTC; ASIC-dominated; Merkaba works but CPU profit ≈ 0."
+      ],
+      "rank": 7,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "bitcoin-sv",
+      "name": "Bitcoin SV",
+      "symbol": "BSV",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://bsv.pool.bitcoin.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "SHA256d header chain; CPU not viable against ASIC farms."
+      ],
+      "rank": 8,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "ecash",
+      "name": "eCash",
+      "symbol": "XEC",
+      "network": "mainnet",
+      "algorithm": "SHA256d (block header)",
+      "merkabaCompatible": true,
+      "maskVerdict": "MERKABA_IS_SHA256D",
+      "profitabilityTier": "asic_mainnet_zero_cpu",
+      "cpuViabilityScore": 2,
+      "poolUrls": [
+        "stratum+tcp://mining.ecash.network:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "BCH-fork SHA256d; Merkaba-compatible, ASIC-only in practice."
+      ],
+      "rank": 9,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "namecoin",
+      "name": "Namecoin",
+      "symbol": "NMC",
+      "network": "mainnet",
+      "algorithm": "SHA256d AuxPoW (merge-mined with BTC)",
+      "merkabaCompatible": true,
+      "maskVerdict": "COMPATIBLE_AUXPOW_SHA256D",
+      "profitabilityTier": "pool_auxpow_merged",
+      "cpuViabilityScore": 1,
+      "poolUrls": [
+        "stratum+tcp://nmc.emercoin.com:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "AuxPoW parent block uses SHA256d — Merkaba matches parent hash work.",
+        "Rewards require merge-mining via BTC pool infrastructure; not solo CPU."
+      ],
+      "rank": 10,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "syscoin",
+      "name": "Syscoin",
+      "symbol": "SYS",
+      "network": "mainnet",
+      "algorithm": "SHA256d merge-mined (AuxPoW)",
+      "merkabaCompatible": true,
+      "maskVerdict": "COMPATIBLE_AUXPOW_SHA256D",
+      "profitabilityTier": "pool_auxpow_merged",
+      "cpuViabilityScore": 1,
+      "poolUrls": [],
+      "soloMineable": false,
+      "notes": [
+        "Merge-mined with Bitcoin; Merkaba applies to parent SHA256d work only."
+      ],
+      "rank": 11,
+      "merkabaWorks": true,
+      "recommendedForCpu": false
+    }
+  ],
+  "incompatibleExamples": [
+    {
+      "id": "excal-tetra-pow",
+      "name": "EXCAL Tetra-PoW (lab ledger)",
+      "symbol": "EXCAL",
+      "network": "lab",
+      "algorithm": "TetraHash (4-lane SHA256 XOR mix)",
+      "merkabaCompatible": false,
+      "maskVerdict": "MERKABA_ADJACENT_NOT_IDENTICAL",
+      "profitabilityTier": "lab_ledger",
+      "cpuViabilityScore": 85,
+      "poolUrls": [],
+      "soloMineable": true,
+      "notes": [
+        "Repo-native CPU chain — NOT dual SHA-256; Merkaba orchestrates but does not substitute tetraHash.",
+        "Already mineable; pairs with BTC header hunt in mine:merkaba-tetra-btc."
+      ],
+      "npmScript": "tetra:mine",
+      "rank": 4,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "monero",
+      "name": "Monero",
+      "symbol": "XMR",
+      "network": "mainnet",
+      "algorithm": "RandomX (rx/0)",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "gulf.moneroocean.stream:443",
+        "pool.supportxmr.com:443"
+      ],
+      "soloMineable": true,
+      "notes": [
+        "Pools re-run RandomX VM — Merkaba dual SHA-256 always rejected.",
+        "Real XMR: mine:merkaba-monero delegates to xmrig (orchestration only)."
+      ],
+      "npmScript": "mine:merkaba-monero",
+      "rank": 12,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "litecoin",
+      "name": "Litecoin",
+      "symbol": "LTC",
+      "network": "mainnet",
+      "algorithm": "Scrypt",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://ltc.f2pool.com:8888"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Scrypt memory-hard — unrelated to Merkaba SHA256d."
+      ],
+      "rank": 13,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "dogecoin",
+      "name": "Dogecoin",
+      "symbol": "DOGE",
+      "network": "mainnet",
+      "algorithm": "Scrypt (merged with LTC)",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://doge.f2pool.com:8888"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Scrypt AuxPoW with Litecoin — Merkaba cannot substitute."
+      ],
+      "rank": 14,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "ravencoin",
+      "name": "Ravencoin",
+      "symbol": "RVN",
+      "network": "mainnet",
+      "algorithm": "Kawpow",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://stratum-ravencoin.flypool.org:3333"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "ProgPoW variant (Kawpow) — GPU algorithm, not SHA256d."
+      ],
+      "rank": 15,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "ethereum-classic",
+      "name": "Ethereum Classic",
+      "symbol": "ETC",
+      "network": "mainnet",
+      "algorithm": "Etchash",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://etc.2miners.com:1010"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Ethash DAG hash — unrelated to dual SHA-256."
+      ],
+      "rank": 16,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "zcash",
+      "name": "Zcash",
+      "symbol": "ZEC",
+      "network": "mainnet",
+      "algorithm": "Equihash",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://zec.f2pool.com:3357"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Equihash solution search — not SHA256d."
+      ],
+      "rank": 17,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "dash",
+      "name": "Dash",
+      "symbol": "DASH",
+      "network": "mainnet",
+      "algorithm": "X11",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://dash.f2pool.com:5588"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "11-hash chain — Merkaba mask impossible."
+      ],
+      "rank": 18,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    },
+    {
+      "id": "decred",
+      "name": "Decred",
+      "symbol": "DCR",
+      "network": "mainnet",
+      "algorithm": "Blake256",
+      "merkabaCompatible": false,
+      "maskVerdict": "CANNOT_MASK_DIFFERENT_ALGO",
+      "profitabilityTier": "incompatible_zero",
+      "cpuViabilityScore": 0,
+      "poolUrls": [
+        "stratum+tcp://dcr.f2pool.com:5730"
+      ],
+      "soloMineable": false,
+      "notes": [
+        "Blake256 PoW — different hash family."
+      ],
+      "rank": 19,
+      "merkabaWorks": false,
+      "recommendedForCpu": false
+    }
+  ],
+  "recommendations": {
+    "bestCpuLearning": [
+      "bitcoin-regtest",
+      "bitcoin-signet",
+      "bitcoin-testnet4"
+    ],
+    "bestLabLedger": [
+      "excal-tetra-pow"
+    ],
+    "mainnetCryptographicOnly": [
+      "fractal-bitcoin",
+      "bitcoin-mainnet",
+      "bitcoin-cash",
+      "bitcoin-sv",
+      "ecash"
+    ],
+    "doNotMask": [
+      "monero",
+      "litecoin",
+      "dogecoin",
+      "ravencoin",
+      "ethereum-classic",
+      "zcash",
+      "dash",
+      "decred"
+    ]
+  }
+}

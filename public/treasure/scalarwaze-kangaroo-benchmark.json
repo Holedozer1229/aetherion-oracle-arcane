@@ -1,0 +1,32 @@
+{
+  "key_bits": 12,
+  "runs_requested": 20,
+  "pure_successes": 20,
+  "conscious_successes": 20,
+  "pure_mean": 58.5,
+  "pure_std": 33.76906868718768,
+  "conscious_mean": 108.8,
+  "conscious_std": 75.17020686415596,
+  "improvement_percent": -85.98290598290598,
+  "p_value": 0.9934482629467537,
+  "significant_at_0_05": false,
+  "consciousness_mode": "phi_scale",
+  "honesty": "Toy curve F_1009 only \u2014 not secp256k1 ECDLP speedup.",
+  "paper_claim": {
+    "runs": 20,
+    "pure_mean": 87.2,
+    "conscious_mean": 56.7,
+    "improvement_percent": 34.97,
+    "p_value": 0.0307
+  },
+  "curve": {
+    "p": 1009,
+    "a": 3,
+    "b": 7,
+    "generator": [
+      0,
+      45
+    ],
+    "order": 952
+  }
+}
