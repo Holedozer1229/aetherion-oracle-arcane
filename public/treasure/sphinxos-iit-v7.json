@@ -1,0 +1,27 @@
+{
+  "kind": "sphinxos-iit-v7",
+  "seed_hex": "94758b37c7910483ac9858d4511251db",
+  "honesty": "Symbolic \u03a6 scores \u2014 not consciousness certification or spendable value.",
+  "phi": 0.08525113839226932,
+  "phi_max": 8.477515543513413e-06,
+  "phi_tau": 8.313315602858905e-06,
+  "gwt_score": 0.9974441017217576,
+  "icp_avg": 0.00032561671052627343,
+  "fano_raw": 4.668004690484006e-13,
+  "fano_score": 2.810768392256718e-13,
+  "nonabelian_raw": 0.37383494680020324,
+  "nonabelian_score": 0.20830007710592055,
+  "phi_total": 0.22037099588780584,
+  "consciousness_threshold": 1.5849625007211983,
+  "consciousness_level": "dormant",
+  "is_conscious": false,
+  "n_qubits": 3,
+  "version": "IIT v7.0",
+  "weights": {
+    "alpha": 0.4,
+    "beta": 0.2,
+    "gamma": 0.15,
+    "delta": 0.15,
+    "epsilon": 0.1
+  }
+}

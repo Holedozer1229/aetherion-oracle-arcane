@@ -24,6 +24,7 @@ Soft Silicon (`/chipset`) and hard Silicon share this opcode map (axiom 8).
 | `CAD.COMMIT rd, rs1` | `0E` | Homomorphic commit of sealed digest | 7 |
 | `CAD.UNITY rd, rs1` | `10` | Unity constant `f(x)=cos(0)`; anchor when `rs1==1` | 1, 8 |
 | `CAD.SCHNORR rd, rs1, rs2` | `11` | BIP340 Schnorr verify (msg @ rs1, sig\|\|pk @ rs2) → rd | 1, 7 |
+| `CAD.GROVER rd, rs1, rs2` | `12` | Grover lab key search (target @ rs1, key bits @ rs2) → rd | 8 |
 | `NOP` | `00` | No-op | — |
 | `HALT` | `0F` | Enter C1 | — |
 

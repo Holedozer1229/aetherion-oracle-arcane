@@ -1,0 +1,22 @@
+{
+  "kind": "wallet-secret-policy",
+  "version": "1.0.0",
+  "scannedAt": "2026-09-03T23:01:31.575Z",
+  "root": "/workspace",
+  "filesScanned": 891,
+  "findings": [],
+  "passed": true,
+  "rails": [
+    "Proof-ledger chronoloan uses stateSig + SKYNT address only — never private keys",
+    "137 ETH balanceEth in Skynt export is in-app ledger, not L1 spendable ETH",
+    "Rotate any key material that was pasted into chat, uploads, or agent context",
+    "Bridge/mining keys live in env vars or gitignored paths — never public/treasure/",
+    "Run npm run security:audit before commit when wallet files were near the workspace"
+  ],
+  "gitignore": {
+    "ok": true,
+    "missing": []
+  },
+  "rotationRecommended": true,
+  "rotationNote": "If wallet JSON or keypairs were pasted into chat/uploads/agent context, rotate those keys — even if not committed to git."
+}

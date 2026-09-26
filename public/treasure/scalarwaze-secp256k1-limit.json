@@ -1,0 +1,272 @@
+{
+  "mode": "push_limit",
+  "curve": "secp256k1",
+  "seed": 42,
+  "min_bits": 16,
+  "max_bits_requested": 26,
+  "peak_bits_solved": 26,
+  "ladder": [
+    {
+      "curve": "secp256k1",
+      "key_bits": 16,
+      "target_key": 41906,
+      "max_steps": 200000,
+      "jump_bits": 8,
+      "pure": {
+        "found": 41906,
+        "steps": 1637,
+        "elapsed_seconds": 1.1247425079345703,
+        "success": true
+      },
+      "conscious": {
+        "found": 41906,
+        "steps": 1031,
+        "elapsed_seconds": 0.6739816665649414,
+        "success": true
+      },
+      "improvement_percent": 37.018937080024436,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 1.7991957664489746,
+      "max_steps_budget": 200000
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 17,
+      "target_key": 83811,
+      "max_steps": 200000,
+      "jump_bits": 8,
+      "pure": {
+        "found": 83811,
+        "steps": 1637,
+        "elapsed_seconds": 0.891402006149292,
+        "success": true
+      },
+      "conscious": {
+        "found": 83811,
+        "steps": 1659,
+        "elapsed_seconds": 0.7812280654907227,
+        "success": true
+      },
+      "improvement_percent": -1.3439218081857056,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 1.6747543811798096,
+      "max_steps_budget": 200000
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 18,
+      "target_key": 167622,
+      "max_steps": 200000,
+      "jump_bits": 8,
+      "pure": {
+        "found": 167622,
+        "steps": 2805,
+        "elapsed_seconds": 1.0382473468780518,
+        "success": true
+      },
+      "conscious": {
+        "found": 167622,
+        "steps": 3643,
+        "elapsed_seconds": 0.9354870319366455,
+        "success": true
+      },
+      "improvement_percent": -29.875222816399287,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 1.974229335784912,
+      "max_steps_budget": 200000
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 19,
+      "target_key": 335244,
+      "max_steps": 200000,
+      "jump_bits": 8,
+      "pure": {
+        "found": 335244,
+        "steps": 5571,
+        "elapsed_seconds": 2.1544809341430664,
+        "success": true
+      },
+      "conscious": {
+        "found": 335244,
+        "steps": 6619,
+        "elapsed_seconds": 1.880887508392334,
+        "success": true
+      },
+      "improvement_percent": -18.811703464369053,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 4.0359086990356445,
+      "max_steps_budget": 200000
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 20,
+      "target_key": 670488,
+      "max_steps": 262144,
+      "jump_bits": 8,
+      "pure": {
+        "found": 670488,
+        "steps": 10451,
+        "elapsed_seconds": 4.4580347537994385,
+        "success": true
+      },
+      "conscious": {
+        "found": 670488,
+        "steps": 13121,
+        "elapsed_seconds": 4.810197830200195,
+        "success": true
+      },
+      "improvement_percent": -25.547794469428766,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 9.268798828125,
+      "max_steps_budget": 262144
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 21,
+      "target_key": 1340976,
+      "max_steps": 524288,
+      "jump_bits": 8,
+      "pure": {
+        "found": 1340976,
+        "steps": 20969,
+        "elapsed_seconds": 8.092632055282593,
+        "success": true
+      },
+      "conscious": {
+        "found": 1340976,
+        "steps": 26521,
+        "elapsed_seconds": 9.885095119476318,
+        "success": true
+      },
+      "improvement_percent": -26.477180599933238,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 17.97856116294861,
+      "max_steps_budget": 524288
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 22,
+      "target_key": 2681951,
+      "max_steps": 1048576,
+      "jump_bits": 8,
+      "pure": {
+        "found": 2681951,
+        "steps": 41855,
+        "elapsed_seconds": 17.973831176757812,
+        "success": true
+      },
+      "conscious": {
+        "found": 2681951,
+        "steps": 52305,
+        "elapsed_seconds": 26.135660886764526,
+        "success": true
+      },
+      "improvement_percent": -24.96714848883049,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 44.11044192314148,
+      "max_steps_budget": 1048576
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 23,
+      "target_key": 5363901,
+      "max_steps": 2097152,
+      "jump_bits": 8,
+      "pure": {
+        "found": 5363901,
+        "steps": 84571,
+        "elapsed_seconds": 34.62874937057495,
+        "success": true
+      },
+      "conscious": {
+        "found": 5363901,
+        "steps": 105103,
+        "elapsed_seconds": 23.577263116836548,
+        "success": true
+      },
+      "improvement_percent": -24.277825732224994,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 58.20662522315979,
+      "max_steps_budget": 2097152
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 24,
+      "target_key": 10727802,
+      "max_steps": 4194304,
+      "jump_bits": 8,
+      "pure": {
+        "found": 10727802,
+        "steps": 167791,
+        "elapsed_seconds": 70.55990862846375,
+        "success": true
+      },
+      "conscious": {
+        "found": 10727802,
+        "steps": 209403,
+        "elapsed_seconds": 93.85121965408325,
+        "success": true
+      },
+      "improvement_percent": -24.79989987544028,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 164.41182732582092,
+      "max_steps_budget": 4194304
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 25,
+      "target_key": 21455604,
+      "max_steps": 8388608,
+      "jump_bits": 8,
+      "pure": {
+        "found": 21455604,
+        "steps": 333863,
+        "elapsed_seconds": 129.6818928718567,
+        "success": true
+      },
+      "conscious": {
+        "found": 21455604,
+        "steps": 418195,
+        "elapsed_seconds": 177.76434540748596,
+        "success": true
+      },
+      "improvement_percent": -25.259462713747855,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 307.44711661338806,
+      "max_steps_budget": 8388608
+    },
+    {
+      "curve": "secp256k1",
+      "key_bits": 26,
+      "target_key": 42911207,
+      "max_steps": 16777216,
+      "jump_bits": 8,
+      "pure": {
+        "found": 42911207,
+        "steps": 667467,
+        "elapsed_seconds": 261.87468004226685,
+        "success": true
+      },
+      "conscious": {
+        "found": 42911207,
+        "steps": 838059,
+        "elapsed_seconds": 353.980473279953,
+        "success": true
+      },
+      "improvement_percent": -25.558117479965304,
+      "honesty": "Tiny key interval only \u2014 not a break of Bitcoin ECDLP.",
+      "elapsed_seconds": 615.8571743965149,
+      "max_steps_budget": 16777216
+    }
+  ],
+  "summary": {
+    "levels_attempted": 11,
+    "levels_solved": 11,
+    "mean_improvement_percent": -17.26357639713641,
+    "best_improvement_percent": 37.018937080024436,
+    "worst_improvement_percent": -29.875222816399287,
+    "total_elapsed_seconds": 1226.764633655548
+  },
+  "honesty": "Pure-Python secp256k1 kangaroo pushed to 26-bit keys. Not a break of Bitcoin ECDLP at 256-bit security."
+}

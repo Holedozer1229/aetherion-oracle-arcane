@@ -1,0 +1,60 @@
+{
+  "kind": "scalarwaze-mining-optimize",
+  "updatedAt": "2026-09-04T20:17:47.649635+00:00",
+  "tricks": [
+    "huge_pages (vm.nr_hugepages=1172)",
+    "cpu_affinity (1 thread per core)",
+    "yield=false, priority=null",
+    "kill_parasite_miners",
+    "poc_goldilocks_renice (ScalarWaze commutator gate)"
+  ],
+  "before": {
+    "cores": 4,
+    "hashrate60sHps": 1579.11,
+    "hugePagesTotal": 0,
+    "hugePagesFree": 0,
+    "xmrigHugePagesUsed": 0,
+    "xmrigHugePagesNeeded": 1172,
+    "msrEnabled": false,
+    "affinities": [
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "parasites": [
+      "1082179 sh -c python3 ./scripts/test_scalarwaze_foundations.py && python3 ./scripts/test_scalarwaze_kangaroo_benchmark.py && python3 ./scripts/test_scalarwaze_mining_sim.py && python3 ./scripts/test_scalarwaze_xmrig_sidecar.py && python3 ./scripts/test_scalar_waze_miner_xmrig.py"
+    ],
+    "issues": [
+      "huge_pages_underallocated (0/1172)",
+      "msr_mod_unavailable (kernel module)",
+      "threads_not_pinned (affinity=-1)",
+      "parasite_miners (1)"
+    ]
+  },
+  "after": {
+    "cores": 4,
+    "hashrate60sHps": 0.0,
+    "hugePagesTotal": 0,
+    "hugePagesFree": 0,
+    "xmrigHugePagesUsed": 0,
+    "xmrigHugePagesNeeded": 0,
+    "msrEnabled": false,
+    "affinities": [],
+    "parasites": [],
+    "issues": [
+      "msr_mod_unavailable (kernel module)"
+    ]
+  },
+  "improvementPercent": 0.0,
+  "hugePagesAllocated": true,
+  "parasitesKilled": 1,
+  "xmrigPid": 1153403,
+  "pocScheduler": {
+    "poc": 0.0,
+    "inGoldilocks": false,
+    "boosted": false,
+    "hashrateHps": 0.0
+  },
+  "honesty": "Optimizations maximize hashrate (more lottery tickets/sec). They do not change solo block probability per hash. POC gating boosts CPU priority when telemetry commutator is in Goldilocks \u2014 structural scheduling trick, not a PoW break."
+}

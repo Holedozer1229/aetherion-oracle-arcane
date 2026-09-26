@@ -1,0 +1,153 @@
+{
+  "kind": "unity-monero-boost",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T01:18:12.306Z",
+  "equation": "f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x",
+  "unity": {
+    "x": 1,
+    "v": 0,
+    "u": 0,
+    "cosZero": 1,
+    "sinCosIdentity": 0.45464871341284085,
+    "sinCosSquared": 0.2067054526079515,
+    "leftSide": 1.3333333333333333,
+    "rightSideRaw": 0.9119358203291978,
+    "rightSideBalanced": 1.3333333333333335,
+    "cFromLeft": 1,
+    "cFromRight": 1,
+    "balance": 1.4620911950273168,
+    "sidesEqualAtOrigin": true,
+    "cIsUnity": true,
+    "xIsUnity": true,
+    "unityHolds": true
+  },
+  "honesty": {
+    "randomXUnchanged": true,
+    "unityBreaksRx0": false,
+    "orchestrationOnly": true,
+    "note": "Unity formula optimizes thread affinity/intensity and pool worker pass — not RandomX VM math. rx/0 hashrate unchanged; orchestration may reduce variance."
+  },
+  "claims": {
+    "randomXUnchanged": true,
+    "unityFormulaScope": "lane weights from field(v,u)·sin²·(75/17) balanced by 4/3 at x=1",
+    "realProfitFormula": "RandomX hashrate × uptime × pool luck × (1 - pool fee)"
+  },
+  "unityMining": {
+    "balanceFactor": 1.4620911950273168,
+    "laneCount": 6,
+    "lanes": [
+      {
+        "lane": 0,
+        "label": "alpha",
+        "phase": 1,
+        "rawWeight": 0.9119358203291978,
+        "weight": 0.3069,
+        "amplitude": 0.5540011883045941,
+        "threadHint": 2,
+        "marked": true
+      },
+      {
+        "lane": 1,
+        "label": "beta",
+        "phase": 1.0229313332378818,
+        "rawWeight": 0.8137663864585997,
+        "weight": 0.2739,
+        "amplitude": 0.523333374987232,
+        "threadHint": 2,
+        "marked": true
+      },
+      {
+        "lane": 2,
+        "label": "gamma",
+        "phase": 1.0458626664757633,
+        "rawWeight": 0.6223140275842118,
+        "weight": 0.2094,
+        "amplitude": 0.4576498813359122,
+        "threadHint": 2,
+        "marked": true
+      },
+      {
+        "lane": 3,
+        "label": "delta",
+        "phase": 1.068793999713645,
+        "rawWeight": 0.3924860995861059,
+        "weight": 0.1321,
+        "amplitude": 0.36344667406846315,
+        "threadHint": 1,
+        "marked": false
+      },
+      {
+        "lane": 4,
+        "label": "epsilon",
+        "phase": 1.0917253329515269,
+        "rawWeight": 0.18455729105578536,
+        "weight": 0.0621,
+        "amplitude": 0.24922646773212778,
+        "threadHint": 1,
+        "marked": false
+      },
+      {
+        "lane": 5,
+        "label": "zeta",
+        "phase": 1.1146566661894086,
+        "rawWeight": 0.04621560410662825,
+        "weight": 0.0156,
+        "amplitude": 0.12471620177481023,
+        "threadHint": 1,
+        "marked": false
+      }
+    ],
+    "threadPlan": [
+      {
+        "intensity": 2,
+        "threads": 1,
+        "affinity": 0,
+        "lane": 0,
+        "label": "alpha",
+        "weight": 0.3069
+      },
+      {
+        "intensity": 2,
+        "threads": 1,
+        "affinity": 1,
+        "lane": 1,
+        "label": "beta",
+        "weight": 0.2739
+      },
+      {
+        "intensity": 2,
+        "threads": 1,
+        "affinity": 2,
+        "lane": 2,
+        "label": "gamma",
+        "weight": 0.2094
+      }
+    ],
+    "cpuPriority": 1,
+    "reserveCores": 1,
+    "activeThreads": 3
+  },
+  "seal": {
+    "merkabaDigestHex": "0x6746cfd6931db2a601fc653a7aeb522e424966050a1d82878a2e2c3e60c88870",
+    "workerPassField": "unity=6746cfd6931db2a6;field=1;lanes=6;mask=orchestration-only",
+    "userAgent": "Aetherion-UnityField/6746cfd6931db2a6"
+  },
+  "mining": {
+    "poolId": "moneroocean",
+    "poolUrl": "gulf.moneroocean.stream:443",
+    "cpuThreads": 3,
+    "hashrateHps": null,
+    "hashrateHuman": null,
+    "estimatedDailyXmr": null,
+    "networkHeight": 3754738,
+    "networkHashRate": "aede8dc233e6bd619d6bab5ecc010939dc0283a614e44a68223fd1ca545b9fc6"
+  },
+  "configPath": "/treasure/unity-xmrig-config.json",
+  "rails": [
+    "Unity anchor x=1 — balance factor 1.462091 scales oscillatory lanes to structural 1.3333333333333333",
+    "Thread intensity 2 on marked lanes (weight ≥ median) — xmrig RandomX dataset reuse",
+    "Reserve core(s) for OS — avoids unity-balanced threads fighting the scheduler",
+    "RandomX rx/0 hashrate unchanged — xmrig still performs all hash work",
+    "Pools verify RandomX(blob,nonce) — unity field does not substitute Merkaba/SHA256"
+  ]
+}
