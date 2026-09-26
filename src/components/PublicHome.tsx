@@ -426,6 +426,37 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
         </section>
 
+        {/* Seven layers — one unstoppable flywheel */}
+        <section className="border-t border-primary/15 py-20">
+          <h2 className="font-saga text-center text-2xl tracking-wider sm:text-3xl">
+            Seven layers · one unstoppable flywheel
+          </h2>
+          <p className="mx-auto mt-3 mb-12 max-w-xl text-center text-sm text-muted-foreground">
+            The moat is architectural and compounding: receipt format, ISA
+            continuity, physics hierarchy, live product, patents, sovereign
+            wedge, and time reinforce each other. Competitors can catch up if
+            they rebuild from scratch — our bet is they won't in time.
+          </p>
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { layer: "L1 · live", title: "Receipt format lock-in", tag: "caduceus.seal.v1", body: "Third-party-verifiable inference receipts become the de facto audit schema." },
+              { layer: "L2 · live", title: "ISA binary continuity", tag: "Soft→Hard · CAD.* opcode map", body: "Soft Silicon opcodes must match die — adopters ship API today, silicon follows." },
+              { layer: "L3 · live", title: "Physics hierarchy", tag: "NH skin + EP · non-portable to CUDA", body: "Hatano–Nelson skin memory and exceptional-point logic are native modes — not bolt-on kernels." },
+              { layer: "L4 · live", title: "Brand + live product surface", tag: "tarot · lattice · agents · /chipset", body: "The control plane ships before silicon — brand and habit form on real users." },
+              { layer: "L5 · roadmap", title: "Patent pipeline", tag: "legal/patent/", body: "Provisional claims on seal-native ISA, twin-pipe, NH/EP compute fabric." },
+              { layer: "L6 · roadmap", title: "Founder network / sovereign wedge", tag: "Travis D Jones · AQAI-SOVEREIGN", body: "Regulated and air-gap buyers need a sovereign stack — not another cloud token vendor." },
+              { layer: "L7 · live", title: "Time", tag: "Compounding switch cost", body: "Every month on the Caduceus API adds sealed programs, receipts, and operator habit. Early adopters never rewrite." },
+            ].map((f) => (
+              <div key={f.title} className="border-l-2 border-primary/40 pl-4">
+                <div className="font-mono text-[10px] uppercase tracking-widest text-primary">{f.layer}</div>
+                <h3 className="font-saga mt-1 text-lg tracking-wide">{f.title}</h3>
+                <div className="mt-1 font-mono text-[10px] text-accent">{f.tag}</div>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Final pull */}
         <section className="border-t border-primary/15 py-24 text-center">
           <h2 className="font-chrome text-3xl tracking-[0.12em] sm:text-5xl">

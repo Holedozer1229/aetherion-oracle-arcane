@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { X, Check, Wallet, Loader2, CreditCard, Settings } from "lucide-react";
+import { X, Check, Wallet, Loader2, CreditCard, Settings, Copy, Coins } from "lucide-react";
 import { TIERS, type TierId } from "@/lib/tiers";
+import { ATEX_TICK, ATEX_PRICES, ATEX_TREASURY_BTC, ATEX_PAYMENT_URL, ATEX_PAYMENTS_ENABLED, isBtcTxid } from "@/lib/atex";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useStripeCheckout } from "@/hooks/useStripeCheckout";
@@ -217,6 +218,55 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
       throw new Error(lastErr || "Verification failed.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Verification failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // --- ATEX (BRC-20) payment -------------------------------------------------
+  const [atexTxid, setAtexTxid] = useState("");
+  const [atexCopied, setAtexCopied] = useState(false);
+  const atexPrice = selected ? ATEX_PRICES[selected] : null;
+
+  const copyAtexTreasury = async () => {
+    try {
+      await navigator.clipboard.writeText(ATEX_TREASURY_BTC);
+      setAtexCopied(true);
+      setTimeout(() => setAtexCopied(false), 1500);
+    } catch {
+      toast.error("Copy failed — select the address manually.");
+    }
+  };
+
+  const verifyAtex = async (txid: string) => {
+    if (!selected || !atexPrice) return;
+    setBusy(true);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const token = sess.session?.access_token;
+      if (!token) throw new Error("Sign in first.");
+      // Poll up to ~10 min for 1 Bitcoin confirmation.
+      let lastErr = "";
+      for (let i = 0; i < 60; i++) {
+        const r = await fetch(ATEX_PAYMENT_URL, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ txid: txid.trim().toLowerCase(), tier: selected }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          toast.success(`Welcome to ${TIERS[selected].name} — until ${new Date(j.period_end).toLocaleDateString()}.`);
+          onUpgraded(selected);
+          onClose();
+          return;
+        }
+        lastErr = j?.error ?? `HTTP ${r.status}`;
+        if (j?.code === "DUPLICATE" || !/not found|not confirmed|propagat/i.test(lastErr)) break;
+        await new Promise((res) => setTimeout(res, 10000));
+      }
+      throw new Error(lastErr || "ATEX verification failed.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "ATEX verification failed.");
     } finally {
       setBusy(false);
     }
@@ -477,6 +527,72 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
                 </button>
               </div>
             </details>
+          </div>
+        )}
+
+        {/* ATEX (BRC-20) payment panel — gated until the token is live */}
+        {selected && atexPrice && !ATEX_PAYMENTS_ENABLED && (
+          <div className="relative mx-5 mb-5 p-5 border border-rune rounded-sm bg-void/60">
+            <div className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.25em] text-primary">
+              <Coins className="w-4 h-4" /> Or pay with {ATEX_TICK} — {TIERS[selected].name}
+            </div>
+            <p className="mt-3 text-[11px] font-mono text-muted-foreground">
+              ATEX payments are coming soon — {atexPrice} {ATEX_TICK} / 30 days once the
+              token is live on Bitcoin. Card and wallet checkout work today.
+            </p>
+          </div>
+        )}
+        {selected && atexPrice && ATEX_PAYMENTS_ENABLED && (
+          <div className="relative mx-5 mb-5 p-5 border border-rune rounded-sm bg-void/60 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.25em] text-primary">
+              <Coins className="w-4 h-4" /> Or pay with {ATEX_TICK} — {TIERS[selected].name}
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Amount</span>
+                <div className="px-3 py-2 border border-border rounded-sm font-mono text-sm bg-background">
+                  {atexPrice} {ATEX_TICK} <span className="text-muted-foreground">/ 30 days</span>
+                </div>
+              </div>
+              <div>
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Treasury (Bitcoin)</span>
+                <button
+                  onClick={copyAtexTreasury}
+                  title="Copy treasury address"
+                  className="w-full flex items-center gap-2 px-3 py-2 border border-border rounded-sm font-mono text-[11px] bg-background hover:border-primary/60 transition-colors break-all text-left"
+                >
+                  <span className="flex-1">{ATEX_TREASURY_BTC}</span>
+                  {atexCopied ? <Check className="w-3 h-3 text-primary shrink-0" /> : <Copy className="w-3 h-3 shrink-0" />}
+                </button>
+              </div>
+            </div>
+
+            <ol className="text-[11px] font-mono text-muted-foreground space-y-1 list-decimal list-inside">
+              <li>Send exactly <span className="text-foreground">{atexPrice} {ATEX_TICK}</span> as a BRC-20 transfer to the treasury address (Unisat / Xverse).</li>
+              <li>Wait for 1 Bitcoin confirmation (~10 min).</li>
+              <li>Paste the transfer transaction ID below — your tier activates on verification.</li>
+            </ol>
+
+            <div className="flex gap-2">
+              <input
+                value={atexTxid} onChange={(e) => setAtexTxid(e.target.value.trim())}
+                placeholder="Bitcoin txid (64 hex chars)"
+                spellCheck={false}
+                className="flex-1 bg-background border border-border rounded-sm px-3 py-2 font-mono text-xs"
+              />
+              <button
+                disabled={busy || !isBtcTxid(atexTxid)}
+                onClick={() => verifyAtex(atexTxid)}
+                className="px-4 py-2 border border-primary/60 bg-primary/20 rounded-sm font-display uppercase tracking-widest text-[10px] text-primary hover:bg-primary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              >
+                {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Coins className="w-3 h-3" />}
+                Verify
+              </button>
+            </div>
+            <p className="text-[10px] font-mono text-muted-foreground">
+              The backend checks the tx on-chain: a confirmed {"{p:brc-20, op:transfer, tick:ATEX}"} inscription paying the treasury. No wallet connection needed.
+            </p>
           </div>
         )}
 
