@@ -25,8 +25,8 @@ function fmtUsd(n: number): string {
 }
 
 export default function VolumeMoonshotPanel() {
-  const [dailyVol, setDailyVol] = useState(MOONSHOT_PRESETS[2].dailySolVolume);
-  const [roundTrip, setRoundTrip] = useState(MOONSHOT_PRESETS[2].roundTripShare);
+  const [dailyVol, setDailyVol] = useState<number>(MOONSHOT_PRESETS[2].dailySolVolume);
+  const [roundTrip, setRoundTrip] = useState<number>(MOONSHOT_PRESETS[2].roundTripShare);
   const [solUsd, setSolUsd] = useState(150);
   const [shareCode, setShareCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

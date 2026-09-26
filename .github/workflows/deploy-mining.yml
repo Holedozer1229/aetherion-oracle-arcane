@@ -1,0 +1,87 @@
+# Deploy mining stack to self-hosted VM (manual trigger)
+#
+# Vercel deploys the SPA only — xmrig runs on a cloud VM.
+# Set repository secrets: MINING_VM_HOST, MINING_VM_SSH_KEY, MONERO_WALLET
+
+name: Deploy mining stack
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy | status | test"
+        required: true
+        default: deploy
+        type: choice
+        options:
+          - deploy
+          - status
+          - test
+
+jobs:
+  test-mining-modules:
+    if: inputs.action == 'test' || inputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test -- src/lib/mining/miningProfitability.test.ts src/lib/mining/miningScale.test.ts src/lib/mining/quantumMoneroBoost.test.ts
+
+  deploy-mining-vm:
+    if: inputs.action == 'deploy'
+    needs: test-mining-modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to mining VM via SSH
+        env:
+          MINING_VM_HOST: ${{ secrets.MINING_VM_HOST }}
+          MINING_VM_USER: ${{ secrets.MINING_VM_USER }}
+          MINING_VM_SSH_KEY: ${{ secrets.MINING_VM_SSH_KEY }}
+          MONERO_WALLET: ${{ secrets.MONERO_WALLET }}
+        run: |
+          if [ -z "${MINING_VM_HOST:-}" ] || [ -z "${MINING_VM_SSH_KEY:-}" ]; then
+            echo "Skip VM deploy — set MINING_VM_HOST + MINING_VM_SSH_KEY secrets"
+            echo "Local deploy: MONERO_WALLET=4… node scripts/deploy-mining-stack.mjs --tmux"
+            exit 0
+          fi
+          install -m 600 /dev/stdin ~/.ssh/deploy_key <<< "$MINING_VM_SSH_KEY"
+          USER="${MINING_VM_USER:-ubuntu}"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$USER@$MINING_VM_HOST" bash -s <<EOF
+            set -euo pipefail
+            cd /opt/aetherion-oracle-arcane || git clone https://github.com/Holedozer1229/aetherion-oracle-arcane.git /opt/aetherion-oracle-arcane
+            cd /opt/aetherion-oracle-arcane
+            git fetch origin cursor/mining-scale-deploy-7402
+            git checkout cursor/mining-scale-deploy-7402
+            git pull origin cursor/mining-scale-deploy-7402
+            npm ci
+            export MONERO_WALLET="${MONERO_WALLET}"
+            node scripts/deploy-mining-stack.mjs --tmux
+          EOF
+
+      - name: Print mining status
+        env:
+          MINING_VM_HOST: ${{ secrets.MINING_VM_HOST }}
+          MINING_VM_USER: ${{ secrets.MINING_VM_USER }}
+          MINING_VM_SSH_KEY: ${{ secrets.MINING_VM_SSH_KEY }}
+        run: |
+          if [ -z "${MINING_VM_HOST:-}" ]; then exit 0; fi
+          install -m 600 /dev/stdin ~/.ssh/deploy_key <<< "$MINING_VM_SSH_KEY"
+          USER="${MINING_VM_USER:-ubuntu}"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$USER@$MINING_VM_HOST" \
+            "cd /opt/aetherion-oracle-arcane && node scripts/deploy-mining-stack.mjs --status"
+
+  status-only:
+    if: inputs.action == 'status'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "Treasure artifacts (committed or runtime):"
+          ls -la public/treasure/mining-profitability.json 2>/dev/null || echo "  mining-profitability.json — generated at runtime"
+          ls -la public/treasure/merkaba-monero-daemon.json 2>/dev/null || echo "  merkaba-monero-daemon.json — generated at runtime"

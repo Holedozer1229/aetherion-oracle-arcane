@@ -1,17 +1,17 @@
 {
   "kind": "mining-profit-gate",
   "version": "1.0.0",
-  "updatedAt": "2026-09-05T03:05:26.933Z",
+  "updatedAt": "2026-09-03T09:04:25.371Z",
   "honesty": "Worthwhile mining = estimated daily USD ≥ MINING_MIN_DAILY_USD after pool fees. Cloud VM CPU RandomX earns cents/day; mainnet SHA256d CPU earns ~$0 vs ASIC farms. Signet/testnet are learning-only ($0). Lower threshold for hobby mining or add hardware.",
   "config": {
     "minDailyUsd": 1,
     "minHashrateHps": null,
-    "autoStop": false,
+    "autoStop": true,
     "force": false,
     "dailyElectricityUsd": 0,
     "xmrUsdPrice": null,
     "btcUsdPrice": null,
-    "measuredHashrateHps": null,
+    "measuredHashrateHps": 1573,
     "measuredBtcHashrateHps": null
   },
   "activeMiner": "IDLE",
@@ -23,21 +23,21 @@
       "label": "Monero (RandomX)",
       "algorithm": "RandomX rx/0",
       "network": "mainnet",
-      "hashrateHps": 756.1,
-      "estimatedDailyUsd": 0.027905966235,
-      "estimatedDailyXmr": 0.0000526995,
+      "hashrateHps": 1065,
+      "estimatedDailyUsd": 0.037268892007,
+      "estimatedDailyXmr": 0.0000724357,
       "estimatedDailyBtc": null,
       "learningOk": false,
-      "hashrateHuman": "756.10 H/s",
+      "hashrateHuman": "1.06 kH/s",
       "worthwhile": false,
       "rank": 1,
       "verdict": {
         "worthwhile": false,
-        "estimatedDailyUsd": 0.027905966235,
-        "estimatedDailyXmr": 0.0000526995,
+        "estimatedDailyUsd": 0.037268892007,
+        "estimatedDailyXmr": 0.0000724357,
         "estimatedDailyBtc": null,
-        "reason": "Estimated $0.0279/day < $1.00 MINING_MIN_DAILY_USD threshold.",
-        "recommendation": "~$0.0279/day on this VM — need ~36× hashrate, cheaper power, or MINING_MIN_DAILY_USD=0.03 for hobby.",
+        "reason": "Estimated $0.0373/day < $1.00 MINING_MIN_DAILY_USD threshold.",
+        "recommendation": "~$0.0373/day on this VM — need ~27× hashrate, cheaper power, or MINING_MIN_DAILY_USD=0.03 for hobby.",
         "learningOk": false,
         "forced": false,
         "meetsHashrateFloor": true
@@ -49,18 +49,18 @@
       "algorithm": "SHA256d",
       "network": "mainnet",
       "hashrateHps": 500000,
-      "estimatedDailyUsd": 1.9228640409981404e-8,
+      "estimatedDailyUsd": 1.9298206410047516e-8,
       "estimatedDailyXmr": null,
-      "estimatedDailyBtc": 2.416872851933309e-13,
+      "estimatedDailyBtc": 2.480935696661034e-13,
       "learningOk": false,
       "hashrateHuman": "500.00 kH/s",
       "worthwhile": false,
       "rank": 2,
       "verdict": {
         "worthwhile": false,
-        "estimatedDailyUsd": 1.9228640409981404e-8,
+        "estimatedDailyUsd": 1.9298206410047516e-8,
         "estimatedDailyXmr": null,
-        "estimatedDailyBtc": 2.416872851933309e-13,
+        "estimatedDailyBtc": 2.480935696661034e-13,
         "reason": "Estimated $0.0000/day < $1.00 MINING_MIN_DAILY_USD threshold.",
         "recommendation": "Mainnet CPU SHA256d ≈ $0/day vs ~600 EH/s ASIC network. Need ASIC farm or lower threshold for hobby.",
         "learningOk": false,
@@ -147,22 +147,22 @@
   "bestWorthwhile": null,
   "network": {
     "monero": {
-      "hashRate": 6136090942,
-      "height": 3755558,
+      "hashRate": 6288044999,
+      "height": 3754280,
       "source": "xmrchain.net/api/networkinfo",
-      "xmrUsdPrice": 529.53
+      "xmrUsdPrice": 514.51
     },
     "bitcoin": {
-      "networkHashRateHps": 930955055496683000000,
+      "networkHashRateHps": 906915887835449100000,
       "blockRewardBtc": 3.125,
-      "btcUsdPrice": 79560,
+      "btcUsdPrice": 77786,
       "source": "mempool.space/api/v1/mining/hashrate/1w"
     }
   },
   "vm": {
     "cpuCores": 4,
     "cpuThreads": 4,
-    "measuredMoneroHashrateHps": null,
+    "measuredMoneroHashrateHps": 1573,
     "measuredBtcHashrateHps": null
   },
   "actions": {

@@ -1,18 +1,36 @@
 {
   "kind": "extradimensional-mining",
   "version": "1.0.0",
-  "updatedAt": "2026-09-04T20:03:53.770Z",
+  "generatedAt": "2026-09-03T08:40:53.347Z",
   "honesty": "Fold-ledger extradimensional lane projection + Grover blend. RandomX rx/0 unchanged — cannot unfold from target difficulty to valid nonce without auxiliary ledger. Orchestration may reduce share-timing variance; hashrate is unchanged.",
   "insight": "The hexagram IS the 2D projection of the cube/Merkaba — six rhombi lanes + eight cube octants are already in the fold ledger. Lift search to 6D+8D coordinates, project to RandomX nonce lanes.",
-  "foldDigestHex": "b9ecec7caac0f79ab53302ff0892d3fb553f40c328272b3bc01256491ede8950",
-  "extradimensionalSeal": "7a6e423f45827cd6e11f3c21a21889b836529ac420426c7eda61531fc25fab69",
-  "eprPairHash": "07c7fe219bc1eb4b821a08da80c4bb0114b9d685e320ea558fea1a07c5ee88de",
+  "foldDigestHex": "452cdbafee319a1f25a66ead1efc9c5e11e28283f204a2f6e6ea45731218a719",
+  "extradimensionalSeal": "8baa4b30217bc221f325b8802ee3ad5b1207f49f2318c9266211bae848ad12ab",
+  "eprPairHash": "bc865c946f2c1b74c578ff56cc07f74e833b936486b9ba071dcd88846a3a6aef",
   "unityAnchorHolds": true,
   "dimensions": {
     "rhombi": 6,
     "cube": 8,
     "lifted": 14
   },
+  "sixFoldBands": [
+    "6bdaf6f9ca3eb736…",
+    "5334bac5f24f5ee3…",
+    "babf3bb224e2ef55…",
+    "cd0e4e564a695405…",
+    "a98c2c85ab294153…",
+    "a98c2c85ab294153…"
+  ],
+  "cubeOctants": [
+    "a98c2c85ab294153…",
+    "11c83863783c1cae…",
+    "c2dbee7c45c8dd6b…",
+    "724716c574169556…",
+    "8000000000000000…",
+    "0000000000000000…",
+    "0000000000000000…",
+    "0000000000000100…"
+  ],
   "displacement": {
     "deltaTRad": 0,
     "loopTick": 0
@@ -21,89 +39,154 @@
     {
       "lane": 2,
       "label": "gamma",
-      "weight": 0.2795,
-      "sixFoldBandHex": "dd7daa6fe1393be1",
-      "cubeOctantHex": "8000000000000000"
+      "liftedScore": 0.5791251842803513,
+      "projectedWeight": 0.39150579150579146,
+      "sixFoldBandHex": "babf3bb224e2ef55",
+      "cubeOctantHex": "8000000000000000",
+      "merkabaLaneSeed": "a2befea3a9d27385",
+      "nonceStart": 1431655764,
+      "nonceEnd": 2147483645,
+      "phaseRotated": false
     },
     {
       "lane": 3,
       "label": "delta",
-      "weight": 0.2757,
-      "sixFoldBandHex": "01b0f3f7cae6bbe1",
-      "cubeOctantHex": "0000000000000000"
-    },
-    {
-      "lane": 4,
-      "label": "epsilon",
-      "weight": 0.1297,
-      "sixFoldBandHex": "c22fd07dbc7a0e01",
-      "cubeOctantHex": "c22fd07dbc7a0e01"
-    },
-    {
-      "lane": 1,
-      "label": "beta",
-      "weight": 0.1245,
-      "sixFoldBandHex": "9625d8140ca9d6e9",
-      "cubeOctantHex": "fb2b71b9b13423c3"
-    },
-    {
-      "lane": 5,
-      "label": "zeta",
-      "weight": 0.1194,
-      "sixFoldBandHex": "c22fd07dbc7a0e01",
-      "cubeOctantHex": "fb2b71b9b13423c3"
+      "liftedScore": 0.5288657994512873,
+      "projectedWeight": 0.35752895752895747,
+      "sixFoldBandHex": "cd0e4e564a695405",
+      "cubeOctantHex": "0000000000000000",
+      "merkabaLaneSeed": "65d3d11769896e9b",
+      "nonceStart": 2147483646,
+      "nonceEnd": 2863311527,
+      "phaseRotated": false
     },
     {
       "lane": 0,
       "label": "alpha",
-      "weight": 0.0713,
-      "sixFoldBandHex": "d402fbfe7ddc7436",
-      "cubeOctantHex": "c22fd07dbc7a0e01"
+      "liftedScore": 0.2535814416375503,
+      "projectedWeight": 0.17142857142857143,
+      "sixFoldBandHex": "6bdaf6f9ca3eb736",
+      "cubeOctantHex": "a98c2c85ab294153",
+      "merkabaLaneSeed": "47ffbd896aea5391",
+      "nonceStart": 0,
+      "nonceEnd": 715827881,
+      "phaseRotated": false
+    },
+    {
+      "lane": 4,
+      "label": "epsilon",
+      "liftedScore": 0.16448525944057313,
+      "projectedWeight": 0.11119691119691116,
+      "sixFoldBandHex": "a98c2c85ab294153",
+      "cubeOctantHex": "a98c2c85ab294153",
+      "merkabaLaneSeed": "0d202b625f35b5ee",
+      "nonceStart": 2863311528,
+      "nonceEnd": 3579139409,
+      "phaseRotated": false
+    },
+    {
+      "lane": 5,
+      "label": "zeta",
+      "liftedScore": -0.00799581122280564,
+      "projectedWeight": -0.005405405405405405,
+      "sixFoldBandHex": "a98c2c85ab294153",
+      "cubeOctantHex": "c2dbee7c45c8dd6b",
+      "merkabaLaneSeed": "526d50d532e1f3e6",
+      "nonceStart": 3579139410,
+      "nonceEnd": 4294967295,
+      "phaseRotated": false
+    },
+    {
+      "lane": 1,
+      "label": "beta",
+      "liftedScore": -0.03883679736791311,
+      "projectedWeight": -0.026254826254826252,
+      "sixFoldBandHex": "5334bac5f24f5ee3",
+      "cubeOctantHex": "c2dbee7c45c8dd6b",
+      "merkabaLaneSeed": "8f807780bbcde2fc",
+      "nonceStart": 715827882,
+      "nonceEnd": 1431655763,
+      "phaseRotated": false
     }
   ],
   "mergedLanePriorities": [
     {
       "lane": 0,
       "label": "alpha",
-      "weight": 0.0396,
-      "threadHint": 0
+      "amplitude": 0.18337053571428574,
+      "weight": 0.24597069597069596,
+      "threadHint": 1,
+      "marked": false,
+      "merkabaLaneSeed": "47ffbd896aea5391",
+      "nonceStart": 0,
+      "nonceEnd": 715827881
     },
     {
       "lane": 1,
       "label": "beta",
-      "weight": 0.0662,
-      "threadHint": 1
+      "amplitude": 0.08452883687258689,
+      "weight": 0.14712899712899713,
+      "threadHint": 0,
+      "marked": false,
+      "merkabaLaneSeed": "8f807780bbcde2fc",
+      "nonceStart": 715827882,
+      "nonceEnd": 1431655763
     },
     {
       "lane": 2,
       "label": "gamma",
-      "weight": 0.6199,
-      "threadHint": 1
+      "amplitude": 0.19965914575289573,
+      "weight": 0.20216315216315214,
+      "threadHint": 1,
+      "marked": true,
+      "merkabaLaneSeed": "a2befea3a9d27385",
+      "nonceStart": 1431655764,
+      "nonceEnd": 2147483645
     },
     {
       "lane": 3,
       "label": "delta",
-      "weight": 0.1418,
-      "threadHint": 1
+      "amplitude": 0.18267072876447873,
+      "weight": 0.18517473517473515,
+      "threadHint": 1,
+      "marked": true,
+      "merkabaLaneSeed": "65d3d11769896e9b",
+      "nonceStart": 2147483646,
+      "nonceEnd": 2863311527
     },
     {
       "lane": 4,
       "label": "epsilon",
-      "weight": 0.0688,
-      "threadHint": 1
+      "amplitude": 0.05950470559845559,
+      "weight": 0.062008712008712,
+      "threadHint": 0,
+      "marked": true,
+      "merkabaLaneSeed": "0d202b625f35b5ee",
+      "nonceStart": 2863311528,
+      "nonceEnd": 3579139409
     },
     {
       "lane": 5,
       "label": "zeta",
-      "weight": 0.0637,
-      "threadHint": 0
+      "amplitude": 0.09495354729729731,
+      "weight": 0.15755370755370754,
+      "threadHint": 1,
+      "marked": false,
+      "merkabaLaneSeed": "526d50d532e1f3e6",
+      "nonceStart": 3579139410,
+      "nonceEnd": 4294967295
     }
   ],
-  "mining": {
-    "hashrateHps": 756.1,
-    "sharesAccepted": 0,
-    "networkHeight": 3755317,
-    "poolId": "moneroocean"
+  "quantum": {
+    "groverTipHash": "73ec8aab2f901796b559b27e9cddf46dbd0a19ceca9113472b1d866f73d38d85",
+    "merkabaSeal": "0ba5a38594b5f93d44a305fc283510e0d6050d6f56f47046df1aa102df59f370"
+  },
+  "network": {
+    "height": 3754268,
+    "difficulty": 430000000000,
+    "hashRate": 400000000000,
+    "source": "artifact",
+    "fetchedAt": "2026-09-03T08:40:53.313Z"
   },
   "rails": [
     "The hexagram IS the 2D projection of the cube/Merkaba — six rhombi lanes + eight cube octants are already in the fold ledger. Lift search to 6D+8D coordinates, project to RandomX nonce lanes.",

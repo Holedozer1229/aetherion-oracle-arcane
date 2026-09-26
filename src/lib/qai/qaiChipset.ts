@@ -133,6 +133,7 @@ export const AQAI_OPCODES = [
   { mnem: "CAD.COMMIT", fun: 0x0e, hint: "Homomorphic commit", axiom: 7 },
   { mnem: "CAD.UNITY", fun: 0x10, hint: "f(x)=cos(0), anchor x=1", axiom: 1 },
   { mnem: "CAD.SCHNORR", fun: 0x11, hint: "BIP340 Schnorr verify lane", axiom: 1 },
+  { mnem: "CAD.GROVER", fun: 0x12, hint: "Grover lab key search (≤12 bits)", axiom: 8 },
   { mnem: "HALT", fun: 0x0f, hint: "Enter C1", axiom: 0 },
 ] as const;
 
