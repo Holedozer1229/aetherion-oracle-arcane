@@ -19,6 +19,7 @@ import {
 } from "@/lib/retrocausalSeal";
 import { UNITY_SEAL_PARAGRAPH } from "@/lib/qai/unitySeal";
 import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
+import { erEprDigitalPhysicsTraceLines } from "@/lib/qai/erEprDigitalPhysics";
 
 function SpeculationBadge({ kind = "speculation" }: { kind?: "speculation" | "honest" }) {
   return (
@@ -40,6 +41,7 @@ export default function RetrocausalSealPage() {
   const [question, setQuestion] = useState("");
   const [seal, setSeal] = useState<RetrocausalSeal | null>(null);
   const [wormholeTrace, setWormholeTrace] = useState<string[] | null>(null);
+  const [erEprTrace, setErEprTrace] = useState<string[] | null>(null);
 
   const forge = useCallback(() => {
     setSeal(buildRetrocausalSeal(question));
@@ -47,6 +49,12 @@ export default function RetrocausalSealPage() {
 
   const runTemporalWormhole = useCallback(() => {
     setWormholeTrace(temporalWormholeTraceLines(question.trim() || "caduceus-speculative-lab"));
+  }, [question]);
+
+  const runErEprSeeAndSay = useCallback(() => {
+    setErEprTrace(
+      erEprDigitalPhysicsTraceLines(question.trim() || "caduceus-speculative-er-epr"),
+    );
   }, [question]);
 
   return (
@@ -268,6 +276,43 @@ export default function RetrocausalSealPage() {
                 data-testid="temporal-wormhole-trace"
               >
                 {wormholeTrace.join("\n")}
+              </pre>
+            )}
+          </div>
+        </section>
+
+        <section
+          className="mb-16 overflow-hidden rounded-lg border border-fuchsia-900/40 bg-fuchsia-950/10 shadow-[0_0_80px_-40px_rgba(217,70,239,0.2)]"
+          data-testid="er-epr-digital-physics-lab"
+        >
+          <div className="border-b border-fuchsia-900/40 px-5 py-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-xs uppercase tracking-[0.28em] text-fuchsia-200">
+                ER=EPR digital physics
+              </h2>
+              <SpeculationBadge kind="honest" />
+            </div>
+            <p className="mt-2 font-serif text-sm italic text-[#8a8494]">
+              Fold ledger + tetra tip + EPR pair + wormhole attestation + P2P bind — see what the code
+              computes, say what it does not prove. Lab constraint unification only.
+            </p>
+          </div>
+          <div className="space-y-4 px-5 py-6">
+            <Button
+              type="button"
+              onClick={runErEprSeeAndSay}
+              data-testid="er-epr-see-and-say-button"
+              variant="outline"
+              className="w-full border-fuchsia-700/50 font-display text-[10px] uppercase tracking-[0.22em] text-fuchsia-200 hover:bg-fuchsia-950/40"
+            >
+              Run ER=EPR see and say
+            </Button>
+            {erEprTrace && (
+              <pre
+                className="max-h-80 overflow-auto rounded border border-fuchsia-900/30 bg-[#050508]/80 p-4 font-mono text-[10px] leading-relaxed text-fuchsia-100/90"
+                data-testid="er-epr-see-and-say-trace"
+              >
+                {erEprTrace.join("\n")}
               </pre>
             )}
           </div>

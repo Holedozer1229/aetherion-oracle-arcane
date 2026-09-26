@@ -219,6 +219,7 @@ const App = () => (
             <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
             <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
             <Route path="/chipset" element={<QaiChipset />} />
+            <Route path="/aetherion-os/activate" element={<AetherionOSActivate />} />
             <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
             <Route path="/lattice/bit" element={<WheelerBit />} />
             <Route path="/chat" element={<Chat />} />

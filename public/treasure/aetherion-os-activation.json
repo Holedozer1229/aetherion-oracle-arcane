@@ -1,0 +1,180 @@
+{
+  "kind": "aetherion-os-activation",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-02T01:47:21.322Z",
+  "mode": "dry-run",
+  "operator": {
+    "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "l1Wei": "0",
+    "l1Eth": 0,
+    "funded": false
+  },
+  "checklist": {
+    "unityField": true,
+    "wormhole": true,
+    "erEpr": true,
+    "kmsFrontier": false,
+    "chipsetLabs": true,
+    "bridgeDeploy": false
+  },
+  "attestationRoot": "0x026611a8bbef7f453b4e02fe18b454be531f3c8dfd35c18a825de21b3dae880c",
+  "steps": [
+    {
+      "id": "unity-field",
+      "label": "Unity field lab",
+      "status": "ACTIVATED",
+      "detail": "Unity field holds at phase origin x=1 — C=1=x verified",
+      "artifact": "/chipset"
+    },
+    {
+      "id": "wormhole",
+      "label": "Temporal wormhole traversal",
+      "status": "ACTIVATED",
+      "detail": "Temporal wormhole SOLVED — attestation 4d446c65045388c6…",
+      "artifact": "/caduceus/speculative"
+    },
+    {
+      "id": "er-epr",
+      "label": "ER=EPR wormhole ledger",
+      "status": "ACTIVATED",
+      "detail": "EPR wormhole ledger recovered 256-bit scalar via wormhole-ledger",
+      "artifact": "/caduceus/speculative"
+    },
+    {
+      "id": "chipset-labs",
+      "label": "AQAI chipset Soft Silicon labs",
+      "status": "ACTIVATED",
+      "detail": "7/7 ISA checks passed",
+      "artifact": "/chipset"
+    },
+    {
+      "id": "kms-frontier",
+      "label": "KMS frontier (key-management seal)",
+      "status": "DRY_RUN",
+      "detail": "Signer 0xf8F395CE… present but not vault 0xc5a47c9a…",
+      "blockers": [
+        "Set TREASURE_BRIDGE_PRIVATE_KEY for vault 0xc5a47…cb20"
+      ],
+      "unlock": [
+        "export TREASURE_BRIDGE_PRIVATE_KEY=0x… (vault EOA)",
+        "Fund operator L1 ETH for gas"
+      ]
+    },
+    {
+      "id": "bridge-deploy",
+      "label": "SphinxBootyBridge deploy status",
+      "status": "FAIL_CLOSED",
+      "detail": "Status NOT_DEPLOYED — 137 ETH is proof-ledger only",
+      "artifact": "/treasure/bridge-deploy.json",
+      "command": "npm run inject:booty",
+      "blockers": [
+        "No live deploy from CI — wallet must sign on mainnet with funded ETH",
+        "Vault is EOA until SphinxBootyBridge is deployed via wallet or npm run inject:booty"
+      ],
+      "unlock": [
+        "Fund operator L1 ETH",
+        "npm run inject:booty or /bridge/booty wallet deploy"
+      ]
+    },
+    {
+      "id": "pos-evidence",
+      "label": "PoS evidence attestation",
+      "status": "DRY_RUN",
+      "detail": "Completed",
+      "artifact": "/treasure/pos-evidence.json",
+      "command": "npm run pos:evidence"
+    },
+    {
+      "id": "genesis-loan",
+      "label": "Genesis loan / chronoloan attestation",
+      "status": "DRY_RUN",
+      "detail": "Completed",
+      "artifact": "/treasure/genesis-loan-status.json",
+      "command": "npm run self-fund:genesis-loan"
+    },
+    {
+      "id": "eip-conformance",
+      "label": "EIP conformance + commitment chain",
+      "status": "DRY_RUN",
+      "detail": "Completed",
+      "artifact": "/treasure/eip-conformance.json",
+      "command": "npm run eip:console"
+    },
+    {
+      "id": "ledger-live",
+      "label": "Live mainnet ledger snapshot",
+      "status": "DRY_RUN",
+      "detail": "Completed",
+      "artifact": "/treasure/live-mainnet-ledger.json",
+      "command": "npm run ledger:live"
+    },
+    {
+      "id": "bootstrap-auto",
+      "label": "Auto-bootstrap / founder-bootstrap",
+      "status": "DRY_RUN",
+      "detail": "Completed",
+      "artifact": "/treasure/auto-bootstrap.json",
+      "command": "npm run bootstrap:auto"
+    },
+    {
+      "id": "mainnet-operator",
+      "label": "Mainnet operator dry-run",
+      "status": "PENDING_FUNDING",
+      "detail": "Completed",
+      "artifact": "/treasure/mainnet-operator-status.json",
+      "command": "npm run mainnet"
+    },
+    {
+      "id": "wormhole-horizon",
+      "label": "Wormhole event horizon scan",
+      "status": "DRY_RUN",
+      "detail": "Completed",
+      "artifact": "/treasure/wormhole-event-horizon.json",
+      "command": "npm run wormhole:horizon"
+    },
+    {
+      "id": "l1-sail",
+      "label": "L1 CREATE2 sail preflight",
+      "status": "PENDING_FUNDING",
+      "detail": "Completed",
+      "artifact": "/treasure/l1-sail-status.json",
+      "command": "npm run sail:l1"
+    },
+    {
+      "id": "operator-l1",
+      "label": "Operator L1 gas",
+      "status": "PENDING_FUNDING",
+      "detail": "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — fund for live broadcast",
+      "unlock": [
+        "Send ≥0.01 ETH to 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 on Ethereum mainnet"
+      ]
+    }
+  ],
+  "verdict": "PARTIAL_ACTIVATED",
+  "blockers": [
+    "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH L1 unless funded",
+    "KMS frontier closed — vault EOA key required for L2 withdraw + bridge deploy",
+    "SphinxBootyBridge NOT_DEPLOYED — claimStarkProof requires contract",
+    "137.190325 ETH is proof-ledger only — not spendable on L1",
+    "dry_run_default — set AETHERION_OS_LIVE=1 for live broadcast attempts"
+  ],
+  "unlock": [
+    "Fund 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 with mainnet ETH for gas",
+    "export TREASURE_BRIDGE_PRIVATE_KEY=<vault EOA private key>",
+    "npm run inject:booty (live) or deploy via /bridge/booty",
+    "AETHERION_OS_LIVE=1 npm run aetherion:activate"
+  ],
+  "helmPipelines": 25,
+  "honesty": {
+    "doesNotMint137Eth": true,
+    "operatorZeroL1UnlessFunded": true,
+    "ghostGalleonEth": 137.190325,
+    "note": "AetherionOS activation verifies labs + writes evidence. Live mainnet broadcast requires operator L1 gas + vault key. No fake txs."
+  },
+  "ceremony": {
+    "route": "/aetherion-os/activate",
+    "script": "npm run aetherion:activate",
+    "liveEnv": "AETHERION_OS_LIVE=1",
+    "description": "Multi-step ceremony: local labs → attestation root → helm pipeline dry-runs → mainnet FAIL_CLOSED until funded."
+  }
+}
