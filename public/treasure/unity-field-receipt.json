@@ -1,0 +1,51 @@
+{
+  "kind": "unity-field-receipt",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T00:46:41.262Z",
+  "inputs": {
+    "x": 1,
+    "v": 0,
+    "u": 0
+  },
+  "verification": {
+    "x": 1,
+    "v": 0,
+    "u": 0,
+    "cosZero": 1,
+    "sinCosIdentity": 0.45464871341284085,
+    "sinCosSquared": 0.2067054526079515,
+    "leftSide": 1.3333333333333333,
+    "rightSideRaw": 0.9119358203291978,
+    "rightSideBalanced": 1.3333333333333335,
+    "cFromLeft": 1,
+    "cFromRight": 1,
+    "balance": 1.4620911950273168,
+    "sidesEqualAtOrigin": true,
+    "cIsUnity": true,
+    "xIsUnity": true,
+    "unityHolds": true
+  },
+  "seal": "0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82",
+  "preimage": "unity-field-receipt:v1|x=1.0000000000000000|v=0.0000000000000000|u=0.0000000000000000|left=1.3333333333333333|rightBalanced=1.3333333333333335|C=1.0000000000000000|unity=1",
+  "calldataPreview": "AETHERION_UNITY_FIELD_RECEIPT_v1|x=1.0000000000000000|v=0.0000000000000000|u=0.0000000000000000|seal=0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82|equation=f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(7…",
+  "inscriptionWei": "1",
+  "l1": {
+    "attempted": true,
+    "txHash": "0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938",
+    "blockNumber": "25900457",
+    "explorer": "https://etherscan.io/tx/0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938",
+    "from": "0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5",
+    "to": "0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5",
+    "note": "Seal and unity chain recomputed from inputs — matches inscription."
+  },
+  "verify": {
+    "instruction": "Recompute verifyUnityField(x,v,u) and unityFieldReceiptSeal; compare to tx input on Etherscan.",
+    "command": "npm run unity:field:verify -- --tx <hash>"
+  },
+  "honesty": {
+    "notCryptography": true,
+    "symbolicUnitySealOnly": true,
+    "selfTransferMinusGas": true,
+    "note": "1 wei self-transfer + calldata. Future verifiers recompute the seal from x,v,u — not a crypto break."
+  }
+}

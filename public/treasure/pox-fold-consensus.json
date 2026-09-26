@@ -1,0 +1,304 @@
+{
+  "generatedAt": "2026-09-03T22:51:32.678Z",
+  "message": "pox-fold-consensus-demo",
+  "poxNakamotoFinality": {
+    "kind": "pox-nakamoto-finality",
+    "version": "1.0.0",
+    "generatedAt": "2026-09-03T22:51:32.678Z",
+    "narrative": "Stacks Nakamoto ties STX tenure to BTC blocks: STX finality inherits BTC reorg economics, not independent hash power.",
+    "nakamotoActivationBtcHeight": 867867,
+    "assessments": [
+      {
+        "btcConfirmations": 0,
+        "tenurePosition": "tip",
+        "level": "NONE",
+        "strengthScore": 0,
+        "reversibleWithoutBtcReorg": true,
+        "note": "Transactions at tenure tip are NOT final — signers may still reorganize within the tenure window."
+      },
+      {
+        "btcConfirmations": 1,
+        "tenurePosition": "tip",
+        "level": "NONE",
+        "strengthScore": 0,
+        "reversibleWithoutBtcReorg": true,
+        "note": "Transactions at tenure tip are NOT final — signers may still reorganize within the tenure window."
+      },
+      {
+        "btcConfirmations": 3,
+        "tenurePosition": "mid",
+        "level": "PROBABILISTIC",
+        "strengthScore": 39,
+        "reversibleWithoutBtcReorg": false,
+        "note": "Probabilistic finality — reversal requires BTC reorg, but deep reorgs remain theoretically possible."
+      },
+      {
+        "btcConfirmations": 6,
+        "tenurePosition": "base",
+        "level": "STRONG",
+        "strengthScore": 78,
+        "reversibleWithoutBtcReorg": false,
+        "note": "Strong inherited finality — BTC reorg of this depth is economically impractical for most actors."
+      },
+      {
+        "btcConfirmations": 100,
+        "tenurePosition": "base",
+        "level": "BTC_EQUIVALENT",
+        "strengthScore": 100,
+        "reversibleWithoutBtcReorg": false,
+        "note": "STX confirmation at this depth requires equivalent BTC reorg — '100% Bitcoin finality' in the Nakamoto sense."
+      }
+    ],
+    "reorgScenarios": [
+      {
+        "reorgDepth": 0,
+        "stxTenureConfirmations": 6,
+        "stacksReorgs": false,
+        "stxBlocksOrphaned": 0,
+        "txsReenterMempool": false,
+        "signerReplayRequired": false,
+        "minBtcReorgToReverse": 6,
+        "note": "No BTC reorg — Stacks tenure remains on canonical BTC chain."
+      },
+      {
+        "reorgDepth": 1,
+        "stxTenureConfirmations": 6,
+        "stacksReorgs": true,
+        "stxBlocksOrphaned": 1,
+        "txsReenterMempool": true,
+        "signerReplayRequired": true,
+        "minBtcReorgToReverse": 6,
+        "note": "Partial BTC reorg — Stacks follows BTC fork choice; tip txs may reorder within tenure."
+      },
+      {
+        "reorgDepth": 3,
+        "stxTenureConfirmations": 6,
+        "stacksReorgs": true,
+        "stxBlocksOrphaned": 1,
+        "txsReenterMempool": true,
+        "signerReplayRequired": true,
+        "minBtcReorgToReverse": 6,
+        "note": "Partial BTC reorg — Stacks follows BTC fork choice; tip txs may reorder within tenure."
+      },
+      {
+        "reorgDepth": 6,
+        "stxTenureConfirmations": 6,
+        "stacksReorgs": true,
+        "stxBlocksOrphaned": 3,
+        "txsReenterMempool": true,
+        "signerReplayRequired": true,
+        "minBtcReorgToReverse": 6,
+        "note": "BTC reorg depth ≥ tenure confirmations — Stacks reorgs to match; orphaned STX txs re-enter mempool; signers enforce replay (stacks-core #4913)."
+      }
+    ],
+    "replayExamples": [
+      {
+        "txId": "0xstx-tip-unfinal",
+        "includedAtBtcHeight": 867967,
+        "includedAtTenureIndex": 4,
+        "orphanedByReorgDepth": null,
+        "replayEnforcedBySigners": false,
+        "replayStatus": "AT_TIP_UNFINAL",
+        "note": "Tx at tenure tip — not yet final; may be excluded without replay."
+      },
+      {
+        "txId": "0xstx-confirmed",
+        "includedAtBtcHeight": 867967,
+        "includedAtTenureIndex": 2,
+        "orphanedByReorgDepth": null,
+        "replayEnforcedBySigners": false,
+        "replayStatus": "FINAL",
+        "note": "Confirmed tenure with stable BTC anchor — no replay needed."
+      },
+      {
+        "txId": "0xstx-reorg-orphan",
+        "includedAtBtcHeight": 867967,
+        "includedAtTenureIndex": 1,
+        "orphanedByReorgDepth": 2,
+        "replayEnforcedBySigners": true,
+        "replayStatus": "ORPHANED_REPLAYABLE",
+        "note": "Orphaned by BTC reorg — signers MUST replay valid STX txs into the reorganized chain."
+      }
+    ],
+    "comparison": [
+      {
+        "dimension": "Fork rule",
+        "bitcoin": "Longest cumulative PoW chain wins; independent of any other chain.",
+        "stacksNakamoto": "Stacks follows Bitcoin fork choice — STX only forks if BTC forks.",
+        "honestDelta": "STX has no independent fork-choice rule post-Nakamoto; security inherits BTC consensus."
+      },
+      {
+        "dimension": "Mining / block production",
+        "bitcoin": "CPU/GPU/ASIC hash competition — SHA-256d PoW.",
+        "stacksNakamoto": "PoX: miners bid BTC, signers produce blocks — NOT hash grinding.",
+        "honestDelta": "PoX is economic transfer + signer quorum, not Merkaba/SHA-256 mining."
+      },
+      {
+        "dimension": "Finality source",
+        "bitcoin": "Probabilistic finality from confirmation depth (~6 blocks conventionally).",
+        "stacksNakamoto": "'100% Bitcoin finality' — reversing STX requires reversing the anchoring BTC blocks.",
+        "honestDelta": "Marketing '100%' ≠ instant STX finality; tip txs and shallow anchors remain reversible."
+      },
+      {
+        "dimension": "Reorg behavior",
+        "bitcoin": "Orphaned txs return to mempool; no cross-chain coupling.",
+        "stacksNakamoto": "On BTC reorg, Stacks reorgs to match; STX txs re-enter mempool; signers replay.",
+        "honestDelta": "Coupled reorg is a feature (inheritance) and a dependency (no BTC = no anchor)."
+      },
+      {
+        "dimension": "Tenure model",
+        "bitcoin": "N/A — continuous block production.",
+        "stacksNakamoto": "Signer tenure spans BTC blocks; tenure start/end tied to BTC height.",
+        "honestDelta": "Tenure tip txs lag BTC confirmations for strong finality."
+      },
+      {
+        "dimension": "Attack surface",
+        "bitcoin": "51% hash power for reorg.",
+        "stacksNakamoto": "BTC reorg depth + signer set compromise — STX cannot reorg alone without BTC.",
+        "honestDelta": "STX does not add independent hash-security; adds signer liveness assumptions."
+      }
+    ],
+    "verdict": "BTC_INHERITED_FINALITY",
+    "notClaims": [
+      "NOT_INSTANT_STX_FINALITY",
+      "NOT_INDEPENDENT_POW",
+      "NOT_MARKETING_ABSOLUTE"
+    ],
+    "headline": "Stacks Nakamoto finality is BTC-inherited, not independent — honest comparison, not marketing.",
+    "does": [
+      "Model finality strength as f(BTC confirmations, tenure position)",
+      "Show Stacks reorgs only when Bitcoin reorgs — coupled fork choice",
+      "Document signer replay semantics for orphaned STX txs (stacks-core #4913 pattern)",
+      "Contrast PoX (BTC bid + signers) with PoW hash mining honestly"
+    ],
+    "doesNot": [
+      "Does NOT claim instant STX finality at tenure tip",
+      "Does NOT implement a Stacks node or query live mainnet state",
+      "Does NOT assert STX security independent of Bitcoin",
+      "Does NOT equate PoX miner bids with CPU SHA-256 hash mining"
+    ],
+    "rails": [
+      "Nakamoto activation ≈ BTC block 867867 — tenure model reference height",
+      "100% Bitcoin finality = reversal requires BTC reorg, NOT marketing-grade absolute certainty",
+      "PoX ≠ PoW — miners transfer BTC; signers seal blocks",
+      "This module is a formal comparison lab artifact — fail-closed on overclaiming"
+    ]
+  },
+  "foldLedgerConsensusMap": {
+    "kind": "fold-ledger-consensus-map",
+    "version": "1.0.0",
+    "generatedAt": "2026-09-03T22:51:32.679Z",
+    "narrative": "You cannot lose information in a fold — only rearrange it. The ledger IS the unfolded memory.",
+    "foldLedgerKind": "merkaba-fold-ledger",
+    "mode": "bitcoin-isomorph",
+    "digestHex": "5b331e7ac17a7589d0a3b29d1700954da57844600411b6f376a8d80479f0ddb7",
+    "messageHex": "706f782d666f6c642d636f6e73656e7375732d64656d6f",
+    "mappings": [
+      {
+        "stepIndex": 0,
+        "stepId": "hexagram_fold",
+        "title": "Hexagram fold",
+        "invertible": true,
+        "consensusPhase": "mempool_entry",
+        "consensusFamily": "PoW",
+        "commitmentField": "messageHex + hexagram partition state",
+        "analogy": "Partition candidate txs / block template inputs into upper/lower lanes",
+        "oneWayBoundary": false,
+        "pow": "Tx selection + merkle partition of candidate block",
+        "pox": "STX mempool txs awaiting tenure; BTC anchor block not yet consumed",
+        "pos": "Validator pending attestation set / block body proposal"
+      },
+      {
+        "stepIndex": 1,
+        "stepId": "tri_fold",
+        "title": "Tri-fold",
+        "invertible": false,
+        "consensusPhase": "pow_round1",
+        "consensusFamily": "PoW",
+        "commitmentField": "pass1 digest (tri_fold state.pass1)",
+        "analogy": "First SHA-256 compression — PoW midstate or PoX BTC block hash anchor",
+        "oneWayBoundary": true,
+        "pow": "SHA-256d pass-1 — nonce grinding midstate (bitcoin-isomorph)",
+        "pox": "BTC block hash at tenure start — PoX parent anchor (EPR-style entanglement)",
+        "pos": "First fork-choice checkpoint / justified checkpoint hash"
+      },
+      {
+        "stepIndex": 2,
+        "stepId": "tetrahedron",
+        "title": "Tetrahedron faces",
+        "invertible": false,
+        "consensusPhase": "signer_quorum",
+        "consensusFamily": "PoX",
+        "commitmentField": "pass1 sealed as tetrahedron upper star",
+        "analogy": "Quorum locks anchor — signers accept BTC block binding",
+        "oneWayBoundary": true,
+        "pow": "Block header version/merkle root sealed after PoW found",
+        "pox": "Signer set accepts BTC anchor — tenure begins",
+        "pos": "2/3 validator attestation on source checkpoint"
+      },
+      {
+        "stepIndex": 3,
+        "stepId": "six_fold",
+        "title": "Six-fold rhombi",
+        "invertible": true,
+        "consensusPhase": "tenure_assembly",
+        "consensusFamily": "PoX",
+        "commitmentField": "sixMix + pass2Block (512-bit workspace)",
+        "analogy": "Reversible tenure ordering — block assembly within anchored window",
+        "oneWayBoundary": false,
+        "pow": "Block tx ordering + witness assembly (reversible until seal)",
+        "pox": "STX block production during signer tenure — reorderable at tip",
+        "pos": "Attestation aggregation within slot — reversible before finality"
+      },
+      {
+        "stepIndex": 4,
+        "stepId": "cube_trace",
+        "title": "Cube trace",
+        "invertible": true,
+        "consensusPhase": "full_node_state",
+        "consensusFamily": "PoS",
+        "commitmentField": "corners[] + cubeMix + pass2Block",
+        "analogy": "Eight octants = sharded full-node state; ledger enables 100% unfold",
+        "oneWayBoundary": false,
+        "pow": "UTXO set / chainstate auxiliary data carried by full nodes",
+        "pox": "Clarity state + mempool snapshot for replay after BTC reorg",
+        "pos": "Beacon state + execution payload availability (DAS shards analog)"
+      },
+      {
+        "stepIndex": 5,
+        "stepId": "merkaba_seal",
+        "title": "Merkaba seal",
+        "invertible": false,
+        "consensusPhase": "sealed_header",
+        "consensusFamily": "PoW",
+        "commitmentField": "digestHex (= pass2 = SHA-256(SHA-256(message)))",
+        "analogy": "Merkaba seal = chain tip header hash — dual SHA-256 finalize",
+        "oneWayBoundary": true,
+        "pow": "Block hash — bitcoin-isomorph dual SHA-256; preimage needs ledger or search",
+        "pox": "Tenure tip block hash committed; reversal requires BTC reorg + signer replay",
+        "pos": "Finalized checkpoint root — irreversible without slashing / social fork"
+      }
+    ],
+    "structuralBindings": {
+      "digestHex": "FoldLedger.digestHex ≡ sealed chain-tip header (merkaba_seal / pass-2)",
+      "ledger": "Full FoldLedger.steps[] ≡ auxiliary node state enabling 100% reversibility",
+      "sha256Boundaries": "One-way transitions at [tri_fold, tetrahedron, merkaba_seal] — PoW/PoX anchor seals",
+      "poxBtcAnchor": "tri_fold pass-1 digest ↔ PoX BTC block parent hash — EPR-style cross-chain entanglement analog"
+    },
+    "reversibility": {
+      "withLedger": "merkabaUnfold(digestHex, ledger) recovers exact message — bijections on carried state",
+      "digestOnly": "merkabaUnfoldGeometryOnly(digest) — SHA-256 boundaries block message recovery without ledger"
+    },
+    "verdict": "STRUCTURAL_ANALOGY",
+    "notClaims": [
+      "NOT a Stacks/Bitcoin/Ethereum consensus implementation",
+      "NOT a novel hash function — bitcoin-isomorph = dual SHA-256 only",
+      "NOT a claim that geometry replaces PoW/PoX/PoS"
+    ],
+    "rails": [
+      "Merkaba bitcoin-isomorph mode is dual SHA-256 only — SHA-256(SHA-256(message)) with documented geometry frame",
+      "PoX block production uses BTC bid + signers — not CPU hash mining",
+      "Ledger reversibility 100% WITH ledger; digest-only cannot recover message"
+    ]
+  }
+}
