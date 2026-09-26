@@ -18,7 +18,6 @@ import { ReferralCard } from "@/components/funnel/ReferralCard";
 import { trackEvent } from "@/lib/funnel";
 import { useUtm } from "@/hooks/useUtm";
 import PaywallCTA from "@/components/PaywallCTA";
-import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import { CardOfTheDay } from "@/components/CardOfTheDay";
 import { PostReadingFounderModal } from "@/components/PostReadingFounderModal";
 import SealRaidShare from "@/components/camelot/SealRaidShare";
@@ -258,8 +257,6 @@ const Tarot = () => {
             <ArrowLeft className="h-4 w-4" /> Home
           </Link>
         </nav>
-
-        <SelfContainedLlmBanner />
 
         <header className="text-center space-y-4">
           <motion.div

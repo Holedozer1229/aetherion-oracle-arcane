@@ -121,7 +121,7 @@ export type SkyntChainFingerprint = {
   verdict: string;
   honesty: {
     costumeOnly: true;
-    notL2EthAlready: true;
+    notL2EthAlready: boolean;
     doesNotMint137: true;
     note: string;
   };

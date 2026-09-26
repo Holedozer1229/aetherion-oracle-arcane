@@ -68,14 +68,14 @@ export type TetraChainView = {
   supply: number;
   nodes: QuantumNode[];
   satoshi: {
-    address: typeof SATOSHI_GENESIS_ADDRESS;
-    txid: typeof SATOSHI_GENESIS_TXID;
-    times: typeof SATOSHI_TIMES;
-    neverSweep: true;
+    address: string;
+    txid: string;
+    times: string;
+    neverSweep: boolean;
     caduceusState: string;
     caduceusHexagram: string;
-    note: typeof SATOSHI_NEVER_SWEEP;
-    notBtcPeg: typeof EXCAL_NOT_BTC;
+    note: string;
+    notBtcPeg: string;
   };
   honesty: {
     cpuMineable: true;

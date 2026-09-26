@@ -57,7 +57,7 @@ export default function SolanaLatticePanel() {
     setStatus(null);
     try {
       const lamports = Math.floor(Number(solIn) * 1e9);
-      const state = await program.account.latticeState.fetch(lattice);
+      const state = await (program.account as any).latticeState.fetch(lattice);
       const mint = state.mint as PublicKey;
       const [vault] = solVaultPda(lattice);
       const buyerToken = associatedTokenAddress(mint, wallet.publicKey);
@@ -97,7 +97,7 @@ export default function SolanaLatticePanel() {
     setStatus(null);
     try {
       const amount = Math.floor(Number(tokensIn) * 1e9);
-      const state = await program.account.latticeState.fetch(lattice);
+      const state = await (program.account as any).latticeState.fetch(lattice);
       const mint = state.mint as PublicKey;
       const [vault] = solVaultPda(lattice);
       const sellerToken = associatedTokenAddress(mint, wallet.publicKey);

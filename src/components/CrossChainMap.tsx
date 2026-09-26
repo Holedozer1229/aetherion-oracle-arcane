@@ -1,77 +1,32 @@
 // Cross-chain liquidity map: SKYNT (Ethereum) ↔ URUU (zkSync) ↔ wURUU (Solana)
 // ↔ ATART (Bitcoin). Presentational only — no wallet, no RPC.
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeftRight, Link2, Waves } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { uruuShort } from "@/lib/uruu";
-
-interface Node {
-  chain: string;
-  tick: string;
-  standard: string;
-  venue: string;
-  note: string;
-  accent: string;
-  href: string;
-}
-
-const NODES: Node[] = [
-  {
-    chain: "Ethereum",
-    tick: "SKYNT",
-    standard: "ERC-20",
-    venue: "WETH pair",
-    note: "Pool depth anchors the reference floor P₀ for the bonding curve.",
-    accent: "text-primary",
-    href: "/token/skynt",
-  },
-  {
-    chain: "zkSync Era",
-    tick: "URUU",
-    standard: "ERC-20 · live",
-    venue: uruuShort,
-    note: "Token is live. Wrap and curve are calculators only.",
-    accent: "text-primary",
-    href: "/token/uruu",
-  },
-  {
-    chain: "Solana",
-    tick: "wURUU",
-    standard: "SPL · wrapped",
-    venue: "Custom bonding curve",
-    note: "P(s) = P₀ (1 + s/S)ⁿ. Disclosed 1% cap. Sell is open.",
-    accent: "text-accent",
-    href: "/token/lattice",
-  },
-  {
-    chain: "Bitcoin",
-    tick: "ATART",
-    standard: "BRC-20",
-    venue: "UniSat",
-    note: "Reading receipts route a BRC-20 bonus into the curve.",
-    accent: "text-gold",
-    href: "/claim/tart",
-  },
-  {
-    chain: "EXS Tetra-PoW",
-    tick: "EXS",
-    standard: "Proof-of-Forge",
-    venue: "www.excaliburcrypto.com",
-    note: "Tetra-PoW forges mint EXS; host lattice for Aetherion on Vercel.",
-    accent: "text-amber-300",
-    href: "/exs",
-  },
-];
-
-const EDGES = [
-  { from: "SKYNT", to: "wURUU", label: "WETH → P₀ floor" },
-  { from: "URUU", to: "wURUU", label: "ETH→WETH live · URUU wrap not live" },
-  { from: "ATART", to: "wURUU", label: "BRC-20 bonus" },
-  { from: "EXS", to: "AETX", label: "Excalibur mythos merge" },
-];
+import {
+  CROSS_CHAIN_NODES,
+  edgesFromNodes,
+  fetchCrossChainNodes,
+  type CrossChainNode,
+} from "@/data/crossChain";
 
 export default function CrossChainMap() {
+  const [nodes, setNodes] = useState<CrossChainNode[]>(CROSS_CHAIN_NODES);
+
+  useEffect(() => {
+    let alive = true;
+    fetchCrossChainNodes().then((rows) => {
+      if (alive && rows.length) setNodes(rows);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const edges = edgesFromNodes(nodes);
+
   return (
     <section aria-labelledby="crosschain-heading" className="space-y-4">
       <div className="flex items-center gap-2">
@@ -99,7 +54,7 @@ export default function CrossChainMap() {
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {NODES.map((n) => (
+        {nodes.map((n) => (
           <Card key={n.tick} className="bg-card/60 backdrop-blur-sm">
             <CardContent className="space-y-2 p-4">
               <Badge variant="outline" className="text-[10px] uppercase tracking-widest">
@@ -115,7 +70,7 @@ export default function CrossChainMap() {
       </div>
 
       <ul className="grid gap-2 sm:grid-cols-2">
-        {EDGES.map((e) => (
+        {edges.map((e) => (
           <li
             key={`${e.from}-${e.to}`}
             className="flex items-center gap-2 rounded-md border border-border bg-card/40 px-3 py-2 text-xs backdrop-blur-sm"

@@ -1,15 +1,15 @@
 {
   "kind": "live-mainnet-ledger",
   "version": "1.0.0",
-  "updatedAt": "2026-09-02T01:47:11.903Z",
+  "updatedAt": "2026-09-02T01:21:23.044Z",
   "network": "mainnet",
   "mode": "dry-run",
   "heads": {
-    "ethereumBlock": 25886411,
-    "zksyncBlock": 71812661,
-    "baseBlock": 50762142,
-    "l1BaseFeeWei": "46764405",
-    "l1Gwei": 0.046764405
+    "ethereumBlock": 25886283,
+    "zksyncBlock": 71812366,
+    "baseBlock": 50761367,
+    "l1BaseFeeWei": "40581432",
+    "l1Gwei": 0.040581432
   },
   "accounts": [
     {
@@ -192,5 +192,5 @@
     "note": "This ledger is a live RPC snapshot. 137 ETH stays ledger-only. Operator 0xf8F3… must hold L1 ETH to post the hash on-chain."
   },
   "note": "Arrr — mainnet is read live. Dust is real; the operator has 0 L1 ETH so nothing broadcasts. 137 ETH is not here.",
-  "hash": "0x7c6fccd6e648a0d512f4bf4fe1a395dc47f39588689dcf555a5728b24623c195"
+  "hash": "0xa8d3bf76f0946173fe2ad01b8ca7d8d600934414328bfc68116aecfb5dd98f81"
 }

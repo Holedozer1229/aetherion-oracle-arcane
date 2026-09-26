@@ -34,8 +34,14 @@ export default function AuthCallback() {
         }
 
         if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
-          if (error) throw error;
+          // The Supabase client also auto-exchanges ?code= via detectSessionInUrl;
+          // check for an existing session first so a double exchange can't surface
+          // a spurious "code verifier not found" failure.
+          const { data: existing } = await supabase.auth.getSession();
+          if (!existing.session) {
+            const { error } = await supabase.auth.exchangeCodeForSession(code);
+            if (error) throw error;
+          }
         } else {
           // Implicit / hash fragment or session already established by detectSessionInUrl
           const { data, error } = await supabase.auth.getSession();

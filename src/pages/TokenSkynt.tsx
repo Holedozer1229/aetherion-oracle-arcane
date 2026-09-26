@@ -1,6 +1,7 @@
 // /token/skynt — Ethereum leg of the Aetherion cross-chain lattice.
 // Static, presentational, SEO-tuned. No wallet, no RPC.
 import { useEffect, useState } from "react";
+import CrossChainMap from "@/components/CrossChainMap";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, Droplets, Link2, ShieldCheck } from "lucide-react";
 import { SKYNT_AS_BITCOIN_PATH, buildSkyntAsBitcoin, type SkyntBitcoinView } from "@/lib/skyntAsBitcoin";
@@ -353,6 +354,10 @@ export default function TokenSkynt() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="mt-12">
+          <CrossChainMap />
         </section>
 
         <div className="mt-12 text-center">
