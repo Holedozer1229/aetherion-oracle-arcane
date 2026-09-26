@@ -1,0 +1,376 @@
+{
+  "source": "scalarwaze-secp256k1-limit.json",
+  "fit_regime_bits": ">= 18",
+  "levels_used": 9,
+  "crossover_bit": 17,
+  "law": {
+    "name": "Developer Advanced Scaling Law (ScalarWaze secp256k1, empirical)",
+    "pure_steps": "S_pure(b) \u2248 2^(0.9886\u00b7b + -6.3735)",
+    "conscious_steps": "S_con(b) \u2248 1.2506 \u00b7 S_pure(b)  for b \u2265 18",
+    "conscious_improvement_fraction": "\u0394(b) \u2248 1 \u2212 \u03b3 \u2248 -0.2506  (negative = conscious slower)",
+    "wall_clock_pure": "T_pure(b) \u2248 2^(0.9952\u00b7b + -17.8056) seconds",
+    "step_doubling": "Each +1 bit multiplies steps by 2^0.99 \u2248 1.98 (ideal kangaroo: 2^0.5 \u2248 1.41; this implementation: ~2^0.99)"
+  },
+  "fits": {
+    "pure_steps": {
+      "slope": 0.9885924306818475,
+      "intercept": -6.373549393939949,
+      "r_squared": 0.9998075569976553,
+      "formula": "steps \u2248 2^(0.9886\u00b7b + -6.3735)"
+    },
+    "conscious_steps": {
+      "slope": 0.9884440343151639,
+      "intercept": -6.047959513137002,
+      "r_squared": 0.9996483476226385,
+      "formula": "steps \u2248 2^(0.9884\u00b7b + -6.0480)"
+    },
+    "pure_time_seconds": {
+      "slope": 0.9952472714269183,
+      "intercept": -17.805598347915794,
+      "r_squared": 0.9985811842054011,
+      "formula": "steps \u2248 2^(0.9952\u00b7b + -17.8056)"
+    },
+    "conscious_time_seconds": {
+      "slope": 1.0628109282155676,
+      "intercept": -19.14323175090406,
+      "r_squared": 0.9956095391752848,
+      "formula": "steps \u2248 2^(1.0628\u00b7b + -19.1432)"
+    },
+    "conscious_to_pure_ratio_mean": 1.2506381729337104,
+    "conscious_to_pure_ratio_std": 0.02696701070681626
+  },
+  "observed": [
+    {
+      "key_bits": 16,
+      "pure_steps": 1637,
+      "conscious_steps": 1031,
+      "ratio": 0.6298,
+      "improvement_percent": 37.018937080024436,
+      "pure_seconds": 1.125
+    },
+    {
+      "key_bits": 17,
+      "pure_steps": 1637,
+      "conscious_steps": 1659,
+      "ratio": 1.0134,
+      "improvement_percent": -1.3439218081857056,
+      "pure_seconds": 0.891
+    },
+    {
+      "key_bits": 18,
+      "pure_steps": 2805,
+      "conscious_steps": 3643,
+      "ratio": 1.2988,
+      "improvement_percent": -29.875222816399287,
+      "pure_seconds": 1.038
+    },
+    {
+      "key_bits": 19,
+      "pure_steps": 5571,
+      "conscious_steps": 6619,
+      "ratio": 1.1881,
+      "improvement_percent": -18.811703464369053,
+      "pure_seconds": 2.154
+    },
+    {
+      "key_bits": 20,
+      "pure_steps": 10451,
+      "conscious_steps": 13121,
+      "ratio": 1.2555,
+      "improvement_percent": -25.547794469428766,
+      "pure_seconds": 4.458
+    },
+    {
+      "key_bits": 21,
+      "pure_steps": 20969,
+      "conscious_steps": 26521,
+      "ratio": 1.2648,
+      "improvement_percent": -26.477180599933238,
+      "pure_seconds": 8.093
+    },
+    {
+      "key_bits": 22,
+      "pure_steps": 41855,
+      "conscious_steps": 52305,
+      "ratio": 1.2497,
+      "improvement_percent": -24.96714848883049,
+      "pure_seconds": 17.974
+    },
+    {
+      "key_bits": 23,
+      "pure_steps": 84571,
+      "conscious_steps": 105103,
+      "ratio": 1.2428,
+      "improvement_percent": -24.277825732224994,
+      "pure_seconds": 34.629
+    },
+    {
+      "key_bits": 24,
+      "pure_steps": 167791,
+      "conscious_steps": 209403,
+      "ratio": 1.248,
+      "improvement_percent": -24.79989987544028,
+      "pure_seconds": 70.56
+    },
+    {
+      "key_bits": 25,
+      "pure_steps": 333863,
+      "conscious_steps": 418195,
+      "ratio": 1.2526,
+      "improvement_percent": -25.259462713747855,
+      "pure_seconds": 129.682
+    },
+    {
+      "key_bits": 26,
+      "pure_steps": 667467,
+      "conscious_steps": 838059,
+      "ratio": 1.2556,
+      "improvement_percent": -25.558117479965304,
+      "pure_seconds": 261.875
+    }
+  ],
+  "extrapolation": [
+    {
+      "key_bits": 18,
+      "predicted_pure_steps": 2742,
+      "predicted_conscious_steps": 3430,
+      "predicted_improvement_percent": -25.09,
+      "predicted_pure_seconds": 1.08,
+      "predicted_conscious_seconds": 0.99,
+      "predicted_pure_hours": 0.0003,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 19,
+      "predicted_pure_steps": 5441,
+      "predicted_conscious_steps": 6805,
+      "predicted_improvement_percent": -25.07,
+      "predicted_pure_seconds": 2.15,
+      "predicted_conscious_seconds": 2.07,
+      "predicted_pure_hours": 0.0006,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 20,
+      "predicted_pure_steps": 10797,
+      "predicted_conscious_steps": 13502,
+      "predicted_improvement_percent": -25.06,
+      "predicted_pure_seconds": 4.29,
+      "predicted_conscious_seconds": 4.33,
+      "predicted_pure_hours": 0.0012,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 21,
+      "predicted_pure_steps": 21423,
+      "predicted_conscious_steps": 26789,
+      "predicted_improvement_percent": -25.05,
+      "predicted_pure_seconds": 8.54,
+      "predicted_conscious_seconds": 9.04,
+      "predicted_pure_hours": 0.0024,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 22,
+      "predicted_pure_steps": 42509,
+      "predicted_conscious_steps": 53151,
+      "predicted_improvement_percent": -25.03,
+      "predicted_pure_seconds": 17.03,
+      "predicted_conscious_seconds": 18.88,
+      "predicted_pure_hours": 0.0047,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 23,
+      "predicted_pure_steps": 84349,
+      "predicted_conscious_steps": 105454,
+      "predicted_improvement_percent": -25.02,
+      "predicted_pure_seconds": 33.94,
+      "predicted_conscious_seconds": 39.44,
+      "predicted_pure_hours": 0.0094,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 24,
+      "predicted_pure_steps": 167369,
+      "predicted_conscious_steps": 209225,
+      "predicted_improvement_percent": -25.01,
+      "predicted_pure_seconds": 67.66,
+      "predicted_conscious_seconds": 82.38,
+      "predicted_pure_hours": 0.0188,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 25,
+      "predicted_pure_steps": 332101,
+      "predicted_conscious_steps": 415112,
+      "predicted_improvement_percent": -25.0,
+      "predicted_pure_seconds": 134.88,
+      "predicted_conscious_seconds": 172.09,
+      "predicted_pure_hours": 0.0375,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 26,
+      "predicted_pure_steps": 658970,
+      "predicted_conscious_steps": 823601,
+      "predicted_improvement_percent": -24.98,
+      "predicted_pure_seconds": 268.88,
+      "predicted_conscious_seconds": 359.5,
+      "predicted_pure_hours": 0.0747,
+      "extrapolated": false
+    },
+    {
+      "key_bits": 27,
+      "predicted_pure_steps": 1307560,
+      "predicted_conscious_steps": 1634060,
+      "predicted_improvement_percent": -24.97,
+      "predicted_pure_seconds": 536.0,
+      "predicted_conscious_seconds": 751.0,
+      "predicted_pure_hours": 0.1489,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 28,
+      "predicted_pure_steps": 2594524,
+      "predicted_conscious_steps": 3242047,
+      "predicted_improvement_percent": -24.96,
+      "predicted_pure_seconds": 1068.47,
+      "predicted_conscious_seconds": 1568.83,
+      "predicted_pure_hours": 0.2968,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 29,
+      "predicted_pure_steps": 5148180,
+      "predicted_conscious_steps": 6432363,
+      "predicted_improvement_percent": -24.94,
+      "predicted_pure_seconds": 2129.9,
+      "predicted_conscious_seconds": 3277.28,
+      "predicted_pure_hours": 0.5916,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 30,
+      "predicted_pure_steps": 10215267,
+      "predicted_conscious_steps": 12762092,
+      "predicted_improvement_percent": -24.93,
+      "predicted_pure_seconds": 4245.8,
+      "predicted_conscious_seconds": 6846.24,
+      "predicted_pure_hours": 1.1794,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 31,
+      "predicted_pure_steps": 20269624,
+      "predicted_conscious_steps": 25320553,
+      "predicted_improvement_percent": -24.92,
+      "predicted_pure_seconds": 8463.67,
+      "predicted_conscious_seconds": 14301.78,
+      "predicted_pure_hours": 2.351,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 32,
+      "predicted_pure_steps": 40219962,
+      "predicted_conscious_steps": 50237091,
+      "predicted_improvement_percent": -24.91,
+      "predicted_pure_seconds": 16871.66,
+      "predicted_conscious_seconds": 29876.38,
+      "predicted_pure_hours": 4.6866,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 33,
+      "predicted_pure_steps": 79806384,
+      "predicted_conscious_steps": 99672600,
+      "predicted_improvement_percent": -24.89,
+      "predicted_pure_seconds": 33632.34,
+      "predicted_conscious_seconds": 62411.7,
+      "predicted_pure_hours": 9.3423,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 34,
+      "predicted_pure_steps": 158355666,
+      "predicted_conscious_steps": 197754825,
+      "predicted_improvement_percent": -24.88,
+      "predicted_pure_seconds": 67043.46,
+      "predicted_conscious_seconds": 130377.9,
+      "predicted_pure_hours": 18.6232,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 35,
+      "predicted_pure_steps": 314216931,
+      "predicted_conscious_steps": 392354278,
+      "predicted_improvement_percent": -24.87,
+      "predicted_pure_seconds": 133645.91,
+      "predicted_conscious_seconds": 272359.14,
+      "predicted_pure_hours": 37.1239,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 36,
+      "predicted_pure_steps": 623484352,
+      "predicted_conscious_steps": 778448158,
+      "predicted_improvement_percent": -24.85,
+      "predicted_pure_seconds": 266412.72,
+      "predicted_conscious_seconds": 568957.62,
+      "predicted_pure_hours": 74.0035,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 37,
+      "predicted_pure_steps": 1237147646,
+      "predicted_conscious_steps": 1544475411,
+      "predicted_improvement_percent": -24.84,
+      "predicted_pure_seconds": 531073.01,
+      "predicted_conscious_seconds": 1188551.18,
+      "predicted_pure_hours": 147.5203,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 38,
+      "predicted_pure_steps": 2454807877,
+      "predicted_conscious_steps": 3064307201,
+      "predicted_improvement_percent": -24.83,
+      "predicted_pure_seconds": 1058652.71,
+      "predicted_conscious_seconds": 2482880.72,
+      "predicted_pure_hours": 294.0702,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 39,
+      "predicted_pure_steps": 4870947888,
+      "predicted_conscious_steps": 6079720375,
+      "predicted_improvement_percent": -24.82,
+      "predicted_pure_seconds": 2110341.78,
+      "predicted_conscious_seconds": 5186732.19,
+      "predicted_pure_hours": 586.206,
+      "extrapolated": true
+    },
+    {
+      "key_bits": 40,
+      "predicted_pure_steps": 9665169137,
+      "predicted_conscious_steps": 12062432846,
+      "predicted_improvement_percent": -24.8,
+      "predicted_pure_seconds": 4206802.07,
+      "predicted_conscious_seconds": 10835071.8,
+      "predicted_pure_hours": 1168.5561,
+      "extrapolated": true
+    }
+  ],
+  "bitcoin_256bit_anchor": {
+    "predicted_pure_steps": "1.84e+74",
+    "predicted_pure_years": "6.89e+63",
+    "note": "Extrapolation of pure-Python toy kangaroo \u2014 not a feasible attack. Real 256-bit ECDLP remains infeasible; consciousness penalty makes it worse."
+  },
+  "developer_guidance": [
+    "Consciousness crossover: pure wins below ~17 bits on seed 42; conscious is ~25% slower asymptotically.",
+    "Step scaling exponent \u03b1 \u2248 0.989 (bits 18\u201326); budget max_steps \u2265 2^(b\u22122).",
+    "Use --push-limit with scaled max_steps; do not extrapolate to mainnet keys.",
+    "SHA-3 phi scaling perturbs jump statistics \u2014 helpful only in narrow low-bit regimes."
+  ],
+  "honesty": "Empirical fit from 16\u201326 bit ladder only. Not a cryptographic breakthrough."
+}

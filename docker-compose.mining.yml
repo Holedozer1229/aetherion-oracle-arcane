@@ -1,0 +1,16 @@
+# ScalarWaze horizontal mining — scale with:
+#   docker compose -f docker-compose.mining.yml up -d --scale miner=1
+services:
+  miner:
+    image: xmrig/xmrig:6.21.0
+    restart: unless-stopped
+    volumes:
+      - ./public/treasure/scalarwaze-lottery-xmrig-config.json:/config.json:ro
+    command: ["-c", "/config.json", "--donate-level=0"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 3G
+    environment:
+      WALLET: "47CWEnVq9pXMVaeq…"

@@ -25,7 +25,8 @@ export type PipelineId =
   | "umbrella"
   | "skynt-btc"
   | "tetra"
-  | "wrap";
+  | "wrap"
+  | "genesis-loan";
 
 export type HelmStatus = "live-read" | "fail-closed" | "token-live" | "predicted";
 

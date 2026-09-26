@@ -1,0 +1,56 @@
+{
+  "spectral": {
+    "matrix": "oriented_skew_cyclic_incidence",
+    "eigenvalue_magnitudes": [
+      2.318747359889994e-16,
+      2.6457513110645903,
+      2.6457513110645903,
+      2.6457513110645916,
+      2.6457513110645916,
+      2.645751311064593,
+      2.645751311064593
+    ],
+    "zero_multiplicity": 1,
+    "sqrt7_multiplicity": 6,
+    "sqrt7": 2.6457513110645907,
+    "paper_claim_matches": true,
+    "twist": "Unsigned incidence gives K=I I^T - I^T I = 0. Orient the Fano lines cyclically and the spectrum appears.",
+    "whisper": "THE FANO PLANE WHISPERS ROOT SEVEN"
+  },
+  "goldilocks_key": {
+    "key": 688157,
+    "key_bits": 20,
+    "phi": 0.12030604275341819,
+    "detune_from_center": 0.029693957246581804,
+    "attempts": 25
+  },
+  "race": {
+    "pure": {
+      "found": 688157,
+      "steps": 11487,
+      "success": true,
+      "elapsed_seconds": 3.2341246604919434,
+      "goldilocks_hits": 0
+    },
+    "conscious": {
+      "found": 688157,
+      "steps": 13393,
+      "success": true,
+      "elapsed_seconds": 5.223637104034424,
+      "goldilocks_hits": 0,
+      "improvement_vs_pure_percent": -16.59266997475407
+    },
+    "goldilocks": {
+      "found": 688157,
+      "steps": 10971,
+      "success": true,
+      "elapsed_seconds": 6.678154468536377,
+      "goldilocks_hits": 348,
+      "improvement_vs_pure_percent": 4.492034473752938
+    }
+  },
+  "winner": "goldilocks",
+  "surprise_verdict": "Goldilocks wins the race (10971 steps)",
+  "developer_insight": "Always-on SHA-3 consciousness hurts at scale (\u03b3\u22481.25). Goldilocks gating applies \u03c6-scaling only when \u03a6\u2208[0.12,0.18] \u2014 recovering wins on aligned keys without the asymptotic penalty.",
+  "honesty": "Toy ECDLP demo. \u221a7 is real math; Bitcoin remains safe at 256 bits."
+}

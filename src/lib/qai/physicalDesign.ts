@@ -59,7 +59,7 @@ export function parseBlockInventoryYaml(raw: string): PdInventory {
   const packageSkus: PdPackageSku[] = [];
 
   let section: "meta" | "blocks" | "skus" | null = null;
-  let cur: Record<string, string | string[] | number> | null = null;
+  let cur: Record<string, string | string[] | number | number[]> | null = null;
   let listKey: string | null = null;
 
   const flushBlock = () => {
