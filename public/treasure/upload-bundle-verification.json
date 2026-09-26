@@ -1,0 +1,210 @@
+{
+  "kind": "upload-bundle-verification",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T23:18:26.981Z",
+  "uploadDir": "/home/ubuntu/.cursor/projects/workspace/uploads",
+  "uploadFileCount": 51,
+  "uploadFilesSample": [
+    "75fdb386-af1c-461a-811f-78346fe99932_ef56.json",
+    "AethQGrav_5f72.py",
+    "AetherionStream_5e46.h",
+    "AetherionStream_efbe.cpp",
+    "Aetherion_LLM_v5_Memorial_Chain_c8c6.json",
+    "DEPLOYMENT_REPORT_b735.json",
+    "MAINNET_DEPLOYMENT_REPORT_8b32.json",
+    "MANIFEST_f42c.json",
+    "Multi_sig_c61e.py",
+    "Neural_66d2.py",
+    "Notes_-_Apple_iCloud_fd66.pdf",
+    "Open_Notes_-_Apple_iCloud.pdf_84a8.pdf",
+    "Trinity_bc3f.py",
+    "aetherion_edc3.c",
+    "aetherion_v5_ada0.py",
+    "aetherion_wallet_state_b271.json",
+    "air_6b83.py",
+    "attestation_dfe3.js",
+    "claim_tx_eba9.json",
+    "crypto_4c1a.js"
+  ],
+  "caduceusMainkey": {
+    "constantHex": "0xbf58476d1ce4e5b9",
+    "entropyHex": "06005d1b3e3caff4f55e4ccc0db5a977",
+    "mnemonicWordCount": 12,
+    "accounts": [
+      {
+        "index": 0,
+        "path": "m/44'/60'/0'/0/0",
+        "address": "0x5806A2baa728DF1672Cf6Fa17f8b1f36f9D4024E",
+        "balanceEth": 0,
+        "hasCode": false
+      },
+      {
+        "index": 1,
+        "path": "m/44'/60'/0'/0/1",
+        "address": "0xA6BDe84bAB27aEE55B1bd329084dbA83e662456C",
+        "balanceEth": 0,
+        "hasCode": false
+      },
+      {
+        "index": 2,
+        "path": "m/44'/60'/0'/0/2",
+        "address": "0x66f60FF4c31a1fdBF66Ef1a6eA8e847fbf9F5c23",
+        "balanceEth": 0,
+        "hasCode": false
+      }
+    ]
+  },
+  "claimedContracts": [
+    {
+      "name": "SKYNTMining",
+      "address": "0x3141062729e43c7a973527478b6ba70b740ff55f",
+      "txHash": "0x3141062729e43c7a973527478b6ba70b740ff55ffd0c460958eb59586d345c5a",
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0x3141062729e43c7a973527478b6ba70b740ff55f",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 0
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    },
+    {
+      "name": "SkynetBridge",
+      "address": "0xa14f85cfe048552525ea85462a6c6d4c99cc946e",
+      "txHash": "0xa14f85cfe048552525ea85462a6c6d4c99cc946eb6794b4caac93991a6928cee",
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0xa14f85cfe048552525ea85462a6c6d4c99cc946e",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 0
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    },
+    {
+      "name": "SKYNTGovernance",
+      "address": "0xdc91ba0b8908e9dcb3887949d58542714a6df655",
+      "txHash": "0xdc91ba0b8908e9dcb3887949d58542714a6df6555ed3cbedf13562374823bdcf",
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0xdc91ba0b8908e9dcb3887949d58542714a6df655",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 0
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    },
+    {
+      "name": "RocketBabesNFT",
+      "address": "0x94a6a613d154976cf3c704f0b6d22a463cb62f24",
+      "txHash": "0x94a6a613d154976cf3c704f0b6d22a463cb62f240ae9a88aaf5f9ebf1e6cfbab",
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0x94a6a613d154976cf3c704f0b6d22a463cb62f24",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 0
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    },
+    {
+      "name": "SKYNTMining",
+      "address": "0x1234567890123456789012345678901234567890",
+      "txHash": null,
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0x1234567890123456789012345678901234567890",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 17.375442370759504
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    },
+    {
+      "name": "SkynetBridge",
+      "address": "0x2345678901234567890123456789012345678901",
+      "txHash": null,
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0x2345678901234567890123456789012345678901",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 0.000343
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    },
+    {
+      "name": "SKYNTGovernance",
+      "address": "0x3456789012345678901234567890123456789012",
+      "txHash": null,
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0x3456789012345678901234567890123456789012",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 0.53231052
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    },
+    {
+      "name": "RocketBabesNFT",
+      "address": "0x4567890123456789012345678901234567890123",
+      "txHash": null,
+      "claimedStatus": "deployed",
+      "onChain": {
+        "address": "0x4567890123456789012345678901234567890123",
+        "hasCode": false,
+        "codeBytes": 0,
+        "balanceEth": 0.00001
+      },
+      "verdict": "no_code_simulated_or_not_deployed"
+    }
+  ],
+  "watchWallets": [
+    {
+      "address": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+      "hasCode": false,
+      "codeBytes": 0,
+      "balanceEth": 0.001784263053075985
+    },
+    {
+      "address": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
+      "hasCode": true,
+      "codeBytes": 23,
+      "balanceEth": 0.000020022686657
+    },
+    {
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "hasCode": true,
+      "codeBytes": 61,
+      "balanceEth": 0.000155757356182537
+    },
+    {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "hasCode": false,
+      "codeBytes": 0,
+      "balanceEth": 0.000004799693119737
+    }
+  ],
+  "findings": {
+    "mainnetReportSimulated": true,
+    "skynetBridgeClaimed": "0xa14f85cfe048552525ea85462a6c6d4c99cc946e",
+    "gasExportWallet": {
+      "address": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+      "hasCode": false,
+      "codeBytes": 0,
+      "balanceEth": 0.001784263053075985
+    },
+    "gasOperatorWallet": {
+      "address": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
+      "hasCode": true,
+      "codeBytes": 23,
+      "balanceEth": 0.000020022686657
+    }
+  },
+  "honesty": {
+    "deployScriptsAreSimulatedUnlessCodeOnChain": true,
+    "proofLedger137EthNotSpendableL1": true,
+    "nextStepForCreate2": "Set GAS_EXPORT_PRIVATE_KEY for 0x0a8Fc6… (~0.00178 ETH) then npm run gas:use -- --apply"
+  }
+}

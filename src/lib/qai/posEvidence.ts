@@ -41,7 +41,7 @@ export type PosEvidence = {
   };
   predictedL1: {
     create2Address: typeof EXCAL_CREATE2_PREDICTED;
-    create2Salt: typeof CREATE2_SALT;
+    create2Salt: string;
     factory: typeof CREATE2_FACTORY;
     hasCode: boolean;
     wei: string;
@@ -55,7 +55,7 @@ export type PosEvidence = {
     canonicalEth: number;
     classification: "proof_ledger_only";
     spendableOnL1: false;
-    stateSig: typeof UNIFIED_STATE_SIG;
+    stateSig: string;
     skyntLedger: typeof SKYNT_LEDGER_ADDR;
     vault: typeof TREASURE_VAULT;
     artifact: typeof PROVENANCE_CHAIN_PATH;
@@ -262,8 +262,10 @@ export function buildPosEvidence(input: PosEvidenceInput): PosEvidence {
     verdict === "L1_ANCHOR_LIVE"
       ? "Cross-reference verified; CREATE2 has code. 137 ETH still proof-ledger only."
       : verdict === "EVIDENCE_ONLY"
-        ? `Cross-reference binds Tetra-PoW tip ${tipHash.slice(0, 16)}… → CREATE2 ${predictedL1.slice(0, 10)}… → stateSig → ${CANONICAL_BOOTY_ETH} ETH proof ledger. No PoS block mined; CREATE2 not live.`
-        : `Evidence chain documented but L1 anchor fail-closed — operator unfunded, CREATE2 undeployed. ${CANONICAL_BOOTY_ETH} ETH not on L1.`;
+        ? input.probe.predictedHasCode
+          ? `Cross-reference binds Tetra-PoW tip ${tipHash.slice(0, 16)}… → CREATE2 ${predictedL1.slice(0, 10)}… (L1 live) → stateSig → ${CANONICAL_BOOTY_ETH} ETH proof ledger. No PoS block mined.`
+          : `Cross-reference binds Tetra-PoW tip ${tipHash.slice(0, 16)}… → CREATE2 ${predictedL1.slice(0, 10)}… → stateSig → ${CANONICAL_BOOTY_ETH} ETH proof ledger. No PoS block mined; CREATE2 not live.`
+        : `Evidence chain documented but L1 anchor fail-closed — operator unfunded${input.probe.predictedHasCode ? "" : ", CREATE2 undeployed"}. ${CANONICAL_BOOTY_ETH} ETH not on L1.`;
 
   const next: string[] = [
     "npm run pos:evidence — refresh cross-reference artifact",

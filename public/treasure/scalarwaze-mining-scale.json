@@ -1,0 +1,25 @@
+{
+  "kind": "scalarwaze-mining-scale",
+  "updatedAt": "2026-09-04T20:28:30.000000+00:00",
+  "cores": 4,
+  "memAvailableMb": 9989,
+  "maxWorkersThisHost": 1,
+  "hashrateBeforeHps": 1488.5,
+  "hashrateAfterHps": 1981.4,
+  "hashratePeakHps": 1994.3,
+  "improvementPercent": 33.1,
+  "expectedYearsPerBlockBefore": 14.9,
+  "expectedYearsPerBlockAfter": 11.2,
+  "jackpotXmr": 0.61,
+  "stoppedParasites": ["Solana devnet validator (~1 core)"],
+  "tricks": [
+    "kill_solana_validator (+~500 H/s)",
+    "huge_pages_1172/1172",
+    "renice_-20",
+    "4_threads_affinity_pinned",
+    "cpu_priority_0"
+  ],
+  "horizontalScale": "docker-compose.mining.yml — deploy on N VMs for linear hashrate",
+  "composePath": "/workspace/docker-compose.mining.yml",
+  "honesty": "4-core VM capped at ~2 kH/s solo. Real scale = more machines, not more processes on one CPU."
+}

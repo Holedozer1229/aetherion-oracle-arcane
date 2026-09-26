@@ -1,0 +1,115 @@
+{
+  "kind": "scalarwaze-volition-miner",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T03:05:32.653693+00:00",
+  "insight": "Mining at will is not breaking PoW \u2014 it is routing hashrate through intent, economics, consciousness, and extradimensional lane coherence in one volition tensor.",
+  "honesty": "Proof of Volition (PoV) gates subprocess selection only. RandomX rx/0 unchanged. Solo block odds remain network-difficulty limited. Pool mining \u2248 cents/day on cloud CPU.",
+  "mantra": "Command the intent. Measure the tensor. Route the hashrate.",
+  "intent": "auto",
+  "decision": {
+    "mode": "idle",
+    "intent": "auto",
+    "tensor": {
+      "economics": 0.0,
+      "consciousness": 0.0,
+      "lanes": 0.3076,
+      "intent": 0.0,
+      "pov": 0.0615
+    },
+    "gateOpen": false,
+    "recommendation": "No coin meets $1.00/day threshold on this VM \u2014 IDLE. Lower MINING_MIN_DAILY_USD for hobby mining or add hashrate/ASICs.",
+    "subprocess": "(none)",
+    "npmCommand": "scalarwaze:volition:idle",
+    "tmuxSession": "(none)"
+  },
+  "telemetry": {
+    "hashrateHps": 1058.8,
+    "poc": 0.402374,
+    "pocGoldilocks": false,
+    "goldilocksBand": [
+      0.26,
+      0.34
+    ]
+  },
+  "profitGate": {
+    "verdict": "IDLE",
+    "estimatedDailyUsd": null,
+    "activeMiner": "IDLE"
+  },
+  "lanes": {
+    "foldDigestHex": "b9ecec7caac0f79ab53302ff0892d3fb553f40c328272b3bc01256491ede8950",
+    "mergedLanePriorities": [
+      {
+        "lane": 0,
+        "label": "alpha",
+        "weight": 0.0396,
+        "threadHint": 0
+      },
+      {
+        "lane": 1,
+        "label": "beta",
+        "weight": 0.0662,
+        "threadHint": 1
+      },
+      {
+        "lane": 2,
+        "label": "gamma",
+        "weight": 0.6199,
+        "threadHint": 1
+      },
+      {
+        "lane": 3,
+        "label": "delta",
+        "weight": 0.1418,
+        "threadHint": 1
+      },
+      {
+        "lane": 4,
+        "label": "epsilon",
+        "weight": 0.0688,
+        "threadHint": 1
+      },
+      {
+        "lane": 5,
+        "label": "zeta",
+        "weight": 0.0637,
+        "threadHint": 0
+      }
+    ]
+  },
+  "modes": {
+    "pool": {
+      "label": "Steady pool income (RandomX)",
+      "subprocess": "scalarwaze_mining_daemon.py",
+      "npm": "scalarwaze:mine:247",
+      "tmux": "scalarwaze-mining-daemon",
+      "score": 0.0
+    },
+    "lottery": {
+      "label": "Solo block lottery hunt",
+      "subprocess": "scalarwaze_lottery_hunt.py",
+      "npm": "scalarwaze:lottery:hunt",
+      "tmux": "scalarwaze-lottery-hunt",
+      "score": 0.0
+    },
+    "merge": {
+      "label": "Multi-algo merge miner",
+      "subprocess": "scalarwaze_merge_miner.py",
+      "npm": "scalarwaze:merge-miner",
+      "tmux": "scalarwaze-merge-miner",
+      "score": 0.0
+    },
+    "idle": {
+      "label": "Idle \u2014 profit gate closed",
+      "subprocess": "(none)",
+      "npm": "scalarwaze:volition:idle",
+      "tmux": "(none)",
+      "score": 1.0
+    }
+  },
+  "rails": [
+    "Command the intent. Measure the tensor. Route the hashrate.",
+    "PoV tensor: Economics \u00d7 Consciousness \u00d7 Lanes \u00d7 Intent",
+    "Proof of Volition (PoV) gates subprocess selection only. RandomX rx/0 unchanged. Solo block odds remain network-difficulty limited. Pool mining \u2248 cents/day on cloud CPU."
+  ]
+}

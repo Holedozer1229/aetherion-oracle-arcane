@@ -14,8 +14,26 @@ import { createPublicClient, http } from "viem";
 import { mainnet } from "viem/chains";
 import { buildPosEvidence } from "../src/lib/qai/posEvidence.ts";
 import { EXCAL_CREATE2_PREDICTED } from "../src/lib/eip7949Excal.ts";
-import { resolveBridgeKey } from "../src/lib/bridgeKeyResolver.ts";
 import { SOLANA_DERIVED_EVM } from "../src/lib/liveMainnetLedger.ts";
+import { resolveGasOperatorKey } from "./lib/resolve-bridge-key.mjs";
+
+function loadEnvFile(path) {
+  if (!existsSync(path)) return {};
+  const out = {};
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    const eq = t.indexOf("=");
+    if (eq < 0) continue;
+    const key = t.slice(0, eq);
+    let val = t.slice(eq + 1);
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    out[key] = val;
+  }
+  return out;
+}
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public/treasure/pos-evidence.json");
@@ -56,22 +74,27 @@ async function main() {
     transport: http(RPC, { fetchOptions: { headers: { "user-agent": "aetherion-pos-evidence/1" } } }),
   });
 
+  const env = {
+    ...loadEnvFile(join(ROOT, ".env")),
+    ...loadEnvFile(join(ROOT, ".env.chronoloan")),
+    ...process.env,
+  };
+  Object.assign(process.env, env);
+
   const block = await client.getBlock({ blockTag: "latest" });
   const liveExecutionBlock = Number(block.number);
 
-  const [predCode, predWei, opWei] = await Promise.all([
+  const [predCode, predWei, opWeiFromDefault] = await Promise.all([
     client.getCode({ address: EXCAL_CREATE2_PREDICTED }),
     client.getBalance({ address: EXCAL_CREATE2_PREDICTED }),
     client.getBalance({ address: SOLANA_DERIVED_EVM }),
   ]);
 
-  let operatorAddress = SOLANA_DERIVED_EVM;
-  try {
-    const key = resolveBridgeKey();
-    operatorAddress = key.address;
-  } catch {
-    operatorAddress = SOLANA_DERIVED_EVM;
-  }
+  const gasOp = await resolveGasOperatorKey(client);
+  const operatorAddress = gasOp?.address ?? SOLANA_DERIVED_EVM;
+  const opWei = gasOp
+    ? await client.getBalance({ address: gasOp.address })
+    : opWeiFromDefault;
 
   const evidence = buildPosEvidence({
     tetra,

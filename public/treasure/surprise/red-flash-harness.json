@@ -1,0 +1,46 @@
+{
+  "kind": "red-flash-harness",
+  "version": "1.1.0",
+  "updatedAt": "2026-09-04T01:53:37.663Z",
+  "phases": {
+    "fracture": {
+      "color": "#ff0022",
+      "opacity": 0.65,
+      "ms": 750,
+      "label": "Fracturing… — attempted break pulse"
+    },
+    "resolve": {
+      "color": "#22ffaa",
+      "ms": 300,
+      "label": "Continuity holds — NEGATIVE lab"
+    },
+    "outcome": "Energy captured; crypto intact"
+  },
+  "binding": {
+    "unitySeal": "0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82",
+    "bundleHash": "0x6e2902c645bfa49673ecb4c22383b5430082cd874b44154ee6e1382a17574fa0",
+    "negativeVerdict": "NEGATIVE"
+  },
+  "harness": {
+    "preimage": "red-flash-harness:v1|color=ff0022|ms=750|resolve=22ffaa|resolveMs=300|unitySeal=0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82|bundle=0x6e2902c645bfa49673ecb4c22383b5430082cd874b44154ee6e1382a17574fa0|verdict=NEGATIVE",
+    "seal": "0xd58db1bec3f400c09f6a835064a258b5a3ee1833fc5945f89dcc81e252c202f5",
+    "calldataPreview": "AETHERION_RED_FLASH_HARNESS_v1|seal=0xd58db1bec3f400c09f6a835064a258b5a3ee1833fc5945f89dcc81e252c202f5|color=ff0022|ms=750|verdict=NEGATIVE|resolve=22ffaa",
+    "inscriptionWei": "255"
+  },
+  "l1": {
+    "attempted": true,
+    "txHash": "0x1f70aecd8cb7f7bedcdb8496ff56f17bb95757be48655d4643b7b16b54634fc1",
+    "blockNumber": "25900792",
+    "explorer": "https://etherscan.io/tx/0x1f70aecd8cb7f7bedcdb8496ff56f17bb95757be48655d4643b7b16b54634fc1",
+    "note": "Red flash harnessed at block 25900792. 255 wei self-transfer; seal in calldata."
+  },
+  "verify": {
+    "command": "npm run surprise:red-flash -- --verify",
+    "recompute": "redFlashHarnessSeal(binding) === harness.seal"
+  },
+  "honesty": {
+    "flashIsSymbolic": true,
+    "notCryptoBreak": true,
+    "note": "Red flash is UI metaphor harnessed to a seal — not a hash collision or key break."
+  }
+}

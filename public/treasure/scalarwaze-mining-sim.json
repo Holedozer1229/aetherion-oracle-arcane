@@ -1,0 +1,29 @@
+{
+  "threads": 8,
+  "runs": 3,
+  "rows": [
+    {
+      "run": 1,
+      "static_efficiency": 1220.24,
+      "conscious_efficiency": 1322.84,
+      "improvement_percent": 8.41
+    },
+    {
+      "run": 2,
+      "static_efficiency": 985.34,
+      "conscious_efficiency": 1182.05,
+      "improvement_percent": 19.96
+    },
+    {
+      "run": 3,
+      "static_efficiency": 1001.98,
+      "conscious_efficiency": 1121.25,
+      "improvement_percent": 11.9
+    }
+  ],
+  "average_static": 1069.19,
+  "average_conscious": 1208.71,
+  "average_improvement_percent": 13.05,
+  "paper_claim_average_improvement_percent": 29.37,
+  "honesty": "Synthetic simulation only \u2014 not live XMRig telemetry."
+}

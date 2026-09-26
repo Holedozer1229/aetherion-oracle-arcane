@@ -1,0 +1,85 @@
+{
+  "api": {
+    "id": null,
+    "worker-id": null
+  },
+  "http": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 18080,
+    "access-token": null,
+    "restricted": true
+  },
+  "autosave": false,
+  "background": false,
+  "colors": false,
+  "cpu": {
+    "enabled": true,
+    "huge-pages": true,
+    "huge-pages-jit": false,
+    "hw-aes": null,
+    "priority": null,
+    "yield": false,
+    "asm": true,
+    "msr": true,
+    "rx": [
+      {
+        "intensity": 1,
+        "threads": 1,
+        "affinity": 0
+      },
+      {
+        "intensity": 1,
+        "threads": 1,
+        "affinity": 1
+      },
+      {
+        "intensity": 1,
+        "threads": 1,
+        "affinity": 2
+      },
+      {
+        "intensity": 1,
+        "threads": 1,
+        "affinity": 3
+      }
+    ]
+  },
+  "opencl": {
+    "enabled": false
+  },
+  "cuda": {
+    "enabled": false
+  },
+  "print-time": 5,
+  "donate-level": 0,
+  "user-agent": "ScalarWaze-Optimized/1.0",
+  "pools": [
+    {
+      "algo": "rx/0",
+      "coin": "XMR",
+      "url": "gulf.moneroocean.stream:10128",
+      "user": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
+      "pass": "c=SOLO",
+      "tls": false,
+      "keepalive": true
+    },
+    {
+      "algo": "rx/0",
+      "coin": "XMR",
+      "url": "solo.hashvault.pro:443",
+      "user": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
+      "pass": "x",
+      "tls": true,
+      "keepalive": true,
+      "nicehash": false
+    }
+  ],
+  "randomx": {
+    "init": -1,
+    "mode": "auto",
+    "1gb-pages": false,
+    "rdmsr": true,
+    "wrmsr": true
+  }
+}

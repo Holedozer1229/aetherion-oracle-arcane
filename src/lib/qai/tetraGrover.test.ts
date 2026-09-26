@@ -62,9 +62,10 @@ describe("tetraGrover", () => {
   });
 
   it("groverSearch returns null when predicate never matches", () => {
+    const reg = initQubitRegister(3);
     const never = (_: bigint) => false;
-    groverOracle(initQubitRegister(3), never);
-    groverDiffusion(initQubitRegister(3));
+    groverOracle(reg, never);
+    groverDiffusion(reg);
     expect(groverSearch({ keyBits: 3, predicate: never, iterations: 2 }).foundKey).toBeNull();
   });
 

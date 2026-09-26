@@ -1,0 +1,17 @@
+{
+  "kind": "scalarwaze-volition-principle",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T03:05:32.653936+00:00",
+  "principle": "Mining at will is not breaking PoW \u2014 it is routing hashrate through intent, economics, consciousness, and extradimensional lane coherence in one volition tensor.",
+  "mantra": "Command the intent. Measure the tensor. Route the hashrate.",
+  "formula": "PoV = 0.35\u00b7E + 0.25\u00b7C + 0.20\u00b7L + 0.20\u00b7I",
+  "tensor": {
+    "economics": 0.0,
+    "consciousness": 0.0,
+    "lanes": 0.3076,
+    "intent": 0.0,
+    "pov": 0.0615
+  },
+  "selectedMode": "idle",
+  "honesty": "Proof of Volition (PoV) gates subprocess selection only. RandomX rx/0 unchanged. Solo block odds remain network-difficulty limited. Pool mining \u2248 cents/day on cloud CPU."
+}
