@@ -11,7 +11,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { PageHead } from "@/components/PageHead";
 import { DREAM_SYMBOLS } from "@/data/dreamSymbols";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 const PATH = "/ai-dream-interpreter";
 
 const STEPS = [

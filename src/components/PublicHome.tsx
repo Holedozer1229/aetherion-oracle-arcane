@@ -32,7 +32,7 @@ import {
 } from "@/lib/founderEconomics";
 import { WindfallHeroWhisper } from "@/components/WindfallHeroWhisper";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 const FOUNDER_SEATS_TOTAL = FOUNDER_ECONOMICS.seatCap;
 
 interface PublicHomeProps {

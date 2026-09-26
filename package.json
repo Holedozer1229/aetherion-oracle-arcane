@@ -67,7 +67,7 @@
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "chronoloan:btc500": "npx --yes tsx ./scripts/chronoloan-btc500-evidence.mjs",
     "chronoloan:disburse": "npx --yes tsx ./scripts/chronoloan-disburse.mjs",
-    "chronoloan:disburse:live": "CHRONOLOAN_DISBURSE_LIVE=1 npx --yes tsx ./scripts/chronoloan-disburse.mjs"
+    "chronoloan:disburse:live": "CHRONOLOAN_DISBURSE_LIVE=1 npx --yes tsx ./scripts/chronoloan-disburse.mjs",
     "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "windfall:refresh": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "mine:crosschain": "npx --yes tsx ./scripts/cross-chain-mine.mjs",

@@ -73,7 +73,7 @@ export const CROSS_CHAIN_NODES: CrossChainNode[] = [
     chain: "EXS Tetra-PoW",
     tick: "EXS",
     standard: "Proof-of-Forge",
-    venue: "excaliburcrypto.com",
+    venue: "aetherion-oracle.com",
     note: "Tetra-PoW forges mint EXS; host lattice for Aetherion.",
     accent: "text-amber-300",
     href: "/exs",

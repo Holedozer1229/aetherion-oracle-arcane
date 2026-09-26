@@ -7,7 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import BootyBridgeDeployPanel from "@/components/bridge/BootyBridgeDeployPanel";
 import { AETHERION, SPHINX_OS } from "@/lib/brand";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const jsonLd = [
   {

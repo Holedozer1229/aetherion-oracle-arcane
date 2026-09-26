@@ -112,7 +112,7 @@ const ClaimAetx = () => {
           name="description"
           content="Claim your earned AETX as a real BRC-20 inscription on Bitcoin mainnet, sent to your wallet."
         />
-        <link rel="canonical" href="https://www.excaliburcrypto.com/claim/aetx" />
+        <link rel="canonical" href="https://aetherion-oracle.com/claim/aetx" />
       </Helmet>
 
       <header className="border-b border-border/40 bg-card/40 backdrop-blur sticky top-0 z-10">

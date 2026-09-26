@@ -9,7 +9,7 @@ import PaywallCTA from "@/components/PaywallCTA";
 import SiteFooter from "@/components/SiteFooter";
 import { LEARN_TOPICS } from "@/data/learnTopics";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const CATS = ["Tarot", "Oracle", "Dreams", "Crypto", "Practice"] as const;
 

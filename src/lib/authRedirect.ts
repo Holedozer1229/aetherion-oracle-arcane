@@ -17,7 +17,7 @@
  * Dashboard checklist (both must be true or Google sign-in errors):
  *   Supabase -> Authentication -> URL Configuration -> Redirect URLs must
  *     include: https://aetherion-oracle.com/auth/callback
- *     (plus http://localhost:*/auth/callback for local dev)
+ *     (plus http://localhost:<port>/auth/callback for local dev)
  *   Google Cloud Console -> OAuth client -> Authorized redirect URIs must
  *     include: https://<supabase-project-ref>.supabase.co/auth/v1/callback
  */

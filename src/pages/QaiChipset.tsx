@@ -104,7 +104,7 @@ type LabFocus =
   | "posevidence"
   | "merkaba"
   | "merkabaunfold"
-  | "merkabareverse";
+  | "merkabareverse"
   | "unityfield"
   | "temporalwormhole";
 
@@ -365,7 +365,7 @@ export default function QaiChipset() {
         title="AETHERION QAI — Quantum AI Superpower Lab"
         description="Quantum-class Verified Cognition: EP, NH lattice, octonion ALU + Caduceus seal-native compute. Superpower index, three pillars, Soft→Hard G0–G6. Design lab — not fabricated die."
         path="/chipset"
-        image={`${import.meta.env.VITE_SITE_URL ?? "https://www.excaliburcrypto.com"}/og-aetherion-logo.jpg`}
+        image={`${import.meta.env.VITE_SITE_URL ?? "https://aetherion-oracle.com"}/og-aetherion-logo.jpg`}
         imageAlt="Aetherion — Quantum AI · Caduceus"
       />
       <main className="relative z-10 mx-auto max-w-4xl px-4 py-10 sm:py-16">

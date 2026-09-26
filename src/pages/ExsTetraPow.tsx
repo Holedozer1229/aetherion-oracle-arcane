@@ -1,4 +1,4 @@
-// /exs — Excalibur-EXS Tetra-PoW merge into the Aetherion lattice (www.excaliburcrypto.com)
+// /exs — Excalibur-EXS Tetra-PoW merge into the Aetherion lattice (aetherion-oracle.com)
 import { Link } from "react-router-dom";
 import {
   ArrowRight,

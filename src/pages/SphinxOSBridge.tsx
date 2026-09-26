@@ -8,7 +8,7 @@ import SiteFooter from "@/components/SiteFooter";
 import SphinxOSBridgePanel from "@/components/SphinxOSBridgePanel";
 import { AETHERION_X_SPHINX, SPHINX_OS } from "@/lib/brand";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const jsonLd = [
   {

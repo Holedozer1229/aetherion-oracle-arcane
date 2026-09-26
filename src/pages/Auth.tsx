@@ -407,7 +407,7 @@ const Auth = () => {
           <a href="/terms" className="hover:text-[hsl(var(--neon-cyan))]">Terms</a>
           <a href="/privacy" className="hover:text-[hsl(var(--neon-cyan))]">Privacy</a>
           <a href="/refund" className="hover:text-[hsl(var(--neon-cyan))]">Refund</a>
-          <a href="mailto:support@aetherion.lovable.app" className="hover:text-[hsl(var(--neon-cyan))]">Contact</a>
+          <a href="/contact" className="hover:text-[hsl(var(--neon-cyan))]">Contact</a>
         </span>
       </footer>
     </div>

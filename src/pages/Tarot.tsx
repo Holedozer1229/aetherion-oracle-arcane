@@ -27,7 +27,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { TAROT_SPREADS, type SpreadId } from "@/lib/tarotSpreads";
 
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 // 22 Major Arcana — the spine of any cinematic reading.
 const MAJOR_ARCANA = [

@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { reflect, type StaffReading } from "@/lib/quantumCaduceus";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const SUGGESTED = [
   "excalibur", "caduceus", "wisdom", "void", "genesis", "serpent",
