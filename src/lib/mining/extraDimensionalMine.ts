@@ -21,7 +21,12 @@ import {
   temporalDisplacement,
   type TemporalDisplacement,
 } from "../qai/temporalWormholeTraversal";
-import { balanceFactor, verifyUnityField } from "../qai/unityField";
+import {
+  phaseRotatedLaneIndex,
+  computePhaseShiftNonceRelation,
+  type PhaseShiftNonceRelation,
+} from "./phaseShiftNonceRelation";
+import { verifyUnityField } from "../qai/unityField";
 import { computeEprPairHash } from "./extraDimensionalEpr";
 import type { MerkabaNonceLane } from "./merkabaMoneroMine";
 import type { QuantumLanePriority } from "./quantumMoneroBoost";
@@ -72,6 +77,8 @@ export type ExtradimensionalMiningBinding = {
   unityAnchorHolds: boolean;
   eprPairHash: string;
   extradimensionalSeal: string;
+  /** Phase-shift nonce special relation per lane (Δt → origin + k·stride). */
+  phaseShiftRelations: PhaseShiftNonceRelation[];
   laneProjections: ExtradimensionalLaneProjection[];
   honesty: typeof EXTRADIMENSIONAL_HONESTY;
   insight: typeof EXTRADIMENSIONAL_INSIGHT;
@@ -200,16 +207,15 @@ export function projectToSixFoldLanes(
   displacement?: TemporalDisplacement,
 ): ExtradimensionalLaneProjection[] {
   const disp = displacement ?? temporalDisplacement(0, 0, 1);
-  const unityScale = balanceFactor(1);
   const phaseShift = disp.loopTick % 6;
 
   const raw = lanes.map((lane) => {
-    const effectiveIdx = (lane.lane + phaseShift) % 6;
+    const effectiveIdx = phaseRotatedLaneIndex(lane.lane, disp);
     const bandHex = coords.sixFoldBands[effectiveIdx] ?? coords.sixFoldBands[0]!;
     const octantHex = coords.cubeOctants[(lane.lane * 2) % 8] ?? coords.cubeOctants[0]!;
     const bandScore = coordinateAffinity(lane.merkabaLaneSeed, bandHex);
     const cubeScore = coordinateAffinity(lane.merkabaLaneSeed, octantHex);
-    const liftedScore = (bandScore * 0.6 + cubeScore * 0.4) * unityScale;
+    const liftedScore = (bandScore * 0.6 + cubeScore * 0.4) * disp.balanceAtX;
     return { lane, effectiveIdx, bandHex, octantHex, liftedScore, phaseRotated: phaseShift !== 0 };
   });
 
@@ -271,6 +277,16 @@ export function bindExtradimensionalMining(input: {
   const displacement = temporalDisplacement(input.v ?? 0, input.u ?? 0, 1);
   const unity = verifyUnityField({ x: 1, v: input.v ?? 0, u: input.u ?? 0 });
   const laneProjections = projectToSixFoldLanes(coordinates, input.lanes, displacement);
+  const phaseShiftRelations = input.lanes.map((lane) =>
+    computePhaseShiftNonceRelation({
+      v: input.v ?? 0,
+      u: input.u ?? 0,
+      lane,
+      foldDigestHex,
+      merkabaSeal: input.merkabaDigestHex,
+      displacement,
+    }),
+  );
 
   const eprPairHash = computeEprPairHash(foldDigestHex, input.merkabaDigestHex, input.geometryDigestHex);
   const sealPayload = [
@@ -293,6 +309,7 @@ export function bindExtradimensionalMining(input: {
     unityAnchorHolds: unity.unityHolds,
     eprPairHash,
     extradimensionalSeal: toHex(sha256(utf8(sealPayload))),
+    phaseShiftRelations,
     laneProjections,
     honesty: EXTRADIMENSIONAL_HONESTY,
     insight: EXTRADIMENSIONAL_INSIGHT,
@@ -323,6 +340,8 @@ export function extradimensionalTraceLines(binding: ExtradimensionalMiningBindin
     `lifted dims · ${binding.coordinates.dimensions.rhombi}D rhombi + ${binding.coordinates.dimensions.cube}D cube = ${binding.coordinates.dimensions.lifted}`,
     `unity anchor · ${binding.unityAnchorHolds ? "C=1=x holds" : "fail-closed"}`,
     `Δt phase · ${binding.displacement.deltaTRad.toFixed(6)} rad · tick ${binding.displacement.loopTick}`,
+    `phase-shift stride · ${binding.phaseShiftRelations[0]?.stride ?? "?"}`,
+    `phase origins · ${binding.phaseShiftRelations.map((r) => r.origin).join(", ")}`,
     `epr pair · ${binding.eprPairHash.slice(0, 24)}…`,
     `extradimensional seal · ${binding.extradimensionalSeal}`,
     "",

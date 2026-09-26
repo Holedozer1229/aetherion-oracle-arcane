@@ -76,6 +76,8 @@ describe("extraDimensionalMine", () => {
     expect(binding.honesty).toBe(EXTRADIMENSIONAL_HONESTY);
     expect(binding.unityAnchorHolds).toBe(true);
     expect(binding.laneProjections).toHaveLength(6);
+    expect(binding.phaseShiftRelations).toHaveLength(6);
+    expect(binding.phaseShiftRelations[0]?.stride % 2).toBe(1);
   });
 
   it("merges Grover priorities with extradimensional projections", () => {

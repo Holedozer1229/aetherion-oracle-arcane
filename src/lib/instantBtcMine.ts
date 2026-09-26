@@ -55,6 +55,9 @@ export async function runInstantBtcMine(p?: {
   const meta = await fetchMineTemplateMeta();
   const networkBits = meta.bits;
   const started = Date.now();
+  const jobMerkaba = merkabaDigest(meta.tip.hash, `instant|h${meta.tip.height + 1}`, {
+    mode: "bitcoin-isomorph",
+  });
 
   const raw = await attemptBitcoinBlock({
     dualKey,
@@ -64,13 +67,19 @@ export async function runInstantBtcMine(p?: {
     rpcUrl: p?.rpcUrl,
     payout: p?.payout,
     meta,
+    phaseShift: {
+      v: Number(process.env.PHASE_SHIFT_V ?? "0"),
+      u: Number(process.env.PHASE_SHIFT_U ?? "0"),
+      foldDigestHex: jobMerkaba.digestHex,
+      merkabaSeal: jobMerkaba.digestHex,
+    },
   });
 
   const elapsedMs = Date.now() - started;
   const headerHash = raw.header?.hash ?? "";
   const merkaba = headerHash
     ? merkabaDigest(headerHash, "instant-btc-mine", { mode: "bitcoin-isomorph" })
-    : merkabaDigest("pending", "instant-btc-mine", { mode: "bitcoin-isomorph" });
+    : jobMerkaba;
 
   let merkabaVerified = false;
   if (raw.header?.raw) {
