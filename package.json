@@ -61,6 +61,7 @@
     "dust:octonion": "python3 ./scripts/octonionic-dust-collect.py",
     "dust:octonion:test": "python3 ./scripts/test_octonionic_dust_collect.py",
     "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
+    "find:dust": "npx --yes tsx ./scripts/find-all-dust.ts",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
