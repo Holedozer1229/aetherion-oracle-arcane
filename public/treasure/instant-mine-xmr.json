@@ -1,0 +1,42 @@
+{
+  "kind": "instant-mine-xmr",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T01:35:38.412Z",
+  "plan": {
+    "wallet": "4YourMoneroPrimaryAddressHere",
+    "poolUrl": "gulf.moneroocean.stream:443",
+    "cpuCores": 4,
+    "reserveCores": 1,
+    "configPath": "public/treasure/instant-xmrig-config.json",
+    "xmrigPath": "vendor/xmrig-6.26.0/xmrig",
+    "apiPort": 3344,
+    "threadCount": 3,
+    "estimatedHashrateHps": 500,
+    "estimatedFirstShareMinutes": 1666667,
+    "estimatedDailyXmr": 0.00003810635433710239
+  },
+  "honesty": {
+    "instantMeans": "xmrig connects and hashes within seconds after RandomX dataset init (cached after first run).",
+    "notInstant": [
+      "XMR balance in wallet — requires valid shares + pool payout threshold (MoneroOcean min ~0.003 XMR)",
+      "Bypassing RandomX PoW — impossible on mainnet; pools re-verify every share",
+      "Unity field / Merkaba / Grover — orchestration only, not hash shortcuts"
+    ],
+    "randomXDatasetNote": "First cold start builds ~2 GB RandomX dataset (often 30–120 s). Subsequent runs reuse cache.",
+    "payoutNote": "At ~500 H/s, first pool share may take 30+ minutes; 0.003 XMR payout takes days on a cloud VM."
+  },
+  "commands": {
+    "start": "npm run mining:instant-xmr -- --apply",
+    "status": "npm run mining:instant-xmr -- --status",
+    "stop": "npm run mining:instant-xmr -- --stop",
+    "dashboard": "https://moneroocean.stream/#/dashboard?addr=4YourMoneroPrimaryAddressHere"
+  },
+  "l1": {
+    "mining": false,
+    "pid": null,
+    "connected": null,
+    "hashrateHps": null,
+    "sharesAccepted": null,
+    "startedAt": null
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "kind": "eip-137-suite",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T00:42:10.333Z",
+  "canonicalBootyEth": 137.190325,
+  "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+  "specs": [
+    {
+      "eip": 7949,
+      "slug": "eip-7949",
+      "title": "Genesis Cross-Chain Attestation",
+      "path": "docs/eips/eip-7949.md",
+      "contentHash": "0x8e1fa0f1336fa06503848bb4d003caf306fbacf6e30f51061be734d24f536eb9",
+      "bytes": 1786
+    },
+    {
+      "eip": 8137,
+      "slug": "eip-8137",
+      "title": "Proof-Ledger ETH Classification",
+      "path": "docs/eips/eip-8137.md",
+      "contentHash": "0x69f9a69255fe46e6efd51b559825e9fc66dc6102a1d97fc56dda99e3f2640625",
+      "bytes": 3096
+    },
+    {
+      "eip": 8138,
+      "slug": "eip-8138",
+      "title": "Bridge-137 Attestation",
+      "path": "docs/eips/eip-8138.md",
+      "contentHash": "0x6b587273b27166fd8d557c017deedd85d6a56bca9d6c8a9adb1ef52ef1eaeb67",
+      "bytes": 3386
+    },
+    {
+      "eip": 8139,
+      "slug": "eip-8139",
+      "title": "Chronoloan Draw Receipt",
+      "path": "docs/eips/eip-8139.md",
+      "contentHash": "0xb4f6b043c6e533ab5ece1263815ca66a9fb21beb07d2e4bce6b60b9d24e73367",
+      "bytes": 3022
+    },
+    {
+      "eip": 8140,
+      "slug": "eip-8140",
+      "title": "Bridge-Ledger Merkle Evidence",
+      "path": "docs/eips/eip-8140.md",
+      "contentHash": "0x29cd4123663f5dc11f27d646e0f959faa78fb871fff72963a21d66bc7ffca7b2",
+      "bytes": 3124
+    },
+    {
+      "eip": 8141,
+      "slug": "eip-8141",
+      "title": "Chronoloan Strainer Anchor",
+      "path": "docs/eips/eip-8141.md",
+      "contentHash": "0x2f8970300a0419784b0095aab96cdbfcbb28aa4ffd7ac2967f2bcf153cd5e082",
+      "bytes": 2689
+    },
+    {
+      "eip": 8142,
+      "slug": "eip-8142",
+      "title": "Spendability Honesty Gate",
+      "path": "docs/eips/eip-8142.md",
+      "contentHash": "0x90f022f29ce666d21cf1ce83b0f8104d4a398853cc00d1910b9489a48bda53c3",
+      "bytes": 2815
+    }
+  ],
+  "suiteRootHash": "0x4945b2714b53e8142f9f01d0324c5500da4b6bb9c44026acd433ff65c43c0426",
+  "conformance": [
+    {
+      "id": "canonical-booty",
+      "eip": 8137,
+      "pass": true,
+      "detail": "CANONICAL_BOOTY_ETH=137.190325"
+    },
+    {
+      "id": "state-sig-length",
+      "eip": 8137,
+      "pass": true,
+      "detail": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9"
+    },
+    {
+      "id": "bridge137-attestation-template",
+      "eip": 8138,
+      "pass": true,
+      "detail": "0x0e4312a6b37e2ceddb818e87fda3c1f50ff8ddb58be14814e70bce788ac45d91"
+    },
+    {
+      "id": "chronoloan-ltv-divisor",
+      "eip": 8139,
+      "pass": true,
+      "detail": "maxDrawEth=1.001389"
+    },
+    {
+      "id": "micro-draw-count",
+      "eip": 8139,
+      "pass": true,
+      "detail": "microWei=7309408759124088"
+    },
+    {
+      "id": "draw-unit",
+      "eip": 8139,
+      "pass": true,
+      "detail": "proof_ledger_eth_not_l1"
+    },
+    {
+      "id": "receipt-leaf-hash",
+      "eip": 8140,
+      "pass": true,
+      "detail": "0x013caa58ea0cef307ee37086cfa833f1b87a872908a85c5bd686e4a2284fdddb"
+    },
+    {
+      "id": "excal-create2-bound",
+      "eip": 7949,
+      "pass": true,
+      "detail": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2"
+    },
+    {
+      "id": "honesty-gate-no-unlock",
+      "eip": 8142,
+      "pass": true,
+      "detail": "Spendability gate enforced in suite builder — canUnlock137Eth never set true"
+    }
+  ],
+  "conformanceOk": true,
+  "related": {
+    "eip191": "/treasure/eip191-signature.json",
+    "bridge137Attestation": "0x05ab0f163947ffca47a6db33c980c6e0689ed24c75863d497eaf7d94af3f0f9f"
+  },
+  "honesty": {
+    "proofLedgerNotL1Wei": true,
+    "doesNotMint137Eth": true,
+    "note": "EIP-8137 suite specs formalize proof-ledger only. No L1 wei mint."
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "kind": "spendable-loot",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T02:06:38.857Z",
+  "title": "Spendable loot",
+  "revelation": "Real doubloons aboard: ~0.000835 ETH in the gas export wallet — spendable on L1 today. The 137 ETH chest is proof-ledger only.",
+  "twist": "The pirate map shows 137 ETH. The hold shows micro-dust. Honest plunder is what's in the wallet with the key — not the SKYNT ledger line.",
+  "verdict": "SPENDABLE_MICRO",
+  "live": {
+    "gasExport": {
+      "address": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+      "label": "Gas export (spendable operator)",
+      "wei": "1614978412258235",
+      "eth": 0.001614978412258235,
+      "keyControlled": true,
+      "spendable": true,
+      "note": "Primary spendable wallet — GAS_EXPORT_PRIVATE_KEY"
+    },
+    "exportSender": {
+      "address": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
+      "label": "Export sender",
+      "wei": "320774664000",
+      "eth": 3.20774664e-7,
+      "keyControlled": true,
+      "spendable": true,
+      "note": "Dust only — EXPORT_SENDER_PRIVATE_KEY"
+    },
+    "vaultL1": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "label": "Treasure vault L1",
+      "wei": "4799693119737",
+      "eth": 0.000004799693119737,
+      "keyControlled": false,
+      "spendable": false,
+      "note": "Locked — set TREASURE_BRIDGE_PRIVATE_KEY"
+    },
+    "vaultZk": {
+      "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+      "label": "Treasure vault zkSync",
+      "wei": "6664630444351097",
+      "eth": 0.006664630444351097,
+      "keyControlled": false,
+      "spendable": false,
+      "note": "~0.006665 ETH recoverable via zkSync withdraw + vault key"
+    },
+    "skyntPortfolio": {
+      "address": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+      "label": "SKYNT portfolio",
+      "wei": "155757356182537",
+      "eth": 0.000155757356182537,
+      "keyControlled": false,
+      "spendable": false,
+      "note": "Locked — no matching key in env"
+    },
+    "spendableNowWei": "834978412258235",
+    "spendableNowEth": 0.000834978412258235,
+    "lockedDustWei": "6825508268317371",
+    "lockedDustEth": 0.006825508268317371,
+    "proofLedgerEth": 137.190325,
+    "gapEth": 137.18949002158774
+  },
+  "transfer": {
+    "maxSendEth": 0.000834978412258235,
+    "maxSendWei": "834978412258235",
+    "from": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+    "command": "npm run transfer:l1 -- --to YOUR_ADDRESS --amount 0.000751 --apply",
+    "gasReserveEth": 0.00015
+  },
+  "unlock": {
+    "vaultKeyEnv": "TREASURE_BRIDGE_PRIVATE_KEY",
+    "vaultKeySet": false,
+    "zksyncRecoverableEth": 0.006664630444351097,
+    "vacuumStockEth": 0.007123148111589634,
+    "combinedIfUnlockedEth": 0.014622756968198966
+  },
+  "proofLedger": {
+    "canonicalEth": 137.190325,
+    "spendableOnL1": false,
+    "classification": "proof_ledger_only",
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20"
+  },
+  "routes": {
+    "playbook": "/treasure/spendability-playbook.json",
+    "pirateSurprise": "/treasure/surprise/pirate-surprise.html",
+    "gasStatus": "/treasure/gas-operator-status.json",
+    "realTransfer": "/treasure/real-l1-transfer.json"
+  },
+  "verify": {
+    "audit": "npm run spendability:audit",
+    "gasUse": "npm run gas:use",
+    "opens": "/treasure/surprise/spendable-loot.html"
+  },
+  "honesty": {
+    "doesNotMint137Eth": true,
+    "proofLedgerNotSpendable": true,
+    "microDustOnly": true,
+    "note": "137.190325 ETH is proof-ledger / SKYNT only. Spendable loot = real L1 wei minus gas. Vault dust (~0.006669 ETH) needs vault key."
+  }
+}

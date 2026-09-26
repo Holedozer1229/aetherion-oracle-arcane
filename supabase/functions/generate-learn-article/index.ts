@@ -65,13 +65,25 @@ Return STRICT JSON (no code fences) with this shape:
     const result = await chat(cfg, {
       system,
       messages: [{ role: "user", content: user }],
-      jsonObject: true,
     });
-    content = result.text;
+    const intro = result.text.trim();
+    const parsedFromCaduceus = {
+      title: `${keyword} — Caduceus Guide`.slice(0, 120),
+      summary: intro.slice(0, 200) || `Caduceus guide to ${keyword}.`,
+      body_markdown: [
+        `## ${topic}`,
+        "",
+        intro,
+        "",
+        "## Practice",
+        "",
+        "Visit the [oracle](/#aetherion-terminal), [/tarot](/tarot), or [/dreams](/dreams) to continue the reading on-origin.",
+      ].join("\n"),
+    };
+    content = JSON.stringify(parsedFromCaduceus);
   } catch (e) {
     const msg = (e as Error).message;
     if (msg === "RATE_LIMIT") return json({ error: "rate_limited" }, 429);
-    if (msg === "LLM_NOT_CONFIGURED" || msg === "CREDITS_EXHAUSTED") return json({ error: "LLM_NOT_CONFIGURED", message: "No local LLM configured. Admin: configure one in /admin/settings." }, 503);
     console.error("ai failed", msg);
     return json({ error: "ai_failed" }, 500);
   }

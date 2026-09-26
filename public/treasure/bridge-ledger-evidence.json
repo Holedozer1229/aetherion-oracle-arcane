@@ -1,0 +1,62 @@
+{
+  "kind": "bridge-ledger-evidence",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T00:02:22.405Z",
+  "utcDay": "2026-09-04",
+  "mode": "micro",
+  "as": "chronoloan",
+  "destination": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+  "drawCount": 137,
+  "totalDrawnWei": "1001389000000000056",
+  "totalDrawnEth": 1.001389,
+  "dailyCeilingEth": 1.001389,
+  "collateralEth": 137.190325,
+  "ltvBps": 73,
+  "merkleRoot": "0x4c06d177e894460987d29ca8c412d811648b282ba09cde02752b770c5eec7c9d",
+  "leavesSample": [
+    {
+      "index": 0,
+      "receiptId": "565248ab813c529f7f43c2385da5b0b701976ba8e190d6a43c1e73203a2b5254",
+      "amountWei": "7309408759124088",
+      "leaf": "0xa1c451298334f9d32ae2a7dc67d1e3b42af501d7b628e055ee8d2a470dcc17a4"
+    },
+    {
+      "index": 1,
+      "receiptId": "0ffcfa10e200315c8dc1fac8e65cc23b2946cd47bc063154a8d179a243843ac1",
+      "amountWei": "7309408759124088",
+      "leaf": "0x0fbe674d0433b0c5ec37ba8409fd1504b37d125c905be68a64a40ff39e8ed884"
+    },
+    {
+      "index": 2,
+      "receiptId": "b53e3caed1848f130815bfefbd9de602d601f371045b8a4ab54a1edd808df4d4",
+      "amountWei": "7309408759124088",
+      "leaf": "0xf14c7dfcfd24f03ba40316721c944759c6f475fdbe394dee842c4f0ad5729b87"
+    },
+    {
+      "index": 135,
+      "receiptId": "f6bf5a62f9928b1e06cb7e1e22f20f9377aaa55d7da7973a22d3d3c327d87863",
+      "amountWei": "7309408759124088",
+      "leaf": "0x8f88438f410088ea225e10665faee6f7f1a7483e6fe835cced35357cae70941e"
+    },
+    {
+      "index": 136,
+      "receiptId": "c270d4515b109de15c4925cfa1000aecc916342ef4639bdc89ec1c36cc2b46fa",
+      "amountWei": "7309408759124088",
+      "leaf": "0xefe709ec545500ca90aac8996eeca2918526d9c0ec9015fe62fcabad88bd1caa"
+    }
+  ],
+  "leafHashAll": "0xe897d1cd4664796ae5c9103545e386e2ed9fa086f06243db88d5b9d45886b25c",
+  "binding": {
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "skyntSource": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
+    "excalCreate2": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+    "excalHasCode": true,
+    "bridge137Attestation": "0x91d19c5c8819575cb9d846d516241f8e7d52b0237bb5c148fa5d42433da2bf1a"
+  },
+  "evidenceHash": "0xe233e6c6841804d84d0138254f694739100be969d9c70fa96c60e0a3ef50d78b",
+  "honesty": {
+    "proofLedgerNotL1Wei": true,
+    "doesNotMint137Eth": true,
+    "note": "137 micro-draws (1.001389 ETH proof-ledger) Merkle-bound to stateSig + EXCAL. No L1 wei moved."
+  }
+}

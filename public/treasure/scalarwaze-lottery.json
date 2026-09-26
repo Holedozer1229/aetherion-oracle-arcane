@@ -1,0 +1,29 @@
+{
+  "kind": "scalarwaze-lottery",
+  "updatedAt": "2026-09-04T20:11:38.688941+00:00",
+  "mode": "solo-pool",
+  "walletPrefix": "47CWEnVq\u2026",
+  "configPath": "/workspace/public/treasure/scalarwaze-lottery-xmrig-config.json",
+  "odds": {
+    "hashrateHps": 1387.2,
+    "hashrateHuman": "1.39 kH/s",
+    "networkHashrateHps": 5850000000.0,
+    "networkShare": 2.3712478632478633e-07,
+    "networkSharePct": 2.371e-05,
+    "expectedBlocksPerDay": 0.00017072984615384615,
+    "probabilityBlockPerDay": 0.00017071527264300723,
+    "probabilityBlockPerDayPct": 0.017072,
+    "expectedDaysPerBlock": 5857.206707132455,
+    "expectedYearsPerBlock": 16.036157993518017,
+    "jackpotXmr": 0.61,
+    "jackpotUsd": 223.26,
+    "expectedValuePerDayXmr": 0.00010414520615384615,
+    "expectedValuePerDayUsd": 0.0381,
+    "honesty": "Lottery mining has the same expected value as pool mining at equal hashrate, but you may wait decades for a block \u2014 or get lucky tomorrow. At 1387 H/s vs 5.85 GH/s network, mean time to block \u2248 16 years."
+  },
+  "pools": [
+    "solo.hashvault.pro:443 (full block, ~0.5% fee)",
+    "gulf.moneroocean.stream:10128 (solo failover)"
+  ],
+  "configWritten": true
+}

@@ -32,7 +32,7 @@ type Props = { compact?: boolean };
 export default function BondingCurvePanel({ compact = false }: Props) {
   const [side, setSide] = useState<Side>("buy");
   const [amount, setAmount] = useState("1");
-  const [n, setN] = useState(CURVE_PRESETS[2].n);
+  const [n, setN] = useState<number>(CURVE_PRESETS[2].n);
   const [sold, setSold] = useState(DEFAULT_CURVE.sold);
   const plotId = useId();
 
