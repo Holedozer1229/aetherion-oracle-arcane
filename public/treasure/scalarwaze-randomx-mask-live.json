@@ -1,0 +1,139 @@
+{
+  "kind": "scalarwaze-randomx-mask-live",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T03:25:54.131198+00:00",
+  "honesty": "Masked hashes are submitted to live pools claiming rx/0. Pools independently re-compute RandomX(blob, nonce) and reject when result \u2260 canonical VM output. This experiment records rejection \u2014 it cannot mint XMR without real RandomX.",
+  "verdict": "MASK_REJECTED",
+  "pool": "pool.supportxmr.com:3333",
+  "walletPrefix": "47CWEnVq9pXM\u2026",
+  "jobId": "YwzJLngXBKcRq8ssT+YtV5Bsx6Je",
+  "height": 3755570,
+  "target": "b2df0000",
+  "attempts": [
+    {
+      "mask": "scalarwaze-composite",
+      "algorithmClaimed": "rx/0",
+      "actualAlgorithm": "scalarwaze-composite",
+      "nonce": 2616354097,
+      "nonceHex": "3165f29b",
+      "hashHex": "42614594322df754678b1c807cfeed451b6ee7382157f3b886b8a369501c9eed",
+      "belowPoolTarget": false,
+      "poolAccepted": false,
+      "poolReason": "{'code': -1, 'message': 'Low difficulty share'}",
+      "poolRaw": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -1,
+          "message": "Low difficulty share"
+        }
+      }
+    },
+    {
+      "mask": "scalarwaze-composite",
+      "algorithmClaimed": "rx/0",
+      "actualAlgorithm": "scalarwaze-composite",
+      "nonce": 539481775,
+      "nonceHex": "afd62720",
+      "hashHex": "8e796ffc70abfb4f5e833a0770379008ee3a1852492b07586914e12c38f43caf",
+      "belowPoolTarget": false,
+      "poolAccepted": false,
+      "poolReason": "{'code': -1, 'message': 'Low difficulty share'}",
+      "poolRaw": {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -1,
+          "message": "Low difficulty share"
+        }
+      }
+    },
+    {
+      "mask": "spooky",
+      "algorithmClaimed": "rx/0",
+      "actualAlgorithm": "spooky",
+      "nonce": 3268542441,
+      "nonceHex": "e9ffd1c2",
+      "hashHex": "f4763c3c5cce62dd62340103d69a336bf623e48e3b05d11ae952a5bea642607c",
+      "belowPoolTarget": false,
+      "poolAccepted": false,
+      "poolReason": "{'code': -1, 'message': 'Low difficulty share'}",
+      "poolRaw": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -1,
+          "message": "Low difficulty share"
+        }
+      }
+    },
+    {
+      "mask": "spooky",
+      "algorithmClaimed": "rx/0",
+      "actualAlgorithm": "spooky",
+      "nonce": 2870095748,
+      "nonceHex": "842f12ab",
+      "hashHex": "1aef27cf9775c4f0696afc0fc0312076a9ae0e78952424c53ebbba50c65ce1f4",
+      "belowPoolTarget": false,
+      "poolAccepted": false,
+      "poolReason": "{'code': -1, 'message': 'Low difficulty share'}",
+      "poolRaw": {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -1,
+          "message": "Low difficulty share"
+        }
+      }
+    },
+    {
+      "mask": "merkaba",
+      "algorithmClaimed": "rx/0",
+      "actualAlgorithm": "merkaba",
+      "nonce": 3008197416,
+      "nonceHex": "28734db3",
+      "hashHex": "65341cdc9f6ab81601a5400ca142e1eb87451bdf32c26f46ac79404046c36b45",
+      "belowPoolTarget": false,
+      "poolAccepted": false,
+      "poolReason": "{'code': -1, 'message': 'Low difficulty share'}",
+      "poolRaw": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -1,
+          "message": "Low difficulty share"
+        }
+      }
+    },
+    {
+      "mask": "merkaba",
+      "algorithmClaimed": "rx/0",
+      "actualAlgorithm": "merkaba",
+      "nonce": 2665885033,
+      "nonceHex": "692de69e",
+      "hashHex": "9fdf71c3a5c15724bdeb7d19afafc84d8cf4393e96a766b110a063adde083f94",
+      "belowPoolTarget": false,
+      "poolAccepted": false,
+      "poolReason": "{'code': -1, 'message': 'Low difficulty share'}",
+      "poolRaw": {
+        "id": 7,
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -1,
+          "message": "Low difficulty share"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "accepted": 0,
+    "rejected": 6,
+    "belowTargetButRejected": 0
+  },
+  "rails": [
+    "Pools verify RandomX VM output \u2014 masked hash \u2260 RandomX(blob,nonce) \u2192 reject",
+    "Even if hash < target, wrong algorithm fails verification",
+    "Masked hashes are submitted to live pools claiming rx/0. Pools independently re-compute RandomX(blob, nonce) and reject when result \u2260 canonical VM output. This experiment records rejection \u2014 it cannot mint XMR without real RandomX."
+  ]
+}

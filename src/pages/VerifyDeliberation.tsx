@@ -33,7 +33,7 @@ export default function VerifyDeliberation() {
         setState({ kind: "err", reason: "MISSING_PARAMS" });
         return;
       }
-      const { data, error } = await supabase.rpc("verify_deliberation_receipt", {
+      const { data, error } = await (supabase.rpc as any)("verify_deliberation_receipt", {
         _nonce: nonce,
         _commitment_hash: hash,
       });

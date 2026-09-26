@@ -1,0 +1,72 @@
+{
+  "kind": "merkaba-monero-job",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-02T06:57:50.998Z",
+  "network": {
+    "height": 3753503,
+    "difficulty": 765235860988,
+    "hashRate": 6376965508,
+    "source": "xmrchain.net/api/networkinfo",
+    "fetchedAt": "2026-09-02T06:57:50.516Z"
+  },
+  "tetraTipHash": "0000672459c4c206b56cfb458dea7da9a2aee2ccb53deb1f29c15b294376d64e",
+  "merkabaSeal": "722371cb571e3aba8746b2053cab2ba6f2fa3a4fa0ab938130869358fd892cde",
+  "merkabaDigestHex": "93dd7ee177abd81aa7487615af1b9d21430f2e4b9368e9658485be9525639b64",
+  "geometryDigestHex": "8be193f015c927c0ee942eca4420e6219113ac564d8a65b74723baf2dd774714",
+  "lanes": [
+    {
+      "lane": 0,
+      "label": "alpha",
+      "nonceStart": 0,
+      "nonceEnd": 715827881,
+      "merkabaLaneSeed": "875377387173411a"
+    },
+    {
+      "lane": 1,
+      "label": "beta",
+      "nonceStart": 715827882,
+      "nonceEnd": 1431655763,
+      "merkabaLaneSeed": "10f4940ed6cd3e59"
+    },
+    {
+      "lane": 2,
+      "label": "gamma",
+      "nonceStart": 1431655764,
+      "nonceEnd": 2147483645,
+      "merkabaLaneSeed": "b43c6d31d7ba8515"
+    },
+    {
+      "lane": 3,
+      "label": "delta",
+      "nonceStart": 2147483646,
+      "nonceEnd": 2863311527,
+      "merkabaLaneSeed": "726308f067ae405e"
+    },
+    {
+      "lane": 4,
+      "label": "epsilon",
+      "nonceStart": 2863311528,
+      "nonceEnd": 3579139409,
+      "merkabaLaneSeed": "666b9c2f01d802d6"
+    },
+    {
+      "lane": 5,
+      "label": "zeta",
+      "nonceStart": 3579139410,
+      "nonceEnd": 4294967295,
+      "merkabaLaneSeed": "b483ac68495774b4"
+    }
+  ],
+  "algorithm": "rx/0",
+  "randomXNote": "RandomX is native in xmrig — Merkaba does not substitute the hash function",
+  "workerId": "merkaba-bench-722371cb571e",
+  "poolUrl": "pool.supportxmr.com:443",
+  "honesty": "Monero uses RandomX CPU PoW — not Merkaba/dual-SHA256. Merkaba orchestrates job binding and six-fold nonce lanes; xmrig (or compatible miner) must run RandomX. Set MONERO_WALLET for pool rewards. Benchmark mode proves hashrate without a wallet.",
+  "xmrig": {
+    "available": true,
+    "mode": "randomx-benchmark-1M",
+    "hashrateHps": 36,
+    "output": "\u001b[1;32m * \u001b[0m\u001b[1;37mABOUT        \u001b[0m\u001b[1;36mXMRig/6.26.0\u001b[0m\u001b[1;37m gcc/13.2.1\u001b[0m\u001b[1;37m (built for Linux\u001b[0m\u001b[1;37m x86-64,\u001b[0m\u001b[1;37m 64 bit)\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mLIBS         libuv/1.51.0 OpenSSL/3.0.16 hwloc/2.12.1\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mHUGE PAGES   \u001b[0m\u001b[1;32msupported\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37m1GB PAGES    \u001b[0m\u001b[1;33mdisabled\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mCPU          Intel(R) Xeon(R) Processor (1)\u001b[0m \u001b[1;32m64-bit\u001b[0m \u001b[1;32mAES\u001b[1;31m VM\u001b[0m\n\u001b[1;37m                \u001b[0m\u001b[1;30mL2:\u001b[0m\u001b[1;37m8.0 MB\u001b[0m\u001b[1;30m L3:\u001b[0m\u001b[1;37m320.0 MB\u001b[0m\u001b[1;36m 4\u001b[0mC\u001b[1;30m/\u001b[0m\u001b[1;36m4\u001b[0mT\u001b[1;30m NUMA:\u001b[0m\u001b[1;36m1\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mMEMORY       \u001b[0m\u001b[1;36m5.6/15.6\u001b[0m\u001b[0;36m GB\u001b[0m\u001b[1;30m (36%)\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mDONATE       \u001b[0m\u001b[1;37m\u001b[1;31m0%\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mASSEMBLY     auto:\u001b[1;32mintel\u001b[0m\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mPOOL #1      \u001b[0m\u001b[1;36mbenchmark\u001b[0m algo \u001b[1;37mauto\u001b[0m\u001b[0m\n\u001b[1;32m * \u001b[0m\u001b[1;37mCOMMANDS     \u001b[0m\u001b[45;1mh\u001b[0m\u001b[1;37mashrate, \u001b[0m\u001b[45;1mp\u001b[0m\u001b[1;37mause, \u001b[0m\u001b[45;1mr\u001b[0m\u001b[1;37mesume, \u001b[0m\u001b[1;37mre\u001b[0m\u001b[45m\u001b[1;37ms\u001b[0m\u001b[1;37mults, \u001b[0m\u001b[45;1mc\u001b[0m\u001b[1;37monnection\u001b[0m\u001b[0m\n[2026-09-02 06:57:51\u001b[1;30m.290\u001b[0m] \u001b[1;37m\u001b[42;1m\u001b[1;37m bench   \u001b[0m \u001b[1;35mstart benchmark \u001b[0mhashes \u001b[1;36m1M\u001b[0m algo \u001b[1;37mrx/0\u001b[0m\u001b[0m\n[2026-09-02 06:57:51\u001b[1;30m.290\u001b[0m] \u001b[46;1m\u001b[1;37m cpu     \u001b[0m use \u001b[1;37margon2\u001b[0m implementation \u001b[1;32mAVX-512F\u001b[0m\n[2026-09-02 06:57:51\u001b[1;30m.291\u001b[0m] \u001b[0;33m\u001b[43;1m\u001b[1;37m msr     \u001b[0m \u001b[1;33mmsr kernel module is not available\u001b[0m\u001b[0m\n[2026-09-02 06:57:51\u001b[1;30m.291\u001b[0m] \u001b[0;31m\u001b[43;1m\u001b[1;37m msr     \u001b[0m \u001b[1;31mFAILED TO APPLY MSR MOD, HASHRATE WILL BE LOW\u001b[0m\u001b[0m\n[2026-09-02 06:57:51\u001b[1;30m.291\u001b[0m] \u001b[44m\u001b[1;37m randomx \u001b[0m \u001b[1;35minit dataset\u001b[0m algo \u001b[1;37mrx/0 (\u001b[0m\u001b[1;36m4\u001b[0m\u001b[1;37m threads)\u001b[0m\u001b[1;30m seed 0000000000000000...\u001b[0m\u001b[0m\n[2026-09-02 06:57:51\u001b[1;30m.291\u001b[0m] \u001b[44m\u001b[1;37m randomx \u001b[0m \u001b[1;32mallocated\u001b[0m\u001b[1;36m 2336 MB\u001b[0m\u001b[1;30m (2080+256)\u001b[0m huge pages \u001b[1;31m0% 0/1168\u001b[0m \u001b[1;32m+JIT\u001b[1;30m (0 ms)\u001b[0m\u001b[0m\n[2026-09-02 06:57:59\u001b[1;30m.635\u001b[0m] \u001b[44m\u001b[1;37m randomx \u001b[0m \u001b[1;32mdataset ready\u001b[0m\u001b[1;30m (8344 ms)\u001b[0m\u001b[0m\n[2026-09-02 06:57:59\u001b[1;30m.635\u001b[0m] \u001b[46;1m\u001b[1;37m cpu     \u001b[0m use profile \u001b[44m\u001b[1;37m rx \u001b[0m\u001b[1;37m (\u001b[1;36m4\u001b[0m\u001b[1;37m threads)\u001b[0m scratchpad \u001b[1;36m2048 KB\u001b[0m\u001b[0m\n[2026-09-02 06:57:59\u001b[1;30m.640\u001b[0m] \u001b[46;1m\u001b[1;37m cpu     \u001b[0m\u001b[1;32m READY\u001b[0m threads \u001b[1;36m4/4 (4)\u001b[0m huge pages \u001b[1;31m0% 0/4\u001b[0m memory \u001b[1;36m8192 KB\u001b[0m\u001b[1;30m (5 ms)\u001b[0m\u001b[0m\n[2026-09-02 06:58:59\u001b[1;30m.679\u001b[0m] \u001b[45;1m\u001b[1;37m miner   \u001b[0m \u001b[1;37mspeed\u001b[0m 10s/60s/15m \u001b[1;36m1439.2\u001b[0m\u001b[0;36m n/a n/a \u001b[0m\u001b[1;36mH/s\u001b[0m max \u001b[1;36m1439.2 H/s\u001b[0m\u001b[0m\n[2026-09-02 06:58:59\u001b[1;30m.679\u001b[0m] \u001b[1;37m\u001b[42;1m\u001b[1;37m bench   \u001b[0m \u001b[1;35m 8.54% \u001b[0m\u001b[1;36m85441\u001b[0m\u001b[0;36m/1000000\u001b[0m\u001b[1;30m (60.043s)\u001b[0m\u001b[0m\n",
+    "configPath": null
+  }
+}

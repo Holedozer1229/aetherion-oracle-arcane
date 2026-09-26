@@ -1,7 +1,7 @@
 {
   "kind": "skynt-as-bitcoin",
   "version": "1.1.0",
-  "updatedAt": "2026-08-29T23:33:34.522Z",
+  "updatedAt": "2026-09-02T01:21:27.711Z",
   "skyntLedger": "skynt:262067626b978d9ae83188315005847b6b8546b6",
   "hash160Hex": "262067626b978d9ae83188315005847b6b8546b6",
   "rawBase58": "Xor7i1191c1yZVQXKohVuAFWKEu",
@@ -119,7 +119,7 @@
     "notSolanaPubkey": true,
     "liveHits": 0,
     "closestFamily": "evm-address-shape",
-    "verdict": "Looks like Ethereum: 0x262067626B978D9aE83188315005847B6B8546b6. 15 EVM RPCs report 0 wei / no code / nonce 0, including zkSync and Base. LTC LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET, BCH-legacy 14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7, DOGE/DASH/RVN/TRON also empty. Not the SKYNT portfolio 0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A.",
+    "verdict": "Looks like Ethereum: 0x262067626B978D9aE83188315005847B6B8546b6. 14 EVM RPCs report 0 wei / no code / nonce 0, including zkSync and Base. LTC LNhYkxhpYyAa2w4XCVuDL3Th27FJHttkET, BCH-legacy 14UbVkPzUJvWn8NN2Muv42Pvott28rDsV7, DOGE/DASH/RVN/TRON also empty. Not the SKYNT portfolio 0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A.",
     "honesty": {
       "costumeOnly": true,
       "notL2EthAlready": true,
@@ -179,7 +179,7 @@
         "wei": "0",
         "nonce": 0,
         "hasCode": false,
-        "rpcOk": true
+        "rpcOk": false
       },
       {
         "id": "linea",

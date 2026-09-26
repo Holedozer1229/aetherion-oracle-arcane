@@ -1,0 +1,100 @@
+{
+  "kind": "unity-field-crypto-negative",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T01:40:40.145Z",
+  "equation": "f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x",
+  "verdict": "NEGATIVE",
+  "negativeResult": "Unity Field symbolic ops did NOT alter secp256k1 verify/sign — no cryptographic break.",
+  "unitySnapshot": {
+    "x": 1,
+    "v": 0,
+    "u": 0,
+    "cosZero": 1,
+    "sinCosIdentity": 0.45464871341284085,
+    "sinCosSquared": 0.2067054526079515,
+    "leftSide": 1.3333333333333333,
+    "rightSideRaw": 0.9119358203291978,
+    "rightSideBalanced": 1.3333333333333335,
+    "cFromLeft": 1,
+    "cFromRight": 1,
+    "balance": 1.4620911950273168,
+    "sidesEqualAtOrigin": true,
+    "cIsUnity": true,
+    "xIsUnity": true,
+    "unityHolds": true
+  },
+  "unitySeal": "0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82",
+  "checks": [
+    {
+      "id": "unity-chain-holds",
+      "layer": "unity-field",
+      "pass": true,
+      "detail": "C=1=x at x=1"
+    },
+    {
+      "id": "unity-seal-deterministic",
+      "layer": "unity-field",
+      "pass": true,
+      "detail": "seal 0xb8de850dbc43…"
+    },
+    {
+      "id": "unity-balance-factor",
+      "layer": "unity-field",
+      "pass": true,
+      "detail": "balance=1.4620911950273168"
+    },
+    {
+      "id": "btc-G-on-curve",
+      "layer": "btc-secp256k1",
+      "pass": true,
+      "detail": "Generator G satisfies y² = x³ + 7 (mod p)"
+    },
+    {
+      "id": "btc-1G-equals-G",
+      "layer": "btc-secp256k1",
+      "pass": true,
+      "detail": "1·G = G (privkey-1 test vector)"
+    },
+    {
+      "id": "btc-2G-doubling",
+      "layer": "btc-secp256k1",
+      "pass": true,
+      "detail": "2·G = G + G (point doubling)"
+    },
+    {
+      "id": "btc-compressed-pubkey-1",
+      "layer": "btc-secp256k1",
+      "pass": true,
+      "detail": "compressed pubkey(1) prefix 0x2"
+    },
+    {
+      "id": "btc-order-n",
+      "layer": "btc-secp256k1",
+      "pass": true,
+      "detail": "n·G = ∞ (group order)"
+    },
+    {
+      "id": "btc-p-unchanged",
+      "layer": "btc-secp256k1",
+      "pass": true,
+      "detail": "Field prime p unchanged after unity ops"
+    },
+    {
+      "id": "eth-eip191-sign-verify",
+      "layer": "eth-eip191",
+      "pass": true,
+      "detail": "EIP-191 personal_sign recover → 0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf"
+    },
+    {
+      "id": "eth-eip191-hash-stable",
+      "layer": "eth-eip191",
+      "pass": true,
+      "detail": "hashMessage 0x222fc288fbf8…"
+    }
+  ],
+  "allPass": true,
+  "honesty": {
+    "unityDoesNotBreakCrypto": true,
+    "note": "Negative result = absence of break. Unity field is arithmetic overlay, not curve replacement."
+  }
+}

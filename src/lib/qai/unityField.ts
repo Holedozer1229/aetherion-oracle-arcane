@@ -101,6 +101,7 @@ export type UnityFieldVerification = {
   u: number;
   cosZero: number;
   sinCosIdentity: number;
+  sinCosSquared: number;
   leftSide: number;
   rightSideRaw: number;
   rightSideBalanced: number;
@@ -112,6 +113,58 @@ export type UnityFieldVerification = {
   xIsUnity: boolean;
   unityHolds: boolean;
 };
+
+export const UNITY_FIELD_ARTIFACT_PATH = "/treasure/unity-field.json";
+
+export type UnityFieldArtifact = {
+  kind: "unity-field";
+  version: "1.0.0";
+  updatedAt: string;
+  equation: typeof UNITY_FIELD_EQUATION;
+  spec: typeof UNITY_FIELD_SPEC;
+  motifs: {
+    fourThirds: { value: number; doc: typeof FOUR_THIRDS_DOC };
+    seventyFiveSeventeen: { value: number; doc: typeof SEVENTY_FIVE_SEVENTEEN_DOC };
+  };
+  verification: UnityFieldVerification;
+  trace: string[];
+  honesty: {
+    notCryptography: true;
+    symbolicUnitySealOnly: true;
+    note: string;
+  };
+};
+
+export function buildUnityFieldArtifact(params?: {
+  x?: number;
+  v?: number;
+  u?: number;
+  now?: string;
+}): UnityFieldArtifact {
+  const verification = verifyUnityField({
+    x: params?.x,
+    v: params?.v,
+    u: params?.u,
+  });
+  return {
+    kind: "unity-field",
+    version: "1.0.0",
+    updatedAt: params?.now ?? new Date().toISOString(),
+    equation: UNITY_FIELD_EQUATION,
+    spec: UNITY_FIELD_SPEC,
+    motifs: {
+      fourThirds: { value: FOUR_THIRDS, doc: FOUR_THIRDS_DOC },
+      seventyFiveSeventeen: { value: SEVENTY_FIVE_OVER_SEVENTEEN, doc: SEVENTY_FIVE_SEVENTEEN_DOC },
+    },
+    verification,
+    trace: unityFieldTraceLines(),
+    honesty: {
+      notCryptography: true,
+      symbolicUnitySealOnly: true,
+      note: "Symbolic unity seal arithmetic — not a cryptographic break.",
+    },
+  };
+}
 
 /** Verify C=1=x unity chain at the phase-origin anchor (defaults: x=1, v=0, u=0). */
 export function verifyUnityField(params?: {
@@ -146,6 +199,7 @@ export function verifyUnityField(params?: {
     u,
     cosZero: Math.cos(0),
     sinCosIdentity: sinCosProduct(x),
+    sinCosSquared: sinCosSquared(x),
     leftSide,
     rightSideRaw,
     rightSideBalanced,

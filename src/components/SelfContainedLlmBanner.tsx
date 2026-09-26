@@ -1,24 +1,17 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Server, ExternalLink } from "lucide-react";
-import { Link } from "react-router-dom";
+import { AlertTriangle, Server } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Status {
   configured: boolean;
   model?: string;
-  host?: string;
+  provider?: string;
   message?: string;
 }
 
 /**
- * SelfContainedLlmBanner
- * ------------------------------------------------------------------
- * Aetherion runs fully self-contained: every LLM call routes to an
- * admin-configured, self-hosted OpenAI-compatible endpoint (Ollama,
- * llama.cpp, vLLM, LM Studio). When nothing is configured we surface
- * a calm but visible banner so admins know to point the app at their
- * local model. Non-admins simply see a "we're tending the oracle"
- * notice instead of a confusing AI error.
+ * Surfaces only when the on-origin Caduceus LLM is unavailable.
+ * Under normal operation Caduceus is always configured — no outside AI keys needed.
  */
 export default function SelfContainedLlmBanner({ compact = false }: { compact?: boolean }) {
   const [status, setStatus] = useState<Status | null>(null);
@@ -31,7 +24,7 @@ export default function SelfContainedLlmBanner({ compact = false }: { compact?: 
         const { data } = await supabase.functions.invoke<Status>("llm-status");
         if (alive && data) setStatus(data);
       } catch {
-        if (alive) setStatus({ configured: false, message: "Status unavailable." });
+        if (alive) setStatus({ configured: false, message: "Caduceus status unavailable." });
       }
     })();
     return () => { alive = false; };
@@ -45,20 +38,12 @@ export default function SelfContainedLlmBanner({ compact = false }: { compact?: 
         <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="font-semibold flex items-center gap-2">
-            <Server className="w-3.5 h-3.5" /> Local LLM not configured
+            <Server className="w-3.5 h-3.5" /> Caduceus LLM unavailable
           </div>
           <p className="opacity-90 mt-1">
-            Aetherion is self-contained and won't call any outside AI service.
-            An admin needs to point it at a local model (Ollama, llama.cpp,
-            vLLM, LM Studio…) before oracle, dream, and chat features can run.
+            {status.message ?? "The on-origin Caduceus engine could not be reached. Tarot, chat, and dream features may be limited until it recovers."}
           </p>
-          <div className="mt-2 flex flex-wrap gap-3">
-            <Link
-              to="/admin/settings"
-              className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-amber-50"
-            >
-              Configure local LLM <ExternalLink className="w-3 h-3" />
-            </Link>
+          <div className="mt-2">
             <button
               onClick={() => setDismissed(true)}
               className="opacity-70 hover:opacity-100 underline-offset-2 hover:underline"

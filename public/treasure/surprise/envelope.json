@@ -1,0 +1,13 @@
+{
+  "envelope": "surprise-sealed",
+  "seal": "834978412258235",
+  "opens": "/treasure/surprise/spendable-loot.html",
+  "word": "doubloons",
+  "metal": "Gold",
+  "hexagrams": [
+    "Abundance",
+    "Deliverance"
+  ],
+  "previous": "/treasure/surprise/pirate-surprise.html",
+  "note": "Real wei in the hold — proof ledger stays sealed."
+}

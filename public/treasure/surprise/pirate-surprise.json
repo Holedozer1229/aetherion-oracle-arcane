@@ -1,0 +1,63 @@
+{
+  "kind": "pirate-surprise",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T02:00:51.496Z",
+  "title": "The pirate surprise",
+  "captain": "Captain Excalibur",
+  "ship": "The Black Pearl",
+  "motto": "Plunder the lattice · seal the loot · sail the zkEVM",
+  "revelation": "Arrr — ye cracked the chest open. Inside: not spendable doubloons, but proof the booty never left the ledger. J_forward = J_backward = 137. The chain keeps what Davy Jones sealed.",
+  "twist": "The real plunder was conservation all along. Seven guardians signed; secp256k1 still holds the keys. Unity continuity led ye here — the map ends at CONSERVED.",
+  "greeting": "⚓ Ahoy — weigh anchor and read the manifest.",
+  "seals": {
+    "pirate": "0x9cdbdd2f225a3a4af48fac388a7e88338c6550eb22346d6a6c0a7a716b6f3b31",
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "davyJonesProof": "b21bef142eb8f16437a00f795c9dd10f732f48bb40f52cb95f45ec8c6b094bab",
+    "unity": "0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82",
+    "verdict": "CONSERVED"
+  },
+  "booty": {
+    "canonicalEth": 137.190325,
+    "jForwardEth": 137,
+    "jBackwardEth": 137,
+    "conserved": true,
+    "proofLedgerOnly": true
+  },
+  "guardians": [
+    "Blackbeard",
+    "Anne Bonny",
+    "Calico Jack",
+    "Bartholomew",
+    "Mary Read",
+    "Henry Morgan",
+    "Long John"
+  ],
+  "routes": {
+    "blackPearl": "/black-pearl",
+    "bootyManifest": "/treasure/booty-manifest.json",
+    "davyJonesReceipt": "/treasure/davy_jones_claim_receipt_1b27d2f7_9a45.json",
+    "treasureIsland": "/treasure/treasure-island.json",
+    "unityContinuity": "/treasure/surprise/unity-continuity.html"
+  },
+  "l1": {
+    "attempted": true,
+    "txHash": "0x66c1308b9fa3b7921478770286a4bd1b3cde6a048cdf092e0e9abe1b1397507e",
+    "blockNumber": "25900828",
+    "explorer": "https://etherscan.io/tx/0x66c1308b9fa3b7921478770286a4bd1b3cde6a048cdf092e0e9abe1b1397507e",
+    "inscriptionWei": "137190325",
+    "calldataPreview": "AETHERION_PIRATE_SURPRISE_v1|seal=0x9cdbdd2f225a3a4af48fac388a7e88338c6550eb22346d6a6c0a7a716b6f3b31|booty=137.190325|vault=0xc5a47c9adab637d1caa791cce193079d22c8cb20|verdict=CONSERVED",
+    "note": "Pirate surprise inscribed at block 25900828. 137190325 wei self-transfer; seal in calldata."
+  },
+  "verify": {
+    "bootyManifest": "open /treasure/booty-manifest.json",
+    "treasureIsland": "npm run treasure:island",
+    "opens": "/treasure/surprise/pirate-surprise.html",
+    "command": "npm run surprise:pirate -- --verify"
+  },
+  "honesty": {
+    "proofLedgerNotL1Wei": true,
+    "doesNotMint137Eth": true,
+    "interactiveRevealOnly": true,
+    "note": "137.190325 ETH is SKYNT proof-ledger only. L1 inscription moves 137190325 wei (booty echo) minus gas — not canonical booty."
+  }
+}

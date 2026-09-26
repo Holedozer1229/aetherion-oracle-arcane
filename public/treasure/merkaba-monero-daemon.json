@@ -1,0 +1,63 @@
+{
+  "kind": "merkaba-monero-daemon",
+  "version": "1.4.0",
+  "updatedAt": "2026-09-04T20:03:46.009Z",
+  "honesty": "Monero uses RandomX CPU PoW — not Merkaba/dual-SHA256. Merkaba masks the orchestration layer (job seal, worker pass, lane priority); RandomX is the consensus layer — xmrig computes rx/0. Set MONERO_WALLET for pool rewards.",
+  "orchestrationVsConsensus": "Orchestration: Merkaba + Grover + extradimensional fold bind the mining job. Consensus: RandomX rx/0 only — Merkaba digest is metadata, never a hash substitute.",
+  "maskHonesty": "Merkaba bitcoin-isomorph (dual SHA-256) cannot substitute RandomX on Monero mainnet. Pools and full nodes re-run the RandomX VM on blob+nonce and reject any hash that is not the canonical rx/0 output. Merkaba may mask the orchestration layer only; RandomX remains the consensus layer. Real XMR requires xmrig (or compatible miner) running rx/0.",
+  "maskVerdict": "CANNOT_MINE_MAINNET_WITH_MERKABA_HASH",
+  "quantumHonesty": "Grover-inspired lane prioritization + Tetra quantumRoot seal binding. RandomX hashrate unchanged — orchestration may improve share timing variance. Lab Grover √N ≠ Monero mainnet PoW break.",
+  "extradimensionalHonesty": "Fold-ledger extradimensional lane projection + Grover blend. RandomX rx/0 unchanged — cannot unfold from target difficulty to valid nonce without auxiliary ledger. Orchestration may reduce share-timing variance; hashrate is unchanged.",
+  "running": false,
+  "startedAt": "2026-09-03T18:39:23.415Z",
+  "restarts": 105,
+  "jobRefreshes": 94,
+  "walletPrefix": "47CWEnVq9p…",
+  "configPath": "/workspace/public/treasure/merkaba-xmrig-config.json",
+  "job": {
+    "merkabaSeal": "7a6e423f45827cd6e11f3c21a21889b836529ac420426c7eda61531fc25fab69",
+    "quantumRoot": "45454081da254c1ae443a6922480b7b73daab94228a071c11537476f1f84a03f",
+    "groverTipHash": "2c6a174437aa4b2df6da607c656c5a83ec26a72bae3c94aed7a2434fa3a02f7d",
+    "poolUrl": "gulf.moneroocean.stream:443",
+    "poolId": "moneroocean",
+    "workerId": "47CWEnVq…quantum-dab8c8a0",
+    "algorithm": "rx/0",
+    "networkHeight": 3755317,
+    "cpuThreads": 4
+  },
+  "profitability": {
+    "estimatedDailyXmr": 0.00005759131081354828,
+    "networkHashRate": 5671605584,
+    "failoverPools": [
+      "moneroocean",
+      "supportxmr",
+      "hashvault"
+    ]
+  },
+  "xmrig": {
+    "pid": null,
+    "hashrateHps": 756.1,
+    "hashrateHuman": "756.10 H/s",
+    "hashrateMaxHps": 1559.1,
+    "poolConnected": true,
+    "poolUrl": "gulf.moneroocean.stream:443",
+    "sharesAccepted": 0,
+    "sharesRejected": 0,
+    "lastShareAcceptedAt": null,
+    "lastLogLines": [
+      "[2026-09-04 20:03:31.386]  cpu      accepted (5/0) diff 10000 (44 ms)",
+      "[2026-09-04 20:03:32.160]  cpu      accepted (6/0) diff 10000 (80 ms)",
+      "[2026-09-04 20:03:33.350]  miner    speed 10s/60s/15m 655.6 620.1 n/a H/s max 756.1 H/s",
+      " * HTTP API     127.0.0.1:18080 address already in use",
+      "[2026-09-04 20:03:43.359]  miner    speed 10s/60s/15m 673.3 634.7 n/a H/s max 756.1 H/s",
+      " * HTTP API     127.0.0.1:18080 address already in use",
+      "[2026-09-04 20:03:49.226]  signal   SIGTERM received, exiting",
+      "[2026-09-04 20:03:49.230]  cpu      stopped (4 ms)"
+    ],
+    "lastExit": {
+      "code": 0,
+      "signal": null,
+      "at": "2026-09-04T20:03:49.291Z"
+    }
+  }
+}

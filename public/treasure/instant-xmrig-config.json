@@ -1,0 +1,64 @@
+{
+  "api": {
+    "id": null,
+    "worker-id": null,
+    "port": 3344,
+    "access-token": null
+  },
+  "autosave": true,
+  "background": false,
+  "colors": false,
+  "cpu": {
+    "enabled": true,
+    "huge-pages": true,
+    "hw-aes": null,
+    "priority": 2,
+    "asm": true,
+    "msr": true,
+    "rx": [
+      {
+        "intensity": 2,
+        "threads": 1,
+        "affinity": 0
+      },
+      {
+        "intensity": 2,
+        "threads": 1,
+        "affinity": 1
+      },
+      {
+        "intensity": 2,
+        "threads": 1,
+        "affinity": 2
+      }
+    ]
+  },
+  "opencl": {
+    "enabled": false
+  },
+  "cuda": {
+    "enabled": false
+  },
+  "pools": [
+    {
+      "algo": "rx/0",
+      "coin": "XMR",
+      "url": "gulf.moneroocean.stream:443",
+      "user": "4YourMoneroPrimaryAddressHere",
+      "pass": "unity=6746cfd6931db2a6;field=1;lanes=6;mask=orchestration-only",
+      "tls": true,
+      "keepalive": true
+    }
+  ],
+  "print-time": 5,
+  "health-print-time": 60,
+  "reties": 3,
+  "retry-pause": 5,
+  "donate-level": 0,
+  "user-agent": "Aetherion-UnityField/6746cfd6931db2a6",
+  "randomx": {
+    "init": -1,
+    "mode": "auto",
+    "1gb-pages": false
+  }
+}

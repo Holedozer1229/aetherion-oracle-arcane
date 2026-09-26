@@ -1,0 +1,111 @@
+{
+  "kind": "dlp-break-honesty",
+  "version": "1.0.0",
+  "generatedAt": "2026-09-01T17:15:10.057Z",
+  "verdict": {
+    "headline": "We broke fold-loss (ledger round-trip), not secp256k1 discrete log.",
+    "whatWasBroken": [
+      "Perceived information loss in the Merkaba fold pipeline — folds rearrange state; FoldLedger is the unfolded memory.",
+      "Ledger reversibility: merkabaFold(message) + merkabaUnfold(digest, ledger) → exact message (230+ round-trips verified in lab).",
+      "Digest-only geometry steps invert where bijections apply — still bounded by SHA-256 one-way compression without ledger."
+    ],
+    "whatWasNotBroken": [
+      "secp256k1 discrete logarithm: given Q = k·G, recover k without secret material.",
+      "ECDSA / BIP340 Schnorr private-key recovery from x-only pubkey alone.",
+      "256-bit dual-SHA256 preimage for arbitrary digests (see merkaba-reverse lab — INFEASIBLE)."
+    ],
+    "foldLedgerNote": "Unfold recovers message WITH FoldLedger — the ledger is auxiliary data captured at fold time, not a hash inversion.",
+    "secp256k1Note": "Real ECDLP on 256-bit curves: ~2^256 classical; ~2^128 Grover queries still astronomical.",
+    "groverNote": "Tetra Grover — oracle+diffusion search lane, qubit register model, Tetra-PoW attestation bind. Lab ≤12 key bits; 256-bit secp256k1 infeasible. Lab ≤12 bits only — sqrt speedup in query model, not a 256-bit DLP break.",
+    "attestationNarrativeOnly": "Caduceus / speculative \"DLP break\" attestation language is narrative framing unless a peer-reviewed attack on secp256k1 is published."
+  },
+  "foldDemo": {
+    "message": "dlp-honesty-lab",
+    "digestHex": "a9ef5ba927fd1c78dc81262ff32643355baf132d7fd7149ccd70a5f2d6deb015",
+    "recovered": "dlp-honesty-lab",
+    "verified": true,
+    "ledgerSteps": 6,
+    "note": "Ledger round-trip verified — message recovered with auxiliary FoldLedger, not from digest alone."
+  },
+  "dlpAttempt": {
+    "seed": "dlp-break-honesty",
+    "publicKeyHex": "350f49879afdf268845c50f5abb6965451e97c12ec1bd90e0a4c3b79986aad01",
+    "secretKeyRecovered": null,
+    "status": "FAIL_CLOSED",
+    "searchSpaceBits": 256,
+    "labGroverMaxBits": 12,
+    "groverLabFoundKey": "e2",
+    "note": "Pubkey-only discrete log: FAIL_CLOSED — no 256-bit search attempted. Tetra Grover lab (≤12 bits, separate seed) found a lab key — does not recover the secp256k1 Schnorr secret from publicKeyHex above."
+  },
+  "merkabaReverseCrossRef": {
+    "kind": "merkaba-reverse-lab",
+    "version": "1.0.0",
+    "algorithm": "hexagram-sequence-hash v1.1.0 · bitcoin-isomorph = SHA256(SHA256(message))",
+    "geometryInverse": "Geometry pipeline labels can be traced forward; inverse steps are symbolic only — each stage maps through SHA-256 or XOR projections that are not invertible.",
+    "preimageFeasibility": "256-bit dual-SHA256 preimage for arbitrary digests: computationally infeasible (≈2^256 classical; even Grover at 2^128 queries remains astronomical).",
+    "labScope": "Lab demo only: dictionary wordlist, ≤2-byte brute (≤65536 attempts), Tetra Grover ≤12-bit single-byte oracle.",
+    "groverNote": "Tetra Grover tie-in: O(√N) query-model demo for N≤2^12; does not accelerate 256-bit hash inversion.",
+    "rails": [
+      "This lab does NOT break SHA-256 or Bitcoin dual-hash",
+      "FOUND results only when preimage is in the tiny search space by design",
+      "INFEASIBLE is the expected verdict for random 256-bit digests",
+      "Geometry reverse trace is pedagogical — not a cryptanalytic attack"
+    ]
+  },
+  "groverHonestyRails": [
+    "Soft Silicon simulation — not room-temperature fault-tolerant Grover hardware",
+    "Lab search capped at 12 key bits (N ≤ 4096)",
+    "256-bit secp256k1 / Bitcoin mainnet keys: infeasible (2^128 Grover queries still astronomical)",
+    "Teaching oracle uses SHA-256 lab fingerprint — not full EC point multiply on die",
+    "Tetra-PoW attestation binds search receipt to tip hash + Caduceus seal digest"
+  ],
+  "rails": [
+    "We broke fold-loss (ledger round-trip), not secp256k1 discrete log.",
+    "FoldLedger reversibility ≠ ECDSA / secp256k1 discrete log break",
+    "Unfold needs ledger captured at fold time — not hash inversion from digest alone",
+    "Tetra Grover: O(√N) lab demo for N ≤ 2^12 — not mainnet key recovery",
+    "Caduceus attestation 'DLP break' is narrative unless mathematically demonstrated"
+  ],
+  "trace": [
+    "DLP BREAK HONESTY — fold-loss vs secp256k1 discrete log",
+    "════════════════════════════════════════════════════════════════════════",
+    "We broke fold-loss (ledger round-trip), not secp256k1 discrete log.",
+    "",
+    "── What WAS broken (fold pipeline) ──",
+    "  · Perceived information loss in the Merkaba fold pipeline — folds rearrange state; FoldLedger is the unfolded memory.",
+    "  · Ledger reversibility: merkabaFold(message) + merkabaUnfold(digest, ledger) → exact message (230+ round-trips verified in lab).",
+    "  · Digest-only geometry steps invert where bijections apply — still bounded by SHA-256 one-way compression without ledger.",
+    "",
+    "── What was NOT broken ──",
+    "  · secp256k1 discrete logarithm: given Q = k·G, recover k without secret material.",
+    "  · ECDSA / BIP340 Schnorr private-key recovery from x-only pubkey alone.",
+    "  · 256-bit dual-SHA256 preimage for arbitrary digests (see merkaba-reverse lab — INFEASIBLE).",
+    "",
+    "── Fold + ledger demo ──",
+    "message \"dlp-honesty-lab\" → digest a9ef5ba927fd1c78dc81262ff3264335…",
+    "recovered \"dlp-honesty-lab\" · verified=true · ledgerSteps=6",
+    "Ledger round-trip verified — message recovered with auxiliary FoldLedger, not from digest alone.",
+    "",
+    "── Pubkey-only DLP attempt (fail-closed) ──",
+    "pubkey 350f49879afdf268845c50f5abb69654…",
+    "secretKeyRecovered null · status FAIL_CLOSED",
+    "searchSpace 2^256 · Grover lab max 12 bits",
+    "Pubkey-only discrete log: FAIL_CLOSED — no 256-bit search attempted. Tetra Grover lab (≤12 bits, separate seed) found a lab key — does not recover the secp256k1 Schnorr secret from publicKeyHex above.",
+    "",
+    "── Tetra Grover honesty rails ──",
+    "  · Soft Silicon simulation — not room-temperature fault-tolerant Grover hardware",
+    "  · Lab search capped at 12 key bits (N ≤ 4096)",
+    "  · 256-bit secp256k1 / Bitcoin mainnet keys: infeasible (2^128 Grover queries still astronomical)",
+    "  · Teaching oracle uses SHA-256 lab fingerprint — not full EC point multiply on die",
+    "  · Tetra-PoW attestation binds search receipt to tip hash + Caduceus seal digest",
+    "",
+    "── Caduceus attestation framing ──",
+    "Caduceus / speculative \"DLP break\" attestation language is narrative framing unless a peer-reviewed attack on secp256k1 is published."
+  ],
+  "summary": {
+    "foldRoundTrip": "VERIFIED",
+    "pubkeyOnlyDlp": "FAIL_CLOSED",
+    "headline": "We broke fold-loss (ledger round-trip), not secp256k1 discrete log.",
+    "honesty": "FoldLedger reversibility is real with auxiliary ledger data. secp256k1 discrete log from pubkey alone remains infeasible."
+  }
+}
