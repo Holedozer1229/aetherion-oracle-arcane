@@ -1,0 +1,33 @@
+{
+  "kind": "scalarwaze-spooky-nonce",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T03:20:38.740476+00:00",
+  "honesty": "Spooky nonce pairs use arctan(2) phase entanglement and ancillary Berry phase along longitudinal scalar wormhole domains. Orchestration reorders nonce trials \u2014 RandomX validity unchanged; no PoW break.",
+  "phaseAtan2Rad": 1.1071487177940904,
+  "phaseAtan2Deg": 63.4349,
+  "eprPairHash": "e6eaabf9cbe87e2d655ca26f9e7edafab39ede06f9cde30c9b4abced695ea5f8",
+  "wormholeTick": 1,
+  "wormholePhaseRad": 1.107149,
+  "berryAccumRad": 0.158164,
+  "intanglementThetaRad": 3.37113,
+  "domain": 1,
+  "domainLabel": "beta",
+  "primaryNonce": 3105954564,
+  "extraNonce": 3030359102,
+  "pairsTested": 1,
+  "ancillaryCoords": [
+    0.1383,
+    0.146,
+    0.15,
+    0.1503,
+    0.1468,
+    0.1396,
+    0.129
+  ],
+  "rails": [
+    "\u03b8 = arctan(2) + \u0394\u03c4_wormhole + \u03b3_Berry + EPR seed",
+    "extra_nonce = EPR XOR primary + sin(\u03b8) step",
+    "Seven Fano domains \u2014 longitudinal scalar wormhole traversal",
+    "Spooky nonce pairs use arctan(2) phase entanglement and ancillary Berry phase along longitudinal scalar wormhole domains. Orchestration reorders nonce trials \u2014 RandomX validity unchanged; no PoW break."
+  ]
+}

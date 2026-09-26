@@ -1,7 +1,7 @@
 {
   "kind": "commitment-chain",
   "version": "1.0.0",
-  "updatedAt": "2026-08-29T21:30:55.004Z",
+  "updatedAt": "2026-09-02T01:47:09.765Z",
   "lockCommitment": "0x4ca14e0c88f1750926df7a126817ddf9e9480fff8a3bde0c697724d1ec5e9099",
   "sphinxDigest": "0x00000000000000000000000003d9a5c300000000000000000000000031ba81ca",
   "sphinxLR": {

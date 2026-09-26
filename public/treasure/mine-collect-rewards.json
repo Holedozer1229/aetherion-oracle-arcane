@@ -1,0 +1,172 @@
+{
+  "kind": "mine-collect-rewards",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-01T02:13:09.299Z",
+  "mode": "live",
+  "verdict": "MINED_ONLY",
+  "honestSummary": "Mined ledger rewards (EXCAL 50, STX-ORE 162) — no spendable L1 tx yet. 137.190325 ETH proof-ledger excluded.",
+  "phases": {
+    "mining": {
+      "completed": true,
+      "networks": 5,
+      "found": 2
+    },
+    "collection": {
+      "completed": true,
+      "railsAttempted": 3,
+      "txCount": 0
+    }
+  },
+  "networks": [
+    {
+      "networkId": "tetra-pow-excal",
+      "name": "Tetra-PoW EXCAL",
+      "token": "EXCAL",
+      "minedAmount": 50,
+      "minedLabel": "50 EXCAL (ledger block)",
+      "collectedAmount": 0,
+      "collectedLabel": "0 EXCAL on L1 (CREATE2 not funded)",
+      "txHash": null,
+      "verdict": "MINED_LEDGER",
+      "honesty": "Local CPU mine · chain supply 100 · tip 000511c4fec0ce88…"
+    },
+    {
+      "networkId": "stacks-stx-ore",
+      "name": "STX Ore Shares",
+      "token": "STX-ORE",
+      "minedAmount": 162,
+      "minedLabel": "162 STX-ORE (ledger)",
+      "collectedAmount": 0,
+      "collectedLabel": "0 STX (ledger only — not spendable Stacks)",
+      "txHash": null,
+      "verdict": "MINED_LEDGER",
+      "honesty": "STX Ore Shares are ledger-only STX-ORE units — not spendable Stacks (STX) on mainnet. Real STX yield comes from PoX stacking (BTC-anchored), not CPU mining. CPU ore-deposit work mints local shares; PoX sim is attestation-only. No fake STX balance without tx proof."
+    },
+    {
+      "networkId": "monero-randomx-sim",
+      "name": "Monero-style RandomX sim (lab only)",
+      "token": "XMR-sim",
+      "minedAmount": 0,
+      "minedLabel": "0 XMR-sim",
+      "collectedAmount": 0,
+      "collectedLabel": "0 (ledger / probe — no tx)",
+      "txHash": null,
+      "verdict": "PROBE_ONLY",
+      "honesty": "SHA256 stand-in for RandomX — lab attestation only, not real XMR."
+    },
+    {
+      "networkId": "zksync-era-micro",
+      "name": "zkSync Era micro-gas path",
+      "token": "ETH",
+      "minedAmount": 0,
+      "minedLabel": "0 ETH",
+      "collectedAmount": 0,
+      "collectedLabel": "0 (ledger / probe — no tx)",
+      "txHash": null,
+      "verdict": "PROBE_ONLY",
+      "honesty": "Recover documented vault dust — not CPU mining."
+    },
+    {
+      "networkId": "bitcoin-mainnet",
+      "name": "Bitcoin mainnet header hunt",
+      "token": "BTC",
+      "minedAmount": 0,
+      "minedLabel": "0 BTC (NO_FIND expected)",
+      "collectedAmount": 0,
+      "collectedLabel": "0 BTC (no accepted submitblock)",
+      "txHash": null,
+      "verdict": "NO_FIND",
+      "honesty": "Real double-SHA256 against live tip — CPU NO_FIND expected on mainnet."
+    }
+  ],
+  "collection": [
+    {
+      "rail": "vacuum-dust-once",
+      "attempted": true,
+      "collectedEth": 0,
+      "collectedSol": 0,
+      "txHashes": [],
+      "verdict": "PROBE_ONLY",
+      "detail": "Live vacuum ran — no profitable sweep or blocked by gates."
+    },
+    {
+      "rail": "zksync-vault-withdraw",
+      "attempted": true,
+      "collectedEth": 0,
+      "collectedSol": 0,
+      "txHashes": [],
+      "verdict": "FAIL_CLOSED",
+      "detail": "Signer is not vault 0xc5a47c9adab637d1caa791cce193079d22c8cb20 — zkSync withdraw requires vault key."
+    },
+    {
+      "rail": "skynt-l1-consolidate",
+      "attempted": true,
+      "collectedEth": 0,
+      "collectedSol": 0,
+      "txHashes": [],
+      "verdict": "PROBE_ONLY",
+      "detail": "SKYNT portfolio 0.000155757356182537 ETH L1 — consolidate only when value > sweep fee and signer owns source."
+    },
+    {
+      "rail": "ethereum-sepolia-faucet",
+      "attempted": false,
+      "collectedEth": 0,
+      "collectedSol": 0,
+      "txHashes": [],
+      "verdict": "SKIPPED",
+      "detail": "No RPC — set SEPOLIA_RPC / HOLESKY_RPC / SOLANA_DEVNET_RPC"
+    },
+    {
+      "rail": "ethereum-holesky-faucet",
+      "attempted": false,
+      "collectedEth": 0,
+      "collectedSol": 0,
+      "txHashes": [],
+      "verdict": "SKIPPED",
+      "detail": "No RPC — set SEPOLIA_RPC / HOLESKY_RPC / SOLANA_DEVNET_RPC"
+    },
+    {
+      "rail": "solana-devnet-airdrop",
+      "attempted": false,
+      "collectedEth": 0,
+      "collectedSol": 0,
+      "txHashes": [],
+      "verdict": "SKIPPED",
+      "detail": "No RPC — set SEPOLIA_RPC / HOLESKY_RPC / SOLANA_DEVNET_RPC"
+    }
+  ],
+  "totals": {
+    "realEthCollected": 0,
+    "realSolCollected": 0,
+    "excalMined": 50,
+    "stxOreMined": 162,
+    "btcMined": 0,
+    "txHashes": []
+  },
+  "operator": {
+    "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "l1Eth": 0,
+    "keySource": "solana_keypair",
+    "fundedForGas": false
+  },
+  "vault": {
+    "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "l1Eth": 0.000004799693119737,
+    "zkEth": 0.006664630444351097,
+    "canonicalBootyEth": 137.190325,
+    "spendableCanonical": false
+  },
+  "blockers": [
+    "Operator has 0 ETH on L1 — fund for seed gas before live vacuum.",
+    "Vault zkSync balance exists but TREASURE_BRIDGE_PRIVATE_KEY is not the vault owner.",
+    "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — fund for gas (do not invent 137.190325 ETH).",
+    "Vault L1 0.000004799693119737 ETH — canonical 137.190325 ETH remains proof-ledger only."
+  ],
+  "metamaskUiNote": "Browser: connect MetaMask or Rainbow on /bridge/booty or SphinxOS Bridge to sign user-wallet collects. CLI vault/zkSync sweeps require TREASURE_BRIDGE_PRIVATE_KEY via loadProjectEnv — never fakes 137 ETH.",
+  "artifact": "/treasure/mine-collect-rewards.json",
+  "honesty": {
+    "rewardOnlyWithTxProof": true,
+    "proofLedger137ExcludedFromCollected": true,
+    "note": "Mine & Collect runs honest CPU hunts (Tetra-PoW EXCAL, STX-ORE ledger, cross-chain probes, BTC header hunt) then attempts real collection (vacuum, zkSync withdraw, SKYNT consolidate, testnet faucet probes). Rewards count as collected ONLY with verifiable tx hashes. 137 ETH is proof-ledger — not spendable without claimStarkProof. Browser MetaMask collection is documented for UI — vault keys required for CLI live sweeps."
+  }
+}

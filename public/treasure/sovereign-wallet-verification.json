@@ -1,0 +1,33 @@
+{
+  "kind": "sovereign-wallet-verification",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T23:50:34.262Z",
+  "expectedBtcVault": "bc1qje303rflvf855ap74egk0wgmtuumfvxg73agal",
+  "primaryPath": "m/84'/0'/0'/0/0",
+  "matchesBtcClaimVault": true,
+  "derived": [
+    {
+      "passphrase": "(none)",
+      "path": "m/84'/0'/0'/0/0",
+      "address": "bc1qje303rflvf855ap74egk0wgmtuumfvxg73agal",
+      "stats": {
+        "sats": 0,
+        "txCount": 13
+      }
+    },
+    {
+      "passphrase": "InG0DweTrust",
+      "path": "m/84'/0'/0'/0/0",
+      "address": "bc1qdf86s8982r4pu8t0v25pn0d50payjt89pgw5qt",
+      "stats": {
+        "sats": 0,
+        "txCount": 0
+      }
+    }
+  ],
+  "honesty": {
+    "mnemonicNotStoredInArtifact": true,
+    "currentBalanceIsL1Only": true,
+    "ethPathsAllZeroUnlessFunded": true
+  }
+}

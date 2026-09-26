@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Sparkles, ScrollText, Coins, ShieldCheck, Radio, Wallet, Zap, AlertTriangle } from "lucide-react";
+import { ChevronRight, Sparkles, ScrollText, Coins, ShieldCheck } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -15,21 +15,7 @@ import {
   CHRONOLOAN_BTC500_HONESTY,
   type ChronoloanBtc500Evidence,
 } from "@/lib/qai/chronoloanBtc500";
-import {
-  CHRONOLOAN_DISBURSEMENT_RAILS_PATH,
-  claimChronoloanLoan,
-  type ChronoloanDisbursementRails,
-  type DisbursementRailStatus,
-} from "@/lib/qai/chronoloanDisbursement";
 import { SPECULATION_DISCLAIMER } from "@/lib/retrocausalSeal";
-import {
-  connectEvmWallet,
-  detectWalletName,
-  getEvmChainId,
-  getInjectedProvider,
-  switchOrAddChain,
-} from "@/lib/evmWallet";
-import { ETHEREUM_MAINNET } from "@/lib/eipConformance";
 
 const TAROT_CARDS = ["The Star", "Wheel of Fortune", "The Sun", "Ace of Pentacles"] as const;
 
@@ -60,12 +46,6 @@ function ConfettiBurst({ active }: { active: boolean }) {
   );
 }
 
-function railBadgeClass(readiness: DisbursementRailStatus["readiness"]): string {
-  if (readiness === "ready") return "border-emerald-500/40 text-emerald-300 text-[9px]";
-  if (readiness === "partial") return "border-amber-500/40 text-amber-300 text-[9px]";
-  return "border-rose-500/40 text-rose-300 text-[9px]";
-}
-
 function verdictBadgeClass(verdict: ChronoloanBtc500Evidence["verdict"]): string {
   if (verdict === "EVIDENCE_VERIFIED") return "border-emerald-400/50 text-emerald-200";
   if (verdict === "LOAN_INTENT_SEALED") return "border-amber-400/50 text-amber-200";
@@ -74,42 +54,24 @@ function verdictBadgeClass(verdict: ChronoloanBtc500Evidence["verdict"]): string
 
 export default function ChronoloanBtc500Page() {
   const [evidence, setEvidence] = useState<ChronoloanBtc500Evidence | null>(null);
-  const [rails, setRails] = useState<ChronoloanDisbursementRails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [confetti, setConfetti] = useState(false);
   const [ceremonyOpen, setCeremonyOpen] = useState(false);
   const [tarotCard] = useState(() => TAROT_CARDS[Math.floor(Math.random() * TAROT_CARDS.length)]);
-  const [walletAddress, setWalletAddress] = useState<string | null>(null);
-  const [walletBusy, setWalletBusy] = useState(false);
-  const [broadcastTxHash, setBroadcastTxHash] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-
-  const fireBroadcastConfetti = useCallback(() => {
-    setConfetti(true);
-    setTimeout(() => setConfetti(false), 4000);
-  }, []);
 
   const loadEvidence = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [evRes, railsRes] = await Promise.all([
-        fetch(`${CHRONOLOAN_BTC500_PATH}?t=${Date.now()}`),
-        fetch(`${CHRONOLOAN_DISBURSEMENT_RAILS_PATH}?t=${Date.now()}`),
-      ]);
-      if (!evRes.ok) throw new Error(`${evRes.status}`);
-      const json = (await evRes.json()) as ChronoloanBtc500Evidence;
+      const res = await fetch(`${CHRONOLOAN_BTC500_PATH}?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`${res.status}`);
+      const json = (await res.json()) as ChronoloanBtc500Evidence;
       setEvidence(json);
-      if (railsRes.ok) {
-        const railsJson = (await railsRes.json()) as ChronoloanDisbursementRails;
-        setRails(railsJson);
-        if (railsJson.attestationBroadcast.txHash) {
-          setBroadcastTxHash(railsJson.attestationBroadcast.txHash);
-        }
-      }
       if (json.verdict === "EVIDENCE_VERIFIED" || json.verdict === "LOAN_INTENT_SEALED") {
         setCeremonyOpen(true);
+        setConfetti(true);
+        setTimeout(() => setConfetti(false), 4000);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load evidence");
@@ -117,100 +79,6 @@ export default function ChronoloanBtc500Page() {
       setLoading(false);
     }
   }, []);
-
-  const connectWallet = useCallback(async () => {
-    setWalletBusy(true);
-    setActionError(null);
-    try {
-      await switchOrAddChain(ETHEREUM_MAINNET);
-      const addr = await connectEvmWallet();
-      setWalletAddress(addr);
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : "Wallet connect failed");
-    } finally {
-      setWalletBusy(false);
-    }
-  }, []);
-
-  const broadcastAttestation = useCallback(async () => {
-    if (!evidence || !rails) return;
-    const eth = getInjectedProvider();
-    if (!eth) {
-      setActionError("No wallet — install MetaMask or Rainbow.");
-      return;
-    }
-    setWalletBusy(true);
-    setActionError(null);
-    try {
-      await switchOrAddChain(ETHEREUM_MAINNET);
-      const chainId = await getEvmChainId();
-      if (chainId !== 1) throw new Error("Switch to Ethereum mainnet (chain 1).");
-      const addr = walletAddress ?? (await connectEvmWallet());
-      setWalletAddress(addr);
-
-      const registry = rails.attestationBroadcast.registry;
-      if (!registry) throw new Error("Registry address not predicted — run npm run chronoloan:disburse");
-
-      const calldata = rails.attestationBroadcast.calldata;
-      const hash = (await eth.request({
-        method: "eth_sendTransaction",
-        params: [
-          {
-            from: addr,
-            to: registry,
-            data: calldata,
-            value: "0x0",
-          },
-        ],
-      })) as string;
-
-      setBroadcastTxHash(hash);
-      fireBroadcastConfetti();
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : "Broadcast failed");
-    } finally {
-      setWalletBusy(false);
-    }
-  }, [evidence, rails, walletAddress, fireBroadcastConfetti]);
-
-  const claimLoan = useCallback(async () => {
-    if (!evidence || !rails) return;
-    const result = claimChronoloanLoan({ evidence, rails });
-    if (!result.ok || !result.calldata) {
-      setActionError(result.blockers.join(" "));
-      return;
-    }
-    const eth = getInjectedProvider();
-    if (!eth) {
-      setActionError("No wallet — install MetaMask or Rainbow.");
-      return;
-    }
-    setWalletBusy(true);
-    setActionError(null);
-    try {
-      await switchOrAddChain(ETHEREUM_MAINNET);
-      const addr = walletAddress ?? (await connectEvmWallet());
-      setWalletAddress(addr);
-      const registry = rails.claimLoan.registry;
-      if (!registry) throw new Error("Registry not available.");
-
-      await eth.request({
-        method: "eth_sendTransaction",
-        params: [
-          {
-            from: addr,
-            to: registry,
-            data: result.calldata,
-            value: "0x0",
-          },
-        ],
-      });
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : "Claim failed");
-    } finally {
-      setWalletBusy(false);
-    }
-  }, [evidence, rails, walletAddress]);
 
   useEffect(() => {
     void loadEvidence();
@@ -318,102 +186,6 @@ export default function ChronoloanBtc500Page() {
                   <dd className="text-rose-300">{String(evidence.loanTerms.disbursed)}</dd>
                 </div>
               </dl>
-            </section>
-
-            <section className="rounded-xl border border-cyan-400/25 bg-black/35 p-5" data-testid="disbursement-rails-panel">
-              <div className="flex items-center gap-2 text-cyan-200">
-                <Radio className="h-5 w-5" />
-                <h2 className="font-mono text-xs uppercase tracking-[0.2em]">Disbursement rails</h2>
-                {rails && (
-                  <Badge variant="outline" className="ml-auto border-cyan-500/40 text-[9px] text-cyan-300">
-                    {rails.verdict}
-                  </Badge>
-                )}
-              </div>
-              {!rails && (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Run <code className="font-mono text-xs">npm run chronoloan:disburse</code> to build rails artifact.
-                </p>
-              )}
-              {rails && (
-                <div className="mt-4 space-y-4">
-                  <ul className="space-y-2">
-                    {rails.rails.map((rail) => (
-                      <li key={rail.id} className="flex gap-3 text-sm">
-                        <Badge variant="outline" className={railBadgeClass(rail.readiness)}>
-                          {rail.readiness}
-                        </Badge>
-                        <div>
-                          <p className="font-medium">{rail.label}</p>
-                          <p className="text-xs text-muted-foreground">{rail.detail}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="font-mono text-[10px] text-muted-foreground">{rails.honestSummary}</p>
-                  {broadcastTxHash && (
-                    <p className="font-mono text-[11px] break-all text-emerald-300" data-testid="attestation-tx-hash">
-                      Attestation tx: {broadcastTxHash}
-                    </p>
-                  )}
-                  {rails.attestationBroadcast.signedTx && !broadcastTxHash && (
-                    <p className="text-xs text-amber-300/90">
-                      Mempool-ready signed tx in artifact — operator unfunded for live broadcast.
-                    </p>
-                  )}
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-xl border border-violet-400/30 bg-black/40 p-5" data-testid="wallet-actions">
-              <div className="flex items-center gap-2 text-violet-200">
-                <Wallet className="h-5 w-5" />
-                <h2 className="font-mono text-xs uppercase tracking-[0.2em]">Broadcast & claim</h2>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {walletAddress
-                  ? `Connected: ${walletAddress.slice(0, 8)}…${walletAddress.slice(-6)} · ${detectWalletName(getInjectedProvider())}`
-                  : "Connect wallet on Ethereum mainnet to broadcast attestation or claim loan."}
-              </p>
-              {actionError && (
-                <div className="mt-3 flex gap-2 rounded-lg border border-rose-500/30 bg-rose-950/20 p-3 text-xs text-rose-200">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
-                  <span>{actionError}</span>
-                </div>
-              )}
-              <div className="mt-4 flex flex-wrap gap-3">
-                {!walletAddress && (
-                  <Button variant="outline" disabled={walletBusy} onClick={() => void connectWallet()} data-testid="connect-wallet">
-                    <Wallet className="mr-2 h-4 w-4" />
-                    Connect wallet
-                  </Button>
-                )}
-                <Button
-                  variant="default"
-                  className="bg-cyan-700 hover:bg-cyan-600"
-                  disabled={walletBusy || !rails || evidence.verdict !== "EVIDENCE_VERIFIED"}
-                  onClick={() => void broadcastAttestation()}
-                  data-testid="broadcast-attestation"
-                >
-                  <Zap className="mr-2 h-4 w-4" />
-                  Broadcast attestation
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={walletBusy || !rails?.claimPreconditions.canClaimLoan}
-                  onClick={() => void claimLoan()}
-                  data-testid="claim-loan"
-                >
-                  Claim loan
-                </Button>
-              </div>
-              {rails && !rails.claimPreconditions.canClaimLoan && (
-                <ul className="mt-3 space-y-1 text-[10px] text-muted-foreground">
-                  {rails.claimPreconditions.blockers.slice(0, 4).map((b) => (
-                    <li key={b}>⊘ {b}</li>
-                  ))}
-                </ul>
-              )}
             </section>
 
             <section className="rounded-xl border border-violet-400/20 bg-black/30 p-5">

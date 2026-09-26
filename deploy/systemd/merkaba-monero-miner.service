@@ -1,0 +1,20 @@
+[Unit]
+Description=Merkaba Monero RandomX mining daemon (xmrig + quantum orchestration)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aetherion-oracle-arcane
+EnvironmentFile=-/opt/aetherion-oracle-arcane/.env.mining
+Environment=XMRIG_BENCH=0
+ExecStart=/usr/bin/npm run mine:merkaba-monero:daemon
+Restart=always
+RestartSec=10
+Nice=5
+
+# Health: systemd checks status file freshness
+ExecStartPost=/bin/sleep 30
+
+[Install]
+WantedBy=multi-user.target

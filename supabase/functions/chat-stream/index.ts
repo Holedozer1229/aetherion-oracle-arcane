@@ -1,5 +1,4 @@
-// Streaming chat — routes through the admin-selected LLM provider
-// (Lovable AI, Groq, OpenRouter, Cerebras, Google AI Studio, Ollama, OpenAI…).
+// Streaming chat — routes through the on-origin Caduceus LLM (Aetherion v4).
 // Returns NDJSON: one `{"delta":"..."}` per token, ending with `{"done":true}`.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -56,7 +55,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  let body: { messages?: Msg[]; system?: string; include_glyph?: boolean; ground?: boolean };
+  let body: { messages?: Msg[]; system?: string; include_glyph?: boolean; ground?: boolean; model?: string };
   try {
     body = await req.json();
   } catch {
@@ -112,6 +111,7 @@ Deno.serve(async (req) => {
     const { stream, provider, model } = await chatStream(cfg, {
       system,
       messages: trimmed,
+      model: typeof body.model === "string" && body.model.trim() ? body.model.trim() : undefined,
       temperature: 0.85,
       maxTokens: 1024,
       includeGlyph: body.include_glyph === true,
@@ -129,14 +129,6 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     const msg = (e as Error).message;
-    if (msg === "LLM_NOT_CONFIGURED") {
-      return new Response(JSON.stringify({
-        error: "LLM_NOT_CONFIGURED",
-        message: "No local LLM endpoint configured. An admin must set one in /admin/settings.",
-      }), {
-        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
     const status = msg === "RATE_LIMIT" ? 429
       : msg === "AUTH_FAILED" ? 401
       : 502;

@@ -1,0 +1,46 @@
+{
+  "kind": "mainnet-only-policy",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T03:53:11.811Z",
+  "ethereum": {
+    "chainId": 1,
+    "hexChainId": "0x1",
+    "name": "Ethereum Mainnet",
+    "rpcDefault": "https://ethereum.publicnode.com",
+    "explorer": "https://etherscan.io"
+  },
+  "zksyncEra": {
+    "chainId": 324,
+    "name": "zkSync Era Mainnet",
+    "rpcDefault": "https://mainnet.era.zksync.io",
+    "explorer": "https://explorer.zksync.io",
+    "note": "L2 mainnet only — not sepolia.era.zksync.dev"
+  },
+  "refusedChainIds": [
+    11155111,
+    31337,
+    5,
+    17000,
+    2442,
+    280,
+    300,
+    421614,
+    11155420
+  ],
+  "genesis": {
+    "format": "eip-7949",
+    "file": "/treasure/genesis-mainnet.json",
+    "chainId": 1,
+    "note": "Select Ethereum Mainnet in wallet — not Sepolia or Localhost (Hardhat)"
+  },
+  "refused": {
+    "sepolia": true,
+    "hardhatLocalhost": true,
+    "proofLedgerAsL1": true
+  },
+  "honesty": {
+    "mainnetL1Only": true,
+    "noTestnetBroadcast": true,
+    "note": "Treasure inscriptions, bridge attestations, and spendable loot use Ethereum mainnet (1) only. Testnets cannot unlock 137 ETH proof-ledger."
+  }
+}

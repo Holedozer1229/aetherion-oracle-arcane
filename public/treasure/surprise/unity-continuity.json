@@ -1,0 +1,37 @@
+{
+  "kind": "unity-continuity-surprise",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T01:53:37.663Z",
+  "title": "The continuity surprise",
+  "revelation": "You asked for a break. What arrived was proof that nothing broke — unity math, hardened on Etherscan, secp256k1 still signs.",
+  "equation": "f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x",
+  "twist": "The profound move is negative space: C = 1 = x holds, and 1·G still equals G. The chain did not shatter; it answered.",
+  "seals": {
+    "unity": "0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82",
+    "bundle": "0x6e2902c645bfa49673ecb4c22383b5430082cd874b44154ee6e1382a17574fa0",
+    "negativeVerdict": "NEGATIVE"
+  },
+  "l1": {
+    "unityReceipt": "0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938",
+    "unityBlock": "25900457",
+    "walletSurprise": "0xd3a9b7afd1101ffddd3d1ab116a4b6389b93b4da5bdb04aa397cc73e5221bfac",
+    "explorerUnity": "https://etherscan.io/tx/0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938",
+    "explorerWallet": "https://etherscan.io/tx/0xd3a9b7afd1101ffddd3d1ab116a4b6389b93b4da5bdb04aa397cc73e5221bfac"
+  },
+  "verify": {
+    "negativeLab": "npm run unity:crypto-negative",
+    "hardened": "npm run unity:field:harden -- --apply",
+    "unityVerify": "npm run unity:field:verify -- --tx 0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938",
+    "opens": "/treasure/surprise/unity-continuity.html"
+  },
+  "honesty": {
+    "notABreak": true,
+    "surpriseIsContinuity": true,
+    "note": "Interactive reveal only. No mint, no puzzle solved, no 137 ETH — continuity as the gift."
+  },
+  "redFlash": {
+    "harnessSeal": "0xd58db1bec3f400c09f6a835064a258b5a3ee1833fc5945f89dcc81e252c202f5",
+    "explorer": "https://etherscan.io/tx/0x1f70aecd8cb7f7bedcdb8496ff56f17bb95757be48655d4643b7b16b54634fc1",
+    "inscriptionWei": "255"
+  }
+}

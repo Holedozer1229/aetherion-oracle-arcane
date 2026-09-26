@@ -61,13 +61,12 @@ import {
 import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
-import {
-  buildChronoloanBtc500Evidence,
-  chronoloanBtc500TraceLines,
-  CHRONOLOAN_BTC500_PAGE,
-} from "@/lib/qai/chronoloanBtc500";
-import { UNIFIED_STATE_SIG } from "@/lib/skyntProvenance";
+import { caduceusSchnorrTraceLines } from "@/lib/qai/caduceusSchnorr";
+import { tetraGroverTraceLines } from "@/lib/qai/tetraGrover";
 import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
+import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
+import { unityFieldTraceLines } from "@/lib/qai/unityField";
+import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
 
 type LabFocus =
   | "superpower"
@@ -100,8 +99,14 @@ type LabFocus =
   | "unity"
   | "chipfuse"
   | "physicaldesign"
-  | "chronoloanbtc500"
-  | "posevidence";
+  | "schnorr"
+  | "grover"
+  | "posevidence"
+  | "merkaba"
+  | "merkabaunfold"
+  | "merkabareverse";
+  | "unityfield"
+  | "temporalwormhole";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -134,8 +139,12 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "unity", label: "Run unity seal f(x)=cos(0), x=1", hint: "cos(0)=1 · f(1)=1 · unity digest" },
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
-  { id: "chronoloanbtc500", label: "Run Chronoloan 500 BTC evidence", hint: "Attestation root · guardian quorum · NOT disbursed" },
+  { id: "schnorr", label: "Run Caduceus Schnorr", hint: "CryptoX z Tetra · BIP340 · batch · MuSig · Taproot" },
+  { id: "grover", label: "Run Tetra Grover", hint: "Oracle+diffusion lab search · ≤12 bits · not mainnet" },
   { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
+  { id: "merkaba", label: "Run Merkaba hash", hint: "Hexagram sequence → Merkaba seal · Caduceus attestation digest" },
+  { id: "unityfield", label: "Run unity field equation", hint: "4/3 · 75/17 · field(v,u) · C=1=x · mathematical lab" },
+  { id: "temporalwormhole", label: "Run temporal wormhole traversal", hint: "Δt phase · Merkaba fold/unfold · EPR ledger · C=1=x anchor · geometric lab" },
 ];
 
 export default function QaiChipset() {
@@ -298,20 +307,12 @@ export default function QaiChipset() {
       setTrace(physicalDesignTraceLines());
       return;
     }
-    if (id === "chronoloanbtc500") {
-      const report = buildChronoloanBtc500Evidence({
-        tetraTipHash: "0x000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
-        stateSig: UNIFIED_STATE_SIG,
-        guardianQuorumMet: true,
-        updatedAt: "2026-08-31T00:00:00.000Z",
-        question: "chipset-lab-chronoloan-500-btc",
-      });
-      setTrace([
-        ...chronoloanBtc500TraceLines(report),
-        "",
-        `npm run chronoloan:btc500`,
-        `surprise → ${CHRONOLOAN_BTC500_PAGE}`,
-      ]);
+    if (id === "schnorr") {
+      setTrace(await caduceusSchnorrTraceLines("aqai-chipset-lab"));
+      return;
+    }
+    if (id === "grover") {
+      setTrace(await tetraGroverTraceLines("aqai-chipset-lab"));
       return;
     }
     if (id === "posevidence") {
@@ -328,9 +329,21 @@ export default function QaiChipset() {
       setTrace([
         "PoS EVIDENCE — artifact missing",
         "Run: npm run pos:evidence",
-        "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 ETH.",
+        "137 ETH is PROOF_LEDGER_CLAIM tier — nominal attestation, tx proof required for L1 spend.",
         "No PoS block mined without funded operator gas.",
       ]);
+      return;
+    }
+    if (id === "merkaba") {
+      setTrace(merkabaHashTraceLines("0000000000000000000000000000000000000000000000000000000000000000", "aqai-chipset-lab"));
+      return;
+    }
+    if (id === "unityfield") {
+      setTrace(unityFieldTraceLines());
+      return;
+    }
+    if (id === "temporalwormhole") {
+      setTrace(temporalWormholeTraceLines("aqai-chipset-lab"));
       return;
     }
     setTrace([]);
@@ -794,6 +807,9 @@ export default function QaiChipset() {
           </Button>
           <Button asChild variant="outline" size="sm" data-testid="chipset-speculative-link">
             <Link to="/caduceus/speculative">Retrocausal Seal</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" data-testid="chipset-hexagram-tetra-link">
+            <Link to="/caduceus/speculative/hexagram-tetra">Hexagram · Tetra</Link>
           </Button>
         </div>
       </main>
