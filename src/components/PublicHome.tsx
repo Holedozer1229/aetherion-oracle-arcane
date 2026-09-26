@@ -30,6 +30,7 @@ import {
   founderAuthHref,
   fetchFounderSeatStatus,
 } from "@/lib/founderEconomics";
+import { WindfallHeroWhisper } from "@/components/WindfallHeroWhisper";
 
 const SITE = "https://www.excaliburcrypto.com";
 const FOUNDER_SEATS_TOTAL = FOUNDER_ECONOMICS.seatCap;
@@ -181,6 +182,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           >
             f(x)=cos(0), x=1
           </p>
+          <WindfallHeroWhisper />
 
           <div className="mt-10 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
             <Button

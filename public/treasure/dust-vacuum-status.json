@@ -183,6 +183,8 @@
       "from": "0x5592CF5822Dea1c7AC79E17DDaBD67B2B095Db2A",
       "to": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
       "amountAtomic": "324736000000000",
+      "feeAtomic": "3638445850000",
+      "netAtomic": "321097554150000",
       "feeAtomic": "2639688870000",
       "netAtomic": "322096311130000",
       "unit": "wei",

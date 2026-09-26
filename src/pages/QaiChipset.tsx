@@ -329,7 +329,7 @@ export default function QaiChipset() {
       setTrace([
         "PoS EVIDENCE — artifact missing",
         "Run: npm run pos:evidence",
-        "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 ETH.",
+        "137 ETH is PROOF_LEDGER_CLAIM tier — nominal attestation, tx proof required for L1 spend.",
         "No PoS block mined without funded operator gas.",
       ]);
       return;
