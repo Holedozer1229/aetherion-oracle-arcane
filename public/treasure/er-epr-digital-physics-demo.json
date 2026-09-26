@@ -1,0 +1,89 @@
+{
+  "kind": "er-epr-digital-physics",
+  "version": "1.0.0",
+  "generatedAt": "2026-09-03T09:10:40.982Z",
+  "seed": "er-epr-digital-physics-demo",
+  "see": {
+    "inputs": {
+      "seed": "er-epr-digital-physics-demo",
+      "scalarBits": 256,
+      "pubkeyHex": "daa4a704868e43218122e695bd42e24160191d8da75e001fe6d1d5617e63078c",
+      "scalarHex": "3e61324948d6efea26e8372e566a0c253cdb4aef716997ebe4ee176dbbabd16c",
+      "tetraTipHash": "a08db527bf4a5175d9fac28bba4b31324d8312a327fcfba907e442d219244bf8",
+      "eprPairHash": "dfd5df2181a63cc2382cbbe7555a7ff482103ee4d3c235ec9f375be1084cc6ae",
+      "aliceFoldDigestHex": "a6d6a2a9ab9186725d2d492cf46b887c3bd9a60c7f7337780dd0284b97386cd5",
+      "bobMerkabaDigestHex": "f3d32133db7b98857124e5efa852e3ef8c213678b1270d9f23e7fa845de43e20",
+      "wormholeChannelMessage": "epr-wormhole-256|channel|scalar=3e61324948d6efea26e8372e566a0c253cdb4aef716997ebe4ee176dbbabd16c|pubkey=daa4a704868e43218122e695bd42e24160191d8da75e001fe6d1d5617e63078c|bits=256|seed=er-epr-digital-physics-demo|entangled=alice-bob"
+    },
+    "foldLedger": {
+      "steps": 6,
+      "digestHex": "a6d6a2a9ab9186725d2d492cf46b887c3bd9a60c7f7337780dd0284b97386cd5",
+      "mode": "bitcoin-isomorph"
+    },
+    "wormholeAttestation": {
+      "attestationRoot": "65abc136733af94c2f996bc246adaf06c9af987198e48cdbdedfffff18c24cde",
+      "binds": [
+        "tetra-tip",
+        "epr-pair",
+        "pubkey"
+      ]
+    },
+    "p2pBind": {
+      "sharedLedgerRoot": "5a73fb0c22475b961a5f19e870f4e497083ae16d1fadefc89e9c9ddc362c64b2",
+      "peerA": {
+        "role": "alice-fold",
+        "pubkeyHex": "f6f8656118b620c7e34a039c98804bb187b522ad1eeb93736901713a2de2bc57"
+      },
+      "peerB": {
+        "role": "bob-merkaba",
+        "pubkeyHex": "f6f8656118b620c7e34a039c98804bb187b522ad1eeb93736901713a2de2bc57"
+      },
+      "checklist": {
+        "entangledLedgerRootMatch": true,
+        "throatTraversalAtoB": true,
+        "roundTripUnityAnchor": true,
+        "failClosedWithoutLedger": true,
+        "allPassed": true
+      },
+      "transportMessages": 2,
+      "solved": true
+    },
+    "ledgerRecoveryStatus": "RECOVERED",
+    "pubkeyOnlyStatus": "IN_PROGRESS",
+    "temporalWormholeSolved": true
+  },
+  "say": {
+    "verdict": "LAB_CONSTRAINT_UNIFICATION",
+    "notClaims": [
+      "NOT_PHYSICAL_PROOF",
+      "NOT_CRYPTO_BREAK",
+      "NOT_MINING_SHORTCUT"
+    ],
+    "headline": "Lab constraint unification SOLVED: fold ledger + tetra tip + EPR pair + P2P bind all verify",
+    "does": [
+      "Formal bind of Alice fold-ledger + Bob Merkaba digest + tetra Grover tip → EPR pair hash",
+      "Wormhole attestation root = tetraHash(tip ‖ eprPair ‖ pubkey) — deterministic receipt",
+      "256-bit scalar recovery via merkabaUnfold WHEN auxiliary wormhole ledger captured at keygen",
+      "P2P in-memory mouths share ledger root; Merkaba fold carries payload A→B; unity round-trip B→A",
+      "Pubkey-only path reports bounded Grover sim progress — honest IN_PROGRESS, not fake break"
+    ],
+    "doesNot": [
+      "Does NOT prove real ER=EPR physics (Maldacena/Susskind conjecture remains unverified here)",
+      "Does NOT break ECDLP or recover unknown mainnet keys from pubkey alone",
+      "Does NOT mine profitably or shortcut PoW/RandomX — geometric lab only",
+      "Does NOT create quantum entanglement — deterministic seed + SHA-256 binding analog"
+    ],
+    "rails": [
+      "ER=EPR digital physics = lab constraint-satisfaction unification, not spacetime engineering",
+      "Scalar in wormhole channel is auxiliary data stored at keygen — not discovered from pubkey",
+      "BIP340 verification via @noble/secp256k1 — real EC check on recovered scalar",
+      "$0 local cost — browser or Node, seed=er-epr-digital-physics-demo"
+    ]
+  },
+  "solved": true,
+  "wormhole256Summary": {
+    "headline": "EPR geometric wormhole recovers full 256-bit scalar WITH ledger; pubkey-only reports bounded Grover progress",
+    "ledgerStatus": "RECOVERED",
+    "pubkeyOnlyStatus": "IN_PROGRESS"
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "kind": "merkaba-reverse-lab",
+  "version": "1.0.0",
+  "generatedAt": "2026-09-01T17:10:18.243Z",
+  "verdict": {
+    "kind": "merkaba-reverse-lab",
+    "version": "1.0.0",
+    "algorithm": "hexagram-sequence-hash v1.1.0 · bitcoin-isomorph = SHA256(SHA256(message))",
+    "geometryInverse": "Geometry pipeline labels can be traced forward; inverse steps are symbolic only — each stage maps through SHA-256 or XOR projections that are not invertible.",
+    "preimageFeasibility": "256-bit dual-SHA256 preimage for arbitrary digests: computationally infeasible (≈2^256 classical; even Grover at 2^128 queries remains astronomical).",
+    "labScope": "Lab demo only: dictionary wordlist, ≤2-byte brute (≤65536 attempts), Tetra Grover ≤12-bit single-byte oracle.",
+    "groverNote": "Tetra Grover tie-in: O(√N) query-model demo for N≤2^12; does not accelerate 256-bit hash inversion.",
+    "rails": [
+      "This lab does NOT break SHA-256 or Bitcoin dual-hash",
+      "FOUND results only when preimage is in the tiny search space by design",
+      "INFEASIBLE is the expected verdict for random 256-bit digests",
+      "Geometry reverse trace is pedagogical — not a cryptanalytic attack"
+    ]
+  },
+  "summary": {
+    "hello": "FOUND",
+    "empty": "FOUND",
+    "random256": "INFEASIBLE",
+    "honesty": "Lab demo only — dual SHA256 preimage for arbitrary 256-bit digests is computationally infeasible."
+  },
+  "attempts": [
+    {
+      "id": "preimage-search-for-\"hello\"",
+      "label": "preimage search for \"hello\"",
+      "targetDigestHex": "9595c9df90075148eb06860365df33584b75bff782a510c6cd4883a419833d50",
+      "search": {
+        "targetDigestHex": "9595c9df90075148eb06860365df33584b75bff782a510c6cd4883a419833d50",
+        "elapsedMs": 0.4905640000000062,
+        "status": "FOUND",
+        "preimage": "hello",
+        "preimageHex": "68656c6c6f",
+        "method": "dictionary",
+        "attempts": 2,
+        "note": "Dictionary hit on attempt 2"
+      },
+      "reverseSteps": [
+        {
+          "stepId": "merkaba_seal",
+          "title": "Merkaba seal (inverse)",
+          "inverseLabel": "Cannot invert SHA-256 compression finalize — 2^256 candidates per digest bit"
+        },
+        {
+          "stepId": "cube_trace",
+          "title": "Cube trace (inverse)",
+          "inverseLabel": "Octant projection is many-to-one — eight 32-byte lanes collapse to one digest"
+        },
+        {
+          "stepId": "six_fold",
+          "title": "Six-fold rhombi (inverse)",
+          "inverseLabel": "Round-band mixing XOR — cannot recover pass-1 digest from band state alone"
+        },
+        {
+          "stepId": "tetrahedron",
+          "title": "Tetrahedron faces (inverse)",
+          "inverseLabel": "Four face lanes seal pass-1 digest — upper star already one-way hashed"
+        },
+        {
+          "stepId": "tri_fold",
+          "title": "Tri-fold (inverse)",
+          "inverseLabel": "Cannot unfold message schedule from pass-1 digest"
+        },
+        {
+          "stepId": "hexagram_fold",
+          "title": "Hexagram fold (inverse)",
+          "inverseLabel": "Block bisect needs preimage bytes — unavailable from digest-only"
+        }
+      ],
+      "elapsedMs": 0.9004530000000273
+    },
+    {
+      "id": "preimage-search-for-empty-string",
+      "label": "preimage search for empty string",
+      "targetDigestHex": "5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456",
+      "search": {
+        "targetDigestHex": "5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456",
+        "elapsedMs": 0.12733800000000883,
+        "status": "FOUND",
+        "preimage": "",
+        "preimageHex": "",
+        "method": "dictionary",
+        "attempts": 1,
+        "note": "Dictionary hit on attempt 1"
+      },
+      "reverseSteps": [
+        {
+          "stepId": "merkaba_seal",
+          "title": "Merkaba seal (inverse)",
+          "inverseLabel": "Cannot invert SHA-256 compression finalize — 2^256 candidates per digest bit"
+        },
+        {
+          "stepId": "cube_trace",
+          "title": "Cube trace (inverse)",
+          "inverseLabel": "Octant projection is many-to-one — eight 32-byte lanes collapse to one digest"
+        },
+        {
+          "stepId": "six_fold",
+          "title": "Six-fold rhombi (inverse)",
+          "inverseLabel": "Round-band mixing XOR — cannot recover pass-1 digest from band state alone"
+        },
+        {
+          "stepId": "tetrahedron",
+          "title": "Tetrahedron faces (inverse)",
+          "inverseLabel": "Four face lanes seal pass-1 digest — upper star already one-way hashed"
+        },
+        {
+          "stepId": "tri_fold",
+          "title": "Tri-fold (inverse)",
+          "inverseLabel": "Cannot unfold message schedule from pass-1 digest"
+        },
+        {
+          "stepId": "hexagram_fold",
+          "title": "Hexagram fold (inverse)",
+          "inverseLabel": "Block bisect needs preimage bytes — unavailable from digest-only"
+        }
+      ],
+      "elapsedMs": 0.2881100000000174
+    },
+    {
+      "id": "random-256-bit-digest-(infeasible)",
+      "label": "random 256-bit digest (infeasible)",
+      "targetDigestHex": "f4aca0c8d4ab6f1611d6313901a2e82028854cff6138b843a5d11c922a98231a",
+      "search": {
+        "targetDigestHex": "f4aca0c8d4ab6f1611d6313901a2e82028854cff6138b843a5d11c922a98231a",
+        "status": "NOT_FOUND",
+        "attempts": 21,
+        "elapsedMs": 1555.594505,
+        "note": "Lab search exhausted (dictionary, brute, grover-lab) — preimage not in dictionary/≤2-byte brute/Grover ≤12-bit demo"
+      },
+      "reverseSteps": [
+        {
+          "stepId": "merkaba_seal",
+          "title": "Merkaba seal (inverse)",
+          "inverseLabel": "Cannot invert SHA-256 compression finalize — 2^256 candidates per digest bit"
+        },
+        {
+          "stepId": "cube_trace",
+          "title": "Cube trace (inverse)",
+          "inverseLabel": "Octant projection is many-to-one — eight 32-byte lanes collapse to one digest"
+        },
+        {
+          "stepId": "six_fold",
+          "title": "Six-fold rhombi (inverse)",
+          "inverseLabel": "Round-band mixing XOR — cannot recover pass-1 digest from band state alone"
+        },
+        {
+          "stepId": "tetrahedron",
+          "title": "Tetrahedron faces (inverse)",
+          "inverseLabel": "Four face lanes seal pass-1 digest — upper star already one-way hashed"
+        },
+        {
+          "stepId": "tri_fold",
+          "title": "Tri-fold (inverse)",
+          "inverseLabel": "Cannot unfold message schedule from pass-1 digest"
+        },
+        {
+          "stepId": "hexagram_fold",
+          "title": "Hexagram fold (inverse)",
+          "inverseLabel": "Block bisect needs preimage bytes — unavailable from digest-only"
+        }
+      ],
+      "elapsedMs": 1555.702678
+    }
+  ],
+  "timingMs": 1556.8912410000003
+}

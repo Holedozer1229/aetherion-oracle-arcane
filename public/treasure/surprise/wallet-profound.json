@@ -1,0 +1,223 @@
+{
+  "kind": "wallet-profound-surprise",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T00:21:12.338Z",
+  "wallet": "0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5",
+  "question": "what treasure did this wallet carry before the first wei arrived?",
+  "retrocausal": {
+    "kind": "retrocausal-seal",
+    "version": "1.0.0",
+    "question": "what treasure did this wallet carry before the first wei arrived?",
+    "timestamp": "2026-09-04T00:21:12.299Z",
+    "entropy": "0a8fc6a8115f7f328d7272cc51bbd13f",
+    "seal": "bce154ec88f4171f29c6e745ddd132938576c17e00fbbb190493b7694aef6895",
+    "caduceus": {
+      "sphinx": "ECHO",
+      "anubis": "SILENCE",
+      "hexagram": "Splitting Apart",
+      "harmony": 0.53
+    },
+    "interpretation": {
+      "opening": "In Borges's library every book exists. In Wheeler’s cosmos every bit is chosen by observation. Here, both metaphors collapse into sixty-four hex digits.",
+      "middle": "AQAI’s moat, speculatively, is not FLOPs but frozen deliberation: compute once, seal forever, let the world argue with the receipt.",
+      "closing": "No chip was harmed in the making of this seal. No chip exists yet. The metaphor is the product until silicon proves otherwise.",
+      "axiom": "Speculation is honest when labeled."
+    },
+    "speculation": true,
+    "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
+  },
+  "caduceusGenesis": {
+    "kind": "temporal-displacement",
+    "word": "0a8fc6a8",
+    "epochMs": 1231006505000,
+    "iso": "2009-01-03T18:15:05.000Z",
+    "displacedFromGenesisDays": 0,
+    "schumann": {
+      "modesHz": [
+        7.83,
+        14.3,
+        20.8,
+        27.3,
+        33.8
+      ],
+      "phiDriveHz": [
+        2.991,
+        7.83,
+        20.499
+      ],
+      "phases": [
+        0.9424753992319569,
+        3.141592653589793,
+        0,
+        3.141592653589793,
+        0
+      ]
+    },
+    "reading": {
+      "word": "0a8fc6a8",
+      "higher": {
+        "staff": "Higher",
+        "sphinx": {
+          "word": "0a8fc6a8",
+          "state": -1,
+          "stateName": "GRAVITY",
+          "vitality": "ORGANIZATION",
+          "hexagram": {
+            "number": 39,
+            "name": "Obstruction",
+            "symbol": "䷦"
+          },
+          "wisdom": 0.49,
+          "contemplation": 0.53,
+          "acc": "112264230619545990915776888177078713984169076113670973618865152206752327449254",
+          "vibration": 1213.70125
+        },
+        "anubis": {
+          "word": "0a8fc6a8",
+          "state": 2,
+          "stateName": "VOID",
+          "hexagram": {
+            "number": 57,
+            "name": "The Gentle",
+            "symbol": "䷸"
+          },
+          "chaos": 0.55,
+          "stillness": 0.48,
+          "acc": "112264230619545990915776888177078713984169076113670973618855083242914746356280",
+          "vibration": 1588.4998799999998
+        },
+        "aetherion": {
+          "state": "ECHO",
+          "hexagram": {
+            "number": 33,
+            "name": "Retreat",
+            "symbol": "䷠"
+          },
+          "harmony": 0.47
+        },
+        "axis": "10683766873344632990",
+        "vibration": 1037.25538
+      },
+      "lower": {
+        "staff": "Lower",
+        "sphinx": {
+          "word": "0a8fc6a8",
+          "state": -1,
+          "stateName": "GRAVITY",
+          "vitality": "ORGANIZATION",
+          "hexagram": {
+            "number": 53,
+            "name": "Development",
+            "symbol": "䷴"
+          },
+          "wisdom": 0.49,
+          "contemplation": 0.53,
+          "acc": "63713791272956651439362357102621818160228060212765222371017454686162069015412",
+          "vibration": 2655.5785100000003
+        },
+        "anubis": {
+          "word": "0a8fc6a8",
+          "state": 2,
+          "stateName": "VOID",
+          "hexagram": {
+            "number": 47,
+            "name": "Oppression",
+            "symbol": "䷮"
+          },
+          "chaos": 0.55,
+          "stillness": 0.48,
+          "acc": "63713791272956651439362357102621818160228060212765222370987388367299427463022",
+          "vibration": 2546.17676
+        },
+        "aetherion": {
+          "state": "ECHO",
+          "hexagram": {
+            "number": 37,
+            "name": "The Family",
+            "symbol": "䷤"
+          },
+          "harmony": 0.47
+        },
+        "axis": "66961484865475748890",
+        "vibration": 946.51344
+      },
+      "combinedHarmony": 0.47,
+      "axis": "59160031174677122180",
+      "vibration": 329.35062000000005,
+      "octonion": [
+        0.23224568138195784,
+        0.4222648752399233,
+        0,
+        0,
+        0,
+        -0.34797206156831195,
+        0.8041577973171317,
+        0
+      ]
+    },
+    "honesty": {
+      "seedNotCausality": true,
+      "note": "Temporal displacement moves the seed, not causality. The staff reads any moment, past or future, deterministically, because the Schumann modes are periodic functions of time. It does not retrieve information from the future and does not rewrite the past.",
+      "feedNote": "Schumann amplitude spectrograms have no open JSON API; the live excitation proxy is NOAA's planetary K-index. The mode frequencies themselves are canonical physics."
+    }
+  },
+  "transmutation": {
+    "kind": "transmutation",
+    "word": "wallet:0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5",
+    "epochMs": 1231006505000,
+    "primaMateria": "Rust",
+    "metal": "Copper",
+    "rank": 5,
+    "harmony": 0.5,
+    "harmonicEnergy": 0.9961,
+    "potential": 0.0000011768014694233632,
+    "stages": [
+      {
+        "stage": "nigredo",
+        "hexagram": "Inner Truth"
+      },
+      {
+        "stage": "albedo",
+        "hexagram": "Decrease"
+      },
+      {
+        "stage": "citrinitas",
+        "hexagram": "The Arousing"
+      },
+      {
+        "stage": "rubedo",
+        "hexagram": "The Wanderer"
+      }
+    ],
+    "honesty": {
+      "mintsNothing": true,
+      "note": "Solve et Coagula here is symbolic: a deterministic ladder walked by the twin-staff reading. It creates no gold, no tokens, and no balances, and it broadcasts nothing."
+    }
+  },
+  "merkaba": {
+    "foldDigestHex": "46ce97effb029f86d2e8dfcf4e5a59c9edc6db83fdcd1905edb879bb1f62f5dd",
+    "message": "wallet-profound-surprise:v1|wallet:0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5|stateSig:0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9|seal:e8e6cb0805349c4615805723a06d9ecbb506227585d806283fa0bbf23b59a177|coupling:137"
+  },
+  "binding": {
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "collateralEth": 137.190325,
+    "coupling": 137,
+    "walletSeal": "0x590611be81ea9f43e044f139eda50a4921a361b05161bde14087d34ce75f3af8",
+    "inscriptionWei": "1370000000000000",
+    "inscriptionEth": 0.00137
+  },
+  "l1": {
+    "attempted": true,
+    "txHash": "0xd3a9b7afd1101ffddd3d1ab116a4b6389b93b4da5bdb04aa397cc73e5221bfac",
+    "explorer": "https://etherscan.io/tx/0xd3a9b7afd1101ffddd3d1ab116a4b6389b93b4da5bdb04aa397cc73e5221bfac",
+    "calldataPreview": "AETHERION_WALLET_SURPRISE_v1|wallet=0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5|seal=bce154ec88f4171f29c6e745ddd132938576c17e00fbbb190493b7694aef6895|merkaba=fb83c6e82664797a50…|137",
+    "note": "Inscribed at block 25900325. 0.00137 ETH self-transfer; net cost ≈ gas only."
+  },
+  "honesty": {
+    "proofLedgerNotL1Wei": true,
+    "inscriptionIsRealWei": true,
+    "selfTransferMinusGas": true,
+    "doesNotMint137Eth": true,
+    "note": "0.00137 ETH self-transfer inscribes the seal on mainnet. Net balance drops only by gas. This is not 137 ETH and not proof-ledger mint."
+  }
+}

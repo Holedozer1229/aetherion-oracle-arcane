@@ -1,15 +1,15 @@
 {
   "kind": "live-mainnet-ledger",
   "version": "1.0.0",
-  "updatedAt": "2026-08-29T21:09:15.655Z",
+  "updatedAt": "2026-09-02T01:21:23.044Z",
   "network": "mainnet",
   "mode": "dry-run",
   "heads": {
-    "ethereumBlock": 25863505,
-    "zksyncBlock": 71765634,
-    "baseBlock": 50624203,
-    "l1BaseFeeWei": "44669351",
-    "l1Gwei": 0.044669351
+    "ethereumBlock": 25886283,
+    "zksyncBlock": 71812366,
+    "baseBlock": 50761367,
+    "l1BaseFeeWei": "40581432",
+    "l1Gwei": 0.040581432
   },
   "accounts": [
     {
@@ -48,6 +48,28 @@
     {
       "address": "0xc1FDAd265861030256A913e4Ba4D1E98fD87dD04",
       "role": "create2_berth",
+      "chain": "ethereum",
+      "chainId": 1,
+      "wei": "0",
+      "eth": 0,
+      "usd": 0,
+      "hasCode": false,
+      "classification": "empty"
+    },
+    {
+      "address": "0xec82D08b808082fEeBa68090b2d4a601FF7fF909",
+      "role": "excal_opreturn",
+      "chain": "ethereum",
+      "chainId": 1,
+      "wei": "0",
+      "eth": 0,
+      "usd": 0,
+      "hasCode": false,
+      "classification": "empty"
+    },
+    {
+      "address": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+      "role": "excal_create2",
       "chain": "ethereum",
       "chainId": 1,
       "wei": "0",
@@ -170,5 +192,5 @@
     "note": "This ledger is a live RPC snapshot. 137 ETH stays ledger-only. Operator 0xf8F3… must hold L1 ETH to post the hash on-chain."
   },
   "note": "Arrr — mainnet is read live. Dust is real; the operator has 0 L1 ETH so nothing broadcasts. 137 ETH is not here.",
-  "hash": "0x116029caa4ad570c085d8d92cdcce98a3e83a6cdf11f1ea7773d2641458b6da5"
+  "hash": "0xa8d3bf76f0946173fe2ad01b8ca7d8d600934414328bfc68116aecfb5dd98f81"
 }

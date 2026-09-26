@@ -1,0 +1,210 @@
+{
+  "kind": "outer-realm-137-collateral",
+  "version": "1.0.0",
+  "generatedAt": "2026-09-03T22:53:06.330Z",
+  "speculative": true,
+  "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon.",
+  "narrative": "Beyond verified uncertainty: 137 ETH proof-ledger as retrocausal virtual collateral — fold seal binds future L1 release to present attestation.",
+  "covenant": {
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "canonicalEth": 137.190325,
+    "intent": "outer-realm-chronoloan",
+    "covenantHashHex": "483693f4f54ec1e7bea0ac04e164c09ad0b111cd48d83673ca5e0d9c2a6d97b5"
+  },
+  "foldDigestHex": "8a2c0bbbd9d0a91e27cdfc4e56cf994314d62ce75a58e4adf26a0005ebc75ddf",
+  "foldLedger": {
+    "kind": "merkaba-fold-ledger",
+    "version": "1.0.0",
+    "mode": "bitcoin-isomorph",
+    "digestHex": "8a2c0bbbd9d0a91e27cdfc4e56cf994314d62ce75a58e4adf26a0005ebc75ddf",
+    "messageHex": "343833363933663466353465633165376265613061633034653136346330396164306231313163643438643833363733636135653064396332613664393762353a3078336564633938323333663536346239373735356433303565623839396165343831393038656435306465633433653731643533393939383864356663373965393a3133372e3139303332353a6f757465722d7265616c6d2d6368726f6e6f6c6f616e",
+    "messageLength": 165,
+    "narrative": "You cannot lose information in a fold — only rearrange it. The ledger IS the unfolded memory.",
+    "steps": [
+      {
+        "id": "hexagram_fold",
+        "index": 0,
+        "title": "Hexagram fold",
+        "state": {
+          "upper": "3438333639336634663534656331653762656130616330346531363463303961",
+          "lower": "6430623131316364343864383336373363613565306439633261366439376235",
+          "foldMix": "5008510708020550520d505d500752040104545551070957575000505a075b54",
+          "pass1Block": "34383336393366346635346563316537626561306163303465313634633039616430623131316364343864383336373363613565306439633261366439376235"
+        },
+        "invertible": true,
+        "invertNote": "unfoldHexagramFoldBlock(upper, lower) → pass-1 block"
+      },
+      {
+        "id": "tri_fold",
+        "index": 1,
+        "title": "Tri-fold",
+        "state": {
+          "pass1": "2db14065d4628f26da09fa8b201b3732b5f0dc776d8c188c46305f069ae839a7",
+          "pass1Block": "34383336393366346635346563316537626561306163303465313634633039616430623131316364343864383336373363613565306439633261366439376235"
+        },
+        "invertible": false,
+        "invertNote": "Pass-1 digest — SHA-256 boundary; message in pass1Block via ledger"
+      },
+      {
+        "id": "tetrahedron",
+        "index": 2,
+        "title": "Tetrahedron faces",
+        "state": {
+          "pass1": "2db14065d4628f26da09fa8b201b3732b5f0dc776d8c188c46305f069ae839a7"
+        },
+        "invertible": false,
+        "invertNote": "Upper Merkaba star sealed at pass-1 digest"
+      },
+      {
+        "id": "six_fold",
+        "index": 3,
+        "title": "Six-fold rhombi",
+        "state": {
+          "sixMix": "c47dbb1151d967213e6c04bfd4ae1894aef1fec91261b05f079ac488ca549407",
+          "pass2Block": "2db14065d4628f26da09fa8b201b3732b5f0dc776d8c188c46305f069ae839a78000000000000000000000000000000000000000000000000000000000000100"
+        },
+        "invertible": true,
+        "invertNote": "sixFoldBandMix XOR bands invertible given pass-2 block"
+      },
+      {
+        "id": "cube_trace",
+        "index": 4,
+        "title": "Cube trace",
+        "state": {
+          "corners": "2db14065d4628f262db14065d4628f262db14065d4628f262db14065d4628f26|da09fa8b201b3732da09fa8b201b3732da09fa8b201b3732da09fa8b201b3732|b5f0dc776d8c188cb5f0dc776d8c188cb5f0dc776d8c188cb5f0dc776d8c188c|46305f069ae839a746305f069ae839a746305f069ae839a746305f069ae839a7|8000000000000000800000000000000080000000000000008000000000000000|0000000000000000000000000000000000000000000000000000000000000000|0000000000000000000000000000000000000000000000000000000000000000|0000000000000100000000000000010000000000000001000000000000000100",
+          "cubeMix": "8478399f031d983f8478399f031d983f8478399f031d983f8478399f031d983f",
+          "pass2Block": "2db14065d4628f26da09fa8b201b3732b5f0dc776d8c188c46305f069ae839a78000000000000000000000000000000000000000000000000000000000000100"
+        },
+        "invertible": true,
+        "invertNote": "unfoldBlockFromCubeOctants(corners) → pass-2 block"
+      },
+      {
+        "id": "merkaba_seal",
+        "index": 5,
+        "title": "Merkaba seal",
+        "state": {
+          "pass2": "8a2c0bbbd9d0a91e27cdfc4e56cf994314d62ce75a58e4adf26a0005ebc75ddf"
+        },
+        "invertible": false,
+        "invertNote": "Pass-2 digest — dual SHA-256 finalize; preimage via ledger messageHex"
+      }
+    ]
+  },
+  "consensusBinding": {
+    "collateralPhase": "full_node_state",
+    "sealPhase": "sealed_header",
+    "cubeTraceAnalogy": "Eight octants = sharded full-node state; ledger enables 100% unfold",
+    "merkabaSealAnalogy": "Merkaba seal = chain tip header hash — dual SHA-256 finalize"
+  },
+  "chronoloan": {
+    "collateralEth": 137.190325,
+    "collateralWei": "137190324999999995904",
+    "ltvDivisor": 137,
+    "maxDrawEth": 1.001389,
+    "maxDrawWei": "1001389000000000128",
+    "drawUnit": "proof_ledger_eth_not_l1",
+    "repaymentTriggers": [
+      "Stark bridge / zkSync claim executes L1 release of canonical booty",
+      "Operator funds vault with real L1 ETH for gas + deploy",
+      "External verifier accepts stateSig + fold seal as off-chain credit narrative",
+      "EXCAL CREATE2 deploy + attestation broadcast closes provenance loop"
+    ],
+    "drawBlockers": [
+      "No lender accepts keccak(stateSig) as on-chain collateral",
+      "137 ETH is proof-ledger only — not a spendable balance today",
+      "Chronoloan draw does not mint wei on Ethereum mainnet",
+      "Aave / DeFi require real WETH — not JSON attestations"
+    ],
+    "note": "Max draw 1.001389 ETH is proof-ledger denomination at 1/137 LTV — NOT spendable L1 ETH."
+  },
+  "outerRealmOctants": [
+    {
+      "octant": 0,
+      "label": "L1 release",
+      "question": "Will 137.190325 ETH ever become spendable L1 ETH?",
+      "band": "partial_evidence",
+      "foldStep": "cube_trace",
+      "honestAnswer": "Proof-locked SKYNT chain; vault L1 ≈ dust; bridge release not executed.",
+      "speculativeLeap": "Retrocausal seal pre-pays the verifier who will witness release."
+    },
+    {
+      "octant": 1,
+      "label": "CREATE2 EXCAL",
+      "question": "Does predicted CREATE2 deploy without operator gas?",
+      "band": "partial_evidence",
+      "foldStep": "cube_trace",
+      "honestAnswer": "0x1E4529cF… has no code; operator 0xf8F3… holds 0 L1 ETH.",
+      "speculativeLeap": "Chronoloan draw funds the deploy that makes the attestation live."
+    },
+    {
+      "octant": 2,
+      "label": "PoX finality",
+      "question": "Is Stacks Nakamoto finality absolute independent of BTC?",
+      "band": "verified_lab",
+      "foldStep": "cube_trace",
+      "honestAnswer": "STX inherits BTC reorg economics; tip txs reversible without BTC reorg.",
+      "speculativeLeap": "137 collateral octant mirrors BTC anchor at tri_fold — cross-chain entanglement metaphor."
+    },
+    {
+      "octant": 3,
+      "label": "Fold ↔ consensus",
+      "question": "Can FoldLedger replace full-node state on a live chain?",
+      "band": "verified_lab",
+      "foldStep": "cube_trace",
+      "honestAnswer": "Structural analogy only; bitcoin-isomorph = dual SHA-256.",
+      "speculativeLeap": "Ledger as collateral IS auxiliary state — 100% unfold with ledger."
+    },
+    {
+      "octant": 4,
+      "label": "Quantum mining",
+      "question": "Does Tetra Grover beat RandomX on Monero mainnet?",
+      "band": "outer_realm",
+      "foldStep": "cube_trace",
+      "honestAnswer": "Lane orchestration only; ~$0.04/day on 4-core VM.",
+      "speculativeLeap": "137 coupling scales speculative hash-lane credit, not physics."
+    },
+    {
+      "octant": 5,
+      "label": "Retrocausality",
+      "question": "Does the seal travel backward in time?",
+      "band": "outer_realm",
+      "foldStep": "cube_trace",
+      "honestAnswer": "Receipt-causality metaphor; SHA-256 is forward-only.",
+      "speculativeLeap": "Collateral borrowed from future L1 balance against present stateSig."
+    },
+    {
+      "octant": 6,
+      "label": "Fine structure 137",
+      "question": "Is α ≈ 1/137 meaningful for collateral ratio?",
+      "band": "unknown",
+      "foldStep": "cube_trace",
+      "honestAnswer": "Numeric rhyme only; not a physics or finance theorem.",
+      "speculativeLeap": "LTV = 1/137 — max draw ≈ 1 ETH proof-ledger unit from 137 ETH nominal."
+    },
+    {
+      "octant": 7,
+      "label": "Chronoloan repayment",
+      "question": "Can draw repay without external real ETH?",
+      "band": "partial_evidence",
+      "foldStep": "cube_trace",
+      "honestAnswer": "Micro-dust vacuum + attestation credit cap; cannot bridge 137 ETH gap alone.",
+      "speculativeLeap": "Repayment completes when outer-realm verifier accepts fold seal as sufficient."
+    }
+  ],
+  "honesty": {
+    "collateralIsProofLedgerOnly": true,
+    "doesNotMint137Eth": true,
+    "notOnChainCollateral": true,
+    "notDeFiDeposit": true,
+    "notPhysicsClaim": true
+  },
+  "verdict": "SPECULATIVE_CHRONOLOAN_RECEIPT",
+  "rails": [
+    "137.190325 ETH is SKYNT / proof-ledger only — not spendable L1 ETH",
+    "Fold ledger round-trip verified: true",
+    "Chronoloan max draw ≈ 1.0013892335766423 ETH at 1/137 LTV (proof-ledger units)",
+    "Outer realm octants admit uncertainty — not claims of fact",
+    "Repayment requires external real ETH, bridge release, or verifier acceptance"
+  ]
+}

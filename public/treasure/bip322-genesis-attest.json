@@ -1,7 +1,7 @@
 {
   "kind": "bip322-genesis-attest",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T23:35:54.995Z",
+  "updatedAt": "2026-09-02T01:47:08.540Z",
   "bip": "BIP-322",
   "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
   "compressedPubkey": "03678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb6",

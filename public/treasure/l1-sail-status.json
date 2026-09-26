@@ -1,19 +1,21 @@
 {
   "kind": "l1-sail-status",
   "version": "1.0.0",
-  "updatedAt": "2026-08-29T21:09:18.946Z",
+  "updatedAt": "2026-09-02T01:47:21.290Z",
   "network": "ethereum-mainnet",
   "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
   "berth": "0xc1FDAd265861030256A913e4Ba4D1E98fD87dD04",
+  "excalNote": "CamelotScavenger EXCAL uses the same factory + salt 0x7c2bac1d — npm run excal:create2",
   "berthEmpty": true,
   "operator": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
   "operatorEth": 0,
   "signer": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-  "live": true,
+  "live": false,
   "broadcast": "FAIL_CLOSED",
   "txHash": null,
   "blockers": [
-    "operator_l1_empty"
+    "operator_l1_empty",
+    "dry_run_default"
   ],
   "note": "Arrr — L1 sail is planned. Operator has 0 ETH so CREATE2 does not leave the dock."
 }

@@ -1,0 +1,24 @@
+{
+  "title": "ScalarWaze POC \u2014 Proof of Oriented Consciousness",
+  "formula": "POC = ||[T,S]||_F / (||T||_F \u00b7 ||S||_F)",
+  "transition": "rank-1 T = h h\u1d40 from last 7 min-max normalized hashrates",
+  "skew": "oriented Fano S (\u221a7 spectrum)",
+  "flat_telemetry": {
+    "poc": 0.0,
+    "in_goldilocks": false,
+    "goldilocks_band": [
+      0.26,
+      0.34
+    ],
+    "samples": 7
+  },
+  "varying_telemetry": {
+    "poc": 0.320256,
+    "in_goldilocks": true,
+    "goldilocks_band": [
+      0.26,
+      0.34
+    ],
+    "samples": 7
+  }
+}

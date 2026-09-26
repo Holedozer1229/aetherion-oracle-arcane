@@ -1,0 +1,49 @@
+{
+  "kind": "merkaba-btc-daemon",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T09:01:49.607Z",
+  "running": true,
+  "network": "mainnet",
+  "networkLabel": "Bitcoin mainnet",
+  "honesty": "Continuous Merkaba bitcoin-isomorph (= dual SHA-256) header hunt against a live block template. Mainnet CPU odds are effectively zero (~600 EH/s network). Signet/testnet4/regtest are for learning and integration. Reward only if a valid header is found AND accepted via submitblock. Orchestration does not bypass Bitcoin consensus.",
+  "mineHonesty": "This runs real double-SHA256 against a real compact target and builds a real submitblock payload. Mainnet CPU mining has effectively zero chance of a find; a 'tried' result with found=false is the expected outcome. Dry-run submit by default. No genesis sweep. No reward claimed without a valid header.",
+  "mainnetCpuOddsNearZero": true,
+  "learningNetwork": false,
+  "claim": {
+    "status": "NO_FIND",
+    "headerHash": null,
+    "submitError": null,
+    "liveSubmitAttempted": false
+  },
+  "template": {
+    "height": 965290,
+    "tipHash": "00000000000000000001d4fca9223955ec9beb2ecb9b4e15efd2984a07f72618",
+    "bits": 386022593,
+    "bitsHex": "0x17023cc1",
+    "targetHex": "000000000000000000023cc10000000000000000000000000000000000000000",
+    "source": "live"
+  },
+  "mining": {
+    "totalAttempts": 0,
+    "totalHashes": 0,
+    "hashesPerBatch": 200000,
+    "hashrateHps": null,
+    "hashrateHuman": null,
+    "bestHash": null,
+    "bestHashMeetsTarget": false,
+    "bestHashLeadingZeros": 0,
+    "startedAt": "2026-09-03T09:01:49.606Z",
+    "uptimeSeconds": 0,
+    "restarts": 0,
+    "batchesCompleted": 0
+  },
+  "payout": {
+    "configured": false,
+    "addressPrefix": null,
+    "minerAddress": "1HqX4QAqjFj82aof2RuJmkFW1KA6mECAZt"
+  },
+  "merkaba": {
+    "algorithm": "dual-sha256-bitcoin-isomorph",
+    "verified": true
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "kind": "steady-income-mining",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T18:39:18.705Z",
+  "honesty": "Steady small income on CPU = Monero pool mining (~cents/day on a 4-core VM). EXCAL Tetra-PoW mines lab blocks (50 EXCAL/block) — ledger only until CREATE2 live. BTC/mainnet CPU ≈ $0. First XMR pool payout often takes weeks at low hashrate (min ~0.003 XMR). For dollars/day you need ASICs, GPU farm, or many more CPU cores.",
+  "config": {
+    "minDailyUsd": 0.03,
+    "targetDailyUsd": 1,
+    "walletConfigured": true
+  },
+  "bestRealMoney": {
+    "id": "monero-randomx",
+    "label": "Monero (XMR)",
+    "type": "fiat",
+    "algorithm": "RandomX rx/0",
+    "estimatedDailyUsd": 0.0559712259,
+    "estimatedDailyNative": "0.00010745 XMR/day",
+    "steady": true,
+    "payoutNote": "Pool min ~0.003 XMR · first payout ~28 days at current rate",
+    "npmStart": "npm run mine:merkaba-monero:daemon",
+    "rank": 1
+  },
+  "bestLab": {
+    "id": "excal-tetra-pow",
+    "label": "EXCAL Tetra-PoW",
+    "type": "lab",
+    "algorithm": "TetraHash (4-lane XOR)",
+    "estimatedDailyUsd": 0,
+    "estimatedDailyNative": "~105468750 EXCAL/day (2109375.0 blocks)",
+    "steady": true,
+    "payoutNote": "Ledger blocks in public/treasure/tetra-pow.json — not L1 spendable until CREATE2",
+    "npmStart": "npm run tetra:mine",
+    "rank": 3
+  },
+  "ranked": [
+    {
+      "id": "monero-randomx",
+      "label": "Monero (XMR)",
+      "type": "fiat",
+      "algorithm": "RandomX rx/0",
+      "estimatedDailyUsd": 0.0559712259,
+      "estimatedDailyNative": "0.00010745 XMR/day",
+      "steady": true,
+      "payoutNote": "Pool min ~0.003 XMR · first payout ~28 days at current rate",
+      "npmStart": "npm run mine:merkaba-monero:daemon",
+      "rank": 1
+    },
+    {
+      "id": "bitcoin-mainnet",
+      "label": "Bitcoin mainnet",
+      "type": "fiat",
+      "algorithm": "SHA256d",
+      "estimatedDailyUsd": 2.0010910670939126e-8,
+      "estimatedDailyNative": "~0 BTC/day on CPU",
+      "steady": false,
+      "payoutNote": "ASIC-dominated — not viable for steady CPU income",
+      "npmStart": "npm run mine:merkaba-btc:daemon",
+      "rank": 2
+    },
+    {
+      "id": "excal-tetra-pow",
+      "label": "EXCAL Tetra-PoW",
+      "type": "lab",
+      "algorithm": "TetraHash (4-lane XOR)",
+      "estimatedDailyUsd": 0,
+      "estimatedDailyNative": "~105468750 EXCAL/day (2109375.0 blocks)",
+      "steady": true,
+      "payoutNote": "Ledger blocks in public/treasure/tetra-pow.json — not L1 spendable until CREATE2",
+      "npmStart": "npm run tetra:mine",
+      "rank": 3
+    },
+    {
+      "id": "bitcoin-signet",
+      "label": "Bitcoin signet",
+      "type": "learning",
+      "algorithm": "SHA256d",
+      "estimatedDailyUsd": 0,
+      "estimatedDailyNative": "0 (test coins)",
+      "steady": false,
+      "payoutNote": "Learning only — Merkaba hash valid, no fiat value",
+      "npmStart": "BTC_NETWORK=signet npm run mine:merkaba-btc:daemon",
+      "rank": 4
+    }
+  ],
+  "projections": {
+    "dailyUsd": 0.0559712259,
+    "weeklyUsd": 0.3917985813,
+    "monthlyUsd": 1.6791367769999999,
+    "daysToFirstXmrPayout": 28,
+    "hashrateHps": 1400,
+    "xmrUsdPrice": 520.9
+  },
+  "actions": {
+    "startMonero": true,
+    "startTetraPow": true,
+    "reason": "Start Monero 24/7 — est. $0.0560/day (~$1.68/mo). First pool payout ~28 days."
+  }
+}
