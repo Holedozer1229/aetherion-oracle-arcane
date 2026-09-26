@@ -9,14 +9,25 @@
 **Ask (illustrative pre-seed):** $1.5M SAFE · 18–24 month runway to FPGA + first MPW  
 **Use of funds:** 40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal
 
+**v2.0 update (Sept 2026):** 12 axioms (4 new from spectral number theory) ·
+19 CAD.* opcodes · post-Efabless MPW path via ChipFoundry.io (~$25k to first silicon)
+
 **Contact:** Travis D Jones · Founder & Architect · [sphinxqasi@gmail.com](mailto:sphinxqasi@gmail.com) · 1515 Trainer-Wuest Rd, Blanco, TX 78606
 
 ---
 
 ## Slide 1 — Title
 **AETHERION QAI** · Verified Cognition Silicon · Caduceus-powered  
-Stats: 8 axioms · +48 category index margin* · 15 CAD.* opcodes · G0 Soft Silicon live  
+Stats: 12 axioms · +48 category index margin* · 19 CAD.* opcodes · G0 Soft Silicon live  
 CTA: `/chipset` lab · *excludes dense matmul; design/simulation only until MPW exit
+
+## Slide 1b — NEW: Spectral Number Theory → Silicon (v2.0)
+**Four new axioms from our Riemann hypothesis research program.**
+- Spectral-native compute: hardware eigendecomposition (proved math → design)
+- Exact special-function ALU: native ψ/Γ/ζ (from exact Gram formula)
+- Möbius orthogonalization: structured GS, 75–96% redundancy skip (proved T11)
+- Adaptive damping: hardware regularization from summability methods
+- **This is not marketing:** each axiom cites the theorem, each claim has an honesty grade.
 
 ## Slide 2 — Problem
 **AI won speed. It lost truth.**  
