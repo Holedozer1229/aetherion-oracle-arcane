@@ -3,6 +3,13 @@
     "id": null,
     "worker-id": null
   },
+  "http": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 18080,
+    "access-token": null,
+    "restricted": true
+  },
   "autosave": false,
   "background": false,
   "colors": false,
@@ -48,7 +55,7 @@
       "coin": "XMR",
       "url": "gulf.moneroocean.stream:443",
       "user": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
-      "pass": "quantum=607d68ae3b5fec23;grover=6109076d;extradim=607d68ae;mask=orchestration-only",
+      "pass": "quantum=7a6e423f45827cd6;grover=2c6a1744;extradim=7a6e423f;mask=orchestration-only",
       "tls": true,
       "keepalive": true
     },
@@ -57,7 +64,7 @@
       "coin": "XMR",
       "url": "pool.supportxmr.com:443",
       "user": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
-      "pass": "quantum=607d68ae3b5fec23;grover=6109076d;extradim=607d68ae;mask=orchestration-only",
+      "pass": "quantum=7a6e423f45827cd6;grover=2c6a1744;extradim=7a6e423f;mask=orchestration-only",
       "tls": true,
       "keepalive": true
     },
@@ -66,7 +73,7 @@
       "coin": "XMR",
       "url": "pool.hashvault.pro:443",
       "user": "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y",
-      "pass": "quantum=607d68ae3b5fec23;grover=6109076d;extradim=607d68ae;mask=orchestration-only",
+      "pass": "quantum=7a6e423f45827cd6;grover=2c6a1744;extradim=7a6e423f;mask=orchestration-only",
       "tls": true,
       "keepalive": true
     }
@@ -76,5 +83,5 @@
   "reties": 3,
   "retry-pause": 5,
   "donate-level": 0,
-  "user-agent": "Aetherion-Quantum/607d68ae"
+  "user-agent": "Aetherion-Quantum/7a6e423f"
 }

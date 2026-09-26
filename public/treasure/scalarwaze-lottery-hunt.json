@@ -1,0 +1,7 @@
+{
+  "kind": "scalarwaze-lottery-hunt",
+  "running": true,
+  "blockFound": false,
+  "note": "Prior blockFound=true was false positive (low-diff share at diff 178577, not network ~1.28M). Fixed threshold to 1M+.",
+  "restartedAt": "2026-09-04T20:35:00+00:00"
+}

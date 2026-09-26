@@ -44,7 +44,7 @@ describe("hexagramSequenceHash", () => {
     let diff = 0;
     for (let i = 0; i < 32; i++) {
       for (let bit = 0; bit < 8; bit++) {
-        if ((a[i] >> bit) & 1 !== (b[i] >> bit) & 1) diff++;
+        if (((a[i] >> bit) & 1) !== ((b[i] >> bit) & 1)) diff++;
       }
     }
     expect(diff).toBeGreaterThan(64);

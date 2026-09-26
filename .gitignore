@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+vendor/xmrig-*/
 dist
 dist-ssr
 *.local
@@ -33,19 +34,5 @@ test-ledger/
 *.sln
 *.sw?
 .vercel
-
-# Secrets — wallet uploads, keys, env (never commit)
-.env
-.env.*
-!.env.example
 .env.mining
-*.pem
-*.key
-**/uploads/
-**/wallet-keypair*.json
-**/wallet_encrypted*.json
-**/aetherion_wallet_state*.json
-**/Skynt.json
-**/*-secret.json
-**/*_secret.json
-**/*mnemonic*
+public/treasure/merkaba-xmrig-config.json

@@ -1,7 +1,7 @@
 {
   "kind": "pos-evidence",
   "version": "1.0.0",
-  "updatedAt": "2026-09-03T23:55:21.357Z",
+  "updatedAt": "2026-09-02T01:47:07.333Z",
   "mode": "dry-run",
   "verdict": "L1_ANCHOR_LIVE",
   "honestSummary": "Cross-reference verified; CREATE2 has code. 137 ETH still proof-ledger only.",
@@ -18,10 +18,10 @@
     "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
     "hasCode": true,
     "wei": "0",
-    "predictedBeaconSlot": 25907123,
-    "predictedExecutionBlock": 25901052,
-    "predictedAttestationHash": "0x5f945bf059643e89a0c3b8e7bba7435ad5e417d58164b56d5964888a88abf0ea",
-    "liveExecutionBlock": 25900202
+    "predictedBeaconSlot": 25893331,
+    "predictedExecutionBlock": 25887260,
+    "predictedAttestationHash": "0xe6078d224d5e83c585f2a248fbff1ac2834405ec53d3515bbd1a59ddf37f3dfa",
+    "liveExecutionBlock": 25886410
   },
   "booty137": {
     "canonicalEth": 137.190325,
