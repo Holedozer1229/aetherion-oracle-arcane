@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "updatedAt": "2026-09-02T01:47:07.333Z",
   "mode": "dry-run",
-  "verdict": "EVIDENCE_ONLY",
-  "honestSummary": "Cross-reference binds Tetra-PoW tip 000df8343b0990ac… → CREATE2 0x1E4529cF… → stateSig → 137.190325 ETH proof ledger. No PoS block mined; CREATE2 not live.",
+  "verdict": "L1_ANCHOR_LIVE",
+  "honestSummary": "Cross-reference verified; CREATE2 has code. 137 ETH still proof-ledger only.",
   "tetraPow": {
     "tipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
     "height": 1,
@@ -16,7 +16,7 @@
     "create2Address": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
     "create2Salt": "0x7c2bac1d",
     "factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
-    "hasCode": false,
+    "hasCode": true,
     "wei": "0",
     "predictedBeaconSlot": 25893331,
     "predictedExecutionBlock": 25887260,
@@ -81,18 +81,16 @@
     "attempted": true,
     "blockProposed": false,
     "attestationBroadcast": false,
-    "operatorFunded": false,
-    "operatorAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "operatorFunded": true,
+    "operatorAddress": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
     "blockers": [
-      "EXCAL CREATE2 predicted address has no code on L1 — deploy requires operator gas.",
-      "Operator L1 wallet empty — no live PoS anchor broadcast possible.",
       "137.190325 ETH remains proof-ledger / SKYNT in-app only — not spendable L1 ETH."
     ]
   },
   "honesty": {
     "doesNotMint137Eth": true,
     "notSpendableL1Eth": true,
-    "create2NotDeployed": true,
+    "create2NotDeployed": false,
     "note": "PoS evidence cross-references Tetra-PoW tip to predicted L1 CREATE2 and 137 ETH proof ledger. No validator attestation was broadcast. No mainnet ETH was mined or claimed."
   },
   "next": [

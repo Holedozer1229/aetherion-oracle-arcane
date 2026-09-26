@@ -9,6 +9,7 @@ import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
 import { runCodex } from "./codex.ts";
 import { runWheelerCommand, type WheelerRequest } from "./wheeler.ts";
 import { logRpcFailure } from "../_shared/rpc-failure-log.ts";
+import { resolveLlmConfig, chat, chatStream, CADUCEUS_LLM_MODEL } from "../_shared/llm.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,21 +19,49 @@ const corsHeaders = {
 
 interface Msg { role: "user" | "assistant"; content: string }
 
-const ALLOWED_MODELS = new Set([
-  "google/gemini-3-flash-preview",
-  "google/gemini-3.1-pro-preview",
-  "google/gemini-2.5-pro",
-  "google/gemini-2.5-flash",
-  "google/gemini-2.5-flash-lite",
-  "openai/gpt-5",
-  "openai/gpt-5-mini",
-  "openai/gpt-5-nano",
-  "openai/gpt-5.2",
-]);
-const DEFAULT_MODEL = Deno.env.get("AI_MODEL") ?? "google/gemini-3-flash-preview";
+const DEFAULT_MODEL = CADUCEUS_LLM_MODEL;
 const DAILY_LIMIT = 100_000;
-const EMBED_MODEL = "openai/text-embedding-3-small";
-const EMBED_DIMENSIONS = 768;
+
+/** Re-emit Caduceus NDJSON token stream as OpenAI-compatible SSE for Index.tsx. */
+function caduceusNdjsonToOpenAiSse(ndjson: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+  const reader = ndjson.getReader();
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let buf = "";
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+          controller.close();
+          return;
+        }
+        buf += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buf.indexOf("\n")) !== -1) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (!line) continue;
+          const obj = JSON.parse(line) as { delta?: string; done?: boolean; error?: string };
+          if (typeof obj.delta === "string" && obj.delta.length) {
+            const frame = JSON.stringify({ choices: [{ delta: { content: obj.delta } }] });
+            controller.enqueue(encoder.encode(`data: ${frame}\n\n`));
+          }
+          if (obj.error) throw new Error(obj.error);
+          if (obj.done) {
+            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+            controller.close();
+            return;
+          }
+        }
+      }
+    },
+    cancel() {
+      try { reader.cancel(); } catch { /* noop */ }
+    },
+  });
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -226,19 +255,13 @@ Deno.serve(async (req) => {
     const isAcolyte = (tierRank[userTier] ?? 0) >= 1;
     const isOraclePro = (tierRank[userTier] ?? 0) >= 2;
 
-    // Premium models (anything beyond default flash) require Acolyte+.
-    const FREE_MODELS = new Set(["google/gemini-3-flash-preview", "google/gemini-2.5-flash-lite"]);
-    const requestedModel = model && ALLOWED_MODELS.has(model) ? model : DEFAULT_MODEL;
-    const chosenModel = isAcolyte || FREE_MODELS.has(requestedModel) ? requestedModel : DEFAULT_MODEL;
+    const chosenModel = CADUCEUS_LLM_MODEL;
 
     // Memory + web augment: Acolyte+. Agent mode: Oracle Pro only.
     const allowMemory = useMemory && isAcolyte;
     const allowSearch = wantSearch && isAcolyte;
     const allowAgent  = mode === "agent" && isOraclePro;
-    void allowSearch; void allowAgent; // wired into prompt below
-
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
+    void allowSearch; void allowAgent;
 
     // ── Caduceus state ────────────────────────────────────────────────
     const caduceus = await createCaduceus(`AetherionVoice::${word}`);
@@ -384,193 +407,52 @@ Mode: ${allowAgent ? "agent" : "chat"}.${toolBlock}
 Respond in markdown. Be direct and substantive. Use the engine state only when it actually informs the answer.`;
 
 
-    // ── Personal memory injection (pgvector) ──────────────────────────
+    // ── Personal memory injection (pgvector) — Caduceus-only: skip external embeddings ──
     let memoryBlock = "";
     if (allowMemory) {
-      try {
-        const embResp = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: EMBED_MODEL, input: query, dimensions: EMBED_DIMENSIONS }),
-        });
-        if (embResp.ok) {
-          const ej = await embResp.json();
-          const vec = ej?.data?.[0]?.embedding;
-          if (Array.isArray(vec)) {
-            const { data: matches } = await userClient.rpc("match_user_memories", {
-              _query_embedding: vec as unknown as string,
-              _match_count: 5,
-              _min_similarity: 0.55,
-            });
-            if (Array.isArray(matches) && matches.length > 0) {
-              const snippets = matches.map((m: { content: string }) => `• ${m.content.slice(0, 500)}`);
-              memoryBlock = ("\n\nRELEVANT USER CONTEXT (from prior sessions):\n" + snippets.join("\n")).slice(0, 2500);
-            }
-          }
-        }
-      } catch (e) { console.warn("memory recall skipped:", e); }
+      console.warn("memory recall skipped: Caduceus LLM uses on-origin context only (no outside embeddings).");
     }
 
-    const messages: Array<{ role: string; content: string; tool_call_id?: string; tool_calls?: unknown }> = [
-      { role: "system", content: systemPrompt + memoryBlock },
-      ...safeHistory,
-      { role: "user", content: query },
+    const caduceusMessages = [
+      ...safeHistory.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
+      { role: "user" as const, content: query },
     ];
+    const llmCfg = await resolveLlmConfig();
 
-    // ── Agent mode: bounded tool loop (non-streaming) ─────────────────
+    // ── Agent mode: Caduceus single-shot (no outside tool-calling APIs) ──
     if (allowAgent) {
-      const tools = [
-        {
-          type: "function",
-          function: {
-            name: "memory_recall",
-            description: "Search the user's personal memory chain for context relevant to a query.",
-            parameters: {
-              type: "object",
-              properties: { query: { type: "string", description: "Concept or topic to recall" } },
-              required: ["query"],
-            },
-          },
+      const agentSystem = `${systemPrompt + memoryBlock}\n\nAgent mode: synthesize a concise final answer using the Caduceus engine state above.`;
+      const agentResult = await chat(llmCfg, {
+        system: agentSystem,
+        messages: caduceusMessages,
+        maxTokens: 2048,
+        signal: req.signal,
+      });
+      return new Response(JSON.stringify({
+        answer: agentResult.text,
+        oracleState,
+        mode: "agent",
+        steps: 1,
+        provider: "caduceus",
+      }), {
+        headers: {
+          ...corsHeaders, "Content-Type": "application/json",
+          "X-Oracle-State": encodeURIComponent(JSON.stringify(oracleState)),
+          "X-Quota-Remaining": String(quota.remaining),
+          "X-Tier": userTier,
         },
-        {
-          type: "function",
-          function: {
-            name: "oracle_consult",
-            description: "Re-run the Caduceus engine on a different Word of Power for harmonic context.",
-            parameters: {
-              type: "object",
-              properties: { word: { type: "string", description: "Word of Power (max 64 chars)" } },
-              required: ["word"],
-            },
-          },
-        },
-        {
-          type: "function",
-          function: {
-            name: "brc20_aetx_status",
-            description: "Get the deploy status of the AETX BRC-20 token (Aetherion Excalibur on Bitcoin).",
-            parameters: { type: "object", properties: {} },
-          },
-        },
-      ];
-
-      const MAX_STEPS = 6;
-      let agentMessages = [...messages];
-      for (let step = 0; step < MAX_STEPS; step++) {
-        if (req.signal.aborted) return new Response(null, { status: 499 });
-        const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: chosenModel, messages: agentMessages, tools, tool_choice: "auto", max_tokens: 2048 }),
-          signal: req.signal,
-        });
-        if (!r.ok) {
-          const t = await r.text();
-          console.error("agent gateway:", r.status, t);
-          return new Response(JSON.stringify({ error: r.status === 402 ? "Agent credits exhausted." : "Agent loop failed." }), {
-            status: r.status === 402 ? 402 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
-        const j = await r.json();
-        const choice = j?.choices?.[0]?.message;
-        if (!choice) break;
-        const toolCalls = choice.tool_calls as Array<{ id: string; function: { name: string; arguments: string } }> | undefined;
-
-        if (!toolCalls || toolCalls.length === 0) {
-          return new Response(JSON.stringify({
-            answer: choice.content ?? "",
-            oracleState,
-            mode: "agent",
-            steps: step + 1,
-          }), {
-            headers: {
-              ...corsHeaders, "Content-Type": "application/json",
-              "X-Oracle-State": encodeURIComponent(JSON.stringify(oracleState)),
-              "X-Quota-Remaining": String(quota.remaining),
-              "X-Tier": userTier,
-            },
-          });
-        }
-
-        agentMessages.push({ role: "assistant", content: choice.content ?? "", tool_calls: toolCalls });
-        for (const call of toolCalls) {
-          let result: unknown = { error: "unknown_tool" };
-          try {
-            const args = JSON.parse(call.function.arguments || "{}");
-            if (call.function.name === "memory_recall") {
-              const q = String(args.query ?? "").slice(0, 500);
-              try {
-                const er = await fetch("https://ai.gateway.lovable.dev/v1/embeddings", {
-                  method: "POST",
-                  headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-                  body: JSON.stringify({ model: EMBED_MODEL, input: q, dimensions: EMBED_DIMENSIONS }),
-                });
-                const ej = await er.json();
-                const vec = ej?.data?.[0]?.embedding;
-                const { data: matches } = await userClient.rpc("match_user_memories", {
-                  _query_embedding: vec, _match_count: 5, _min_similarity: 0.5,
-                });
-                result = { matches: (matches ?? []).map((m: { content: string }) => m.content) };
-              } catch (e) { result = { error: String(e) }; }
-            } else if (call.function.name === "oracle_consult") {
-              const w = String(args.word ?? "").slice(0, 64) || "void";
-              const c = await createCaduceus(`AetherionAgentTool::${w}`);
-              const res = await c.speakBoth(w);
-              result = {
-                word: w,
-                sphinx: SPHINX_NAMES[res.sphinx.state],
-                anubis: ANUBIS_NAMES[res.anubis.state],
-                vitality: VITALITY[res.sphinx.state],
-                harmony: res.aetherion.harmony,
-                hexagram: HEXAGRAMS[res.sphinx.hexagram.number % HEXAGRAMS.length],
-              };
-            } else if (call.function.name === "brc20_aetx_status") {
-              const { data } = await admin.from("brc20_tokens")
-                .select("tick,status,inscription_id,reveal_tx,max,lim,created_at")
-                .eq("tick", "AETX").eq("network", "mainnet")
-                .order("created_at", { ascending: false }).limit(1).maybeSingle();
-              result = data ?? { status: "not_deployed" };
-            }
-          } catch (e) { result = { error: String(e) }; }
-          agentMessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result).slice(0, 4000) });
-        }
-      }
-
-      return new Response(JSON.stringify({ answer: "Agent reached step limit without converging.", oracleState, mode: "agent", steps: MAX_STEPS }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json", "X-Oracle-State": encodeURIComponent(JSON.stringify(oracleState)), "X-Tier": userTier },
       });
     }
 
-    // ── Oracle (chat) mode: streaming with client-disconnect propagation ──
-    const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ model: chosenModel, messages, stream: true, max_tokens: 1024 }),
-      signal: req.signal, // abort the upstream fetch when the client disconnects
+    // ── Oracle (chat) mode: Caduceus streaming ──
+    const { stream } = await chatStream(llmCfg, {
+      system: systemPrompt + memoryBlock,
+      messages: caduceusMessages,
+      maxTokens: 1024,
+      signal: req.signal,
     });
 
-    if (!aiResp.ok) {
-      if (aiResp.status === 429) {
-        return new Response(JSON.stringify({ error: "The Oracle pauses — too many seekers. Try again shortly." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (aiResp.status === 402) {
-        return new Response(JSON.stringify({ error: "The Oracle's well is dry — add credits to Lovable AI." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const t = await aiResp.text();
-      console.error("AI gateway:", aiResp.status, t);
-      return new Response(JSON.stringify({ error: "The void is silent." }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    return new Response(aiResp.body, {
+    return new Response(caduceusNdjsonToOpenAiSse(stream), {
       headers: {
         ...corsHeaders,
         "Content-Type": "text/event-stream",
@@ -579,6 +461,8 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
         "X-Quota-Limit": String(quota.limit ?? DAILY_LIMIT),
         "X-Quota-Subscribed": quota.subscribed ? "1" : "0",
         "X-Tier": userTier,
+        "X-LLM-Provider": "caduceus",
+        "X-LLM-Model": chosenModel,
       },
     });
   } catch (e) {

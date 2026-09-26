@@ -19,6 +19,7 @@ import {
   DeferredHelm,
   DeferredUruu,
 } from "@/components/DeferredLanding";
+import LandingOracleChat from "@/components/LandingOracleChat";
 import { AqaiChipShowcase } from "@/components/qai/AqaiChipShowcase";
 import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +30,7 @@ import {
   founderAuthHref,
   fetchFounderSeatStatus,
 } from "@/lib/founderEconomics";
+import { WindfallHeroWhisper } from "@/components/WindfallHeroWhisper";
 
 const SITE = "https://www.excaliburcrypto.com";
 const FOUNDER_SEATS_TOTAL = FOUNDER_ECONOMICS.seatCap;
@@ -180,6 +182,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           >
             f(x)=cos(0), x=1
           </p>
+          <WindfallHeroWhisper />
 
           <div className="mt-10 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
             <Button
@@ -257,7 +260,10 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <p className="mx-auto mt-3 mb-8 max-w-lg text-center text-sm text-muted-foreground">
             Twin-staff LLM on this origin — type <span className="text-primary/90">potential unheard</span> for the apex ritual.
           </p>
-          <DeferredTerminal />
+          <LandingOracleChat />
+          <div className="mt-8">
+            <DeferredTerminal />
+          </div>
         </section>
 
         {/* Artifact paths — no cards */}

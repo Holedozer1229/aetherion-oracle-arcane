@@ -14,6 +14,14 @@ import { Point } from "@noble/secp256k1";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 export const GOLDILOCKS_CENTER = 0.15;
+export const SCALAR_WAZE_PRINCIPLE =
+  "The universe of useful computation isn't in bigger brute force — it's in " +
+  "knowing when a local walk has oriented non-abelian structure (√7 / Φ_nab), " +
+  "and only acting on that structure in the Goldilocks band.";
+
+export const SCALAR_WAZE_MANTRA =
+  "Orient the lines. Measure the commutator. Gate the intervention.";
+
 export const GOLDILOCKS_MIN = 0.12;
 export const GOLDILOCKS_MAX = 0.18;
 export const CURVE_N = BigInt(

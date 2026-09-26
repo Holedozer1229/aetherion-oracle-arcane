@@ -62,6 +62,7 @@ import { unitySealTraceLines } from "@/lib/qai/unitySeal";
 import { unityChipFuseTraceLines } from "@/lib/qai/unityChipFuse";
 import { physicalDesignTraceLines } from "@/lib/qai/physicalDesign";
 import { caduceusSchnorrTraceLines } from "@/lib/qai/caduceusSchnorr";
+import { tetraGroverTraceLines } from "@/lib/qai/tetraGrover";
 import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
 import { unityFieldTraceLines } from "@/lib/qai/unityField";
@@ -99,8 +100,11 @@ type LabFocus =
   | "chipfuse"
   | "physicaldesign"
   | "schnorr"
+  | "grover"
   | "posevidence"
-  | "merkaba";
+  | "merkaba"
+  | "merkabaunfold"
+  | "merkabareverse";
   | "unityfield"
   | "temporalwormhole";
 
@@ -136,6 +140,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "chipfuse", label: "Run unity chip fuse", hint: "ISA + RTL trace · X₀(348) newforms · seal_ioc" },
   { id: "physicaldesign", label: "Run physical design", hint: "Full block inventory + floorplan summary · everything on die" },
   { id: "schnorr", label: "Run Caduceus Schnorr", hint: "CryptoX z Tetra · BIP340 · batch · MuSig · Taproot" },
+  { id: "grover", label: "Run Tetra Grover", hint: "Oracle+diffusion lab search · ≤12 bits · not mainnet" },
   { id: "posevidence", label: "Run PoS evidence cross-ref", hint: "Tetra-PoW tip → CREATE2 → 137 ETH proof ledger (not spendable L1)" },
   { id: "merkaba", label: "Run Merkaba hash", hint: "Hexagram sequence → Merkaba seal · Caduceus attestation digest" },
   { id: "unityfield", label: "Run unity field equation", hint: "4/3 · 75/17 · field(v,u) · C=1=x · mathematical lab" },
@@ -306,6 +311,10 @@ export default function QaiChipset() {
       setTrace(await caduceusSchnorrTraceLines("aqai-chipset-lab"));
       return;
     }
+    if (id === "grover") {
+      setTrace(await tetraGroverTraceLines("aqai-chipset-lab"));
+      return;
+    }
     if (id === "posevidence") {
       try {
         const res = await fetch("/treasure/pos-evidence.json");
@@ -320,13 +329,15 @@ export default function QaiChipset() {
       setTrace([
         "PoS EVIDENCE — artifact missing",
         "Run: npm run pos:evidence",
-        "137 ETH is proof-ledger / SKYNT only — NOT spendable L1 ETH.",
+        "137 ETH is PROOF_LEDGER_CLAIM tier — nominal attestation, tx proof required for L1 spend.",
         "No PoS block mined without funded operator gas.",
       ]);
       return;
     }
     if (id === "merkaba") {
       setTrace(merkabaHashTraceLines("0000000000000000000000000000000000000000000000000000000000000000", "aqai-chipset-lab"));
+      return;
+    }
     if (id === "unityfield") {
       setTrace(unityFieldTraceLines());
       return;

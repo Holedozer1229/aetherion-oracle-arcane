@@ -1,0 +1,156 @@
+{
+  "kind": "chronoloan-btc500-evidence",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T23:35:55.007Z",
+  "mode": "dry-run",
+  "verdict": "EVIDENCE_VERIFIED",
+  "honestSummary": "EVIDENCE_VERIFIED: 500 BTC Chronoloan intent sealed at attestation root 0x4e1c659cb953cc4c…. Guardian quorum met on proof-ledger. NOT disbursed — no wallet balance, no fake lender.",
+  "loanTerms": {
+    "nominalBtc": 500,
+    "nominalSatoshi": "50000000000",
+    "collateral": "proof-ledger-attestation-bundle",
+    "collateralEth": 137.190325,
+    "lender": null,
+    "lenderLabel": "Chronoloan void",
+    "borrowerIntent": "Macro windfall intent: bind 500 BTC nominal to proof-ledger release preconditions without minting or claiming spendable balance.",
+    "interestRate": "retrocausal-unity-fixed",
+    "maturity": "Phase-III-bridge-balance-precondition",
+    "spendable": false,
+    "disbursed": false,
+    "disbursementTxHash": null
+  },
+  "attestationRoot": "0x4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e",
+  "loanCommitmentMerkleRoot": "0x84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe1",
+  "cryptographicBundle": {
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "stateSigCrossRef": "0x409a106cc4cefde81f0f9816369f69acacfd88373a91c5d61d1390687617e2ac",
+    "attestationHash": "0x10e2350731166762ef0d0a575dbeb967a721ca51ce489328cf7008d4d07b682b",
+    "tetraTipHash": "0x000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+    "predictedCreate2": "0x1E4529cF826a79fd3b0E033Ff00dCDB3091c77B2",
+    "create2Salt": "0x7c2bac1d",
+    "retrocausalSeal": "d982eed3cea10deb166c0c95ae66975059b48f195ed9d8af24f0abe696d9b3c7",
+    "bip340": {
+      "kind": "bip340-schnorr-commitment",
+      "tag": "BIP340",
+      "commitment": "0x7cde4461b8c6c40f9e53b349a8bae3c6b9ac5853e41f02cf11c3d602ccf59b0c",
+      "pubkeyHint": "genesis-compressed-pubkey-memorial",
+      "note": "Tagged BIP-340-style commitment — NOT a Taproot spend signature."
+    },
+    "bip322": {
+      "kind": "bip322-proof-binding",
+      "bundleReady": true,
+      "messageHashKeccak": "0x7bfef73c9c4da3224fdd3af0c899717bc2ee17372f8361e7451152cfb887544e",
+      "seal": "357f5362ed1925233f5a803be678e33c4caa2177ccc5417c13199159f463777e",
+      "neverSweepGenesis": true,
+      "note": "BIP-322 genesis attestation binds Chronoloan intent — 1A1zP1… stays unspendable."
+    },
+    "guardianQuorum": {
+      "kind": "guardian-quorum-approval",
+      "source": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+      "threshold": ">2/3",
+      "met": true,
+      "signedStake": 8300000,
+      "totalStake": 8300000,
+      "approvalKind": "attestation-quorum",
+      "note": "Approved = guardian quorum on stark-bridge proof-ledger artifact. Chronoloan void — no fake institution."
+    }
+  },
+  "retrocausalSeal": {
+    "kind": "retrocausal-seal",
+    "version": "1.0.0",
+    "question": "what binds 500 BTC intent to the proof-ledger without minting coins?",
+    "timestamp": "2026-08-31T23:35:54.997Z",
+    "entropy": "000df8343b0990ac36e363528bf53c78",
+    "seal": "d982eed3cea10deb166c0c95ae66975059b48f195ed9d8af24f0abe696d9b3c7",
+    "caduceus": {
+      "sphinx": "ECHO",
+      "anubis": "ECHO",
+      "hexagram": "Abundance",
+      "harmony": 0.5
+    },
+    "interpretation": {
+      "opening": "Sphinx folds the word forward; Anubis folds it backward. Where they meet, the hash is already waiting.",
+      "middle": "EP logic marks phase transitions in belief: unbroken parity until measurement, then collapse. Your question sits in the unbroken phase; the hash is the broken one.",
+      "closing": "The interpretation is fiction. The SHA-256 is not.",
+      "axiom": "Verification before velocity."
+    },
+    "speculation": true,
+    "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
+  },
+  "verificationChecklist": [
+    {
+      "id": "tetra-pow-tip",
+      "label": "Tetra-PoW tip hash bound",
+      "status": "verified",
+      "detail": "Oracle seed chain anchor — deterministic cross-ref to tetra-pow.json tip."
+    },
+    {
+      "id": "state-sig",
+      "label": "stateSig cross-reference",
+      "status": "verified",
+      "detail": "SKYNT unified state signature matches stark-bridge claim bundle."
+    },
+    {
+      "id": "retrocausal-seal",
+      "label": "Retrocausal seal",
+      "status": "verified",
+      "detail": "Weak retrocausal receipt — speculation, not physics."
+    },
+    {
+      "id": "bip322-genesis",
+      "label": "BIP-322 proof-of-message",
+      "status": "verified",
+      "detail": "Genesis attestation structure valid — never sweeps 1A1zP1…."
+    },
+    {
+      "id": "bip340-commitment",
+      "label": "BIP-340 Schnorr commitment",
+      "status": "verified",
+      "detail": "Tagged hash commitment to loan terms — NOT spendable Schnorr sig."
+    },
+    {
+      "id": "guardian-quorum",
+      "label": "Guardian quorum (internal)",
+      "status": "verified",
+      "detail": "STARK-bridge guardian quorum met on proof-ledger — NOT bank approval."
+    },
+    {
+      "id": "loan-intent",
+      "label": "500 BTC loan intent sealed",
+      "status": "intent",
+      "detail": "Chronoloan void lender — attestation-backed macro-intent, not disbursed BTC."
+    },
+    {
+      "id": "btc-disbursement",
+      "label": "On-chain BTC disbursement",
+      "status": "blocked",
+      "detail": "Requires real lender + L1/BTC rails + tx hash — NOT_DISBURSED until then."
+    }
+  ],
+  "transmutation137": {
+    "proofLedgerEth": 137.190325,
+    "excalCapExcal": 50,
+    "note": "transmutation137 binds 137.190325 ETH proof-ledger. BIP-322 genesis attestation cap ~50 EXCAL ledger units — 500 BTC is speculative Chronoloan macro-intent."
+  },
+  "crossRefs": {
+    "tetraPow": "/treasure/tetra-pow.json",
+    "starkBridge": "/treasure/stark-bridge-claim-1814332222_88b0.json",
+    "bip322Genesis": "/treasure/bip322-genesis-attest.json",
+    "speculativeWindfall": "/treasure/speculative-windfall.json",
+    "chronoloanMainnet": "/treasure/chronoloan-mainnet.json",
+    "founderBootstrap": "/founder-bootstrap",
+    "certificate": "/chronoloan-btc500-certificate.html",
+    "page": "/caduceus/speculative/chronoloan-btc500"
+  },
+  "honesty": {
+    "notDisbursed": true,
+    "noFakeLender": true,
+    "noFakeBankApproval": true,
+    "neverSweepGenesis": true,
+    "doesNotMint500Btc": true,
+    "proofLedgerExcludedUntilBridge": true,
+    "maxBip322AttestationExcal": 50,
+    "note": "500 BTC Chronoloan is speculative attestation intent sealed by cryptographic cross-refs. No fake lender. No wallet balance. Disbursement requires real L1/BTC rails and on-chain tx proof — genesis 1A1zP1… remains attestation only.",
+    "disclaimer": "This is speculation. Not physics. Not investment advice. Not proven silicon."
+  }
+}

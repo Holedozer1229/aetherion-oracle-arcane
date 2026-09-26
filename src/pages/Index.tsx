@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Settings, Rocket, X, Lock, Unlock, Mic, MicOff, LogOut, Globe, Paperclip, Brain, Bot, Moon, ChevronDown, Pickaxe, Volume2, VolumeX, Sparkles, Image } from "lucide-react";
 import DreamState from "@/components/DreamState";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutEverywhere } from "@/lib/authActions";
 import type { Session } from "@supabase/supabase-js";
 import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { TIERS, type TierId, loadTierState, saveTier, saveUsage, tierAtLeast, fetchTierState, fetchUsage, saveWalletAddress, clearTierCache } from "@/lib/tiers";
@@ -417,7 +418,8 @@ const Index = () => {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await signOutEverywhere();
+    toast("▌ Link severed. The construct sleeps. ▐", { className: "font-display" });
     navigate("/auth", { replace: true });
   };
 
