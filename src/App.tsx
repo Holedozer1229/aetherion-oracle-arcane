@@ -94,6 +94,7 @@ const QaiChipset = lazy(() => import("./pages/QaiChipset.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
+const ChronoloanBtc500 = lazy(() => import("./pages/ChronoloanBtc500.tsx"));
 const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
 const AethernetFusion = lazy(() => import("./pages/AethernetFusion.tsx"));
 const UruuSpec = lazy(() => import("./pages/uruu/UruuSpec.tsx"));
@@ -217,6 +218,7 @@ const App = () => (
             <Route path="/lattice/nh" element={<NonHermitianLattice />} />
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
             <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
+            <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
             <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
             <Route path="/chipset" element={<QaiChipset />} />
             <Route path="/aetherion-os/activate" element={<AetherionOSActivate />} />

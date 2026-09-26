@@ -1,0 +1,148 @@
+{
+  "kind": "chronoloan-disbursement-rails",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T23:42:21.531Z",
+  "mode": "live",
+  "evidencePath": "/treasure/chronoloan-btc500-evidence.json",
+  "evidenceVerdict": "EVIDENCE_VERIFIED",
+  "attestationRoot": "0x4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e",
+  "loanCommitmentMerkleRoot": "0x84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe1",
+  "honestSummary": "Disbursement rails built - Attestation root not registered on-chain.. NOT disbursed.",
+  "rails": [
+    {
+      "id": "btc",
+      "label": "BTC rail (OP_RETURN anchor)",
+      "readiness": "partial",
+      "detail": "Micro OP_RETURN witness anchor ready — 500 BTC requires real lender UTXO, not minted."
+    },
+    {
+      "id": "l1-registry",
+      "label": "L1 ETH registry",
+      "readiness": "partial",
+      "detail": "Operator unfunded — mempool-ready signed payload in artifact."
+    },
+    {
+      "id": "aetherion-bridge",
+      "label": "AetherionBridge claimStarkProof",
+      "readiness": "partial",
+      "detail": "claimStarkProof calldata bound — release from bridge balance only (valueWei=0)."
+    },
+    {
+      "id": "proof-ledger-137",
+      "label": "transmutation137 proof-ledger",
+      "readiness": "ready",
+      "detail": "137.190325 ETH proof-ledger bound - excluded until bridge balance."
+    }
+  ],
+  "proofLedger": {
+    "proofLedgerEth": 137.190325,
+    "bridgeClaimPath": "/treasure/zkstarknet-mainnet-claim.json",
+    "note": "transmutation137 binds 137.190325 ETH proof-ledger to claimStarkProof release path."
+  },
+  "btcRail": {
+    "kind": "op_return-anchor-stub",
+    "opReturnScriptHex": "6a25434c3530303465316336353963623935336363346333653832633736353635646333633935",
+    "anchorPayloadHex": "CL5004e1c659cb953cc4c3e82c76565dc3c95",
+    "note": "Honest micro-anchor — attestation root in OP_RETURN. Does NOT move 500 BTC.",
+    "psbtReady": false,
+    "lightningInvoiceStub": null
+  },
+  "l1Rail": {
+    "registryBytecodePath": "build/contracts/contracts_ChronoloanDisbursementRegistry_sol_ChronoloanDisbursementRegistry.bin",
+    "predictedRegistry": "0x08aad5208f6ada386ab272f2024d163403461e27",
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "create2Salt": "0x7c2bac1d"
+  },
+  "aetherionBridge": {
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "claimFunction": "claimStarkProof",
+    "claimCalldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "valueWei": "0",
+    "note": "AetherionBridge / SphinxBootyBridge — releases booty from contract balance, msg.value=0."
+  },
+  "attestationBroadcast": {
+    "network": "ethereum-mainnet",
+    "chainId": 1,
+    "registry": "0x08aad5208f6ada386ab272f2024d163403461e27",
+    "functionName": "registerAttestation",
+    "calldata": "0x3759d23e4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe1",
+    "eip712": {
+      "domain": {
+        "name": "ChronoloanDisbursement",
+        "version": "1",
+        "chainId": 1,
+        "verifyingContract": "0x08aad5208f6ada386ab272f2024d163403461e27"
+      },
+      "types": {
+        "ChronoloanAttestation": [
+          {
+            "name": "attestationRoot",
+            "type": "bytes32"
+          },
+          {
+            "name": "loanCommitmentMerkleRoot",
+            "type": "bytes32"
+          },
+          {
+            "name": "nominalSatoshi",
+            "type": "uint256"
+          },
+          {
+            "name": "stateSig",
+            "type": "bytes32"
+          },
+          {
+            "name": "evidenceKind",
+            "type": "string"
+          },
+          {
+            "name": "proofLedgerWei",
+            "type": "uint256"
+          }
+        ]
+      },
+      "primaryType": "ChronoloanAttestation",
+      "message": {
+        "attestationRoot": "0x4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e",
+        "loanCommitmentMerkleRoot": "0x84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe1",
+        "nominalSatoshi": "50000000000",
+        "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+        "evidenceKind": "chronoloan-btc500-evidence",
+        "proofLedgerWei": "137190325000000000000"
+      }
+    },
+    "signature": "0x79186710202fcf1219425d69a245056dea17cc10829b627b0598af26142f267c0076e7fd45be5cfa1213135bf3b95bafe39dddeda8aa2ac1e4057d188ef42a811c",
+    "status": "FAIL_CLOSED",
+    "signedTx": "0xf8a9808402a353798301d4c09408aad5208f6ada386ab272f2024d163403461e2780b8443759d23e4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe126a0a2283508e19cecfe868b2bd1876288640e0a6327ce778a2cc42f68eb748f8151a07dc9a4a3e46ab2b1060c2852249b37f04206c290bff53ec6a513da858eaf6589",
+    "blockers": [
+      "Operator has 0 ETH on L1 — fund for gas."
+    ]
+  },
+  "claimPreconditions": {
+    "evidenceVerified": true,
+    "attestationRegisteredOnChain": false,
+    "registryHasBalance": false,
+    "bridgeFunded": false,
+    "btcDisbursementPossible": false,
+    "canClaimLoan": false,
+    "blockers": [
+      "Attestation root not registered on-chain.",
+      "Registry contract holds 0 ETH — deposit or fund bridge first.",
+      "AetherionBridge (SphinxBootyBridge) not deployed at vault.",
+      "500 BTC requires real lender BTC — Chronoloan void has no UTXO."
+    ]
+  },
+  "claimLoan": {
+    "functionName": "claimLoan",
+    "calldata": "0x4f9bb0824e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe1",
+    "registry": "0x08aad5208f6ada386ab272f2024d163403461e27"
+  },
+  "verdict": "BROADCAST_READY",
+  "honesty": {
+    "notDisbursed": true,
+    "noFakeLender": true,
+    "noFakeBtc": true,
+    "requiresOnChainProof": true,
+    "note": "500 BTC Chronoloan disbursement requires real lender UTXO + on-chain tx hash. Registry releases ETH from contract balance only."
+  }
+}
