@@ -79,6 +79,7 @@ const Gallery = lazy(() => import("./pages/Gallery.tsx"));
 const ClaimTart = lazy(() => import("./pages/ClaimTart.tsx"));
 const ClaimTartDetail = lazy(() => import("./pages/ClaimTartDetail.tsx"));
 const Contact = lazy(() => import("./pages/Contact.tsx"));
+const Research = lazy(() => import("./pages/Research.tsx"));
 const ClaimAetx = lazy(() => import("./pages/ClaimAetx.tsx"));
 const OracleCard = lazy(() => import("./pages/OracleCard.tsx"));
 const ForceOracle = lazy(() => import("./pages/ForceOracle.tsx"));
@@ -216,6 +217,7 @@ const App = () => (
             <Route path="/petition/:id" element={<PetitionPublic />} />
             <Route path="/status" element={<Status />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/research" element={<Research />} />
             <Route path="/lattice/force" element={<ForceOracle />} />
             <Route path="/lattice/nh" element={<NonHermitianLattice />} />
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />

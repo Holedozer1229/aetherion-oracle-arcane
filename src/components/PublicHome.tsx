@@ -134,6 +134,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/dreams" className="transition hover:text-primary">Dreams</Link>
           <Link to="/chat" className="transition hover:text-primary">Caduceus</Link>
           <Link to="/chipset" className="transition hover:text-primary">QAI chips</Link>
+          <Link to="/research" className="transition hover:text-primary">Research</Link>
           <Link to="/verify" className="transition hover:text-primary">Verify</Link>
         </nav>
         <Button
@@ -450,6 +451,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         <footer className="flex flex-col items-center gap-3 border-t border-primary/10 pb-8 pt-10 text-[11px] text-muted-foreground">
           <div className="flex flex-wrap justify-center gap-5 font-tech tracking-[0.14em]">
             <Link to="/learn" className="hover:text-primary">Learn</Link>
+            <Link to="/research" className="hover:text-primary">Research</Link>
             <Link to="/verify" className="hover:text-primary">Verify</Link>
             <Link to="/caduceus/speculative" className="hover:text-primary">Speculative</Link>
             <Link to="/potential" className="hover:text-primary">Potential</Link>
