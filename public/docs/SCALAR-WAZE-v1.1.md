@@ -23,6 +23,11 @@ The Scalar Waze unifies octonionic algebra, quantum error-correcting codes, IIT 
 | §3.3 iOS + desktop RandomX | `scripts/scalarwaze_monero_miner_ios.py` | — |
 | Desktop RandomX worker | `scripts/scalarwaze_randomx_worker.py` | — |
 | Monero stratum client | `scripts/scalarwaze_stratum.py` | — |
+| §3.4 Volition miner (PoV at-will) | `scripts/scalarwaze_volition_miner.py` | `public/treasure/scalarwaze-volition-miner.json` |
+| Multi-algo merge miner | `scripts/scalarwaze_merge_miner.py` | `public/treasure/scalarwaze-merge.json` |
+| Profit gate oracle | `scripts/mining-profit-orchestrator.mjs` | `public/treasure/mining-profit-gate.json` |
+
+See also: `public/docs/SCALARWAZE-VOLITION-MINER.md`
 
 ### npm / CLI
 
@@ -33,6 +38,8 @@ npm run bench:scalarwaze
 npm run scalarwaze:mining
 npm run scalarwaze:sidecar
 npm run scalarwaze:miner
+npm run scalarwaze:volition
+npm run scalarwaze:volition:apply
 npm run scalarwaze:test
 ```
 

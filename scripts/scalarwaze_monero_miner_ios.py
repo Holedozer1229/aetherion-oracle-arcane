@@ -209,7 +209,7 @@ class ScalarWazeMoneroMiner:
                     nonce_hex=nonce_hex,
                     result_hex=hash_hex,
                 )
-                if ok:
+                if ok is not None:
                     self.shares_submitted += 1
                     self.shares_found += 1
                     print(

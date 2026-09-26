@@ -127,12 +127,13 @@ class MoneroStratumClient:
         self._log(f"Auth request: login={user!r} pass={self.password!r}")
         self._send(payload)
 
-    def submit_share(self, job_id: str, nonce_hex: str, result_hex: str) -> bool:
+    def submit_share(self, job_id: str, nonce_hex: str, result_hex: str) -> Optional[int]:
         if not self.authorized or not self.login_id:
             self._log("Submit skipped: not authorized")
-            return False
+            return None
+        req_id = self._next_id()
         payload = {
-            "id": self._next_id(),
+            "id": req_id,
             "jsonrpc": "2.0",
             "method": "submit",
             "params": {
@@ -143,7 +144,30 @@ class MoneroStratumClient:
             },
         }
         self._send(payload)
-        return True
+        return req_id
+
+    def wait_submit_response(self, request_id: int, timeout: float = 8.0) -> Dict[str, Any]:
+        """Wait for pool response to a specific submit request id."""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            for msg in self.messages:
+                if msg.get("id") != request_id:
+                    continue
+                if msg.get("error"):
+                    return {"accepted": False, "raw": msg, "reason": str(msg["error"])}
+                result = msg.get("result")
+                if isinstance(result, dict):
+                    status = str(result.get("status", "")).upper()
+                    return {
+                        "accepted": status == "OK",
+                        "raw": msg,
+                        "reason": status or str(result),
+                    }
+                if isinstance(result, str):
+                    ok = result.upper() == "OK"
+                    return {"accepted": ok, "raw": msg, "reason": result}
+            time.sleep(0.05)
+        return {"accepted": False, "raw": None, "reason": "timeout waiting for pool response"}
 
     def _listen(self) -> None:
         assert self.sock is not None
