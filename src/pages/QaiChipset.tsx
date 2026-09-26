@@ -103,6 +103,8 @@ type LabFocus =
   | "grover"
   | "posevidence"
   | "merkaba"
+  | "merkabaunfold"
+  | "merkabareverse";
   | "unityfield"
   | "temporalwormhole";
 
