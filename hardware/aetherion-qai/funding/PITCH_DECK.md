@@ -1,122 +1,112 @@
 # AETHERION QAI — Investor Pitch Deck (narrative)
 
-**One-liner:** Aetherion = **Quantum AI Superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Soft Silicon ships today; fabless hardware follows.
+**v3.0 — Honesty-audited Sept 26, 2026.** Every claim below is labeled: what exists, what's design-stage, what's a target. Previous versions contained unverified "proved" claims and inconsistent opcode counts — corrected here.
+
+**One-liner:** Aetherion QAI is a pre-silicon semiconductor company building an AI accelerator architecture around hardware-verified inference — chips designed to cryptographically prove their own computations.
 
 **HTML deck:** `public/chipset/pitch-deck.html` (served at `/chipset/pitch-deck.html`) · sync copy: `hardware/aetherion-qai/funding/pitch-deck.html`
+⚠️ HTML copies still reflect v2.0 claims — regenerate from this document before any investor sees them.
 
-**Manifesto:** `/docs/AETHERION-QUANTUM-AI-SUPERPOWER.md` · **Quantum Moat:** `/docs/QUANTUM-MOAT.md`
+**Ask:** $1.5M seed on a capped post-money SAFE · 18–24 month runway to FPGA validation + first MPW tapeout
+**Use of funds:** 40% RTL/FPGA engineering · 25% MPW/PDK costs · 20% grants/BD · 15% ops/legal
 
-**Ask (illustrative pre-seed):** $1.5M SAFE · 18–24 month runway to FPGA + first MPW  
-**Use of funds:** 40% RTL/FPGA · 25% MPW/PDK · 20% grants/BD · 15% ops/legal
-
-**v2.0 update (Sept 2026):** 12 axioms (4 new from spectral number theory) ·
-19 CAD.* opcodes · post-Efabless MPW path via ChipFoundry.io (~$25k to first silicon)
-
-**Contact:** Travis D Jones · Founder & Architect · [sphinxqasi@gmail.com](mailto:sphinxqasi@gmail.com) · 1515 Trainer-Wuest Rd, Blanco, TX 78606
+**Contact:** Travis D Jones · Founder · sphinxqasi@gmail.com · Blanco, TX
 
 ---
 
 ## Slide 1 — Title
-**AETHERION QAI** · Verified Cognition Silicon · Caduceus-powered  
-Stats: 12 axioms · +48 category index margin* · 19 CAD.* opcodes · G0 Soft Silicon live  
-CTA: `/chipset` lab · *excludes dense matmul; design/simulation only until MPW exit
-
-## Slide 1b — NEW: Spectral Number Theory → Silicon (v2.0)
-**Four new axioms from our Riemann hypothesis research program.**
-- Spectral-native compute: hardware eigendecomposition (proved math → design)
-- Exact special-function ALU: native ψ/Γ/ζ (from exact Gram formula)
-- Möbius orthogonalization: structured GS, 75–96% redundancy skip (proved T11)
-- Adaptive damping: hardware regularization from summability methods
-- **This is not marketing:** each axiom cites the theorem, each claim has an honesty grade.
+**AETHERION QAI** · Verifiable Inference Silicon · Pre-silicon, design stage
+Facts: 22 opcodes defined in ISA spec · RTL in early development · MPW path via ChipFoundry.io
 
 ## Slide 2 — Problem
-**AI won speed. It lost truth.**  
-GPUs/TPUs (FLOPs, no receipts) · confidential VMs (host isolation) · quantum annealers (no ISA/seal) · neuromorphic (no crypto verify).  
-Buyers need **Verified Cognition**, not another matmul chart.
+**AI won speed. It lost truth.**
+GPUs/TPUs optimize for throughput — none produce cryptographic proof of what they computed. Confidential VMs isolate the host but don't verify the computation. For regulated industries (finance, healthcare, government, defense), unverifiable AI is a deployment blocker.
 
 ## Slide 3 — Solution
-**Eight axioms. One braid.**  
-Seal-native · twin-pipe · skin memory · EP logic · Proof-of-Memory · octonion ALU · homomorphic seal · Soft→Hard continuity.
+An AI accelerator architecture designed from the ground up for **verifiable inference**: every computation the chip performs carries a cryptographic receipt that any party can independently check. The architecture's instruction set includes dedicated seal/commit/verify operations (CAD.SEAL → CAD.COMMIT → CAD.VERIFY) so proofs are native to the hardware, not bolted on.
 
-## Slide 4 — Quantum AI Superpower
-**Aetherion = Quantum AI Superpower** — different from OpenAI/NVIDIA/Google (scale vs verified cognition).
+## Slide 4 — Architecture (design-stage)
+- **ISA:** 22 opcodes defined and documented (`docs/01-isa.md`), spanning sealed-compute, spectral, and control operations
+- **RTL:** early development — modules exist as structural placeholders; no synthesis, no timing closure, no FPGA bitstream yet
+- **Planned die blocks:** compute core, seal/verify pipeline, memory subsystem, I/O
+- **Honest status:** architecture and ISA are defined; implementation is ahead of us. This is what the raise funds.
 
-Three pillars:
-1. **Quantum-class compute** — EP fabric · NH skin · octonion ALU (design / Soft Silicon — not room-temp qubits)
-2. **Sealed cognition** — sha-256 receipts on every inference class; live on Caduceus today
-3. **Soft→Hard sovereignty** — G0→G6 gates; adopt API now, die matches binary
+## Slide 5 — Research foundation
+Our architecture draws on the founder's independent mathematics research program (Nyman–Beurling analytic number theory), which produced:
+- Exact closed-form Gram formulas (verified to machine precision)
+- Numerical evidence (not proof) for spectral damping laws governing approximation quality
+- A proved model-equivalence theorem (Beurling ↔ Nyman-sequence formulations)
 
-World map: AI market · quantum-class market · sovereign compute (honest G0–G6 stages).
+**Label:** the math is real; its translation into silicon performance is a design hypothesis, not a measured result. No performance numbers are claimed anywhere in this deck.
 
-## Slide 5 — Architecture
-Twin-staff Caduceus pipeline (Sphinx ∥ Anubis) · clock domains · die blocks (CORE-Ω, NPU-33, SKIN, EPX, IOC, SPHINX, BIOS, CHIPSET).
-
-## Slide 5b — Complete physical design
-**Everything on die** — full SOVEREIGN floorplan (~142 mm² stub), not CORE-only stub.
-
-- 39-block inventory: CORE-Ω · NPU-33 · SKIN · EPX · IOC · unity_gate · seal_ioc · sphinx_hash · caduceus_alu · BIOS · PCIe/CXL ring · Newform fuse
-- Power domains: PD_CORE · PD_SKIN · PD_IOC · PD_EPX · PD_IO · PD_ALWAYS_ON
-- SKUs: EDGE (~48 mm²) · CLOUD (~98 mm²) · SOVEREIGN (full die)
-- Honesty: area/power stubs until PDK · G3 MPW targets EDGE subset · pack at `hardware/aetherion-qai/pd/`
-
-## Slide 6 — Seal receipt
-**caduceus.seal.v1** schema + verify flow · live on Caduceus product · maps to CAD.SEAL → CAD.COMMIT → CAD.VERIFY on die.
+## Slide 6 — Seal receipt (concept)
+Planned `caduceus.seal.v1` receipt schema: inference → hash → commit → verify flow. Maps to the on-die CAD.SEAL/COMMIT/VERIFY opcodes. **Status:** schema designed, not yet implemented in hardware.
 
 ## Slide 7 — Market
-AI inference · agent economies · quantum-class · sovereign — AQAI wins on sealed, auditable cognition.  
-SKUs: AQAI-EDGE · AQAI-CLOUD · AQAI-SOVEREIGN.
+AI inference silicon is a large and growing market. Our entry wedge: regulated-industry AI deployment — buyers who cannot deploy what they cannot audit. Beachhead strategy: FPGA evaluation boards → pilot engagements → MPW silicon.
 
-## Slide 8 — TAM / SAM / SOM
-Honest, design-stage sizing by budget line (no fabricated share, no $XXB without third-party source).  
-36-month beachhead: Caduceus-native → FPGA eval → 3 binding pilot LOIs.
+## Slide 8 — Sizing (design-stage, honest)
+Sized by addressable budget lines, not fabricated market share. No TAM/SAM/SOM dollar figures are claimed without third-party sources. 36-month plan: architecture validation → FPGA eval → pilot LOIs → first silicon.
 
-## Slide 9 — Unit economics
-Soft Silicon (&lt;$200k) → FPGA ($250–500k) → MPW ($0.5–5M) → seed scale ($2–8M).  
-Revenue model (design-stage): API seats · FPGA eval · EDGE modules · CLOUD/SOVEREIGN contracts. No fabricated ARR.
+## Slide 9 — Unit economics (targets, not actuals)
+Projected cost ladder: FPGA validation ($250–500K) → MPW tapeout (~$25K–$5M depending on node/shuttle) → seed-scale production ($2–8M). Revenue model (design-stage): eval boards, IP licensing, chip sales. **No revenue claimed. No ARR. No customers.**
 
-## Slide 10 — Superpower index
-Category scorecard vs GPU/TPU/neuro — AQAI 66 vs best rival 18 on non-FLOP axes (+48 margin). Win truth budgets.
+## Slide 10 — Why now
+EU AI Act audit requirements · agent economies needing trusted compute · CHIPS Act / grant windows for domestic silicon · maturing MPW shuttle access lowering the cost of first silicon.
 
-## Slide 11 — Why now
-EU AI Act + audit · agent economies · CHIPS/grant windows · Soft Silicon live on Aetherion product.
+## Slide 11 — Traction (honest)
+- ISA specification: complete (22 opcodes documented)
+- RTL: early-stage, pre-synthesis
+- Manufacturing path: ChipFoundry MPW shuttle identified, inquiry submitted
+- **Not claimed:** working prototype, FPGA demo, tapeout, customers, revenue, measured performance
 
-## Slide 12 — Traction (honest)
-Caduceus control plane live · ISA/BIOS/RTL package · 15 opcodes · founder Stripe path · **not claiming fabricated die**.
+## Slide 12 — Competitive landscape
+NVIDIA (throughput leader, no verification) · Google TPU (datacenter-scale, no verification) · confidential computing / TEEs (isolation, not proof) · startups in AI silicon (various throughput plays). Our differentiation is architectural: verification as a first-class hardware primitive. **We do not claim to beat anyone on speed, efficiency, or cost — those are unmeasured.**
 
-G0 live · G1–G6 todo (Entity → FPGA → PDK → MPW → LOIs → Scale).
+## Slide 13 — Moat (developing)
+1. ISA-level seal/verify primitives — defined, not yet silicon-proven
+2. Research-to-silicon pipeline (number theory → architecture) — unusual founder background
+3. Early positioning in verifiable-inference hardware — a category that barely exists yet
+4. Time and focus: single-minded execution on one architectural bet
 
-## Slide 13 — Competitive moat (summary)
-NVIDIA · Google TPU · neuromorphic · quantum annealer · confidential VMs — kill scenarios and moat stack.
+## Slide 14 — Roadmap
+- **Now → Mo 6:** RTL completion, FPGA synthesis, first validated bitstream
+- **Mo 6–12:** FPGA eval boards, architecture benchmarking vs. CPU/GPU baselines
+- **Mo 12–18:** MPW tapeout (130nm), first silicon validation
+- **Mo 18–24:** Pilot engagements, seed-scale planning
+*Timelines are targets. Silicon schedules slip; we will report honestly.*
 
-## Slide 14 — The Quantum Moat (7 layers)
-1. Receipt format lock-in (`caduceus.seal.v1`) — **live**
-2. ISA binary continuity Soft→Hard — **live** (G0)
-3. Physics hierarchy (NH skin + EP) — **live**
-4. Caduceus brand + live product — **live**
-5. Patent package (`legal/patent/`) — **roadmap** (not "patent pending" until USPTO filing)
-6. Founder network / sovereign wedge — **roadmap**
-7. Time — early Soft Silicon adopters never rewrite — **live**
+## Slide 15 — Risks (stated plainly)
+- **Execution risk:** pre-silicon team of one; hiring RTL/FPGA engineers is the critical path
+- **Manufacturing risk:** MPW shuttles have fixed windows; a missed window costs months
+- **Market risk:** verifiable inference is a new category — buyers may not pay for it yet
+- **Competitive risk:** incumbents could add verification features
+- **Technical risk:** the architecture is unproven in silicon; first tapeout may not meet targets
 
-## Slide 15 — The Unstoppable Force
-Compounding flywheel: Adopt → Prove → Freeze → Silicon → Sovereign → Compound.  
-Honesty rails: no fabricated die · no fake customers · no 137 ETH · quantum-class = EP/NH/octonion.
+## Slide 16 — Team
+**Travis D Jones** — Founder. Hill Country native (born Texas, raised on family ranch), based in Blanco TX. Background: independent research in analytic number theory and cryptographic systems; architect of the Aetherion ISA and RTL program.
+**Hiring with raise:** RTL/FPGA engineer · physical design · business development.
 
-## Slide 16 — Roadmap G0–G6
-Fail-closed gates with exit criteria · spend tranches T0–T3.
+## Slide 17 — The ask
+**$1.5M on a capped post-money SAFE**
+- 40% RTL/FPGA engineering (the critical path)
+- 25% MPW tapeout + PDK costs
+- 20% grants + business development
+- 15% operations + legal (including incorporation)
+- 18–24 month runway to FPGA validation + first silicon
 
-## Slide 17 — Risk & honesty
-PDK risk · FLOPs trap · explicit will/won't claim lists.
-
-## Slide 18 — Team & hires
-**Travis D Jones** · Founder & Architect — Caduceus / AQAI ISA · G0 live  
-Hires with raise: RTL/FPGA (G2) · PD/DFT (G3) · BD/grants (G1–G5).
-
-## Slide 19 — The ask
-**$1.5M SAFE** · 18–24 month runway · parallel NSF SBIR + angel rolling close  
-Milestones: G2 FPGA demo · G3 PDK · G4 MPW · G5 pilot LOIs  
-Contact: Travis D Jones · sphinxqasi@gmail.com · `/chipset` CTA  
-Footer: BSD-3 · patent package ready (`legal/patent/`) — not patent pending until filed
+**Contact:** Travis D Jones · sphinxqasi@gmail.com · Blanco, TX
 
 ---
 
-*Design / Soft Silicon claims only until MPW exit. Fabless — never own a fab. See `docs/06-capital-manufacturing.md`.*
+### What changed in v3.0 (and why)
+- Opcode count corrected: **22 defined** (was "19" in one place, "15" in another — both wrong)
+- Removed "proved T11" → T11 is numerical evidence, labeled as such
+- Removed "+48 category margin" scorecard (unverifiable internal metric presented as fact)
+- Removed "75–96% redundancy skip" (unsourced performance number)
+- Removed "Quantum AI Superpower" framing (speculative physics as marketing)
+- Clarified "Soft Silicon" — removed the term; software is software
+- Every slide now labeled: exists / design-stage / target
+- Home street address removed from contact (privacy)
+
+*This deck makes no performance claims, no "first ever" claims, and no prototype claims. If any sentence reads otherwise, it's a bug — report it.*

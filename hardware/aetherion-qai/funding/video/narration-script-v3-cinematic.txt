@@ -1,0 +1,11 @@
+Every day, artificial intelligence decides who gets the loan, who gets the surgery, who gets flagged. And when you ask the machine to prove what it did — silence. Just a black box.
+
+Every chip on Earth is built for speed. None is built for proof.
+
+Aetherion Q A I is an A I accelerator with proof baked into the silicon itself. Three new instructions — seal, commit, verify — and every computation carries a cryptographic receipt. Checkable by anyone. No secrets exposed.
+
+The instruction set is finished. Twenty-two opcodes, fully specified. The R T L is underway. And here is our honest ask: there is no working prototype yet. That is what you are funding.
+
+One hundred thousand dollars. One architect. Five months. A working F P G A prototype, demonstrated in public, with honest benchmarks — whatever they show.
+
+Back the prototype. Help us build the chip that proves what A I computed.

@@ -1,0 +1,9 @@
+Narrator: Aetherion Q A I. We're building the chip that proves what A I computed.
+
+Narrator: Here's the problem nobody talks about. When an A I denies your loan, recommends your surgery, or flags your application, there is no way to prove what it actually did. You're trusting a black box.
+
+Narrator: Our answer is an A I accelerator designed around verified inference. Every computation the chip performs carries a cryptographic receipt. Checkable by anyone, without exposing proprietary secrets.
+
+Narrator: Where we are. The instruction set is fully specified. Twenty-two opcodes, documented. The R T L is in development. And here's our honest ask. We don't have a working prototype yet. That's what this campaign funds.
+
+Narrator: Fifty thousand dollars. One engineer. Six months. A working F P G A prototype, demonstrated publicly, with honest benchmarks. Back the prototype. Help us build the chip that proves it.
