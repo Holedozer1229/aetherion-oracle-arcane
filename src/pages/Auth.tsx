@@ -120,24 +120,17 @@ const Auth = () => {
   const signInGoogle = async () => {
     if (googleLoading) return;
     setGoogleLoading(true);
-    // Always return to the dedicated callback so PKCE ?code= is exchanged reliably.
-    const redirectTo = authCallbackUrl();
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          skipBrowserRedirect: false,
-          queryParams: { access_type: "online", prompt: "select_account" },
-        },
+      const { lovable } = await import("@/integrations/lovable/index");
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+        extraParams: { prompt: "select_account" },
       });
-      if (error) throw error;
-      if (data?.url) {
-        window.location.assign(data.url);
-        return;
-      }
-      toast.error("Google sign-in could not start. Try again, or use email.");
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      toast.success("Signed in with Google.");
       setGoogleLoading(false);
+      window.location.assign("/");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed.";
       toast.error(
