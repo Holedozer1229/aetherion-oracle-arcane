@@ -142,6 +142,7 @@ export default function WrapConsole({ compact = false }: Props) {
         {toast && <p className="text-xs text-cyan-100">{toast}</p>}
         <p className="text-xs text-muted-foreground">{view.honesty.note}</p>
       </CardContent>
+    <TxStatusDialog state={tx} onClose={() => setTx(txIdle)} />
     </Card>
   );
 }

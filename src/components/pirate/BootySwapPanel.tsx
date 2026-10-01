@@ -203,6 +203,7 @@ export default function BootySwapPanel({ className = "" }: Props) {
           CLI: npm run swap:booty · Requires L1 ETH on signer · zkSync vault: withdraw first
         </p>
       </CardContent>
+    <TxStatusDialog state={tx} onClose={() => setTx(txIdle)} />
     </Card>
   );
 }
