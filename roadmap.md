@@ -13,4 +13,4 @@
 - [ ] Full type cleanup across finance + lab files, then verify build
 
 ## Queued (2026-10-01)
-- [ ] Fix Google OAuth login error
+- [x] Fix Google OAuth login error
