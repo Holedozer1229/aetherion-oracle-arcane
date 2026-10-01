@@ -1,3 +1,4 @@
+import { walletErrorMessage } from "@/lib/walletErrors";
 import { useState } from "react";
 import { X, Check, Wallet, Loader2, CreditCard, Settings, Copy, Coins } from "lucide-react";
 import { TIERS, type TierId } from "@/lib/tiers";
@@ -183,7 +184,7 @@ export const UpgradeModal = ({ current, walletAddress, onClose, onUpgraded }: Pr
       toast.message("Transaction sent — verifying on-chain…", { description: hash });
       await verify(hash);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Wallet payment failed.");
+      toast.error(walletErrorMessage(e));
     } finally {
       setBusy(false);
     }
