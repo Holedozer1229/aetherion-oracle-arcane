@@ -1,3 +1,4 @@
+import { TxStatusDialog, txError, txIdle, type TxState } from "@/components/wallet/TxStatusDialog";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { parseEther } from "viem";
@@ -20,6 +21,7 @@ export default function WrapConsole({ compact = false }: Props) {
   const [amount, setAmount] = useState("0.001");
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [tx, setTx] = useState<TxState>(txIdle);
 
   const connect = async () => {
     setBusy("connect");
@@ -34,7 +36,7 @@ export default function WrapConsole({ compact = false }: Props) {
       setAccount(session.address);
       if (session.chainId !== "0x1") setToast(`Connected on ${session.chainId} — switch to Ethereum mainnet.`);
     } catch (e) {
-      setToast(e instanceof Error ? e.message : String(e));
+      setTx(txError(e));
     } finally {
       setBusy(null);
     }
@@ -74,7 +76,7 @@ export default function WrapConsole({ compact = false }: Props) {
       const hash = (await eth.request({ method: "eth_sendTransaction", params: [tx] })) as string;
       setToast(`${kind} submitted ${hash.slice(0, 16)}… — your ETH, not the ledger galleon.`);
     } catch (e) {
-      setToast(e instanceof Error ? e.message : String(e));
+      setTx(txError(e));
     } finally {
       setBusy(null);
     }

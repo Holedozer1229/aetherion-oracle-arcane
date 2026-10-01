@@ -1,3 +1,4 @@
+import { TxStatusDialog, txError, txIdle, type TxState } from "@/components/wallet/TxStatusDialog";
 /**
  * Browser wallet panel — swap 137 ETH booty → SOL via Wormhole (MetaMask/Rainbow).
  */
@@ -41,6 +42,7 @@ export default function BootySwapPanel({ className = "" }: Props) {
   const [l1Wei, setL1Wei] = useState<bigint>(0n);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [tx, setTx] = useState<TxState>(txIdle);
   const deepLinks = useMemo(() => bridgeWalletDeepLinks("/black-pearl"), []);
 
   const recipientBytes32 = useMemo(() => {
@@ -76,7 +78,7 @@ export default function BootySwapPanel({ className = "" }: Props) {
       await refresh(addr);
       setToast(`Connected ${detectWalletName(getInjectedProvider())}`);
     } catch (e) {
-      setToast(e instanceof Error ? e.message : "Connect failed");
+      setTx(txError(e));
     } finally {
       setBusy(false);
     }
@@ -110,7 +112,7 @@ export default function BootySwapPanel({ className = "" }: Props) {
       setToast(`Wormhole tx submitted: ${hash.slice(0, 14)}…`);
       void refresh(account);
     } catch (e) {
-      setToast(e instanceof Error ? e.message : "Swap failed");
+      setTx(txError(e));
     } finally {
       setBusy(false);
     }
