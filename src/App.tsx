@@ -99,6 +99,7 @@ const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
 const ChronoloanBtc500 = lazy(() => import("./pages/ChronoloanBtc500.tsx"));
 const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
 const AethernetFusion = lazy(() => import("./pages/AethernetFusion.tsx"));
+const Windfall = lazy(() => import("./pages/Windfall.tsx"));
 const AetherionOSActivate = lazy(() => import("./pages/AetherionOSActivate.tsx"));
 const UruuSpec = lazy(() => import("./pages/uruu/UruuSpec.tsx"));
 const UruuExplorer = lazy(() => import("./pages/uruu/UruuExplorer.tsx"));
