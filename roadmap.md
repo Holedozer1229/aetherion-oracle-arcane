@@ -11,3 +11,6 @@
 - [ ] Upgrade the web-search agentic Aetherion agent
 - [ ] Live Aethernet fusion page feeding the Caduceus oracle (uploaded fusion script as reference)
 - [ ] Full type cleanup across finance + lab files, then verify build
+
+## Queued (2026-10-01)
+- [ ] Fix Google OAuth login error
