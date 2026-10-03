@@ -16,6 +16,7 @@ const P2pPeers = lazy(() => import("./pages/P2pPeers.tsx"));
 const P2pForge = lazy(() => import("./pages/P2pForge.tsx"));
 const P2pCabal = lazy(() => import("./pages/P2pCabal.tsx"));
 const P2pJoin = lazy(() => import("./pages/P2pJoin.tsx"));
+const P2pLeaderboard = lazy(() => import("./pages/P2pLeaderboard.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/p2p/forge" element={<P2pForge />} />
               <Route path="/p2p/cabal" element={<P2pCabal />} />
               <Route path="/p2p/join" element={<P2pJoin />} />
+              <Route path="/p2p/leaderboard" element={<P2pLeaderboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
