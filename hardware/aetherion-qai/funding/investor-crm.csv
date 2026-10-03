@@ -1,8 +1,25 @@
 name,type,segment,check_size,email,status,priority,notes
-Example Angel Deep Tech,angel,deep-tech,$50k,,todo,1,Replace with real contact — do not spam placeholders
-Example Semi Seed,fund,semiconductor,$250k,,todo,1,Warm intro preferred
-Example Crypto AI,fund,crypto-ai,$100k,,todo,2,Sealed oracle beachhead
-Example Defense Angel,angel,defense,$75k,,todo,2,Export counsel before outreach
+Lux Capital,fund,semiconductor seed,seed,unverified: pitch@luxcapital.com (use official site form first),todo,1,Wave 1. Verified: Etched (led seed). Pre-silicon deep-tech fit.
+Engine Ventures,fund,deep tech pre-seed,pre-seed,,todo,1,Wave 1. Verified: Engine Accelerator hard-tech pre-seed. Official site form.
+Foothill Ventures,fund,semiconductor seed,seed,,todo,1,Wave 1. Verified: d-Matrix TetraMem RapidSilicon Omni Design Metalenz. Jinlin Wang.
+Celesta Capital,fund,semiconductor early,early,,todo,1,Wave 1. Verified: SambaNova Recogni Innovium Movandi Alif. Media email trevor@celesta.vc NOT a pitch inbox.
+Anzu Partners,fund,industrial deep tech,seed/A,info@anzupartners.com (verified on Anzu-hosted newsletters),todo,1,Wave 1. Verify current routing before use.
+Pillar VC,fund,photonics/compute seed,seed,,todo,1,Wave 1. Verified: Ayo photonic processors; BoolSi AI chip compiler. Boston.
+SOSV HAX,fund,accelerator pre-seed,$550k max (Plasma Forge),,todo,1,Wave 1. Verify program eligibility for current cohort.
+Silicon Catalyst Ventures,fund,semiconductor pre-seed,pre-seed/seed,,todo,1,Wave 1. Purpose-built semi fund. Pete Rodriguez. Silicon Catalyst official channels.
+imec.xpand,fund,semiconductor early,early,TOM@XPAND.BE (published),todo,1,Wave 1. Verified: Axelera AI Celestial AI Spectricity PsiQuantum. EU nexus helps.
+Root Ventures,fund,deep tech pre-seed,pre-seed,unverified: info@root.vc (third-party lists only),todo,2,Wave 1. Use official site first.
+Cantos Ventures,fund,deep tech pre-seed,pre-seed/seed,,todo,2,Wave 1. Verified hardware thesis: Salient Motion. No clear semiconductor investment confirmed.
+Embedded Ventures,fund,space/defense deep tech,pre-seed/seed,,todo,2,Wave 1. Confirm a named chip portfolio company from primary sources.
+DVC,fund,AI seed,seed,,todo,2,Wave 1. Verified: Etched in portfolio; $75M AI fund 2026.
+Innovation Endeavors,fund,seed/A deep tech,seed/A,,todo,2,Wave 1. Verified: Atom Computing. Super Evolution thesis. Palo Alto.
+Prime Movers Lab,fund,breakthrough science,early,,todo,2,Wave 1. Verified adjacent: Halo Industries wafer slicing.
 NSF SBIR Phase I,grant,grant,$275k,sbir@nsf.gov,todo,1,Portal submission — not SMTP
 DOE Microelectronics FOA,grant,grant,varies,,todo,2,Watch FOA calendar
 State semi matching,grant,grant,$100k,,todo,2,Map HQ state
+Paradigm,fund,ZK/verifiable compute,seed+,,todo,3,Wave 2. Verified: Irreducible StarkWare/Succinct. Official form/warm intro.
+Bain Capital Crypto,fund,ZK/verifiable compute,seed+,,todo,3,Wave 2. Verified: RISC Zero Irreducible. Official form/warm intro.
+DCVC,fund,deep tech seed/A,seed/A,unverified: info@dcvc.com (third-party lists only),todo,3,Wave 2. Verified: led Mythic $125M (Austin TX); co-led Quantum Motion $160M.
+Founders Fund,fund,deep tech seed/growth,seed/growth,unverified: contact@foundersfund.com,todo,3,Wave 3. Verified: Fractile $220M co-lead Substrate Nanotronics Rex Computing.
+Samsung Catalyst Fund,fund,corporate VC,early/growth,,todo,3,Wave 3. Verified: Tenstorrent OXMIQ SambaNova Axelera Celestial AI. Non-confidential only.
+Intel Capital,fund,corporate VC,early/growth,,todo,3,Wave 3. Verified: Ayar Labs Untether AI SiMa.ai. Official form. Conflict risk — counsel before deep disclosure.

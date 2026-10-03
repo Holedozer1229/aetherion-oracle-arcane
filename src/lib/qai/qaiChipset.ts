@@ -132,6 +132,8 @@ export const AQAI_OPCODES = [
   { mnem: "CAD.LATTICE", fun: 0x0d, hint: "NH lattice hop step", axiom: 3 },
   { mnem: "CAD.COMMIT", fun: 0x0e, hint: "Homomorphic commit", axiom: 7 },
   { mnem: "CAD.UNITY", fun: 0x10, hint: "f(x)=cos(0), anchor x=1", axiom: 1 },
+  { mnem: "CAD.SCHNORR", fun: 0x11, hint: "BIP340 Schnorr verify lane", axiom: 1 },
+  { mnem: "CAD.GROVER", fun: 0x12, hint: "Grover lab key search (≤12 bits)", axiom: 8 },
   { mnem: "HALT", fun: 0x0f, hint: "Enter C1", axiom: 0 },
 ] as const;
 
@@ -330,6 +332,7 @@ export const SAMPLE_PROGRAM = [
   { label: "CAD.POM r9, r5", word: () => encodeCadR(0x0a, 9, 5, 0) },
   { label: "CAD.SPHINX r10, r9, r1", word: () => encodeCadR(0x0c, 10, 9, 1) },
   { label: "CAD.UNITY r16, r1", word: () => encodeCadR(0x10, 16, 1, 0) },
+  { label: "CAD.SCHNORR r14, r12, r13", word: () => encodeCadR(0x11, 14, 12, 13) },
   { label: "CAD.SEAL r12, r8, r9", word: () => encodeCadR(0x03, 12, 8, 9) },
   { label: "CAD.COMMIT r11, r12", word: () => encodeCadR(0x0e, 11, 12, 0) },
   { label: "CAD.VERIFY r13, r12, r9", word: () => encodeCadR(0x0b, 13, 12, 9) },

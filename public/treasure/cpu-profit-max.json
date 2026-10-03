@@ -1,0 +1,103 @@
+{
+  "kind": "cpu-profit-max",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T22:39:42.616Z",
+  "honesty": "Software orchestration cannot multiply hashrate. Monero RandomX is the only CPU-minable coin in {XMR,BTC,ETH,STX} on mainnet with real fiat. ETH is PoS; STX is Proof-of-Transfer (BTC bids + signer stack, not xmrig-style CPU hash). BTC needs ASICs (~600 EH/s network). Extreme daily profit requires hardware scale, not Merkaba/Grover/phase-shift alone.",
+  "vm": {
+    "cores": 4,
+    "threads": 4,
+    "measuredXmrHps": 1400
+  },
+  "prices": {
+    "xmrUsd": 519.2,
+    "btcUsd": 81142
+  },
+  "extremeProfitTargetUsd": 10,
+  "ranked": [
+    {
+      "asset": "XMR",
+      "label": "Monero (RandomX)",
+      "mineableOnCpu": true,
+      "mechanism": "RandomX rx/0 via xmrig — CPU-friendly",
+      "estimatedDailyUsd": 0.049344768000000004,
+      "estimatedDailyNative": "0.00009504 XMR/day",
+      "extremelyProfitable": false,
+      "blocker": "Need ~281 kH/s RandomX",
+      "npmAction": "npm run mine:merkaba-monero:daemon",
+      "rank": 1
+    },
+    {
+      "asset": "BTC",
+      "label": "Bitcoin (SHA256d)",
+      "mineableOnCpu": false,
+      "mechanism": "Dual SHA-256 — ASIC dominated (~600 EH/s)",
+      "estimatedDailyUsd": 3.042825e-8,
+      "estimatedDailyNative": "3.750e-13 BTC/day @500kH/s",
+      "extremelyProfitable": false,
+      "blocker": "CPU ~500 kH/s ≈ $0/day — need ASIC farm (PH/s+)",
+      "npmAction": "npm run mine:merkaba-btc:daemon",
+      "rank": 2
+    },
+    {
+      "asset": "ETH",
+      "label": "Ethereum",
+      "mineableOnCpu": false,
+      "mechanism": "Proof of Stake since The Merge (Sept 2022) — no hash mining",
+      "estimatedDailyUsd": 0,
+      "estimatedDailyNative": "0 ETH from CPU hash — stake validators instead",
+      "extremelyProfitable": false,
+      "blocker": "ETH PoW ended — CPU mining not consensus-valid",
+      "npmAction": null,
+      "rank": 3
+    },
+    {
+      "asset": "STX",
+      "label": "Stacks (STX)",
+      "mineableOnCpu": false,
+      "mechanism": "Proof of Transfer (PoX) — miners bid BTC, run Stacks signer/node",
+      "estimatedDailyUsd": 0,
+      "estimatedDailyNative": "STX rewards require BTC bids + signer — not RandomX/SHA256d CPU hash",
+      "extremelyProfitable": false,
+      "blocker": "Not xmrig-style mining — needs BTC capital + Stacks infrastructure",
+      "npmAction": null,
+      "rank": 4
+    }
+  ],
+  "bestCpuAsset": {
+    "asset": "XMR",
+    "label": "Monero (RandomX)",
+    "mineableOnCpu": true,
+    "mechanism": "RandomX rx/0 via xmrig — CPU-friendly",
+    "estimatedDailyUsd": 0.049344768000000004,
+    "estimatedDailyNative": "0.00009504 XMR/day",
+    "extremelyProfitable": false,
+    "blocker": "Need ~281 kH/s RandomX",
+    "npmAction": "npm run mine:merkaba-monero:daemon",
+    "rank": 1
+  },
+  "maxMoneroDailyUsd": 0.049344768000000004,
+  "gapToExtremeUsd": 9.950655232,
+  "hardwareToReachTarget": {
+    "targetDailyUsd": 10,
+    "moneroHashrateKHps": 281,
+    "moneroHashrateHuman": "280.88 kH/s",
+    "btcAsicThs": 165,
+    "note": "For $10/day: ~281 kH/s RandomX (Monero) OR ~165 TH/s ASIC (BTC). This VM: ~1.40 kH/s."
+  },
+  "optimizationStack": [
+    "MoneroOcean 0% fee pool + failover (miningProfitability)",
+    "Grover lane prioritization (quantumMoneroBoost)",
+    "Extradimensional fold-ledger projection (extraDimensionalMine)",
+    "Phase-shift nonce orbit Δt→stride (phaseShiftNonceRelation)",
+    "Max CPU threads + affinity (miningScale)",
+    "24/7 daemon auto-restart (merkaba-monero-daemon)"
+  ],
+  "recommendation": "Best CPU path: Monero ~$0.0493/day on this VM. Gap to $10/day: $9.95 — need 280.88 kH/s RandomX or ASIC scale. ETH/STX not CPU-hash mineable.",
+  "actions": {
+    "startMoneroMaxStack": true,
+    "startBtc": false,
+    "startEth": false,
+    "startStx": false,
+    "reason": "Monero is only CPU fiat path — starting max optimization stack."
+  }
+}

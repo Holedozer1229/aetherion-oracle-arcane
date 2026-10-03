@@ -1,0 +1,1 @@
+The instruction set is defined: twenty-two opcodes, purpose-built for verifiable compute. The R T L is in development. And here is our promise — no fairy tales. We will show you the prototype, and the benchmarks. Whatever they say. Honest numbers, or nothing.

@@ -15,7 +15,7 @@ export const SPHINX_OS_TAGLINE = "Lattice OS · zkEVM ↔ Solana · EXS Tetra-Po
 export const POWERED_BY_SPHINX_OS = `Powered by ${SPHINX_OS}`;
 export const AETHERION_X_SPHINX = `${AETHERION} × ${SPHINX_OS}`;
 
-/** Excalibur host brand — Vercel domain www.excaliburcrypto.com */
+/** Excalibur host brand — Vercel domain aetherion-oracle.com */
 export const EXCALIBUR_CRYPTO = "Excalibur Crypto";
 export const EXCALIBUR_EXS = "Excalibur-EXS";
 export const LATTICE_HOST_TAGLINE = "Aetherion Oracle on Excalibur-EXS Tetra-PoW";

@@ -1,20 +1,23 @@
 {
   "kind": "windfall-status",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T22:32:21.709Z",
+  "updatedAt": "2026-09-01T01:51:17.005Z",
   "verdict": "MICRO_DUST_WINDFALL",
-  "honestSummary": "Honest windfall today: ~0.007273 ETH (~$18.18) recoverable with documented keys. 137 ETH proof-ledger excluded. Grants ($2,290,000 potential) require human submission.",
-  "netRecoverableEth": 0.02099074,
-  "netRecoverableUsd": 52.48,
-  "recoverableTodayEth": 0.00727332,
+  "honestSummary": "Two-tier windfall: PROOF_LEDGER_CLAIM 137.190325 ETH (~$342,975.81 nominal) via STARK/bridge + MICRO_DUST ~0.007271 ETH (~$18.18) recoverable today with keys. Grants ($2,290,000 potential) require human submission.",
+  "netRecoverableEth": 0.02095743,
+  "netRecoverableUsd": 52.39,
+  "recoverableTodayEth": 0.00727108,
   "recoverableTodayUsd": 18.18,
   "grantPotentialUsd": 2290000,
   "topPath": {
-    "id": "vacuum-one-shot",
-    "title": "Vacuum leftover stock (one-shot)",
-    "netEth": 0.007122986964889634,
-    "recoverableToday": true
+    "id": "proof-ledger-137",
+    "title": "137 ETH proof-ledger claim (STARK / bridge)",
+    "netEth": 0,
+    "recoverableToday": false
   },
+  "proofLedgerClaimEth": 137.190325,
+  "proofLedgerClaimUsd": 342975.81,
   "proofLedgerExcludedEth": 137.190325,
-  "huntArtifact": "/treasure/windfall-hunt.json"
+  "huntArtifact": "/treasure/windfall-hunt.json",
+  "refreshCount": 2
 }

@@ -1,0 +1,78 @@
+{
+  "kind": "gas-wallet-verification",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T23:52:34.655Z",
+  "isBip39PublicTestVector": true,
+  "evm": {
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+    "chains": [
+      {
+        "chain": "ethereum",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0,
+        "wei": "0"
+      },
+      {
+        "chain": "polygon",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0,
+        "wei": "0"
+      },
+      {
+        "chain": "arbitrum",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0,
+        "wei": "0"
+      },
+      {
+        "chain": "optimism",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0,
+        "wei": "0"
+      },
+      {
+        "chain": "base",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0,
+        "wei": "0"
+      },
+      {
+        "chain": "bsc",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0,
+        "wei": "0"
+      },
+      {
+        "chain": "avalanche",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0,
+        "wei": "0"
+      },
+      {
+        "chain": "zksync",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "eth": 0.000002818848749907,
+        "wei": "2818848749907"
+      }
+    ],
+    "totalEth": 0.000002818848749907
+  },
+  "btc": {
+    "path": "m/84'/0'/0'/0/0",
+    "address": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+    "btc": 0,
+    "txCount": 176
+  },
+  "solana": {
+    "path": "m/44'/501'/0'/0'",
+    "address": "4nFZgXtZAEwbfA56LRVRdsDGNeW3U55gr5hL9c5E5de5",
+    "sol": 0
+  },
+  "canFundMainnetGas": false,
+  "honesty": {
+    "mnemonicNotInArtifact": true,
+    "testVectorIsPublicDoNotUseForRealFunds": true,
+    "preferFundedExportWallet": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5 when GAS_EXPORT_PRIVATE_KEY set"
+  }
+}

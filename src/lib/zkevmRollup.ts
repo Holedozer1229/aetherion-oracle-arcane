@@ -53,7 +53,7 @@ export type ZkevmRollupManifest = {
 const MAINNET_PROFILE = BRIDGE_PROFILES[DEFAULT_BRIDGE_MODE];
 
 export function buildZkevmRollupManifest(
-  siteUrl = "https://www.excaliburcrypto.com",
+  siteUrl = "https://aetherion-oracle.com",
   solanaStatus: RollupLegStatus = "pending",
 ): ZkevmRollupManifest {
   return {

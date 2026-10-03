@@ -1,0 +1,60 @@
+{
+  "kind": "merkaba-unfold-demo",
+  "version": "1.0.0",
+  "generatedAt": "2026-09-01T17:11:26.166Z",
+  "roundTripVerified": true,
+  "narrative": "You cannot lose information in a fold — only rearrange it. The ledger IS the unfolded memory.",
+  "reversibilityModes": {
+    "ledger": "100% — merkabaFold(message) + merkabaUnfold(digest, ledger) recovers exact message",
+    "geometryOnly": "Digest-only — reverse invertible XOR/permutation on 512-bit workspace; SHA-256 boundaries need ledger"
+  },
+  "roundTrips": {
+    "geometry": {
+      "total": 120,
+      "passed": 120,
+      "failed": []
+    },
+    "bitcoinIsomorph": {
+      "total": 110,
+      "passed": 110,
+      "failed": []
+    }
+  },
+  "demo": {
+    "message": "hello",
+    "digestHex": "142b7306bbb9e09ef922882ee836514d701bdf6641f960377adce46d5fcb5542",
+    "recovered": "hello",
+    "verified": true,
+    "ledgerSteps": 6
+  },
+  "trace": [
+    "MERKABA UNFOLD — geometric reverse pipeline",
+    "You cannot lose information in a fold — only rearrange it. The ledger IS the unfolded memory.",
+    "",
+    "── reversibility modes ──",
+    "· Ledger reversibility (100%): merkabaFold(message) captures every geometric state. merkabaUnfold(digest, ledger) recovers the exact message — folds are bijections on carried state.",
+    "· Digest-only unfold: Reverse invertible XOR/permutation steps on the 512-bit workspace in reverse order. SHA-256 compression boundaries require the ledger or preimage search.",
+    "",
+    "── fold ──",
+    "message · 68656c6c6f",
+    "mode · geometry",
+    "digest · 142b7306bbb9e09ef922882ee836514d701bdf6641f960377adce46d5fcb5542",
+    "ledger steps · 6",
+    "",
+    "── ledger unfold (100%) ──",
+    "verified · ✓",
+    "recovered · hello",
+    "  1. Merkaba seal (unfold) → Verify interlock → Merkaba seal digest [ok]",
+    "  2. Cube trace (unfold) → Eight corners carried — cube projection verified in ledger [ok]",
+    "  3. Six-fold rhombi (unfold) → Six-fold state from ledger [ok]",
+    "  4. Tetrahedron faces (unfold) → Tetrahedron face lanes from ledger [ok]",
+    "  5. Tri-fold (unfold) → Tri-fold triangle from ledger [ok]",
+    "  6. Hexagram fold (unfold) → unfoldHexagramFold with ledger preimage [ok]",
+    "",
+    "── digest-only unfold ──",
+    "Digest-only: invertible XOR/permutation steps need partial ledger; full message requires FoldLedger",
+    "  6. SHA-256(interlock) boundary — digest only, interlock not invertible",
+    "",
+    "Ledger unfold: exact message recovered — folds verified as bijections on carried state"
+  ]
+}

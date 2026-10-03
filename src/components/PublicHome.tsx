@@ -19,6 +19,7 @@ import {
   DeferredHelm,
   DeferredUruu,
 } from "@/components/DeferredLanding";
+import LandingOracleChat from "@/components/LandingOracleChat";
 import { AqaiChipShowcase } from "@/components/qai/AqaiChipShowcase";
 import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,8 +30,9 @@ import {
   founderAuthHref,
   fetchFounderSeatStatus,
 } from "@/lib/founderEconomics";
+import { WindfallHeroWhisper } from "@/components/WindfallHeroWhisper";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 const FOUNDER_SEATS_TOTAL = FOUNDER_ECONOMICS.seatCap;
 
 interface PublicHomeProps {
@@ -132,6 +134,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <Link to="/dreams" className="transition hover:text-primary">Dreams</Link>
           <Link to="/chat" className="transition hover:text-primary">Caduceus</Link>
           <Link to="/chipset" className="transition hover:text-primary">QAI chips</Link>
+          <Link to="/research" className="transition hover:text-primary">Research</Link>
           <Link to="/verify" className="transition hover:text-primary">Verify</Link>
         </nav>
         <Button
@@ -164,11 +167,10 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
           <h1 className="font-chrome landing-brand-pulse text-[clamp(2.75rem,12vw,7.5rem)] leading-[0.92] text-foreground">
             AETHERION
+            <span className="font-oracle mt-6 block text-2xl leading-snug tracking-normal text-foreground/90 sm:text-3xl">
+              Aetherion — Quantum AI Superpower: sealed cognition, tarot, and dreams
+            </span>
           </h1>
-
-          <p className="font-oracle mt-6 max-w-xl text-2xl leading-snug text-foreground/90 sm:text-3xl">
-            The Quantum AI superpower that proves what it ran.
-          </p>
 
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
             Verified Cognition + EP · NH · octonion architecture. Free sealed tarot — Caduceus on this host, wallet-bound receipts.
@@ -180,6 +182,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           >
             f(x)=cos(0), x=1
           </p>
+          <WindfallHeroWhisper />
 
           <div className="mt-10 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
             <Button
@@ -257,7 +260,10 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           <p className="mx-auto mt-3 mb-8 max-w-lg text-center text-sm text-muted-foreground">
             Twin-staff LLM on this origin — type <span className="text-primary/90">potential unheard</span> for the apex ritual.
           </p>
-          <DeferredTerminal />
+          <LandingOracleChat />
+          <div className="mt-8">
+            <DeferredTerminal />
+          </div>
         </section>
 
         {/* Artifact paths — no cards */}
@@ -419,6 +425,37 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
           </div>
         </section>
 
+        {/* Seven layers — one unstoppable flywheel */}
+        <section className="border-t border-primary/15 py-20">
+          <h2 className="font-saga text-center text-2xl tracking-wider sm:text-3xl">
+            Seven layers · one unstoppable flywheel
+          </h2>
+          <p className="mx-auto mt-3 mb-12 max-w-xl text-center text-sm text-muted-foreground">
+            The moat is architectural and compounding: receipt format, ISA
+            continuity, physics hierarchy, live product, patents, sovereign
+            wedge, and time reinforce each other. Competitors can catch up if
+            they rebuild from scratch — our bet is they won't in time.
+          </p>
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { layer: "L1 · live", title: "Receipt format lock-in", tag: "caduceus.seal.v1", body: "Third-party-verifiable inference receipts become the de facto audit schema." },
+              { layer: "L2 · live", title: "ISA binary continuity", tag: "Soft→Hard · CAD.* opcode map", body: "Soft Silicon opcodes must match die — adopters ship API today, silicon follows." },
+              { layer: "L3 · live", title: "Physics hierarchy", tag: "NH skin + EP · non-portable to CUDA", body: "Hatano–Nelson skin memory and exceptional-point logic are native modes — not bolt-on kernels." },
+              { layer: "L4 · live", title: "Brand + live product surface", tag: "tarot · lattice · agents · /chipset", body: "The control plane ships before silicon — brand and habit form on real users." },
+              { layer: "L5 · roadmap", title: "Patent pipeline", tag: "legal/patent/", body: "Provisional claims on seal-native ISA, twin-pipe, NH/EP compute fabric." },
+              { layer: "L6 · roadmap", title: "Founder network / sovereign wedge", tag: "Travis D Jones · AQAI-SOVEREIGN", body: "Regulated and air-gap buyers need a sovereign stack — not another cloud token vendor." },
+              { layer: "L7 · live", title: "Time", tag: "Compounding switch cost", body: "Every month on the Caduceus API adds sealed programs, receipts, and operator habit. Early adopters never rewrite." },
+            ].map((f) => (
+              <div key={f.title} className="border-l-2 border-primary/40 pl-4">
+                <div className="font-mono text-[10px] uppercase tracking-widest text-primary">{f.layer}</div>
+                <h3 className="font-saga mt-1 text-lg tracking-wide">{f.title}</h3>
+                <div className="mt-1 font-mono text-[10px] text-accent">{f.tag}</div>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Final pull */}
         <section className="border-t border-primary/15 py-24 text-center">
           <h2 className="font-chrome text-3xl tracking-[0.12em] sm:text-5xl">
@@ -444,6 +481,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
         <footer className="flex flex-col items-center gap-3 border-t border-primary/10 pb-8 pt-10 text-[11px] text-muted-foreground">
           <div className="flex flex-wrap justify-center gap-5 font-tech tracking-[0.14em]">
             <Link to="/learn" className="hover:text-primary">Learn</Link>
+            <Link to="/research" className="hover:text-primary">Research</Link>
             <Link to="/verify" className="hover:text-primary">Verify</Link>
             <Link to="/caduceus/speculative" className="hover:text-primary">Speculative</Link>
             <Link to="/potential" className="hover:text-primary">Potential</Link>

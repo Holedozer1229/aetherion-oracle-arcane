@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+vendor/xmrig-*/
 dist
 dist-ssr
 *.local
@@ -33,3 +34,5 @@ test-ledger/
 *.sln
 *.sw?
 .vercel
+.env.mining
+public/treasure/merkaba-xmrig-config.json

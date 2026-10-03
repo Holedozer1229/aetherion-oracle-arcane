@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { PROTOCOL_FEE_PERCENT, INTENDED_FEE_PERCENT, MAX_PROTOCOL_FEE_PERCENT } from "@/lib/fairLattice";
 import { URUU_EXPLORER, uruuShort } from "@/lib/uruu";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const RULES = [
   {

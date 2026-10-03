@@ -1,0 +1,173 @@
+{
+  "kind": "scalarwaze-spooky-math",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-05T03:39:21.098773+00:00",
+  "honesty": "Spooky action mathematics: arctan(2) phase entanglement + Berry phase + EPR hash correlation for nonce orchestration. Classical CHSH |S|\u22642. Does not break RandomX or PoW.",
+  "phaseAtan2Rad": 1.1071487177940904,
+  "phaseAtan2Deg": 63.4349,
+  "poc": 0.320256,
+  "chsh": {
+    "S": -0.806874,
+    "classicalBound": 2,
+    "quantumBound": 2.828427,
+    "withinClassical": true
+  },
+  "formulas": [
+    "\u03c6\u2080 = arctan(2)",
+    "EPR = SHA256(blob, height, domain, \u03c4)",
+    "\u03c8 \u2208 \u211d\u2077 \u2014 ancillary lift from POC across Fano vertices",
+    "\u03b3_Berry = \u03a3 arg\u27e8\u03c8\u2096|\u03c8\u2096\u208a\u2081\u27e9",
+    "\u0394\u03c4 = (\u03c4 \u00b7 \u03c6\u2080 \u00b7 \u03b2) mod 2\u03c0",
+    "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080",
+    "w\u208a = cos\u00b2(\u03b8/2), w\u208b = sin\u00b2(\u03b8/2)",
+    "primary \u2190 primary + \u230a2\u00b2\u2070\u00b7|cos \u03b8\u230b",
+    "extra \u2190 (EPR \u2295 primary) + \u230a2\u00b2\u2070\u00b7|sin(\u03b8+\u03c6\u2080)\u230b"
+  ],
+  "trace": [
+    {
+      "step": 1,
+      "domain": 0,
+      "eprHex": "105163196f0c9201\u2026",
+      "equations": {
+        "phi0": "arctan(2) = 1.107149 rad",
+        "wormhole": "\u0394\u03c4 = 0.000000 rad",
+        "berryStep": "\u03b3_step = 0.158164 rad",
+        "berryAccum": "\u03b3 = 0.000000 rad",
+        "theta": "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 = 1.177720 rad"
+      },
+      "bellWeights": {
+        "plus": 0.691516,
+        "minus": 0.308484
+      },
+      "pair": {
+        "primary": 2746561276,
+        "extra": 3434344238
+      }
+    },
+    {
+      "step": 2,
+      "domain": 1,
+      "eprHex": "1fca3325141e2b98\u2026",
+      "equations": {
+        "phi0": "arctan(2) = 1.107149 rad",
+        "wormhole": "\u0394\u03c4 = 1.107149 rad",
+        "berryStep": "\u03b3_step = 0.000000 rad",
+        "berryAccum": "\u03b3 = 0.158164 rad",
+        "theta": "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 = 2.509946 rad"
+      },
+      "bellWeights": {
+        "plus": 0.096472,
+        "minus": 0.903528
+      },
+      "pair": {
+        "primary": 2747407536,
+        "extra": 3084338270
+      }
+    },
+    {
+      "step": 3,
+      "domain": 2,
+      "eprHex": "9d9776ffd6048c21\u2026",
+      "equations": {
+        "phi0": "arctan(2) = 1.107149 rad",
+        "wormhole": "\u0394\u03c4 = 2.214297 rad",
+        "berryStep": "\u03b3_step = 0.000000 rad",
+        "berryAccum": "\u03b3 = 0.158164 rad",
+        "theta": "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 = 4.161163 rad"
+      },
+      "bellWeights": {
+        "plus": 0.238134,
+        "minus": 0.761866
+      },
+      "pair": {
+        "primary": 2747956709,
+        "extra": 1977391417
+      }
+    },
+    {
+      "step": 4,
+      "domain": 3,
+      "eprHex": "13294140ede4126c\u2026",
+      "equations": {
+        "phi0": "arctan(2) = 1.107149 rad",
+        "wormhole": "\u0394\u03c4 = 3.321446 rad",
+        "berryStep": "\u03b3_step = 0.000000 rad",
+        "berryAccum": "\u03b3 = 0.158164 rad",
+        "theta": "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 = 4.669627 rad"
+      },
+      "bellWeights": {
+        "plus": 0.478626,
+        "minus": 0.521374
+      },
+      "pair": {
+        "primary": 2748001534,
+        "extra": 1312226779
+      }
+    },
+    {
+      "step": 5,
+      "domain": 4,
+      "eprHex": "b4e2ef913de95406\u2026",
+      "equations": {
+        "phi0": "arctan(2) = 1.107149 rad",
+        "wormhole": "\u0394\u03c4 = 4.428595 rad",
+        "berryStep": "\u03b3_step = 0.000000 rad",
+        "berryAccum": "\u03b3 = 0.158164 rad",
+        "theta": "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 = 6.476205 rad"
+      },
+      "bellWeights": {
+        "plus": 0.990715,
+        "minus": 0.009285
+      },
+      "pair": {
+        "primary": 2749030637,
+        "extra": 2651004894
+      }
+    },
+    {
+      "step": 6,
+      "domain": 5,
+      "eprHex": "1b30bd7737683db0\u2026",
+      "equations": {
+        "phi0": "arctan(2) = 1.107149 rad",
+        "wormhole": "\u0394\u03c4 = 5.535744 rad",
+        "berryStep": "\u03b3_step = 0.000000 rad",
+        "berryAccum": "\u03b3 = 0.158164 rad",
+        "theta": "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 = 6.918649 rad"
+      },
+      "bellWeights": {
+        "plus": 0.902398,
+        "minus": 0.097602
+      },
+      "pair": {
+        "primary": 2749874527,
+        "extra": 2493495487
+      }
+    },
+    {
+      "step": 7,
+      "domain": 6,
+      "eprHex": "bd42454e9324423e\u2026",
+      "equations": {
+        "phi0": "arctan(2) = 1.107149 rad",
+        "wormhole": "\u0394\u03c4 = 0.359707 rad",
+        "berryStep": "\u03b3_step = 0.000000 rad",
+        "berryAccum": "\u03b3 = 0.158164 rad",
+        "theta": "\u03b8 = \u03c6\u2080 + \u0394\u03c4 + \u03b3 + \u03b5\u00b7\u03c6\u2080 = 2.443527 rad"
+      },
+      "bellWeights": {
+        "plus": 0.116957,
+        "minus": 0.883043
+      },
+      "pair": {
+        "primary": 2750677827,
+        "extra": 819864250
+      }
+    }
+  ],
+  "rails": [
+    "Spooky action = correlated nonce stepping, not quantum teleportation",
+    "RandomX must still verify for pool acceptance",
+    "CHSH classical bound respected \u2014 orchestration layer only"
+  ]
+}

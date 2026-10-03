@@ -14,7 +14,7 @@ const WheelerTerminal = lazy(() =>
   import("@/components/WheelerTerminal").then((m) => ({ default: m.WheelerTerminal })),
 );
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const LAYERS = [
   {

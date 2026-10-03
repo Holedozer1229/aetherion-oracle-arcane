@@ -1,7 +1,7 @@
 {
   "kind": "auto-bootstrap",
   "version": "1.1.0",
-  "updatedAt": "2026-08-29T21:30:58.496Z",
+  "updatedAt": "2026-09-02T01:47:13.465Z",
   "mode": "dry-run",
   "stockUsd": 17.81,
   "stockEth": 0.007123148111589634,
@@ -16,10 +16,10 @@
     "window": {
       "anchorAt": "2026-08-29T21:00:00.000Z",
       "endsAt": "2026-09-01T21:00:00.000Z",
-      "remainingMs": 257341504,
-      "remainingHours": 71.4837511111111,
-      "remainingLabel": "2d 23h 29m",
-      "expired": false
+      "remainingMs": 0,
+      "remainingHours": 0,
+      "remainingLabel": "0h 0m",
+      "expired": true
     },
     "note": "$17.81 leftover is a one-shot stock. Need ~$13888.89/hr of NEW leftover to hit $1M in 72h. Extra workers re-read the same well."
   },
@@ -34,7 +34,7 @@
     {
       "id": "pipelines",
       "ok": true,
-      "detail": "23 rails hooked"
+      "detail": "25 rails hooked"
     },
     {
       "id": "operator",
@@ -73,12 +73,14 @@
     "uruu",
     "bridge",
     "compound",
+    "genesis-loan",
     "inject",
     "swap",
     "claim",
     "skynt",
     "excal",
     "bootstrap",
+    "aetherion-os",
     "eip",
     "commitment",
     "eip-claim",
