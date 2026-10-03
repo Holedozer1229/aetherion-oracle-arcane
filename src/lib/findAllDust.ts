@@ -5,7 +5,18 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createPublicClient, erc20Abi, formatEther, http, type Chain, type Hex } from "viem";
+import { createPublicClient, formatEther, http, type Chain, type Hex } from "viem";
+
+/** Minimal balanceOf ABI — viem's full erc20Abi const trips a TS overload bug here. */
+const BALANCE_OF_ABI = [
+  {
+    type: "function",
+    name: "balanceOf",
+    stateMutability: "view",
+    inputs: [{ name: "account", type: "address" }],
+    outputs: [{ name: "balance", type: "uint256" }],
+  },
+] as const;
 import { mainnet } from "viem/chains";
 import {
   CANONICAL_BOOTY_ETH,
@@ -351,7 +362,7 @@ async function getErc20Balance(
     });
     return await client.readContract({
       address: token,
-      abi: erc20Abi,
+      abi: BALANCE_OF_ABI,
       functionName: "balanceOf",
       args: [holder],
     });
