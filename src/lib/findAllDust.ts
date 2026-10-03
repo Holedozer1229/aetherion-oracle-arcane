@@ -5,7 +5,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createPublicClient, erc20Abi, formatEther, http, type Hex } from "viem";
+import { createPublicClient, erc20Abi, formatEther, http, type Chain, type Hex } from "viem";
 import { mainnet } from "viem/chains";
 import {
   CANONICAL_BOOTY_ETH,
@@ -206,7 +206,7 @@ function chainIdFor(id: string): number {
   return map[id] ?? 1;
 }
 
-function viemChain(chainId: number, rpc: string) {
+function viemChain(chainId: number, rpc: string): Chain {
   return {
     ...mainnet,
     id: chainId,

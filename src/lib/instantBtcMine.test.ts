@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   INSTANT_BTC_BITS,
+  INSTANT_BTC_HONESTY,
   runInstantBtcMine,
   instantBtcMineLines,
 } from "./instantBtcMine";

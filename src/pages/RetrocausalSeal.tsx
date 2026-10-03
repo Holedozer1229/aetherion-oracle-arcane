@@ -20,6 +20,7 @@ import {
 import { UNITY_SEAL_PARAGRAPH } from "@/lib/qai/unitySeal";
 import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
 import { erEprDigitalPhysicsTraceLines } from "@/lib/qai/erEprDigitalPhysics";
+import { outerRealm137TraceLines } from "@/lib/qai/outerRealm137Collateral";
 
 function SpeculationBadge({ kind = "speculation" }: { kind?: "speculation" | "honest" }) {
   return (
@@ -42,6 +43,7 @@ export default function RetrocausalSealPage() {
   const [seal, setSeal] = useState<RetrocausalSeal | null>(null);
   const [wormholeTrace, setWormholeTrace] = useState<string[] | null>(null);
   const [erEprTrace, setErEprTrace] = useState<string[] | null>(null);
+  const [outerRealmTrace, setOuterRealmTrace] = useState<string[] | null>(null);
 
   const forge = useCallback(() => {
     setSeal(buildRetrocausalSeal(question));
@@ -55,6 +57,10 @@ export default function RetrocausalSealPage() {
     setErEprTrace(
       erEprDigitalPhysicsTraceLines(question.trim() || "caduceus-speculative-er-epr"),
     );
+  }, [question]);
+
+  const runOuterRealm137 = useCallback(() => {
+    setOuterRealmTrace(outerRealm137TraceLines(question.trim() || "outer-realm-137-collateral"));
   }, [question]);
 
   return (
