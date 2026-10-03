@@ -67,6 +67,7 @@ import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
 import { unityFieldTraceLines } from "@/lib/qai/unityField";
 import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
+import { unityFieldFrontierTraceLines } from "@/lib/qai/unityFieldFrontier";
 
 type LabFocus =
   | "superpower"
@@ -106,7 +107,8 @@ type LabFocus =
   | "merkabaunfold"
   | "merkabareverse"
   | "unityfield"
-  | "temporalwormhole";
+  | "temporalwormhole"
+  | "unityfrontier";
 
 const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "superpower", label: "Run superpower thesis", hint: "Three pillars · world map · honesty rails" },
@@ -145,6 +147,7 @@ const RUNS: { id: LabFocus; label: string; hint: string }[] = [
   { id: "merkaba", label: "Run Merkaba hash", hint: "Hexagram sequence → Merkaba seal · Caduceus attestation digest" },
   { id: "unityfield", label: "Run unity field equation", hint: "4/3 · 75/17 · field(v,u) · C=1=x · mathematical lab" },
   { id: "temporalwormhole", label: "Run temporal wormhole traversal", hint: "Δt phase · Merkaba fold/unfold · EPR ledger · C=1=x anchor · geometric lab" },
+  { id: "unityfrontier", label: "Run unity field frontier", hint: "Atlas · RG · retarded analog · seal current · EPR bridge · CRT+sieve · formal lab" },
 ];
 
 export default function QaiChipset() {
@@ -344,6 +347,10 @@ export default function QaiChipset() {
     }
     if (id === "temporalwormhole") {
       setTrace(temporalWormholeTraceLines("aqai-chipset-lab"));
+      return;
+    }
+    if (id === "unityfrontier") {
+      setTrace(unityFieldFrontierTraceLines("aqai-chipset-lab"));
       return;
     }
     setTrace([]);
