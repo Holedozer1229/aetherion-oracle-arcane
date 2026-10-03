@@ -812,6 +812,8 @@ export default function QaiChipset() {
             <Link to="/caduceus/speculative/hexagram-tetra">Hexagram · Tetra</Link>
           </Button>
         </div>
+
+        <ManualClaimExportPanel className="mt-8" />
       </main>
       <SiteFooter />
     </div>

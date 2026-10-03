@@ -93,6 +93,7 @@ const QuantumHunt = lazy(() => import("./pages/QuantumHunt.tsx"));
 const NonHermitianLattice = lazy(() => import("./pages/NonHermitianLattice.tsx"));
 const QuantumCaduceus = lazy(() => import("./pages/QuantumCaduceus.tsx"));
 const QaiChipset = lazy(() => import("./pages/QaiChipset.tsx"));
+const Windfall = lazy(() => import("./pages/Windfall.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
