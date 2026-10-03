@@ -7,8 +7,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 
-// `/` uses a thin session gate (Home) that lazy-loads PublicHome vs Index so
-// guests never download the authenticated console, and vice versa.
 const Home = lazy(() => import("./pages/Home.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
@@ -71,6 +69,7 @@ const VerifyDeliberation = lazy(() => import("./pages/VerifyDeliberation.tsx"));
 const EnterpriseDeliberation = lazy(() => import("./pages/EnterpriseDeliberation.tsx"));
 const DevnetRollup = lazy(() => import("./pages/DevnetRollup.tsx"));
 const Lp = lazy(() => import("./pages/Lp.tsx"));
+const FounderBootstrap = lazy(() => import("./pages/FounderBootstrap.tsx"));
 const FunnelDashboard = lazy(() => import("./pages/admin/FunnelDashboard.tsx"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings.tsx"));
 const Status = lazy(() => import("./pages/Status.tsx"));
@@ -106,6 +105,10 @@ const AetherionOSActivate = lazy(() => import("./pages/AetherionOSActivate.tsx")
 const UruuSpec = lazy(() => import("./pages/uruu/UruuSpec.tsx"));
 const UruuExplorer = lazy(() => import("./pages/uruu/UruuExplorer.tsx"));
 const UruuValidators = lazy(() => import("./pages/uruu/UruuValidators.tsx"));
+const P2p = lazy(() => import("./pages/P2p.tsx"));
+const P2pPeers = lazy(() => import("./pages/P2pPeers.tsx"));
+const P2pForge = lazy(() => import("./pages/P2pForge.tsx"));
+const P2pCabal = lazy(() => import("./pages/P2pCabal.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -130,7 +133,6 @@ function PixelGate() {
   return null;
 }
 
-/** Minimal, theme-aware placeholder shown while a route chunk loads. */
 function RouteFallback() {
   return (
     <div
@@ -158,6 +160,10 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/p2p" element={<P2p />} />
+              <Route path="/p2p/peers" element={<P2pPeers />} />
+              <Route path="/p2p/forge" element={<P2pForge />} />
+              <Route path="/p2p/cabal" element={<P2pCabal />} />
               <Route path="/aethernet" element={<AethernetFusion />} />
               <Route path="/uruu" element={<UruuSpec />} />
               <Route path="/uruu/explorer" element={<UruuExplorer />} />
@@ -253,7 +259,6 @@ const App = () => (
               <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
               <Route path="/quantum-hunt" element={<QuantumHunt />} />
               <Route path="/windfall" element={<Windfall />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
