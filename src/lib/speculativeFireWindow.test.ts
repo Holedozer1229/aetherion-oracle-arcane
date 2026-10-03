@@ -37,5 +37,7 @@ describe("speculativeFireWindow", () => {
     expect(fire.nextHeight).toBe(51);
     expect(fire.coinbase.minerAddress.startsWith("1")).toBe(true);
     expect(fire.speculative.unsure).toBe(true);
+    expect(fire.standardsPreflight.ok).toBe(true);
+    expect(fire.standardsPreflight.activeStandards).toContain("BIP-340");
   });
 });
