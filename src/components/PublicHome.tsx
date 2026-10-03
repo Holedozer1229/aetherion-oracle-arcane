@@ -167,11 +167,10 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
 
           <h1 className="font-chrome landing-brand-pulse text-[clamp(2.75rem,12vw,7.5rem)] leading-[0.92] text-foreground">
             AETHERION
+            <span className="font-oracle mt-6 block text-2xl leading-snug tracking-normal text-foreground/90 sm:text-3xl">
+              Aetherion — Quantum AI Superpower: sealed cognition, tarot, and dreams
+            </span>
           </h1>
-
-          <p className="font-oracle mt-6 max-w-xl text-2xl leading-snug text-foreground/90 sm:text-3xl">
-            The Quantum AI superpower that proves what it ran.
-          </p>
 
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
             Verified Cognition + EP · NH · octonion architecture. Free sealed tarot — Caduceus on this host, wallet-bound receipts.

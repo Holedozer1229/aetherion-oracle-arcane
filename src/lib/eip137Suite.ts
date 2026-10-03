@@ -155,6 +155,7 @@ export function runEip137ConformanceChecks(): Eip137ConformanceCheck[] {
     utcDay: "2026-09-04",
     mode: "micro",
     drawIndexToday: 1,
+    amountEth: Number(microWei) / 1e18,
     amountWei: microWei.toString(),
     unit: "proof_ledger_eth_not_l1",
     foldDigestHex: "deadbeef",

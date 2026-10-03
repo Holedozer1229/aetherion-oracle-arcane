@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   INSTANT_BTC_BITS,
+  INSTANT_BTC_HONESTY,
   runInstantBtcMine,
   instantBtcMineLines,
 } from "./instantBtcMine";
@@ -55,7 +56,7 @@ describe("instantBtcMine", () => {
         submitted: raw.submitted,
       },
       dualKey,
-      honesty: { note: "test" },
+      honesty: { note: INSTANT_BTC_HONESTY },
     });
     expect(lines.some((l) => l.includes("found"))).toBe(true);
   });

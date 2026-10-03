@@ -193,7 +193,7 @@ export function buildSpendableLoot(
   const maxSendEth = live.spendableNowEth;
   const gasReserveEth = 0.00015;
   const zksyncRecoverable = live.vaultZk.eth;
-  const vacuumStock = weiToEth(LAST_VACUUM_NET_WEI);
+  const vacuumStock = weiToEth(BigInt(LAST_VACUUM_NET_WEI));
 
   return {
     kind: SPENDABLE_LOOT_KIND,
