@@ -19,7 +19,7 @@ import {
   uruuShort,
 } from "@/lib/uruu";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const FACTS = [
   { k: "Chain", v: URUU_CHAIN },

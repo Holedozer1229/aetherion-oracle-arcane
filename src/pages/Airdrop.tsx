@@ -23,7 +23,7 @@ import { AETHERION, SPHINX_OS } from "@/lib/brand";
 import { FOUNDER_ECONOMICS, founderAuthHref } from "@/lib/founderEconomics";
 import { URUU_CHAIN, URUU_TICK, uruuShort } from "@/lib/uruu";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 const FOUNDER_SEATS = FOUNDER_ECONOMICS.seatCap;
 
 const STEPS = [

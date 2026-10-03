@@ -17,6 +17,11 @@ import { createDualKey, type DualKey } from "./caduceusChain";
 import { fetchLiveBitcoinTip, genesisTip, type BlockTip } from "./retrocausalBlockFire";
 import { SATOSHI_TIMES } from "./tetraPow";
 import { BITCOIN_GENESIS_TXID } from "./skyntBitcoinWitness";
+import {
+  computePhaseShiftNonceRelation,
+  phaseShiftNonceSequence,
+  type PhaseShiftNonceRelation,
+} from "./mining/phaseShiftNonceRelation";
 
 /** Genesis compact bits — used only as offline fallback, not mainnet tip. */
 export const GENESIS_BITS = 0x1d00ffff;
@@ -124,6 +129,8 @@ export function buildBtcCoinbase(p: {
   height: number;
   valueSats?: bigint;
   message?: string;
+  /** Optional payout override (e.g. BTC_PAYOUT_ADDRESS env — never commit). */
+  payout?: { address: string; scriptPubKey: string };
 }): BtcCoinbase {
   const height = p.height;
   // BIP34: serialized height as little-endian bytes (minimal length).
@@ -138,7 +145,7 @@ export function buildBtcCoinbase(p: {
     p.message ?? `Aetherion|${p.dualKey.commitment.slice(0, 16)}|${SATOSHI_TIMES.slice(0, 24)}`,
   );
   const scriptSig = concat(heightPush, pushData(tag));
-  const scriptPubKey = fromHex(p.dualKey.primary.btcScriptPubKey);
+  const scriptPubKey = fromHex(p.payout?.scriptPubKey ?? p.dualKey.primary.btcScriptPubKey);
   const value = p.valueSats ?? CURRENT_SUBSIDY_SATS;
 
   const raw = concat(
@@ -159,8 +166,8 @@ export function buildBtcCoinbase(p: {
   return {
     raw,
     txid,
-    minerAddress: p.dualKey.primary.btcAddress,
-    scriptPubKey: p.dualKey.primary.btcScriptPubKey,
+    minerAddress: p.payout?.address ?? p.dualKey.primary.btcAddress,
+    scriptPubKey: p.payout?.scriptPubKey ?? p.dualKey.primary.btcScriptPubKey,
     valueSats: value,
   };
 }
@@ -206,6 +213,8 @@ export type MineAttempt = {
   coinbase: BtcCoinbase;
   merkleRoot: string;
   hashesTried: number;
+  /** Lowest header hash seen this batch (big-endian compare vs target). */
+  bestHash?: string;
   found: boolean;
   header?: BlockHeader;
   blockHex?: string;
@@ -260,10 +269,13 @@ export async function attemptBitcoinBlock(p?: {
   maxHashes?: number;
   bitsOverride?: number;
   dualKey?: DualKey;
+  payout?: { address: string; scriptPubKey: string };
   liveSubmit?: boolean;
   rpcUrl?: string;
   now?: number;
   meta?: TipBlockMeta;
+  /** Unity phase axes for phase-shift nonce orbit (v, u). */
+  phaseShift?: { v?: number; u?: number; foldDigestHex?: string; merkabaSeal?: string };
 }): Promise<MineAttempt> {
   const meta = p?.meta ?? (await fetchMineTemplateMeta());
   const attempt = mineWithMeta(meta, p);
@@ -297,7 +309,9 @@ export function attemptBitcoinBlockSync(p: {
   maxHashes?: number;
   bitsOverride?: number;
   dualKey?: DualKey;
+  payout?: { address: string; scriptPubKey: string };
   now?: number;
+  phaseShift?: { v?: number; u?: number; foldDigestHex?: string; merkabaSeal?: string };
 }): MineAttempt {
   return mineWithMeta(p.meta, p);
 }
@@ -308,23 +322,43 @@ function mineWithMeta(
     maxHashes?: number;
     bitsOverride?: number;
     dualKey?: DualKey;
+    payout?: { address: string; scriptPubKey: string };
     liveSubmit?: boolean;
     rpcUrl?: string;
     now?: number;
+    phaseShift?: { v?: number; u?: number; foldDigestHex?: string; merkabaSeal?: string };
   },
 ): MineAttempt {
   const dualKey = p?.dualKey ?? createDualKey();
   const height = meta.tip.height + 1;
   const bits = p?.bitsOverride ?? meta.bits;
   const target = bitsToTarget(bits);
-  const coinbase = buildBtcCoinbase({ dualKey, height });
+  const coinbase = buildBtcCoinbase({ dualKey, height, payout: p?.payout });
   const merkleRootHex = coinbase.txid;
 
   const time = Math.floor((p?.now ?? Date.now()) / 1000);
   const maxHashes = p?.maxHashes ?? 50_000;
-  let found: BlockHeader | undefined;
 
-  for (let nonce = 0; nonce < maxHashes; nonce++) {
+  let phaseRelation: PhaseShiftNonceRelation | undefined;
+  if (p?.phaseShift) {
+    phaseRelation = computePhaseShiftNonceRelation({
+      v: p.phaseShift.v,
+      u: p.phaseShift.u,
+      foldDigestHex: p.phaseShift.foldDigestHex,
+      merkabaSeal: p.phaseShift.merkabaSeal,
+    });
+  }
+  const nonceOrder = phaseRelation
+    ? phaseShiftNonceSequence(phaseRelation, maxHashes, { clampToLane: false })
+    : Array.from({ length: maxHashes }, (_, i) => i);
+
+  let found: BlockHeader | undefined;
+  let bestHash: string | undefined;
+  let bestCmp = Number.POSITIVE_INFINITY;
+  let hashesTried = 0;
+
+  for (const nonce of nonceOrder) {
+    hashesTried++;
     const header = buildHeader({
       prevHash: meta.prevHash,
       merkleRoot: merkleRootHex,
@@ -333,6 +367,17 @@ function mineWithMeta(
       nonce,
     });
     const hashBe = reverse(fromHex(header.hash));
+    let cmp = 0;
+    for (let i = 0; i < 32; i++) {
+      if (hashBe[i]! !== target[i]!) {
+        cmp = hashBe[i]! - target[i]!;
+        break;
+      }
+    }
+    if (cmp < bestCmp) {
+      bestCmp = cmp;
+      bestHash = header.hash;
+    }
     if (hashMeetsTarget(hashBe, target)) {
       found = header;
       break;
@@ -348,7 +393,8 @@ function mineWithMeta(
     dualKey,
     coinbase,
     merkleRoot: merkleRootHex,
-    hashesTried: found ? found.nonce + 1 : maxHashes,
+    hashesTried: found ? hashesTried : nonceOrder.length,
+    bestHash,
     found: !!found,
     submitted: false,
     honesty: {

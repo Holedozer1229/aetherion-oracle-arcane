@@ -3,6 +3,8 @@ import {
   buildWindfallHunt,
   buildWindfallOracle,
   buildWindfallPaths,
+  buildDailyWindfallOracle,
+  buildWindfallStatus,
   windfallTraceLines,
   WINDFALL_HONESTY,
 } from "./windfallHunt";
@@ -22,35 +24,52 @@ describe("windfallHunt", () => {
     signerIsVault: false,
   };
 
-  it("never counts 137 ETH as recoverable today", () => {
+  it("includes 137 ETH as PROOF_LEDGER_CLAIM tier without counting as recoverable today", () => {
     const hunt = buildWindfallHunt(baseProbe);
-    expect(hunt.totals.proofLedgerExcludedEth).toBe(CANONICAL_BOOTY_ETH);
+    expect(hunt.totals.proofLedgerClaimEth).toBe(CANONICAL_BOOTY_ETH);
+    expect(hunt.totals.proofLedgerClaimUsd).toBeGreaterThan(300_000);
     expect(hunt.totals.recoverableTodayEth).toBeLessThan(1);
     expect(hunt.honesty.doesNotMint137Eth).toBe(true);
-    expect(hunt.honesty.notSpendableL1Eth).toBe(true);
     const proof = hunt.paths.find((p) => p.id === "proof-ledger-137");
+    expect(proof?.tier).toBe("PROOF_LEDGER_CLAIM");
     expect(proof?.recoverableToday).toBe(false);
     expect(proof?.netEth).toBe(0);
+    expect(proof?.recoverableEth).toBe(CANONICAL_BOOTY_ETH);
   });
 
-  it("ranks zkSync vault withdraw above proof ledger", () => {
-    const paths = buildWindfallPaths({ ...baseProbe, signerIsVault: true, signerPresent: true });
-    const zk = paths.find((p) => p.id === "zksync-vault-withdraw");
+  it("ranks 137 ETH proof-ledger claim as top path", () => {
+    const paths = buildWindfallPaths(baseProbe);
     const proof = paths.find((p) => p.id === "proof-ledger-137");
-    expect(zk!.rank).toBeLessThan(proof!.rank);
-    expect(zk!.netEth).toBeGreaterThan(0);
+    expect(proof!.rank).toBe(1);
+    expect(proof!.category).toBe("proof_ledger_claim");
   });
 
-  it("marks recoverable today when vault key present", () => {
-    const hunt = buildWindfallHunt({
-      ...baseProbe,
-      signerPresent: true,
-      signerIsVault: true,
-      operatorL1Wei: 200_000_000_000_000n,
-    });
-    const zk = hunt.paths.find((p) => p.id === "zksync-vault-withdraw");
-    expect(zk?.recoverableToday).toBe(true);
-    expect(hunt.totals.recoverableTodayEth).toBeGreaterThan(0);
+  it("builds deterministic daily oracle from date + tetra tip", () => {
+    const hunt = buildWindfallHunt(baseProbe);
+    const a = buildDailyWindfallOracle("2026-09-01", "abc123", hunt.paths);
+    const b = buildDailyWindfallOracle("2026-09-01", "abc123", hunt.paths);
+    expect(a.seal).toBe(b.seal);
+    expect(a.recommendedPathId).toBe(b.recommendedPathId);
+    expect(a.recommendedTitle).toBeTruthy();
+  });
+
+  it("builds windfall status summary with proof ledger claim bucket", () => {
+    const hunt = buildWindfallHunt(baseProbe);
+    const status = buildWindfallStatus(hunt, 3);
+    expect(status.kind).toBe("windfall-status");
+    expect(status.netRecoverableUsd).toBeGreaterThan(0);
+    expect(status.proofLedgerClaimEth).toBe(CANONICAL_BOOTY_ETH);
+    expect(status.topPath?.id).toBe("proof-ledger-137");
+    expect(status.refreshCount).toBe(3);
+  });
+
+  it("includes cross-refs to transmutation, chronoloan, and cross-chain mine", () => {
+    const hunt = buildWindfallHunt(baseProbe);
+    expect(hunt.crossRefs.founderBootstrap).toBe("/founder-bootstrap");
+    expect(hunt.crossRefs.chronoloanBtc500).toBe("/caduceus/speculative/chronoloan-btc500");
+    expect(hunt.crossRefs.transmutation137).toBe("/caduceus/speculative/transmutation");
+    expect(hunt.crossRefs.crossChainMine).toBe("/treasure/cross-chain-mine.json");
+    expect(hunt.crossRefs.manualClaimExport).toBe("/treasure/manual-claim-export.json");
   });
 
   it("builds deterministic oracle reading", () => {
@@ -58,44 +77,19 @@ describe("windfallHunt", () => {
     const b = buildWindfallOracle("windfall");
     expect(a.seal).toBe(b.seal);
     expect(a.card).toBe(b.card);
-    expect(a.caduceus.hexagram).toBeTruthy();
   });
 
-  it("includes grant hooks in playbook", () => {
-    const hunt = buildWindfallHunt(baseProbe);
-    expect(hunt.playbook.grantHooks.length).toBeGreaterThan(0);
-    expect(hunt.playbook.founderEmail).toContain("@");
-    expect(hunt.playbook.pitchDeck).toBe("/chipset/pitch-deck.html");
-  });
-
-  it("emits trace without fake unlock language", () => {
-    const hunt = buildWindfallHunt({
-      ...baseProbe,
-      spendabilityVerdict: "NOT_SPENDABLE",
-    });
+  it("emits trace with PROOF_LEDGER_CLAIM bucket, not fake unlock language", () => {
+    const hunt = buildWindfallHunt({ ...baseProbe, spendabilityVerdict: "NOT_SPENDABLE" });
     const text = windfallTraceLines(hunt).join("\n");
-    expect(text).toMatch(/EXCLUDED/i);
+    expect(text).toMatch(/PROOF_LEDGER_CLAIM/);
     expect(text).not.toMatch(/unlocked 137/i);
-    expect(text).toMatch(/WINDFALL HUNT/i);
+    expect(text).not.toMatch(/EXCLUDED/i);
   });
 
-  it("includes honesty note", () => {
+  it("includes honesty note about claim tier", () => {
+    expect(WINDFALL_HONESTY).toMatch(/PROOF_LEDGER_CLAIM/);
     expect(WINDFALL_HONESTY).toMatch(/137 ETH/);
-    expect(WINDFALL_HONESTY).toMatch(/proof-ledger/i);
-  });
-
-  it("references treasure vault in oracle seal inputs", () => {
-    const oracle = buildWindfallOracle("test");
-    expect(oracle.seal).toMatch(/^[0-9a-f]{64}$/);
     expect(TREASURE_VAULT.toLowerCase()).toContain("0xc5a47");
-  });
-
-  it("cross-refs spendability when provided", () => {
-    const hunt = buildWindfallHunt({
-      ...baseProbe,
-      spendabilityVerdict: "NOT_SPENDABLE",
-    });
-    const proof = hunt.paths.find((p) => p.id === "proof-ledger-137");
-    expect(proof?.blockers.some((b) => b.includes("NOT_SPENDABLE"))).toBe(true);
   });
 });

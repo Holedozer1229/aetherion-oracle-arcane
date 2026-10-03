@@ -78,6 +78,8 @@ const LearnArticle = lazy(() => import("./pages/LearnArticle.tsx"));
 const Gallery = lazy(() => import("./pages/Gallery.tsx"));
 const ClaimTart = lazy(() => import("./pages/ClaimTart.tsx"));
 const ClaimTartDetail = lazy(() => import("./pages/ClaimTartDetail.tsx"));
+const Contact = lazy(() => import("./pages/Contact.tsx"));
+const Research = lazy(() => import("./pages/Research.tsx"));
 const ClaimAetx = lazy(() => import("./pages/ClaimAetx.tsx"));
 const OracleCard = lazy(() => import("./pages/OracleCard.tsx"));
 const ForceOracle = lazy(() => import("./pages/ForceOracle.tsx"));
@@ -95,6 +97,14 @@ const Windfall = lazy(() => import("./pages/Windfall.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
+const ChronoloanBtc500 = lazy(() => import("./pages/ChronoloanBtc500.tsx"));
+const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
+const AethernetFusion = lazy(() => import("./pages/AethernetFusion.tsx"));
+const Windfall = lazy(() => import("./pages/Windfall.tsx"));
+const AetherionOSActivate = lazy(() => import("./pages/AetherionOSActivate.tsx"));
+const UruuSpec = lazy(() => import("./pages/uruu/UruuSpec.tsx"));
+const UruuExplorer = lazy(() => import("./pages/uruu/UruuExplorer.tsx"));
+const UruuValidators = lazy(() => import("./pages/uruu/UruuValidators.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -136,6 +146,10 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/aethernet" element={<AethernetFusion />} />
+            <Route path="/uruu" element={<UruuSpec />} />
+            <Route path="/uruu/explorer" element={<UruuExplorer />} />
+            <Route path="/uruu/validators" element={<UruuValidators />} />
             <Route path="/contracts" element={<Contracts />} />
             <Route path="/mining" element={<Mining />} />
             <Route path="/ledger" element={<Ledger />} />
@@ -205,12 +219,16 @@ const App = () => (
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/petition/:id" element={<PetitionPublic />} />
             <Route path="/status" element={<Status />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/research" element={<Research />} />
             <Route path="/lattice/force" element={<ForceOracle />} />
             <Route path="/lattice/nh" element={<NonHermitianLattice />} />
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
             <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
+            <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
+            <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
             <Route path="/chipset" element={<QaiChipset />} />
-            <Route path="/windfall" element={<Windfall />} />
+            <Route path="/aetherion-os/activate" element={<AetherionOSActivate />} />
             <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
             <Route path="/lattice/bit" element={<WheelerBit />} />
             <Route path="/chat" element={<Chat />} />
@@ -219,6 +237,7 @@ const App = () => (
             <Route path="/puzzle" element={<PuzzleSolver />} />
             <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
             <Route path="/quantum-hunt" element={<QuantumHunt />} />
+            <Route path="/windfall" element={<Windfall />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
