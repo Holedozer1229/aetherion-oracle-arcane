@@ -102,13 +102,22 @@ const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
 const ChronoloanBtc500 = lazy(() => import("./pages/ChronoloanBtc500.tsx"));
 const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
 const AethernetFusion = lazy(() => import("./pages/AethernetFusion.tsx"));
-const Windfall = lazy(() => import("./pages/Windfall.tsx"));
 const AetherionOSActivate = lazy(() => import("./pages/AetherionOSActivate.tsx"));
 const UruuSpec = lazy(() => import("./pages/uruu/UruuSpec.tsx"));
 const UruuExplorer = lazy(() => import("./pages/uruu/UruuExplorer.tsx"));
 const UruuValidators = lazy(() => import("./pages/uruu/UruuValidators.tsx"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      gcTime: 10 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      retry: 1,
+    },
+  },
+});
 
 const PIXEL_ROUTES = ["/lp", "/tarot", "/auth"];
 function PixelGate() {
@@ -142,114 +151,114 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-        <PixelGate />
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/auth/callback" element={<AuthCallback />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/aethernet" element={<AethernetFusion />} />
-            <Route path="/uruu" element={<UruuSpec />} />
-            <Route path="/uruu/explorer" element={<UruuExplorer />} />
-            <Route path="/uruu/validators" element={<UruuValidators />} />
-            <Route path="/contracts" element={<Contracts />} />
-            <Route path="/mining" element={<Mining />} />
-            <Route path="/ledger" element={<Ledger />} />
-            <Route path="/dreams" element={<Dreams />} />
-            <Route path="/dreams/symbols" element={<DreamSymbolsIndex />} />
-            <Route path="/dreams/symbols/:slug" element={<DreamSymbol />} />
-            <Route path="/ai-dream-interpreter" element={<AiDreamInterpreter />} />
-            <Route path="/tarot" element={<Tarot />} />
-            <Route path="/tarot/yes-no" element={<TarotYesNo />} />
-            <Route path="/tarot/meanings" element={<TarotMeanings />} />
-            <Route path="/tarot/guide" element={<TarotGuide />} />
-            <Route path="/tarot/meanings/:slug" element={<TarotCardMeaning />} />
-            <Route path="/claim/tart" element={<ClaimTart />} />
-            <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
-            <Route path="/claim/aetx" element={<ClaimAetx />} />
-            <Route path="/oracle-card" element={<OracleCard />} />
-            <Route path="/emf" element={<Emf />} />
-            <Route path="/verify" element={<VerifyDivination />} />
-            <Route path="/verify/deliberation" element={<VerifyDeliberation />} />
-            <Route path="/enterprise/deliberation" element={<EnterpriseDeliberation />} />
-            <Route path="/rollup" element={<DevnetRollup />} />
-            <Route path="/d/:token" element={<SharedDream />} />
-            <Route path="/debug" element={<Debug />} />
-            <Route path="/admin/audit" element={<AdminAudit />} />
-            <Route path="/admin/funnel" element={<FunnelDashboard />} />
-            <Route path="/admin/brc20" element={<AdminBrc20 />} />
-            <Route path="/admin/btc-claims" element={<AdminBtcClaims />} />
-            <Route path="/admin/settings" element={<AdminSettings />} />
-            <Route path="/lp" element={<Lp />} />
-            <Route path="/token/aetx" element={<TokenAetx />} />
-            <Route path="/token/skynt" element={<TokenSkynt />} />
-            <Route path="/token/wuruu" element={<TokenWuruu />} />
-            <Route path="/token/uruu" element={<TokenUruu />} />
-            <Route path="/token/lattice" element={<FairLattice />} />
-            <Route path="/buy/uruu" element={<BuyUruu />} />
-            <Route path="/embed/lattice" element={<EmbedLattice />} />
-            <Route path="/tokenomics" element={<Tokenomics />} />
-            <Route path="/wallet" element={<Wallet />} />
-            <Route path="/legal" element={<LegalHub />} />
-            <Route path="/aetherion" element={<MeetAetherion />} />
-            <Route path="/bridge" element={<SphinxOSBridge />} />
-            <Route path="/bridge/aetherion" element={<AetherionBridge />} />
-            <Route path="/bridge/booty" element={<BridgeBootyDeploy />} />
-            <Route path="/founder-bootstrap" element={<FounderBootstrap />} />
-            <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoLoanBtc500 />} />
-            <Route path="/airdrop" element={<Airdrop />} />
-            <Route path="/exs" element={<ExsTetraPow />} />
-            <Route path="/camelot-fair" element={<CamelotFair />} />
-            <Route path="/war-chest" element={<WarChest />} />
-            <Route path="/overnight" element={<Overnight />} />
-            <Route path="/black-pearl" element={<BlackPearl />} />
-            <Route path="/mind-of-the-cosmos" element={<MindOfTheCosmos />} />
-            <Route path="/live-ledger" element={<LiveMainnetLedger />} />
-            <Route path="/wrap" element={<WrapLive />} />
-            <Route path="/surprise" element={<SurpriseSeal />} />
-            <Route path="/glyph" element={<WordGlyphPage />} />
-            <Route path="/potential" element={<UnheardPotentialPage />} />
-            <Route path="/genesis-loan" element={<GenesisLoanPage />} />
-            <Route path="/bounty" element={<BountyBoard />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/refund" element={<Refund />} />
-            <Route path="/checkout/return" element={<CheckoutReturn />} />
-            <Route path="/oracle" element={<AetherionOracle />} />
-            <Route path="/dashboard" element={<OracleDashboard />} />
-            <Route path="/welcome" element={<Welcome />} />
-            <Route path="/oracle/:slug" element={<OracleLanding />} />
-            <Route path="/learn" element={<Learn />} />
-            <Route path="/learn/:slug" element={<LearnArticle />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/petition/:id" element={<PetitionPublic />} />
-            <Route path="/status" element={<Status />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/research" element={<Research />} />
-            <Route path="/lattice/force" element={<ForceOracle />} />
-            <Route path="/lattice/nh" element={<NonHermitianLattice />} />
-            <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
-            <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
-            <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
-            <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
-            <Route path="/chipset" element={<QaiChipset />} />
-            <Route path="/aetherion-os/activate" element={<AetherionOSActivate />} />
-            <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
-            <Route path="/lattice/bit" element={<WheelerBit />} />
-            <Route path="/chat" element={<Chat />} />
-            <Route path="/chat/:threadId" element={<Chat />} />
-            <Route path="/divinations" element={<Divinations />} />
-            <Route path="/puzzle" element={<PuzzleSolver />} />
-            <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
-            <Route path="/quantum-hunt" element={<QuantumHunt />} />
-            <Route path="/windfall" element={<Windfall />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
-    </TooltipProvider>
+          <PixelGate />
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/aethernet" element={<AethernetFusion />} />
+              <Route path="/uruu" element={<UruuSpec />} />
+              <Route path="/uruu/explorer" element={<UruuExplorer />} />
+              <Route path="/uruu/validators" element={<UruuValidators />} />
+              <Route path="/contracts" element={<Contracts />} />
+              <Route path="/mining" element={<Mining />} />
+              <Route path="/ledger" element={<Ledger />} />
+              <Route path="/dreams" element={<Dreams />} />
+              <Route path="/dreams/symbols" element={<DreamSymbolsIndex />} />
+              <Route path="/dreams/symbols/:slug" element={<DreamSymbol />} />
+              <Route path="/ai-dream-interpreter" element={<AiDreamInterpreter />} />
+              <Route path="/tarot" element={<Tarot />} />
+              <Route path="/tarot/yes-no" element={<TarotYesNo />} />
+              <Route path="/tarot/meanings" element={<TarotMeanings />} />
+              <Route path="/tarot/guide" element={<TarotGuide />} />
+              <Route path="/tarot/meanings/:slug" element={<TarotCardMeaning />} />
+              <Route path="/claim/tart" element={<ClaimTart />} />
+              <Route path="/claim/tart/:id" element={<ClaimTartDetail />} />
+              <Route path="/claim/aetx" element={<ClaimAetx />} />
+              <Route path="/oracle-card" element={<OracleCard />} />
+              <Route path="/emf" element={<Emf />} />
+              <Route path="/verify" element={<VerifyDivination />} />
+              <Route path="/verify/deliberation" element={<VerifyDeliberation />} />
+              <Route path="/enterprise/deliberation" element={<EnterpriseDeliberation />} />
+              <Route path="/rollup" element={<DevnetRollup />} />
+              <Route path="/d/:token" element={<SharedDream />} />
+              <Route path="/debug" element={<Debug />} />
+              <Route path="/admin/audit" element={<AdminAudit />} />
+              <Route path="/admin/funnel" element={<FunnelDashboard />} />
+              <Route path="/admin/brc20" element={<AdminBrc20 />} />
+              <Route path="/admin/btc-claims" element={<AdminBtcClaims />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/lp" element={<Lp />} />
+              <Route path="/token/aetx" element={<TokenAetx />} />
+              <Route path="/token/skynt" element={<TokenSkynt />} />
+              <Route path="/token/wuruu" element={<TokenWuruu />} />
+              <Route path="/token/uruu" element={<TokenUruu />} />
+              <Route path="/token/lattice" element={<FairLattice />} />
+              <Route path="/buy/uruu" element={<BuyUruu />} />
+              <Route path="/embed/lattice" element={<EmbedLattice />} />
+              <Route path="/tokenomics" element={<Tokenomics />} />
+              <Route path="/wallet" element={<Wallet />} />
+              <Route path="/legal" element={<LegalHub />} />
+              <Route path="/aetherion" element={<MeetAetherion />} />
+              <Route path="/bridge" element={<SphinxOSBridge />} />
+              <Route path="/bridge/aetherion" element={<AetherionBridge />} />
+              <Route path="/bridge/booty" element={<BridgeBootyDeploy />} />
+              <Route path="/founder-bootstrap" element={<FounderBootstrap />} />
+              <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
+              <Route path="/airdrop" element={<Airdrop />} />
+              <Route path="/exs" element={<ExsTetraPow />} />
+              <Route path="/camelot-fair" element={<CamelotFair />} />
+              <Route path="/war-chest" element={<WarChest />} />
+              <Route path="/overnight" element={<Overnight />} />
+              <Route path="/black-pearl" element={<BlackPearl />} />
+              <Route path="/mind-of-the-cosmos" element={<MindOfTheCosmos />} />
+              <Route path="/live-ledger" element={<LiveMainnetLedger />} />
+              <Route path="/wrap" element={<WrapLive />} />
+              <Route path="/surprise" element={<SurpriseSeal />} />
+              <Route path="/glyph" element={<WordGlyphPage />} />
+              <Route path="/potential" element={<UnheardPotentialPage />} />
+              <Route path="/genesis-loan" element={<GenesisLoanPage />} />
+              <Route path="/bounty" element={<BountyBoard />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/refund" element={<Refund />} />
+              <Route path="/checkout/return" element={<CheckoutReturn />} />
+              <Route path="/oracle" element={<AetherionOracle />} />
+              <Route path="/dashboard" element={<OracleDashboard />} />
+              <Route path="/welcome" element={<Welcome />} />
+              <Route path="/oracle/:slug" element={<OracleLanding />} />
+              <Route path="/learn" element={<Learn />} />
+              <Route path="/learn/:slug" element={<LearnArticle />} />
+              <Route path="/gallery" element={<Gallery />} />
+              <Route path="/petition/:id" element={<PetitionPublic />} />
+              <Route path="/status" element={<Status />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/research" element={<Research />} />
+              <Route path="/lattice/force" element={<ForceOracle />} />
+              <Route path="/lattice/nh" element={<NonHermitianLattice />} />
+              <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
+              <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
+              <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
+              <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
+              <Route path="/chipset" element={<QaiChipset />} />
+              <Route path="/aetherion-os/activate" element={<AetherionOSActivate />} />
+              <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
+              <Route path="/lattice/bit" element={<WheelerBit />} />
+              <Route path="/chat" element={<Chat />} />
+              <Route path="/chat/:threadId" element={<Chat />} />
+              <Route path="/divinations" element={<Divinations />} />
+              <Route path="/puzzle" element={<PuzzleSolver />} />
+              <Route path="/oracle-8ball" element={<Cosmic8Ball />} />
+              <Route path="/quantum-hunt" element={<QuantumHunt />} />
+              <Route path="/windfall" element={<Windfall />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </TooltipProvider>
     </WalletProvider>
   </QueryClientProvider>
 );

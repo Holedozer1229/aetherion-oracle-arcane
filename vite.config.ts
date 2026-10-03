@@ -34,11 +34,8 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    // Separate .map files bloat dist (~14MB) and slow deploys; omit in prod.
-    sourcemap: false,
+    sourcemap: true,
     chunkSizeWarningLimit: 700,
-    // Do not modulepreload heavy chain vendors on every HTML navigation —
-    // they only load when a route actually imports them.
     modulePreload: {
       resolveDependencies(filename, deps) {
         return deps.filter(
@@ -52,14 +49,19 @@ export default defineConfig(({ mode }) => ({
     },
     rollupOptions: {
       output: {
-        // Only split packages the entry already depends on. Putting async-only
-        // libs (viem/solana/jspdf/framer) into manualChunks causes Rollup to
-        // park Vite's __vitePreload helper inside that chunk — then the entry
-        // statically imports it and every visitor downloads hundreds of KB.
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
           "query-vendor": ["@tanstack/react-query"],
           "supabase-vendor": ["@supabase/supabase-js"],
+          "wallet-vendor": [
+            "@solana/wallet-adapter-base",
+            "@solana/wallet-adapter-react",
+            "@solana/wallet-adapter-phantom",
+            "@solana/wallet-adapter-solflare",
+          ],
+          "chain-vendor": ["ethers", "viem", "@wormhole-foundation/sdk"],
+          "pdf-vendor": ["jspdf", "html-to-image"],
+          "motion-vendor": ["framer-motion"],
         },
       },
     },
@@ -74,6 +76,15 @@ export default defineConfig(({ mode }) => ({
         "vendor/solana-mobile-wallet-stub/index.js",
       ),
     },
-    dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
+    dedupe: [
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+      "@tanstack/react-query",
+      "@tanstack/query-core",
+      "react-router-dom",
+      "@supabase/supabase-js",
+    ],
   },
 }));
