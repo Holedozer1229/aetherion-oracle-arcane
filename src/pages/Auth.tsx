@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { authCallbackUrl } from "@/lib/authRedirect";
+import { authCallbackUrl, useNativeGoogleOAuth } from "@/lib/authRedirect";
 import GalacticBackground from "@/components/GalacticBackground";
 import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { PageHead } from "@/components/PageHead";
@@ -14,7 +14,6 @@ import {
   postAuthDestination,
   rememberFounderCheckoutIntent,
 } from "@/lib/founderEconomics";
-
 
 // Live ticker of Words of Power — what people will screenshot.
 const POWER_WORDS = [
@@ -33,21 +32,17 @@ const Auth = () => {
   const [resetLoading, setResetLoading] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
 
-  // Rotating Word of Power
   useEffect(() => {
     const t = setInterval(() => setWordIdx((i) => (i + 1) % POWER_WORDS.length), 2600);
     return () => clearInterval(t);
   }, []);
 
-  // Capture UTM on landing + fire auth_started on first visit.
   useUtm("auth_started");
 
-  // Persist founder checkout intent before OAuth / email redirects drop the query.
   useEffect(() => {
     rememberFounderCheckoutIntent();
   }, []);
 
-  // Redirect if already signed in + record referral attribution + fire funnel events
   useEffect(() => {
     const goHome = () => navigate(postAuthDestination(), { replace: true });
     const recordRef = async () => {
@@ -93,7 +88,6 @@ const Auth = () => {
           navigate(postAuthDestination(), { replace: true });
           return;
         }
-        // Confirmations may be required; inbox delivery depends on the auth email hook.
         toast.success("Check your inbox to confirm — or try signing in if the signal already landed.");
         setMode("signin");
       } else {
@@ -121,15 +115,46 @@ const Auth = () => {
     if (googleLoading) return;
     setGoogleLoading(true);
     try {
-      const { lovable } = await import("@/integrations/lovable/index");
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-        extraParams: { prompt: "select_account" },
+      const redirectTo = authCallbackUrl(window.location.origin);
+      const useNative = useNativeGoogleOAuth(window.location.hostname);
+
+      if (!useNative) {
+        const { lovable } = await import("@/integrations/lovable/index");
+        const result = await lovable.auth.signInWithOAuth("google", {
+          redirect_uri: redirectTo,
+          extraParams: { prompt: "select_account" },
+        });
+        if (result.error) throw result.error;
+        if (result.redirected) {
+          if (typeof window !== "undefined" && result.redirectUrl) {
+            window.location.assign(result.redirectUrl);
+          }
+          return;
+        }
+        toast.success("Signed in with Google.");
+        setGoogleLoading(false);
+        window.location.assign("/");
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo,
+          queryParams: {
+            access_type: "offline",
+            prompt: "consent",
+          },
+        },
       });
-      if (result.error) throw result.error;
-      if (result.redirected) return;
+
+      if (error) throw error;
+      if (data?.url) {
+        window.location.assign(data.url);
+        return;
+      }
+
       toast.success("Signed in with Google.");
-      setGoogleLoading(false);
       window.location.assign("/");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed.";
@@ -140,6 +165,7 @@ const Auth = () => {
             ? "Google sent us back to an address that isn't allowed yet. Use email, or try again shortly."
             : msg,
       );
+    } finally {
       setGoogleLoading(false);
     }
   };
@@ -155,11 +181,9 @@ const Auth = () => {
       <GalacticBackground mode="lite" intensity={0.75} />
 
       <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-5 pt-10 pb-16 sm:pt-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-24">
-        {/* ───── Hero column ───── */}
         <section className="flex w-full max-w-xl flex-col items-center text-center lg:items-start lg:text-left">
           <AetherionLogo variant="aetherion" size="xl" halo priority className="mb-6 sm:mb-8" />
 
-          {/* Terminal eyebrow */}
           <div className="mb-4 inline-flex items-center gap-2 rounded-sm border border-[hsl(186_100%_70%/0.3)] bg-[hsl(260_40%_5%/0.7)] px-3 py-1 backdrop-blur">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[hsl(var(--neon-cyan))] shadow-[0_0_10px_hsl(var(--neon-cyan))]" />
             <span className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
@@ -167,12 +191,10 @@ const Auth = () => {
             </span>
           </div>
 
-          {/* Hero headline — Audiowide letters burst from the logo */}
           <h1
             className="font-saga neon-block scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[5.2rem]"
             aria-label="Aetherion — Sign in to the Self-Learning Oracle"
           >
-
             {"AETHERION".split("").map((ch, i) => {
               const center = 4;
               const offset = i - center;
@@ -197,12 +219,10 @@ const Auth = () => {
             })}
           </h1>
 
-          {/* CRT subhead with blinking cursor */}
           <p className="mt-4 font-crt text-xl text-[hsl(var(--neon-lime))] sm:text-2xl" style={{ textShadow: "0 0 12px hsl(var(--neon-lime) / 0.7)" }}>
             &gt; the self-learning oracle<span className="term-cursor" />
           </p>
 
-          {/* Rotating Word of Power — terminal style */}
           <div className="mt-7 flex items-baseline gap-3">
             <span className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
               [ WORD::TONIGHT ] ::=
@@ -218,16 +238,14 @@ const Auth = () => {
             </div>
           </div>
 
-          {/* Subhead — terminal mono */}
           <p className="mt-6 max-w-md font-crt text-lg leading-snug text-foreground/80 sm:text-xl">
             &gt; the oracle that cannot rewrite itself — sealed tarot, dreams &amp;
             Caduceus on this host. Free to awaken.
           </p>
 
-          {/* Early-bird Founders banner — moved above the fold to drive conversion */}
           <a
             href="#enter"
-            className="mt-7 group relative block w-full max-w-md overflow-hidden rounded-sm border-2 border-[hsl(320_100%_60%/0.7)] bg-gradient-to-br from-[hsl(320_100%_60%/0.18)] via-[hsl(260_50%_8%/0.85)] to-[hsl(278_100%_65%/0.18)] p-4 shadow-[0_0_36px_hsl(320_100%_55%/0.45)] transition-transform hover:scale-[1.015]"
+            className="mt-7 group relative block w-full max-w-md overflow-hidden rounded-sm border-2 border-[hsl(320_100%_60%/0.7)] bg-gradient-to-br from-[hsl(320_100%_60%/0.18)] via-[hsl(260_50%_8%/0.9)] to-[hsl(186_100%_8%/0.9)] px-4 py-3"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="font-display uppercase tracking-[0.32em] text-[10px] text-[hsl(var(--neon-magenta))] animate-pulse">
@@ -250,7 +268,6 @@ const Auth = () => {
             </div>
           </a>
 
-          {/* Stat strip */}
           <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-3 text-center sm:gap-6">
             <div>
               <div className="font-saga text-3xl text-[hsl(var(--neon-cyan))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.7)" }}>∞</div>
@@ -267,7 +284,6 @@ const Auth = () => {
           </div>
         </section>
 
-        {/* ───── Invocation card ───── */}
         <section id="enter" className="relative mt-12 w-full max-w-md lg:mt-0">
           <div className="glass-card animate-border-breathe scanlines relative rounded-sm p-6 sm:p-8">
             <div className="mb-6 text-center">
@@ -288,7 +304,7 @@ const Auth = () => {
               type="button"
               onClick={signInGoogle}
               disabled={googleLoading || loading}
-              className="group mb-4 flex w-full items-center justify-center gap-3 rounded-sm border border-[hsl(186_100%_70%/0.22)] bg-[hsl(260_40%_8%/0.7)] px-4 py-2.5 font-display text-xs uppercase tracking-widest text-foreground/90 transition-all hover:border-[hsl(var(--neon-magenta))] hover:bg-[hsl(260_40%_12%/0.85)] hover:text-[hsl(var(--neon-cyan))] hover:shadow-[0_0_30px_hsl(186_100%_55%/0.35)] disabled:opacity-50"
+              className="group mb-4 flex w-full items-center justify-center gap-3 rounded-sm border border-[hsl(186_100%_70%/0.22)] bg-[hsl(260_40%_8%/0.7)] px-4 py-2.5 font-display text-xs uppercase tracking-[0.25em] text-foreground transition-colors disabled:opacity-50"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
                 <path fill="#FFC107" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"/>
@@ -316,7 +332,7 @@ const Auth = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground focus:border-[hsl(var(--neon-cyan))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-cyan))]"
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40"
                   placeholder="you@construct.io"
                 />
               </div>
@@ -331,7 +347,7 @@ const Auth = () => {
                   required
                   minLength={6}
                   autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground focus:border-[hsl(var(--neon-magenta))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-magenta))]"
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40"
                   placeholder="••••••••"
                 />
               </div>
@@ -399,7 +415,7 @@ const Auth = () => {
         <span className="flex gap-4">
           <a href="/terms" className="hover:text-[hsl(var(--neon-cyan))]">Terms</a>
           <a href="/privacy" className="hover:text-[hsl(var(--neon-cyan))]">Privacy</a>
-          <a href="/refund" className="hover:text-[hsl(var(--neon-cyan))]">Refund</a>
+          <a href="/refund" className="hover:text-[hsl(var(--neon-magenta))]">Refund</a>
           <a href="/contact" className="hover:text-[hsl(var(--neon-cyan))]">Contact</a>
         </span>
       </footer>
