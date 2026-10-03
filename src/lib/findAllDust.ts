@@ -360,12 +360,15 @@ async function getErc20Balance(
       chain: viemChain(chainId, rpc),
       transport: http(rpc, UA),
     });
-    return await client.readContract({
+    // viem 2.52's ReadContractParameters union incorrectly requires
+    // `authorizationList` on every read — assertion bypasses the bad overload.
+    const balance = (await client.readContract({
       address: token,
       abi: BALANCE_OF_ABI,
       functionName: "balanceOf",
       args: [holder],
-    });
+    } as never)) as bigint;
+    return balance;
   } catch {
     return 0n;
   }
