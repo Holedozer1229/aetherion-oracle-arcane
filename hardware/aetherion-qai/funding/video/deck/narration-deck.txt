@@ -1,0 +1,17 @@
+Aetherion QAI. The chip that proves what AI computed. Not promises. Not claims. Proof — born in silicon.
+===
+Right now, every AI on Earth runs on trust. You ask the machine a question — it gives you an answer — and you just... believe it? The black-box era ends here.
+===
+Imagine instead: every computation the chip performs carries a cryptographic receipt. A seal you can verify yourself. No trust required! That's not a feature bolted on — it's the architecture. Seal. Commit. Verify. Native to the silicon.
+===
+The instruction set is defined: twenty-two opcodes, purpose-built for verifiable compute. The R T L is in development. And here is our promise — no fairy tales. We will show you the prototype, and the benchmarks. Whatever they say. Honest numbers, or nothing.
+===
+Why now? Because the world just started demanding receipts! New AI audit laws. Agent economies that need trusted compute. And affordable shuttle access putting first silicon within reach. The window is open — right now.
+===
+One hundred thousand dollars. One architect. Five months! That's what builds the first working F P G A prototype — demonstrated in public, with an independent test setup. No trust required. Which is rather the point.
+===
+Where does it go? Fifty thousand: five months of full-time engineering. Twelve thousand: boards and test equipment. Ten thousand: design tools. Eight thousand: the independent public demo. The rest: documentation, fees, and contingency — because hardware always surprises.
+===
+If AI is going to run the world, the world deserves receipts. Trust doesn't scale. Proof does! This is the end of "trust us" — and the beginning of "verify it yourself."
+===
+Back the proof. Become a founding architect of the verifiable age. Aetherion QAI — as written in the Codex: the age of "trust us" ends when proof is born in silicon!

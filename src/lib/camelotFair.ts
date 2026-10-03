@@ -1,6 +1,6 @@
 /**
  * Camelot Fair: Rise of Excalibur — playable lore layer on the Excalibur lattice.
- * Hosted with Aetherion at www.excaliburcrypto.com; ties game acts to on-chain receipts.
+ * Hosted with Aetherion at aetherion-oracle.com; ties game acts to on-chain receipts.
  */
 
 export const CAMELOT_FAIR_TITLE = "Camelot Fair";
@@ -74,7 +74,7 @@ export const CAMELOT_DISTRICTS = [
 export const CAMELOT_QUEST_CHAPTERS = [
   {
     chapter: "I · The Mists Part",
-    beat: "Enter Camelot Fair at www.excaliburcrypto.com — the host lattice for Aetherion Oracle and EXS Tetra-PoW.",
+    beat: "Enter Camelot Fair at aetherion-oracle.com — the host lattice for Aetherion Oracle and EXS Tetra-PoW.",
     token: "—",
   },
   {

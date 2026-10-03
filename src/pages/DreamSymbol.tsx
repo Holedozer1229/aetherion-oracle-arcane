@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import GalacticBackground from "@/components/GalacticBackground";
 import { getDreamSymbol, DREAM_SYMBOLS } from "@/data/dreamSymbols";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const DreamSymbol = () => {
   const { slug = "" } = useParams<{ slug: string }>();

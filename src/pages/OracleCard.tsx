@@ -296,7 +296,7 @@ function CardArtwork({ card, palette, sigil, dedication, hash }: {
 
       <div className="absolute bottom-6 left-0 right-0 px-10 space-y-1">
         <div className="flex items-center justify-between text-white/55 text-[10px] tracking-[0.25em] uppercase">
-          <span>www.excaliburcrypto.com</span>
+          <span>aetherion-oracle.com</span>
           <span>seed · {seed}</span>
         </div>
         <div className="text-center text-muted-foreground text-[9px] tracking-[0.2em] font-mono uppercase">

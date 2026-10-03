@@ -16,7 +16,7 @@ import { useUtm } from "@/hooks/useUtm";
 import { trackEvent } from "@/lib/funnel";
 import { ExitIntentModal } from "@/components/funnel/ExitIntentModal";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const FAQS: { q: string; a: string }[] = [
   {

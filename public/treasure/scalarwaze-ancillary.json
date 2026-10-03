@@ -1,0 +1,41 @@
+{
+  "name": "ScalarWaze Ancillary Compute Benchmark",
+  "higher_dim": 7,
+  "fano_steane_qubits": 7,
+  "devices": [
+    {
+      "device": "cpu",
+      "batch_size": 512,
+      "elapsed_seconds": 0.0026,
+      "throughput_per_sec": 194386.6,
+      "phi_mean": 0.1313,
+      "goldilocks_fraction": 0.5742,
+      "role": "classical baseline"
+    },
+    {
+      "device": "gpu",
+      "batch_size": 512,
+      "elapsed_seconds": 0.0414,
+      "throughput_per_sec": 12362.9,
+      "phi_mean": 0.1116,
+      "goldilocks_fraction": 0.3496,
+      "role": "parallel 7D lift lane",
+      "speedup_vs_cpu": 0.06
+    },
+    {
+      "device": "qpu",
+      "batch_size": 512,
+      "elapsed_seconds": 0.1815,
+      "throughput_per_sec": 2821.1,
+      "phi_mean": 0.136,
+      "goldilocks_fraction": 0.8008,
+      "role": "Steane density channel \u2014 highest Goldilocks yield",
+      "speedup_vs_cpu": 0.01
+    }
+  ],
+  "developer_api": {
+    "python": "from scripts.scalarwaze_ancillary import get_device, HigherDimSpace",
+    "typescript": "import { getAncillaryDevice } from '@/lib/scalarwazeAncillary'"
+  },
+  "honesty": "Simulated ancillary GPU (threads) and QPU (7-qubit density channel). Not physical hardware. Use for batching \u03a6 workloads in ScalarWaze pipelines."
+}

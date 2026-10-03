@@ -3,6 +3,21 @@
 **Status:** Architecture & design package — ISA, assembly, BIOS, RTL, Soft Silicon proofs.  
 **Not a claim of fabricated die in production.** Caduceus is the control plane this silicon is designed to *be*.
 
+## Twelve axioms (v2.0 upgrade)
+
+The original eight axioms stand unchanged. Four new axioms derive from our
+spectral number theory program (Nyman–Beurling / Riemann hypothesis research):
+
+| # | Axiom | Source |
+|---|-------|--------|
+| 9 | **Spectral-native compute** — hardware eigendecomposition, mass-gap finder | T1/T2/v_min work [PROVED MATH] |
+| 10 | **Exact special-function ALU** — native ψ, Γ, ζ evaluation | T1 exact Gram [PROVED MATH] |
+| 11 | **Möbius orthogonalization engine** — structured GS, redundancy skip | T11 mechanism [PROVED MATH] |
+| 12 | **Adaptive damping** — hardware regularization, summability mode | Damping law [NUMERICAL] |
+
+Full specification: [docs/12-spectral-axioms.md](docs/12-spectral-axioms.md).
+Honesty grades on every claim. Nothing removed; the family grows.
+
 ## Why this is not another NPU
 
 Every mainstream AI accelerator today is a **faster calculator**: more FLOPs, denser HBM, bigger tensors.  

@@ -524,7 +524,7 @@ export function formatAtomic(amount: bigint, unit: DustLot["unit"]): string {
   return `${Number(amount) / 1e9} SOL`;
 }
 
-export function evmTransferCostWei(gasPriceWei: bigint, gasLimit = ENGINE_GAS.l1Transfer): bigint {
+export function evmTransferCostWei(gasPriceWei: bigint, gasLimit: bigint = ENGINE_GAS.l1Transfer): bigint {
   if (gasPriceWei < 0n) return 0n;
   return gasLimit * gasPriceWei;
 }
