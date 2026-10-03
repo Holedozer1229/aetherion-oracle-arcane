@@ -55,7 +55,7 @@ describe("instantBtcMine", () => {
         submitted: raw.submitted,
       },
       dualKey,
-      honesty: { note: "test" },
+      honesty: { note: INSTANT_BTC_HONESTY },
     });
     expect(lines.some((l) => l.includes("found"))).toBe(true);
   });

@@ -150,7 +150,7 @@ export async function buildSteadyIncomePlan(input?: {
     },
     {
       id: "bitcoin-signet",
-      label: bestSha256d?.label ?? "Bitcoin signet",
+      label: bestSha256d?.name ?? "Bitcoin signet",
       type: "learning",
       algorithm: "SHA256d",
       estimatedDailyUsd: 0,

@@ -290,7 +290,7 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
   const signerPresent = input.signerPresent ?? false;
   const tetraSupply = input.tetraSupply ?? 0;
 
-  const paths: Omit<WindfallPath, "rank">[] = [
+  const paths: Omit<WindfallPath, "rank" | "tier">[] = [
     {
       id: "zksync-vault-withdraw",
       title: "zkSync vault dust → L1 finalize",
@@ -609,7 +609,7 @@ export function buildWindfallPaths(input: WindfallProbe): WindfallPath[] {
       tier: (p.id === "proof-ledger-137" ? "PROOF_LEDGER_CLAIM" : "MICRO_DUST") as WindfallTier,
     }))
     .sort((a, b) => {
-      const score = (p: WindfallPath) => {
+      const score = (p: Omit<WindfallPath, "rank">) => {
         if (p.id === "proof-ledger-137") return 100_000 + p.recoverableUsd;
         if (p.recoverableToday && (p.category === "l1_eth" || p.category === "l2_eth")) {
           return 10_000 + p.netUsd;

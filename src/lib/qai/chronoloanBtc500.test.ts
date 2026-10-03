@@ -45,7 +45,7 @@ describe("chronoloanBtc500", () => {
   it("merkle root is deterministic for loan commitment leaves", () => {
     const leaves = buildLoanCommitmentLeaves({
       nominalSatoshi: 50_000_000_000n,
-      attestationRoot: "0x" + "aa".repeat(32),
+      attestationRoot: ("0x" + "aa".repeat(32)) as `0x${string}`,
       stateSig: UNIFIED_STATE_SIG,
       tetraTipHash: TIP,
     });
