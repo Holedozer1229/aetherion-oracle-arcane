@@ -1,0 +1,92 @@
+{
+  "ready": false,
+  "checklist": [
+    {
+      "id": "stark-evidence",
+      "label": "Stark bridge evidence validates",
+      "met": true,
+      "required": true,
+      "detail": "Guardian quorum + STARK queries verified in artifact"
+    },
+    {
+      "id": "public-input-binding",
+      "label": "Public input binding digest present",
+      "met": true,
+      "required": true,
+      "detail": "binding 0xf2f106aa8f18c55a…"
+    },
+    {
+      "id": "bridge-contract",
+      "label": "Bridge address holds contract bytecode",
+      "met": false,
+      "required": true,
+      "detail": "Vault is EOA — deploy SphinxBootyBridge first"
+    },
+    {
+      "id": "bridge-balance",
+      "label": "Bridge contract balance ≥ canonical booty",
+      "met": false,
+      "required": true,
+      "detail": "Balance 0.000000 ETH — need 137.190325 ETH"
+    },
+    {
+      "id": "claim-value-zero",
+      "label": "claimStarkProof msg.value MUST be 0",
+      "met": true,
+      "required": true,
+      "detail": "Booty releases FROM contract balance — never attach ETH as tx value"
+    },
+    {
+      "id": "operator-key",
+      "label": "Operator signing key present",
+      "met": true,
+      "required": true,
+      "detail": "Signer 0xf8F395CEb5…"
+    },
+    {
+      "id": "operator-gas",
+      "label": "Operator funded for L1/zkSync gas",
+      "met": false,
+      "required": true,
+      "detail": "Operator unfunded"
+    },
+    {
+      "id": "simulation",
+      "label": "eth_call simulation succeeds",
+      "met": false,
+      "required": true,
+      "detail": "Simulation reverted or not run"
+    },
+    {
+      "id": "no-fake-claim",
+      "label": "137 ETH proof-ledger NOT treated as collateral",
+      "met": true,
+      "required": true,
+      "detail": "Honesty rail — attestation JSON never mints L1 ETH"
+    },
+    {
+      "id": "blockers-clear",
+      "label": "No preflight blockers remain",
+      "met": false,
+      "required": true,
+      "detail": "Vault is EOA — deploy SphinxBootyBridge first | Operator underfunded for gas | Vault/bridge is EOA — deploy SphinxBootyBridge (npm run inject:booty) | Bridge balance 0.000000 ETH — 137 ETH is proof-ledger only until deposited | claimStarkProof simulation reverted or not run"
+    }
+  ],
+  "blockers": [
+    "Vault is EOA — deploy SphinxBootyBridge first",
+    "Operator underfunded for gas",
+    "Vault/bridge is EOA — deploy SphinxBootyBridge (npm run inject:booty)",
+    "Bridge balance 0.000000 ETH — 137 ETH is proof-ledger only until deposited",
+    "claimStarkProof simulation reverted or not run"
+  ],
+  "operator": {
+    "present": true,
+    "funded": false,
+    "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6"
+  },
+  "bridge": {
+    "isContract": false,
+    "balanceEth": 0,
+    "balanceWei": "0"
+  }
+}

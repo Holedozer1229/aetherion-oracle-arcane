@@ -23,13 +23,7 @@
     {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "aetherion-oracle.com" }],
-      "destination": "https://www.excaliburcrypto.com/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.aetherion-oracle.com" }],
-      "destination": "https://www.excaliburcrypto.com/:path*",
+      "destination": "https://www.aetherion-oracle.com/:path*",
       "permanent": true
     }
   ],

@@ -1,0 +1,15 @@
+{
+  "kind": "real-l1-transfer",
+  "version": "1.0.0",
+  "at": "2026-09-03T23:10:40.702Z",
+  "from": "0x3926D881A97bDEC33F490fB19aE39143C47Cda0e",
+  "to": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+  "txHash": "0x30fa3a1a061fb438a7587bee2975101e5e22895eec2efa72cb7b88fd4c5b1bbc",
+  "blockNumber": 25899981,
+  "status": "success",
+  "amountWei": "1783721160528985",
+  "amountEth": 0.001783721160528985,
+  "destBalanceBefore": "541892547000",
+  "destBalanceAfter": "1784263053075985",
+  "note": "Real mainnet L1 ETH transfer — not proof-ledger"
+}

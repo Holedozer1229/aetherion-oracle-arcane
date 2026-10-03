@@ -1,0 +1,63 @@
+[
+  {
+    "step": 1,
+    "title": "Verify evidence bundle",
+    "action": "npm run claim:export && npm run zk:validate",
+    "note": "Confirm verdict is not FAIL_CLOSED; review blockers in manual-claim-export.json"
+  },
+  {
+    "step": 2,
+    "title": "Fund operator EOA for L1 deploy gas",
+    "action": "Send real ETH to operator wallet (NOT 137 ETH — gas only)",
+    "note": "137 ETH is proof-ledger only until bridge holds balance"
+  },
+  {
+    "step": 3,
+    "title": "Deploy SphinxBootyBridge (CREATE2 or inject)",
+    "action": "npm run inject:booty — constructor(stateSig=0x3edc98233f…, vault=0xc5a47c9adab637d1caa791cce193079d22c8cb20, bootyWei=137190325000000000000)",
+    "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "chainId": 1,
+    "note": "Arachnid CREATE2 factory 0x4e59b44847b379578588920cA78FbF26c0B4956C"
+  },
+  {
+    "step": 4,
+    "title": "Fund bridge contract with booty balance",
+    "action": "depositBooty() payable OR captain's cut treasury transfer — bridge must hold 137.190325 ETH",
+    "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "chainId": 1,
+    "note": "Without real ETH in contract, claimStarkProof reverts"
+  },
+  {
+    "step": 5,
+    "title": "Simulate claimStarkProof (dry-run)",
+    "action": "npm run zk:submit",
+    "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "valueWei": "0",
+    "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "chainId": 1,
+    "note": "eth_call only — no broadcast"
+  },
+  {
+    "step": 6,
+    "title": "Broadcast claimStarkProof on Ethereum mainnet",
+    "action": "ZK_CLAIM_LIVE=1 npm run zk:submit",
+    "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "valueWei": "0",
+    "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "chainId": 1,
+    "note": "msg.value MUST be 0 — releases ETH from contract to vault"
+  },
+  {
+    "step": 7,
+    "title": "Verify vault received ETH",
+    "action": "Check 0xc5a47c9adab637d1caa791cce193079d22c8cb20 balance on etherscan after claim tx confirms",
+    "contract": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "chainId": 1
+  },
+  {
+    "step": 8,
+    "title": "Optional: Wormhole ETH → SOL + Solana deploy",
+    "action": "npm run swap:booty && npm run booty:mainnet",
+    "note": "Blocked until spendable L1 ETH exists"
+  }
+]

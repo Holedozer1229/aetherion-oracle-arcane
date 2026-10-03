@@ -1,7 +1,7 @@
 {
   "kind": "spendability-playbook",
   "version": "1.0.0",
-  "updatedAt": "2026-08-31T22:09:48.279Z",
+  "updatedAt": "2026-09-02T01:21:24.770Z",
   "mode": "dry-run",
   "verdict": "NOT_SPENDABLE",
   "honestSummary": "137.190325 ETH remains proof-ledger only. Operator unfunded; no on-chain path unlocks canonical booty. Micro-dust (~0.013793 ETH total documented) cannot bridge the 137.190 ETH gap.",
@@ -58,11 +58,11 @@
         "Optional: vault EOA key for zkSync dust"
       ],
       "requirements": {
-        "operatorL1Eth": 0.0001321349808,
+        "operatorL1Eth": 0.0000492,
         "artifact": "/treasure/mainnet-operator-status.json"
       },
       "blockers": [
-        "Operator has 0.000000 ETH — need ~0.0001 ETH for one CREATE2 deploy."
+        "Operator has 0.000000 ETH — need ~0.0000 ETH for one CREATE2 deploy."
       ],
       "nextCommands": [
         "Fund operator EOA",
@@ -90,7 +90,7 @@
       ],
       "requirements": {
         "vaultKey": true,
-        "operatorL1Eth": 0.0001321349808,
+        "operatorL1Eth": 0.0000492,
         "artifact": "/treasure/claim-withdrawal-status.json"
       },
       "blockers": [
@@ -152,7 +152,7 @@
         "L1 gas for deploy"
       ],
       "requirements": {
-        "operatorL1Eth": 0.0001321349808,
+        "operatorL1Eth": 0.0000492,
         "artifact": "/treasure/compound-status.json"
       },
       "blockers": [
@@ -209,12 +209,12 @@
       "repoIntegration": false,
       "summary": "Deposit real WETH/stETH as collateral → borrow ETH for gas. Proof ledger is NOT accepted as collateral.",
       "prerequisites": [
-        "≥ 0.0002 WETH (real, in wallet) to borrow ~0.0001 ETH at ~82.5% LTV",
+        "≥ 0.0001 WETH (real, in wallet) to borrow ~0.0000 ETH at ~82.5% LTV",
         "Healthy factor buffer above liquidation"
       ],
       "requirements": {
-        "collateralEth": 0.0001601636130909091,
-        "borrowEth": 0.0001321349808
+        "collateralEth": 0.000059636363636363645,
+        "borrowEth": 0.0000492
       },
       "blockers": [
         "No Aave integration in repo — operator must use app.aave.com manually.",
@@ -224,7 +224,7 @@
       "nextCommands": [
         "Acquire real WETH separately",
         "Deposit on Aave V3 Ethereum",
-        "Borrow ~0.0001 ETH for deploy gas"
+        "Borrow ~0.0000 ETH for deploy gas"
       ],
       "honesty": {
         "proofLedgerNotCollateral": true,
@@ -275,7 +275,7 @@
         "Valid stark proof + stateSig"
       ],
       "requirements": {
-        "operatorL1Eth": 0.0001321349808,
+        "operatorL1Eth": 0.0000492,
         "liveEnvFlag": "INJECT_LIVE=1",
         "artifact": "/treasure/zkstarknet-mainnet-claim.json"
       },
@@ -304,11 +304,11 @@
       "repoIntegration": true,
       "summary": "Deploy CamelotScavenger at predicted CREATE2. Anchors attestation — does not mint 137 ETH.",
       "prerequisites": [
-        "~0.0001 ETH operator gas",
+        "~0.0000 ETH operator gas",
         "EXCAL_LIVE=1 for broadcast"
       ],
       "requirements": {
-        "operatorL1Eth": 0.0001321349808,
+        "operatorL1Eth": 0.0000492,
         "liveEnvFlag": "EXCAL_LIVE=1",
         "artifact": "/treasure/eip7949-excal.json"
       },
@@ -390,15 +390,15 @@
     "bitcoin-genesis-sweep"
   ],
   "operatorPlan": {
-    "minimumL1GasEth": 0.0001321349808,
-    "minimumL1GasUsd": 0.33033745200000003,
-    "aaveCollateralForMinGasEth": 0.0001601636130909091,
-    "aaveBorrowForMinGasEth": 0.0001321349808,
+    "minimumL1GasEth": 0.0000492,
+    "minimumL1GasUsd": 0.12300000000000001,
+    "aaveCollateralForMinGasEth": 0.000059636363636363645,
+    "aaveBorrowForMinGasEth": 0.0000492,
     "zksyncDustRecoverableEth": 0.006664630444351097,
     "vacuumStockEth": 0.007123148111589634,
     "combinedMicroEth": 0.013792578249060468,
     "unlocks137Eth": false,
-    "note": "Fund operator with ≥0.0001 ETH OR deposit ≥0.0002 WETH on Aave to borrow gas. claimStarkProof valueWei=0. None of this releases 137.190325 ETH without bridge contract holding it."
+    "note": "Fund operator with ≥0.0000 ETH OR deposit ≥0.0001 WETH on Aave to borrow gas. claimStarkProof valueWei=0. None of this releases 137.190325 ETH without bridge contract holding it."
   },
   "blockers": [
     "137.190325 ETH is proof-ledger / SKYNT only — not spendable L1 ETH.",

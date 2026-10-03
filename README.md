@@ -72,6 +72,8 @@ Or push to `main` with GitHub Actions secrets (`VERCEL_*`, `SUPABASE_*`, `VITE_*
 
 ## Bitcoin mainnet (ATART / AETX)
 
+Cross-chain CPU mine docs: [`docs/CROSS-CHAIN-MINE.md`](./docs/CROSS-CHAIN-MINE.md) · STX Ore Shares: `npm run mine:stx-ore`
+
 **Live today:** AETX BRC-20 deploy on Bitcoin L1 (see `/token/aetx` + Hiro indexer). User claim pages: `/claim/tart`, `/claim/aetx`.
 
 **Admin ops (you):**

@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, Hexagon, Sparkles, Triangle } from "lucide-react";
+import { ChevronRight, Hexagon, RotateCcw, ShieldAlert, Sparkles, Triangle } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
@@ -19,7 +19,24 @@ import {
   hexagramSvgLayers,
   type ConstructionStepId,
 } from "@/lib/sacredGeometry/hexagramTetrahedron";
-import { MERKABA_HASH_LABEL, MERKABA_HONESTY, merkabaDigest } from "@/lib/sacredGeometry/hexagramSequenceHash";
+import { MERKABA_HASH_LABEL, MERKABA_HONESTY, hexagramSequenceHash, merkabaDigest, toHex } from "@/lib/sacredGeometry/hexagramSequenceHash";
+import {
+  merkabaFold,
+  merkabaUnfold,
+  MERKABA_UNFOLD_NARRATIVE,
+  type UnfoldStepTrace,
+} from "@/lib/sacredGeometry/merkabaUnfold";
+import {
+  merkabaPreimageSearch,
+  merkabaReverseVerdict,
+  merkabaReverseTraceLines,
+  reverseMerkabaGeometrySteps,
+} from "@/lib/sacredGeometry/merkabaReverse";
+import {
+  buildDlpBreakAnalysis,
+  DLP_BREAK_HEADLINE,
+  dlpBreakVerdict,
+} from "@/lib/sacredGeometry/dlpBreakAnalysis";
 
 const STEP_IDS: ConstructionStepId[] = CONSTRUCTION_STEPS.map((s) => s.id);
 
@@ -145,12 +162,87 @@ export default function HexagramTetrahedronPage() {
   const [tipHash, setTipHash] = useState("genesis-lab-tip");
   const [hashMessage, setHashMessage] = useState("hexagram-tetra:v1|step:6|merkaba");
 
+  const [reverseMessage, setReverseMessage] = useState("hello");
+  const [reverseRunning, setReverseRunning] = useState(false);
+
+  const [unfoldMessage, setUnfoldMessage] = useState("hello");
+  const [unfoldAnimIndex, setUnfoldAnimIndex] = useState<number | null>(null);
+  const [unfoldPlaying, setUnfoldPlaying] = useState(false);
+
+  const unfoldFold = useMemo(
+    () => merkabaFold(unfoldMessage, { mode: "geometry" }),
+    [unfoldMessage],
+  );
+  const unfoldResult = useMemo(
+    () => merkabaUnfold(unfoldFold.digestHex, unfoldFold.ledger),
+    [unfoldFold],
+  );
+  const unfoldStepsAnim = useMemo(
+    () => [...unfoldResult.steps].sort((a, b) => b.index - a.index),
+    [unfoldResult],
+  );
+  const visibleUnfoldSteps = useMemo((): UnfoldStepTrace[] => {
+    if (unfoldAnimIndex == null) return unfoldStepsAnim;
+    return unfoldStepsAnim.filter((s) => s.index >= unfoldAnimIndex);
+  }, [unfoldStepsAnim, unfoldAnimIndex]);
+
+  useEffect(() => {
+    if (!unfoldPlaying) return;
+    setUnfoldAnimIndex(5);
+    let step = 5;
+    const timers: number[] = [];
+    const tick = () => {
+      step -= 1;
+      if (step >= 0) {
+        setUnfoldAnimIndex(step);
+        timers.push(window.setTimeout(tick, 650));
+      } else {
+        setUnfoldPlaying(false);
+        setUnfoldAnimIndex(null);
+      }
+    };
+    timers.push(window.setTimeout(tick, 650));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [unfoldPlaying, unfoldMessage]);
+
+  const playUnfold = useCallback(() => {
+    setUnfoldAnimIndex(5);
+    setUnfoldPlaying(true);
+  }, []);
+
   const step = CONSTRUCTION_STEPS[stepIndex];
   const attestation = useMemo(() => attestationForStep(stepIndex, tipHash), [stepIndex, tipHash]);
   const merkaba = useMemo(
     () => merkabaDigest(tipHash, hashMessage),
     [tipHash, hashMessage],
   );
+  const reverseDigestHex = useMemo(
+    () => toHex(hexagramSequenceHash(reverseMessage)),
+    [reverseMessage],
+  );
+  const reverseSteps = useMemo(
+    () => reverseMerkabaGeometrySteps(reverseDigestHex),
+    [reverseDigestHex],
+  );
+  const reverseSearch = useMemo(
+    () => merkabaPreimageSearch(reverseDigestHex),
+    [reverseDigestHex],
+  );
+  const reverseVerdict = useMemo(() => merkabaReverseVerdict(), []);
+  const reverseTrace = useMemo(
+    () => merkabaReverseTraceLines(reverseDigestHex),
+    [reverseDigestHex],
+  );
+  const dlpAnalysis = useMemo(
+    () => buildDlpBreakAnalysis({ message: unfoldMessage, seed: "hexagram-tetra-panel" }),
+    [unfoldMessage],
+  );
+  const dlpVerdict = useMemo(() => dlpBreakVerdict(), []);
+
+  const runReverseSearch = useCallback(() => {
+    setReverseRunning(true);
+    window.setTimeout(() => setReverseRunning(false), 400);
+  }, []);
 
   const next = useCallback(() => setStepIndex((i) => Math.min(i + 1, CONSTRUCTION_STEPS.length - 1)), []);
   const prev = useCallback(() => setStepIndex((i) => Math.max(i - 1, 0)), []);
@@ -336,6 +428,243 @@ export default function HexagramTetrahedronPage() {
             ))}
           </ol>
           <p className="mt-3 text-[10px] italic text-[#8a8494]">{MERKABA_HONESTY}</p>
+        </section>
+
+        <section
+          className="mb-10 rounded-lg border border-emerald-900/40 bg-emerald-950/15 px-5 py-4"
+          data-testid="merkaba-unfold-lab"
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <RotateCcw className="h-4 w-4 rotate-180 text-emerald-300" />
+            <h2 className="font-display text-xs uppercase tracking-[0.22em] text-emerald-200/90">
+              Geometric unfold — ledger reversibility
+            </h2>
+          </div>
+          <p className="mb-3 text-[12px] leading-relaxed text-[#a89fb8]">
+            {MERKABA_UNFOLD_NARRATIVE} Folds are bijections on carried state — the{" "}
+            <code className="text-[10px]">FoldLedger</code> is the unfolded parchment.
+          </p>
+          <label className="mb-2 block font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+            Message to fold &amp; unfold
+          </label>
+          <input
+            type="text"
+            value={unfoldMessage}
+            onChange={(e) => setUnfoldMessage(e.target.value)}
+            className="mb-3 w-full rounded border border-[#3d3550] bg-[#0a0812] px-3 py-2 font-mono text-xs text-[#e8e4dc]"
+            data-testid="unfold-message-input"
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={playUnfold}
+            disabled={unfoldPlaying}
+            className="mb-4 border-emerald-800/50 text-emerald-200"
+            data-testid="unfold-animate-btn"
+          >
+            {unfoldPlaying ? "Unfolding…" : "Animate unfold (reverse 6 steps)"}
+          </Button>
+          <dl className="mb-4 grid gap-2 font-mono text-[10px] text-emerald-200/80">
+            <div>
+              <dt className="inline text-[#8a8494]">digest · </dt>
+              <dd className="inline break-all">{unfoldFold.digestHex}</dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">recovered · </dt>
+              <dd className="inline break-all" data-testid="unfold-recovered">
+                &quot;{unfoldResult.messageText ?? unfoldFold.ledger.messageHex}&quot;
+              </dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">round-trip · </dt>
+              <dd className="inline" data-testid="unfold-verified">
+                {unfoldResult.verified ? "verified ✓" : "mismatch"}
+              </dd>
+            </div>
+          </dl>
+          <ol className="space-y-2">
+            <AnimatePresence mode="popLayout">
+              {visibleUnfoldSteps.map((s) => (
+                <motion.li
+                  key={`${s.id}-${s.index}`}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.35 }}
+                  className="rounded border border-emerald-900/30 bg-emerald-950/20 px-3 py-2 font-mono text-[9px] text-[#8a8494]"
+                  data-testid={`unfold-step-${s.index}`}
+                >
+                  <span className="text-emerald-300">{6 - s.index}.</span> {s.title}
+                  <div className="mt-0.5 text-[#a89fb8]">{s.action}</div>
+                  <div className="mt-0.5 truncate text-emerald-200/60">{s.stateHex.slice(0, 40)}…</div>
+                  <span className={s.verified ? "text-emerald-400" : "text-rose-400"}>
+                    {s.verified ? " ✓" : " —"}
+                  </span>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ol>
+          <p className="mt-3 text-[10px] text-[#8a8494]">
+            Artifact ·{" "}
+            <a href="/treasure/merkaba-unfold-demo.json" className="text-emerald-300 underline underline-offset-2">
+              merkaba-unfold-demo.json
+            </a>
+            {" · "}
+            <code className="text-[9px]">npm run merkaba:unfold</code>
+          </p>
+        </section>
+
+        <section
+          className="mb-10 rounded-lg border border-rose-900/40 bg-rose-950/15 px-5 py-4"
+          data-testid="merkaba-reverse-lab"
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <RotateCcw className="h-4 w-4 text-rose-300" />
+            <h2 className="font-display text-xs uppercase tracking-[0.22em] text-rose-200/90">
+              Reverse Merkaba lab
+            </h2>
+          </div>
+          <p className="mb-3 text-[12px] leading-relaxed text-[#a89fb8]">
+            Honest preimage search demo — dictionary, tiny brute force, and Tetra Grover ≤12-bit oracle.
+            Does <strong className="font-normal text-rose-200">not</strong> break dual SHA-256.
+          </p>
+          <label className="mb-2 block font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+            Message to hash &amp; reverse-search
+          </label>
+          <input
+            type="text"
+            value={reverseMessage}
+            onChange={(e) => setReverseMessage(e.target.value)}
+            className="mb-3 w-full rounded border border-[#3d3550] bg-[#0a0812] px-3 py-2 font-mono text-xs text-[#e8e4dc]"
+            data-testid="reverse-message-input"
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={runReverseSearch}
+            disabled={reverseRunning}
+            className="mb-4 border-rose-800/50 text-rose-200"
+            data-testid="reverse-search-btn"
+          >
+            {reverseRunning ? "Searching…" : "Run lab search"}
+          </Button>
+          <dl className="mb-4 grid gap-2 font-mono text-[10px] text-rose-200/80">
+            <div>
+              <dt className="inline text-[#8a8494]">target digest · </dt>
+              <dd className="inline break-all">{reverseDigestHex}</dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">search status · </dt>
+              <dd className="inline" data-testid="reverse-status">{reverseSearch.status}</dd>
+            </div>
+            {reverseSearch.preimage != null && (
+              <div>
+                <dt className="inline text-[#8a8494]">preimage · </dt>
+                <dd className="inline break-all" data-testid="reverse-preimage">
+                  &quot;{reverseSearch.preimage}&quot;
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt className="inline text-[#8a8494]">attempts · </dt>
+              <dd className="inline">
+                {reverseSearch.attempts} · {reverseSearch.elapsedMs.toFixed(2)} ms
+              </dd>
+            </div>
+          </dl>
+          <details className="mb-3">
+            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+              Symbolic geometry inverse (6 steps)
+            </summary>
+            <ol className="mt-2 space-y-1 font-mono text-[9px] text-[#8a8494]">
+              {reverseSteps.map((s) => (
+                <li key={s.stepId}>
+                  {s.index + 1}. {s.title} — {s.inverseLabel.slice(0, 72)}…
+                </li>
+              ))}
+            </ol>
+          </details>
+          <details>
+            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+              Full trace &amp; verdict
+            </summary>
+            <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[9px] text-[#8a8494]">
+              {reverseTrace.join("\n")}
+            </pre>
+          </details>
+          <p className="mt-3 text-[10px] italic text-[#8a8494]">{reverseVerdict.preimageFeasibility}</p>
+          <p className="mt-1 text-[10px] text-[#8a8494]">
+            Artifact ·{" "}
+            <a href="/treasure/merkaba-reverse.json" className="text-rose-300 underline underline-offset-2">
+              merkaba-reverse.json
+            </a>
+          </p>
+        </section>
+
+        <section
+          className="mb-10 rounded-lg border border-amber-900/40 bg-amber-950/15 px-5 py-4"
+          data-testid="dlp-break-honesty-panel"
+        >
+          <div className="mb-2 flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-amber-300" />
+            <h2 className="font-display text-xs uppercase tracking-[0.22em] text-amber-200/90">
+              DLP break honesty
+            </h2>
+          </div>
+          <p className="mb-3 text-[12px] leading-relaxed text-[#a89fb8]">
+            {DLP_BREAK_HEADLINE} FoldLedger round-trip works <em>with</em> the ledger captured at fold time.
+            Pubkey-only secp256k1 discrete log remains{" "}
+            <strong className="font-normal text-amber-200">fail-closed</strong>.
+          </p>
+          <dl className="mb-4 grid gap-2 font-mono text-[10px] text-amber-200/80">
+            <div>
+              <dt className="inline text-[#8a8494]">fold round-trip · </dt>
+              <dd className="inline" data-testid="dlp-fold-verified">
+                {dlpAnalysis.foldDemo.verified ? "verified ✓" : "mismatch"} · &quot;{dlpAnalysis.foldDemo.recovered}&quot;
+              </dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">pubkey-only DLP · </dt>
+              <dd className="inline" data-testid="dlp-attempt-status">
+                {dlpAnalysis.dlpAttempt.status} · secret={String(dlpAnalysis.dlpAttempt.secretKeyRecovered)}
+              </dd>
+            </div>
+            <div>
+              <dt className="inline text-[#8a8494]">search space · </dt>
+              <dd className="inline">2^{dlpAnalysis.dlpAttempt.searchSpaceBits} · Grover lab ≤{dlpAnalysis.dlpAttempt.labGroverMaxBits} bits</dd>
+            </div>
+          </dl>
+          <details className="mb-3">
+            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-[#8a8494]">
+              What was broken vs not broken
+            </summary>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              <ul className="space-y-1 font-mono text-[9px] text-emerald-200/70">
+                {dlpVerdict.whatWasBroken.map((line) => (
+                  <li key={line.slice(0, 40)}>✓ {line.slice(0, 100)}{line.length > 100 ? "…" : ""}</li>
+                ))}
+              </ul>
+              <ul className="space-y-1 font-mono text-[9px] text-rose-200/70">
+                {dlpVerdict.whatWasNotBroken.map((line) => (
+                  <li key={line.slice(0, 40)}>✗ {line.slice(0, 100)}{line.length > 100 ? "…" : ""}</li>
+                ))}
+              </ul>
+            </div>
+          </details>
+          <p className="text-[10px] italic text-[#8a8494]">{dlpVerdict.attestationNarrativeOnly}</p>
+          <p className="mt-2 text-[10px] text-[#8a8494]">
+            Doc ·{" "}
+            <a href="/docs/DLP-BREAK-HONESTY.md" className="text-amber-300 underline underline-offset-2">
+              DLP-BREAK-HONESTY.md
+            </a>
+            {" · "}
+            Artifact ·{" "}
+            <a href="/treasure/dlp-break-analysis.json" className="text-amber-300 underline underline-offset-2">
+              dlp-break-analysis.json
+            </a>
+            {" · "}
+            <code className="text-[9px]">npm run dlp:break-analysis</code>
+          </p>
         </section>
 
         <footer className="border-t border-[#2a2438]/80 pt-8 text-center">

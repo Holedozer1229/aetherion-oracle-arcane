@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>☠ The Pirate Surprise · Black Pearl</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --sea: #0a1628;
+      --foam: #1a3a5c;
+      --blood: #8b1a1a;
+      --glow: #ffd70088;
+      --chest: #5c4033;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(ellipse at 50% 110%, var(--foam) 0%, var(--sea) 50%, #020810 100%);
+      color: #e8e4dc;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      overflow: hidden;
+    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+    .veil {
+      position: fixed; inset: 0; z-index: 1;
+      background: radial-gradient(circle at 50% 60%, transparent 0%, #020810aa 75%);
+      pointer-events: none;
+    }
+    main {
+      position: relative; z-index: 2;
+      min-height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem; text-align: center;
+    }
+    h1 {
+      font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-shadow: 0 0 40px var(--glow);
+      margin-bottom: 0.3rem;
+    }
+    .ship {
+      font-size: 0.9rem;
+      color: #c9a86c;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin-bottom: 1.5rem;
+    }
+    .chest-wrap {
+      position: relative;
+      width: min(280px, 70vw);
+      height: 180px;
+      margin: 1rem 0 2rem;
+      cursor: pointer;
+    }
+    .chest {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      transition: transform 0.6s ease;
+    }
+    .chest-lid {
+      width: 90%;
+      height: 45%;
+      background: linear-gradient(180deg, #7a5230, var(--chest));
+      border: 3px solid var(--gold);
+      border-radius: 8px 8px 0 0;
+      transform-origin: bottom center;
+      transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 -4px 20px #00000066;
+      position: relative;
+    }
+    .chest-lid::after {
+      content: "☠";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      opacity: 0.7;
+    }
+    .chest-base {
+      width: 100%;
+      height: 55%;
+      background: linear-gradient(180deg, var(--chest), #3d2817);
+      border: 3px solid var(--gold);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 8px 30px #00000088;
+    }
+    .chest.open .chest-lid {
+      transform: rotateX(-110deg) translateY(-20px);
+    }
+    .chest-glow {
+      position: absolute;
+      bottom: 20%; left: 50%;
+      transform: translateX(-50%);
+      width: 60%; height: 40%;
+      background: radial-gradient(ellipse, #ffd70066 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 1s 0.5s;
+      pointer-events: none;
+    }
+    .chest.open .chest-glow { opacity: 1; }
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      padding: 0.9rem 2.2rem;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #d4af3722, #d4af3708);
+      color: var(--gold);
+      border-radius: 999px;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    button:hover {
+      box-shadow: 0 0 30px var(--glow);
+      transform: scale(1.03);
+    }
+    button:disabled { opacity: 0.4; cursor: wait; }
+    .reveal {
+      max-width: 36rem;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+      pointer-events: none;
+    }
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .reveal p { line-height: 1.75; font-size: 1.05rem; margin-bottom: 1rem; }
+    .verdict {
+      font-size: 1.5rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      margin: 1rem 0;
+      text-shadow: 0 0 20px var(--glow);
+    }
+    .journal {
+      display: flex; justify-content: center; gap: 2rem;
+      font-family: "Courier New", monospace;
+      font-size: 0.85rem;
+      color: #7ec8e3;
+      margin: 1rem 0;
+    }
+    .guardians {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+      justify-content: center;
+      margin: 1rem 0;
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+    .guardians span {
+      border: 1px solid #d4af3744;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+    .links {
+      display: flex; flex-direction: column; gap: 0.5rem;
+      margin-top: 1.2rem;
+    }
+    .links a {
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-family: monospace;
+      text-decoration: none;
+      border-bottom: 1px solid #e8c54733;
+      padding-bottom: 2px;
+    }
+    .links a:hover { border-color: var(--gold); }
+    .seal {
+      font-family: monospace;
+      font-size: 0.7rem;
+      word-break: break-all;
+      opacity: 0.45;
+      margin-top: 1.5rem;
+    }
+    .coin-burst {
+      position: fixed; inset: 0; z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .coin-burst.on { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="sea"></canvas>
+  <div class="veil"></div>
+  <canvas class="coin-burst" id="coins"></canvas>
+  <main>
+    <h1>The Pirate Surprise</h1>
+    <p class="ship" id="ship">The Black Pearl · Captain Excalibur</p>
+
+    <div class="chest-wrap" id="chestWrap" title="Open the chest">
+      <div class="chest" id="chest">
+        <div class="chest-lid"></div>
+        <div class="chest-base"></div>
+      </div>
+      <div class="chest-glow"></div>
+    </div>
+
+    <button type="button" id="plunderBtn">⚓ Weigh anchor · open the chest</button>
+
+    <div class="reveal" id="reveal">
+      <p id="revelation">—</p>
+      <div class="journal">
+        <span id="jForward">J_fwd = —</span>
+        <span id="jBackward">J_bwd = —</span>
+      </div>
+      <div class="verdict" id="verdict">CONSERVED</div>
+      <p id="twist" style="opacity:0.85;font-size:0.95rem">—</p>
+      <div class="guardians" id="guardians"></div>
+      <div class="links" id="links"></div>
+      <div class="seal" id="seal"></div>
+    </div>
+  </main>
+  <script>
+    const canvas = document.getElementById('sea');
+    const ctx = canvas.getContext('2d');
+    let W, H, t = 0;
+
+    function resize() {
+      W = canvas.width = innerWidth * devicePixelRatio;
+      H = canvas.height = innerHeight * devicePixelRatio;
+    }
+    addEventListener('resize', resize);
+    resize();
+
+    function drawSea() {
+      const w = W / devicePixelRatio, h = H / devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      ctx.fillStyle = '#0a1628';
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 80; i++) {
+        const y = h * 0.55 + Math.sin(t * 0.02 + i * 0.4) * 12 + i * 3;
+        const x = (i * 137 + t * 0.5) % (w + 200) - 100;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.5 + Math.sin(t * 0.03 + i) * 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(126, 200, 227, ${0.15 + 0.2 * Math.sin(i + t * 0.02)})`;
+        ctx.fill();
+      }
+
+      // horizon glow
+      const grad = ctx.createLinearGradient(0, h * 0.4, 0, h);
+      grad.addColorStop(0, 'rgba(212, 175, 55, 0.08)');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      t++;
+      requestAnimationFrame(drawSea);
+    }
+    drawSea();
+
+    const chest = document.getElementById('chest');
+    const plunderBtn = document.getElementById('plunderBtn');
+    const reveal = document.getElementById('reveal');
+    const coinCanvas = document.getElementById('coins');
+    const coinCtx = coinCanvas.getContext('2d');
+    let coins = [];
+    let burstOn = false;
+
+    function resizeCoins() {
+      coinCanvas.width = innerWidth;
+      coinCanvas.height = innerHeight;
+    }
+    addEventListener('resize', resizeCoins);
+    resizeCoins();
+
+    function spawnCoins(n) {
+      coins = [];
+      for (let i = 0; i < n; i++) {
+        coins.push({
+          x: innerWidth / 2 + (Math.random() - 0.5) * 80,
+          y: innerHeight / 2,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -Math.random() * 10 - 2,
+          r: 3 + Math.random() * 4,
+          life: 1,
+        });
+      }
+      burstOn = true;
+      coinCanvas.classList.add('on');
+    }
+
+    function drawCoins() {
+      coinCtx.clearRect(0, 0, coinCanvas.width, coinCanvas.height);
+      if (burstOn) {
+        coins.forEach(c => {
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.15;
+          c.life -= 0.012;
+          coinCtx.beginPath();
+          coinCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          coinCtx.fillStyle = `rgba(212, 175, 55, ${c.life * 0.8})`;
+          coinCtx.fill();
+        });
+        coins = coins.filter(c => c.life > 0);
+        if (coins.length === 0) {
+          burstOn = false;
+          coinCanvas.classList.remove('on');
+        }
+      }
+      requestAnimationFrame(drawCoins);
+    }
+    drawCoins();
+
+    async function openChest() {
+      plunderBtn.disabled = true;
+      plunderBtn.textContent = 'The lid creaks…';
+
+      let data = {};
+      try {
+        const res = await fetch('/treasure/surprise/pirate-surprise.json');
+        data = await res.json();
+      } catch (_) {}
+
+      if (data.ship) document.getElementById('ship').textContent = `${data.ship} · ${data.captain || 'Captain Excalibur'}`;
+
+      chest.classList.add('open');
+      spawnCoins(37);
+
+      await new Promise(r => setTimeout(r, 1400));
+
+      document.getElementById('revelation').textContent =
+        data.revelation || 'Arrr — the chest holds proof, not spendable doubloons.';
+      document.getElementById('twist').textContent =
+        data.twist || 'Conservation was the plunder all along.';
+      document.getElementById('verdict').textContent =
+        data.seals?.verdict || 'CONSERVED';
+      document.getElementById('jForward').textContent =
+        `J_fwd = ${data.booty?.jForwardEth ?? 137} ETH`;
+      document.getElementById('jBackward').textContent =
+        `J_bwd = ${data.booty?.jBackwardEth ?? 137} ETH`;
+
+      const gEl = document.getElementById('guardians');
+      gEl.innerHTML = '';
+      (data.guardians || []).forEach(name => {
+        const s = document.createElement('span');
+        s.textContent = name;
+        gEl.appendChild(s);
+      });
+
+      const links = document.getElementById('links');
+      links.innerHTML = '';
+      const linkDefs = [
+        { href: data.routes?.blackPearl || '/black-pearl', label: 'Black Pearl command deck →' },
+        { href: data.routes?.bootyManifest || '/treasure/booty-manifest.json', label: 'Booty manifest →' },
+        { href: data.routes?.davyJonesReceipt || '/treasure/davy_jones_claim_receipt_1b27d2f7_9a45.json', label: 'Davy Jones receipt →' },
+        { href: data.routes?.unityContinuity || '/treasure/surprise/unity-continuity.html', label: 'Unity continuity (previous surprise) →' },
+      ];
+      if (data.l1?.explorer) {
+        linkDefs.unshift({ href: data.l1.explorer, label: 'Pirate seal on Etherscan →' });
+      }
+      linkDefs.forEach(({ href, label }) => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = label;
+        links.appendChild(a);
+      });
+
+      document.getElementById('seal').textContent = [
+        data.seals?.pirate || '',
+        data.seals?.vault ? `vault · ${data.seals.vault}` : '',
+        data.booty?.canonicalEth ? `booty · ${data.booty.canonicalEth} ETH (ledger)` : '',
+      ].filter(Boolean).join('\n');
+
+      reveal.classList.add('show');
+      plunderBtn.textContent = 'Booty conserved';
+    }
+
+    plunderBtn.addEventListener('click', openChest);
+    document.getElementById('chestWrap').addEventListener('click', () => {
+      if (!plunderBtn.disabled) plunderBtn.click();
+    });
+  </script>
+</body>
+</html>

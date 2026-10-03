@@ -1,0 +1,48 @@
+{
+  "kind": "merkaba-tetra-btc-until-claim",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-02T06:49:17.531Z",
+  "rounds": [
+    {
+      "round": 1,
+      "tetraTipHash": "0000672459c4c206b56cfb458dea7da9a2aee2ccb53deb1f29c15b294376d64e",
+      "merkabaDigestHex": "eb13c14f4994648651549e1a96d6a05f4ed3972a1c0adf39504621080725f196",
+      "merkabaVerified": true,
+      "btc": {
+        "hashesTried": 110306,
+        "found": true,
+        "height": 965135,
+        "bits": 520159231,
+        "header": {
+          "hash": "b656c8ed5fd9f830a2e98ee358b2939881e7e8e7a6e36b1d0d1ff5482edf0000",
+          "nonce": 110305,
+          "time": 1788331756
+        },
+        "coinbase": {
+          "minerAddress": "13zh8n17hVbiwubQXi9XSmQCU7FgiaLgkp",
+          "valueSats": "312500000",
+          "txid": "a08e2a6ea94e04358729b39dbbd349d33096892be26c8fe56724461479428ec3"
+        },
+        "submitted": {
+          "live": false,
+          "ok": false,
+          "error": "dry-run: set liveSubmit + rpcUrl on async attemptBitcoinBlock to submitblock"
+        }
+      }
+    }
+  ],
+  "totalHashesTried": 110306,
+  "found": true,
+  "claim": {
+    "status": "HEADER_FOUND_DRY_RUN",
+    "minerAddress": "13zh8n17hVbiwubQXi9XSmQCU7FgiaLgkp",
+    "subsidyBtc": 3.125,
+    "headerHash": "b656c8ed5fd9f830a2e98ee358b2939881e7e8e7a6e36b1d0d1ff5482edf0000",
+    "merkabaMatchesDualSha256": true,
+    "submitError": "dry-run: set liveSubmit + rpcUrl on async attemptBitcoinBlock to submitblock",
+    "liveSubmitAttempted": false
+  },
+  "honesty": {
+    "note": "Loops Tetra-PoW (EXCAL ledger) with Merkaba-bound BTC header hunt. Merkaba bitcoin-isomorph equals dual SHA-256. Mainnet find requires ~2^76+ hashes on average — loop caps apply. Claim only via submitblock when bitcoind accepts a valid found header. Tetra EXCAL is not BTC."
+  }
+}

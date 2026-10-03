@@ -1,0 +1,1 @@
+Imagine instead: every computation the chip performs carries a cryptographic receipt. A seal you can verify yourself. No trust required! That's not a feature bolted on — it's the architecture. Seal. Commit. Verify. Native to the silicon.

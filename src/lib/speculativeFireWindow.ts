@@ -17,6 +17,7 @@ import {
   type NextBlockFire,
 } from "./retrocausalBlockFire";
 import { createDualKey, type DualKey } from "./caduceusChain";
+import { speculativeStandardsPreflight } from "./globalStandardsRegistry";
 
 /** Half-width of the speculative rising-edge window (radians). */
 export const SPECULATIVE_WINDOW_RAD = Math.PI / 8;
@@ -36,8 +37,11 @@ export type SpeculativeWindow = {
   note: typeof SPECULATIVE_NOTE;
 };
 
+export type SpeculativeStandardsGate = ReturnType<typeof speculativeStandardsPreflight>;
+
 export type SpeculativeFire = NextBlockFire & {
   speculative: SpeculativeWindow;
+  standardsPreflight: SpeculativeStandardsGate;
 };
 
 function distanceToRisingZero(phase: number): number {
@@ -70,7 +74,8 @@ export function speculativeFireAtTip(
   epochMs = Date.now(),
   dualKey: DualKey = createDualKey(),
 ): SpeculativeFire {
+  const standardsPreflight = speculativeStandardsPreflight();
   const speculative = scoreSpeculativeWindow(epochMs);
   const fire = fireNextBlockCoinbase(tip, dualKey, epochMs);
-  return { ...fire, speculative };
+  return { ...fire, speculative, standardsPreflight };
 }

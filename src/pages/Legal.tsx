@@ -32,7 +32,7 @@ function Shell({ title, description, path, children }: { title: string; descript
             <Link to="/terms" className="hover:text-[hsl(var(--neon-cyan))]">Terms</Link>
             <Link to="/privacy" className="hover:text-[hsl(var(--neon-cyan))]">Privacy</Link>
             <Link to="/refund" className="hover:text-[hsl(var(--neon-cyan))]">Refund</Link>
-            <a href="mailto:support@aetherion.lovable.app" className="hover:text-[hsl(var(--neon-cyan))]">Contact</a>
+            <a href="mailto:support@aetherion-oracle.com" className="hover:text-[hsl(var(--neon-cyan))]">Contact</a>
           </span>
         </footer>
       </main>
@@ -114,7 +114,7 @@ export const Terms = () => (
 
     <h2>9. Contact</h2>
     <p>
-      Questions: <a href="mailto:support@aetherion.lovable.app">support@aetherion.lovable.app</a>
+      Questions: <a href="mailto:support@aetherion-oracle.com">support@aetherion-oracle.com</a>
     </p>
   </Shell>
 );
@@ -169,7 +169,7 @@ export const Privacy = () => (
     <h2>6. Your Rights</h2>
     <p>
       You can access, export, or delete your data by emailing
-      <a href="mailto:support@aetherion.lovable.app"> support@aetherion.lovable.app</a>.
+      <a href="mailto:support@aetherion-oracle.com"> support@aetherion-oracle.com</a>.
       EU/UK residents have rights under GDPR (access, rectification, erasure,
       portability, objection). California residents have rights under CCPA.
     </p>
@@ -184,7 +184,7 @@ export const Privacy = () => (
     <p>The Service is not directed to children under 16.</p>
 
     <h2>9. Contact</h2>
-    <p><a href="mailto:support@aetherion.lovable.app">support@aetherion.lovable.app</a></p>
+    <p><a href="mailto:support@aetherion-oracle.com">support@aetherion-oracle.com</a></p>
   </Shell>
 );
 
@@ -213,7 +213,7 @@ export const Refund = () => (
 
     <h2>How to Request</h2>
     <p>
-      Email <a href="mailto:support@aetherion.lovable.app">support@aetherion.lovable.app</a> from
+      Email <a href="mailto:support@aetherion-oracle.com">support@aetherion-oracle.com</a> from
       the address on your account with your invoice ID. We respond within 5
       business days. Approved refunds are issued to the original payment method
       via Stripe and typically appear within 5–10 business days.
@@ -254,7 +254,7 @@ export const LegalHub = () => (
       ))}
     </ul>
     <p className="mt-8">
-      Questions: <a href="mailto:support@aetherion.lovable.app">support@aetherion.lovable.app</a>
+      Questions: <a href="mailto:support@aetherion-oracle.com">support@aetherion-oracle.com</a>
     </p>
   </Shell>
 );

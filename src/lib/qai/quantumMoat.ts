@@ -46,7 +46,7 @@ export const MOAT_LAYERS = [
     thesis: "The control plane ships before silicon — brand and habit form on real users.",
     lockIn: "Twin-pipe Sphinx ∥ Anubis schedule is product identity, not a whitepaper.",
     status: "live" as MoatLayerStatus,
-    evidence: "excaliburcrypto.com product surface",
+    evidence: "aetherion-oracle.com product surface",
   },
   {
     id: "patent-pipeline",

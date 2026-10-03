@@ -4,12 +4,10 @@
 //   - cards are drawn server-side
 //   - entropy = crypto random nonce  ⊕  wallet address  ⊕  question  ⊕  timestamp
 //   - the Caduceus quantum-chaos engine is run on (question + nonce)
-//   - interpretation is composed on-origin by the Caduceus memorial engine
-//     (no outside LLM required; optional TAROT_LLM_FALLBACK=1 keeps old path)
+//   - interpretation is composed on-origin by the Caduceus memorial engine (no outside LLM)
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getQuantumCaduceus } from "../_shared/quantumChaos.ts";
-import { resolveLlmConfig, chat } from "../_shared/llm.ts";
 import {
   SPREADS,
   composeCaduceusSpreadInterpretation,
@@ -24,14 +22,6 @@ const MAJOR_ARCANA = [
   "The Devil","The Tower","The Star","The Moon","The Sun",
   "Judgement","The World",
 ];
-
-const SYSTEM_PROMPT = `You are the Caduceus — the twin-serpent oracle of Aetherion.
-You read tarot the way Hermes carried the staff: balancing opposites, holding tension between meanings.
-
-Write a reading in three short movements, one paragraph per card, then a closing line.
-Voice: poetic but plainspoken; second-person; specific to the question; no fortune-telling certainty,
-no disclaimers about "this is just for entertainment", no bullet lists, no markdown headings.
-Use the card names. Let the topological reading colour the tone — HARMONY is steady, RESONANCE is bright, TENSION is sharp, CATASTROPHE is shattering. 180-260 words total. End with a single italicized aphorism on its own line.`;
 
 // Mulberry32 — tiny seeded PRNG so the shuffle is reproducible from the nonce
 function mulberry32(seed: number) {
@@ -97,16 +87,6 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Too many casts — try again in a minute." }), {
         status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" },
       });
-    }
-
-    let llmCfg = null as Awaited<ReturnType<typeof resolveLlmConfig>> | null;
-    const llmFallback = Deno.env.get("TAROT_LLM_FALLBACK") === "1";
-    if (llmFallback) {
-      try {
-        llmCfg = await resolveLlmConfig();
-      } catch {
-        llmCfg = null;
-      }
     }
 
     const body = await req.json().catch(() => ({})) as {
@@ -212,49 +192,14 @@ Deno.serve(async (req) => {
     }
 
     let interpretation = "";
-    let engine: "caduceus" | "llm_fallback" = "caduceus";
+    const engine = "caduceus";
 
-    if (llmFallback && llmCfg) {
-      const quantumLines = quantum
-        ? [
-            ``,
-            `Topological reading:`,
-            `- Sphinx Chern: ${quantum.sphinx.chern} (${quantum.sphinx.action})`,
-            `- Anubis Chern: ${quantum.anubis.chern} (${quantum.anubis.action})`,
-            `- Aetherion phase: ${quantum.aetherion} (tension ${quantum.topologicalTension})`,
-            `- Commit: ${quantum.commitment}`,
-          ]
-        : [];
-      const userPrompt = [
-        `Seeker's question: ${question}`,
-        wallet ? `Bound to wallet: ${wallet.slice(0, 6)}…${wallet.slice(-4)}` : `Bound to: anonymous seeker`,
-        `Spread layout: ${SPREADS[spreadId].label}`,
-        ``,
-        `Spread:`,
-        ...cards.map((c) => `- ${c.position} (${c.role}): ${c.name}${c.reversed ? " — reversed" : ""}`),
-        ...quantumLines,
-      ].join("\n");
-      try {
-        const chatResult = await chat(llmCfg, {
-          system: SYSTEM_PROMPT,
-          messages: [{ role: "user", content: userPrompt }],
-        });
-        interpretation = chatResult.text;
-        engine = "llm_fallback";
-      } catch (e) {
-        console.warn("tarot LLM fallback failed, using Caduceus local:", (e as Error).message);
-      }
-    }
-
-    if (!interpretation) {
-      interpretation = composeCaduceusSpreadInterpretation({
-        question,
-        cards,
-        quantum,
-        nonce,
-      });
-      engine = "caduceus";
-    }
+    interpretation = composeCaduceusSpreadInterpretation({
+      question,
+      cards,
+      quantum,
+      nonce,
+    });
 
     const phaseHarmony: Record<string, number> = {
       HARMONY: 1.0, RESONANCE: 0.75, TENSION: 0.4, CATASTROPHE: 0.15,

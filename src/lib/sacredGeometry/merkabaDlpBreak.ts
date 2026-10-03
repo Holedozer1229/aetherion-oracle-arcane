@@ -21,6 +21,13 @@ import {
 } from "../qai/tetraGrover";
 import { deriveSchnorrKeypair } from "../qai/caduceusSchnorr";
 import { merkabaFold, merkabaUnfold, type FoldLedger } from "./merkabaUnfold";
+import {
+  experimentWormhole256,
+  generateDeterministicWormholeKeypair,
+  recoverScalarViaWormhole,
+  type EprWormholeLedger,
+  type WormholeExperimentResult,
+} from "./eprWormhole256";
 
 hashes.sha256 = sha256;
 hashes.hmacSha256 = (key, msg) => hmac(sha256, key, msg);
@@ -461,6 +468,13 @@ export function buildMerkabaDlpBreakArtifact(seed = "merkaba-dlp-break-artifact"
     keyBits: demo.keyBits,
   });
 
+  const wormholeKeypair = generateDeterministicWormholeKeypair(`${seed}:wormhole`);
+  const wormhole256Demo = breakDlpWormhole256(
+    wormholeKeypair.publicKeyHex,
+    wormholeKeypair.wormholeLedger,
+  );
+
+
   const verdict: MerkabaDlpVerdict =
     labDemo.status === "FOUND" && mainnetProbe.status === "FAIL_CLOSED"
       ? "BROKEN_LAB"
@@ -475,6 +489,7 @@ export function buildMerkabaDlpBreakArtifact(seed = "merkaba-dlp-break-artifact"
     mainnetProbe,
     ledgerDemo,
     speculativeDemo,
+    wormhole256Demo,
     summary: {
       labStatus: labDemo.dlpStatusLine,
       mainnetStatus: mainnetProbe.dlpStatusLine,

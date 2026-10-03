@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MAJOR_CARDS, MINOR_CARDS, TAROT_CARDS } from "@/data/tarotCards";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 const SUITS = ["wands", "cups", "swords", "pentacles"] as const;
 const SUIT_INTRO: Record<(typeof SUITS)[number], string> = {
   wands: "Fire — will, action, spark. Wands ask what you are moved to do.",
