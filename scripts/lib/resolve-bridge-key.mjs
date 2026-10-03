@@ -3,6 +3,10 @@
  * Priority: TREASURE_BRIDGE_PRIVATE_KEY → Solana id.json seed (first 32 bytes).
  * Plain ESM (no TypeScript) so node and tsx both load it.
  */
+import { loadProjectEnv } from "./load-env.mjs";
+
+loadProjectEnv();
+
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
