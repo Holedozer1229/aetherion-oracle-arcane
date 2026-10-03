@@ -1,0 +1,68 @@
+{
+  "kind": "unity-field-hardened-receipt",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T01:40:46.884Z",
+  "equation": "f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x",
+  "unity": {
+    "inputs": {
+      "x": 1,
+      "v": 0,
+      "u": 0
+    },
+    "verification": {
+      "x": 1,
+      "v": 0,
+      "u": 0,
+      "cosZero": 1,
+      "sinCosIdentity": 0.45464871341284085,
+      "sinCosSquared": 0.2067054526079515,
+      "leftSide": 1.3333333333333333,
+      "rightSideRaw": 0.9119358203291978,
+      "rightSideBalanced": 1.3333333333333335,
+      "cFromLeft": 1,
+      "cFromRight": 1,
+      "balance": 1.4620911950273168,
+      "sidesEqualAtOrigin": true,
+      "cIsUnity": true,
+      "xIsUnity": true,
+      "unityHolds": true
+    },
+    "seal": "0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82",
+    "receiptPreimage": "unity-field-receipt:v1|x=1.0000000000000000|v=0.0000000000000000|u=0.0000000000000000|left=1.3333333333333333|rightBalanced=1.3333333333333335|C=1.0000000000000000|unity=1",
+    "sealMatchesRecomputed": true
+  },
+  "l1": {
+    "txHash": "0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938",
+    "blockNumber": "25900457",
+    "explorer": "https://etherscan.io/tx/0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938",
+    "from": "0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5",
+    "to": "0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5"
+  },
+  "bundle": {
+    "preimage": "unity-hardened:v1|seal=0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82|block=25900457|tx=0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938|x=1|v=0|u=0|unity=1",
+    "hash": "0x6e2902c645bfa49673ecb4c22383b5430082cd874b44154ee6e1382a17574fa0"
+  },
+  "eip191": {
+    "message": "AETHERION_UNITY_HARDENED_RECEIPT_v1\nwallet=0x0a8fc6a8115f7f328d7272cc51bbd13fd138aea5\nunitySeal=0xb8de850dbc43a45f4487e4f18b4934c09ab03d078c50aa7acc6062a03b9f0f82\nblock=25900457\ntx=0x03a968e9f26156cb1cbce2bac8ef4a47fc87d72e19dcce65a6aa8f257bca3938\nbundle=0x6e2902c645bfa49673ecb4c22383b5430082cd874b44154ee6e1382a17574fa0\nnot-crypto-break",
+    "personal": {
+      "hash": "0x3571291b36698d5bf5dc219fc10efd1758740ee87db51f1b6808e3fc53126bef",
+      "signature": "0xf5f2ec6596357c9e8ca25dc5260ed2c69a85884fece4663665ce4ea0b4d53eb001f846c496290c1e068bed39beb14a254017da50b2a22cb8a8a1fc3a2c8f187c1c",
+      "verifiedLocally": true
+    },
+    "validatorBound": {
+      "hash": "0x47f83b56f29b6c8759fbc2bc909c2b58c5d1e1cfa4b1ab68c77d0e8ed69311fb",
+      "signature": "0xf07e74a88a6113bdc30d5031bb0f774bd182334179849b8dcc356e8274fdeb8c657bfa9f73c0458625eb1330c3a3091516cb4eb919c093c5bae48c10d141c3c71b",
+      "verifiedLocally": true
+    }
+  },
+  "verify": {
+    "recomputeSeal": "unityFieldReceiptSeal(inputs) === seal",
+    "verifyTx": "npm run unity:field:verify -- --tx <hash>",
+    "verifyEip191": "verifyEip191Signature({ message, signature, expectedAddress: wallet })"
+  },
+  "honesty": {
+    "notCryptographyBreak": true,
+    "bundleBindsSealBlockSig": true,
+    "note": "Bundle binds unity seal + Etherscan block + EIP-191 wallet attestation. Symbolic math only."
+  }
+}

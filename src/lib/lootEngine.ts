@@ -64,7 +64,7 @@ export const SHARE_RAILS: ShareRail[] = [
     id: "war_chest",
     label: "War Chest",
     path: "/war-chest",
-    hook: "My War Chest on www.excaliburcrypto.com — founder seats + quest streak live.",
+    hook: "My War Chest on aetherion-oracle.com — founder seats + quest streak live.",
   },
   {
     id: "airdrop",
@@ -76,7 +76,7 @@ export const SHARE_RAILS: ShareRail[] = [
     id: "black_pearl",
     label: "Black Pearl",
     path: "/black-pearl",
-    hook: "Arrr scallywag — the Black Pearl sails at www.excaliburcrypto.com/black-pearl. Plunder the lattice tonight.",
+    hook: "Arrr scallywag — the Black Pearl sails at aetherion-oracle.com/black-pearl. Plunder the lattice tonight.",
   },
   {
     id: "mind_cosmos",
@@ -94,7 +94,7 @@ export const SHARE_RAILS: ShareRail[] = [
     id: "overnight",
     label: "Overnight velocity",
     path: "/overnight",
-    hook: "Stack founder MRR + zkEVM + bounty before UTC midnight — www.excaliburcrypto.com/overnight",
+    hook: "Stack founder MRR + zkEVM + bounty before UTC midnight — aetherion-oracle.com/overnight",
   },
   {
     id: "buy_uruu",

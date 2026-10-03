@@ -12,7 +12,7 @@ import type { NHLabFocus } from "@/components/NHLatticeLab";
 
 const NHLatticeLab = lazy(() => import("@/components/NHLatticeLab"));
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 const POSTER = "/physics/nh-lattice-poster.webp";
 
 const OPTIONS: { id: NHLabFocus; label: string; hint: string }[] = [

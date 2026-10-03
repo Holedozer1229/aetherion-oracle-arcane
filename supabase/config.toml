@@ -63,4 +63,5 @@ verify_jwt = false
 [functions.voice-speak]
 verify_jwt = false
 
-
+[functions.web-search]
+verify_jwt = false

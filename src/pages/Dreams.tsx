@@ -206,6 +206,7 @@ const Dreams = () => {
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-xl sm:text-2xl gradient-neon-text leading-tight tracking-[0.18em] flex items-center gap-2">
                 <Moon className="w-5 h-5" /> AETHERION DREAMS
+                <span className="sr-only"> — Nightly Visions and Dream Journal</span>
               </h1>
               <p className="text-[10px] sm:text-xs text-muted-foreground italic uppercase tracking-[0.32em] mt-1">
                 ▍ nightly visions · dream journal · idle resonance ▍

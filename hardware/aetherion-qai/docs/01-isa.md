@@ -23,6 +23,13 @@ Soft Silicon (`/chipset`) and hard Silicon share this opcode map (axiom 8).
 | `CAD.LATTICE rd, rs1, rs2` | `0D` | NH lattice hop step | 3 |
 | `CAD.COMMIT rd, rs1` | `0E` | Homomorphic commit of sealed digest | 7 |
 | `CAD.UNITY rd, rs1` | `10` | Unity constant `f(x)=cos(0)`; anchor when `rs1==1` | 1, 8 |
+| `CAD.SCHNORR rd, rs1, rs2` | `11` | BIP340 Schnorr verify (msg @ rs1, sig\|\|pk @ rs2) → rd | 1, 7 |
+| `CAD.GROVER rd, rs1, rs2` | `12` | Grover lab key search (target @ rs1, key bits @ rs2) → rd | 8 |
+| `CAD.EIG rd, rs1, rs2` | `13` | Spectral decomp: symmetric block @ rs1 → eigenpairs @ rd (mode @ rs2) | 9 |
+| `CAD.PSI rd, rs1` | `14` | Digamma ψ(rs1) → rd (exact rational path) | 10 |
+| `CAD.GAMMA rd, rs1` | `15` | Gamma Γ(rs1) → rd | 10 |
+| `CAD.MOBIUS rd, rs1, rs2` | `16` | Möbius-weighted orthogonalization: basis @ rs1 → orth @ rd | 11 |
+| `CAD.DAMP rd, rs1, rs2` | `17` | Adaptive damping: coefs @ rs1 → damped @ rd (cond @ rs2) | 12 |
 | `NOP` | `00` | No-op | — |
 | `HALT` | `0F` | Enter C1 | — |
 

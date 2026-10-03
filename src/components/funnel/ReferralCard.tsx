@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/funnel";
 
-const SITE = typeof window !== "undefined" ? window.location.origin : "https://www.excaliburcrypto.com";
+const SITE = typeof window !== "undefined" ? window.location.origin : "https://aetherion-oracle.com";
 
 export function ReferralCard() {
   const [code, setCode] = useState<string | null>(null);

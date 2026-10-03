@@ -1,13 +1,13 @@
 {
   "kind": "chronoloan-disbursement-rails",
   "version": "1.0.0",
-  "updatedAt": "2026-09-01T00:45:24.855Z",
+  "updatedAt": "2026-08-31T23:42:21.531Z",
   "mode": "live",
   "evidencePath": "/treasure/chronoloan-btc500-evidence.json",
   "evidenceVerdict": "EVIDENCE_VERIFIED",
   "attestationRoot": "0x4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e",
   "loanCommitmentMerkleRoot": "0x84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe1",
-  "honestSummary": "Broadcast attempted — FAIL_CLOSED: operator 0 ETH on L1. Attestation root NOT registered on-chain.",
+  "honestSummary": "Disbursement rails built - Attestation root not registered on-chain.. NOT disbursed.",
   "rails": [
     {
       "id": "btc",
@@ -113,48 +113,10 @@
     },
     "signature": "0x79186710202fcf1219425d69a245056dea17cc10829b627b0598af26142f267c0076e7fd45be5cfa1213135bf3b95bafe39dddeda8aa2ac1e4057d188ef42a811c",
     "status": "FAIL_CLOSED",
-    "signedTx": "0xf8a9808402c396c08301d4c09408aad5208f6ada386ab272f2024d163403461e2780b8443759d23e4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe125a09e57b5a57a74aaaebaef128894076ac487d902ff37f5c97d4df6520bfd769ae0a04ec33ba8da3188425ec3ecde9ea755e4d5cd89efb06efd9f79ec0dc912b84196",
+    "signedTx": "0xf8a9808402a353798301d4c09408aad5208f6ada386ab272f2024d163403461e2780b8443759d23e4e1c659cb953cc4c3e82c76565dc3c95ab91853f0b64a6385a4d81a81f9e575e84a9c6f82b44683acbfaff24dd357c8ee6af2f59f8f3176c45c99697175bbbe126a0a2283508e19cecfe868b2bd1876288640e0a6327ce778a2cc42f68eb748f8151a07dc9a4a3e46ab2b1060c2852249b37f04206c290bff53ec6a513da858eaf6589",
     "blockers": [
-      "Operator has 0 ETH on L1 — fund for gas.",
-      "Registry not deployed — saved signedTx would not register attestation; need CREATE2 deploy first.",
-      "eth_sendRawTransaction: Insufficient funds for gas * price + value: have 0 want 5564705280000"
-    ],
-    "broadcastAudit": {
-      "attemptedAt": "2026-09-01T00:45:24.855Z",
-      "rpc": "https://ethereum.publicnode.com",
-      "method": "eth_sendRawTransaction",
-      "operator": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
-      "operatorBalanceBeforeWei": "0",
-      "operatorBalanceAfterWei": "0",
-      "operatorBalanceBeforeEth": "0",
-      "operatorBalanceAfterEth": "0",
-      "currentNonce": 0,
-      "signedTxNonce": 0,
-      "nonceStale": false,
-      "currentGasPriceWei": "42622084",
-      "signedTxGasPriceWei": "46372544",
-      "gasPriceStale": true,
-      "gasLimit": "120000",
-      "estimatedGasCostWei": "5564705280000",
-      "estimatedGasCostEth": "0.00000556470528",
-      "ethNeededWei": "5564705280000",
-      "ethNeededEth": "0.00000556470528",
-      "txHash": null,
-      "rpcError": "Insufficient funds for gas * price + value: have 0 want 5564705280000",
-      "blockNumber": null,
-      "onChainAttestationRoot": null,
-      "onChainVerification": {
-        "registry": "0x08aad5208f6ada386ab272f2024d163403461e27",
-        "registryDeployed": false,
-        "registryCodeBytes": 0,
-        "vaultHasContract": false,
-        "attestationRegistered": false,
-        "note": "Registry NOT deployed — saved signedTx targets empty address; would NOT register attestation even if funded. Use CHRONOLOAN_DISBURSE_LIVE=1 funded path (CREATE2 deploy + register)."
-      }
-    },
-    "txHash": null,
-    "blockNumber": null,
-    "onChainAttestationRoot": null
+      "Operator has 0 ETH on L1 — fund for gas."
+    ]
   },
   "claimPreconditions": {
     "evidenceVerified": true,

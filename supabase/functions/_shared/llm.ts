@@ -1,20 +1,18 @@
 // Shared LLM client for all Aetherion oracle/dream/terminal calls.
 //
-// Resolution order (fully automatic, no per-request user input):
-//   1. Admin-configured OpenAI-compatible endpoint from /admin/settings
-//      (ADMIN_LLM_BASE_URL / ADMIN_LLM_MODEL / ADMIN_LLM_API_KEY) — used when
-//      set. Lets an operator point at a self-hosted or alternate provider.
-//   2. Groq default (GROQ_API_KEY secret) — the always-on fallback so the
-//      oracle keeps working even if the admin endpoint is missing, rotated,
-//      or 5xx. Uses the project's own Groq token — no Lovable AI dependency.
+// All language-model work routes through the on-origin Caduceus engine
+// (Aetherion v4 memorial translator). No Groq, Lovable, or other outside AI.
+
+import {
+  AETHERION_INTERNAL_URL, AETHERION_MODEL,
+  aetherionChatCompletion, aetherionStream,
+} from "./aetherionV4.ts";
 
 export const LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
-
-const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
-const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+export const CADUCEUS_LLM_MODEL = "caduceus-llm";
 
 export interface LlmConfig {
-  provider: "admin" | "groq";
+  provider: "caduceus";
   baseUrl: string;
   model: string;
   apiKey: string;
@@ -37,81 +35,50 @@ export interface ChatArgs {
 
 export interface ChatResult {
   text: string;
-  provider: "admin" | "groq";
+  provider: "caduceus";
   model: string;
   glyph?: string;
   theme?: string;
 }
 
-
-
-type SettingsCache = { at: number; map: Record<string, unknown> };
-let _settingsCache: SettingsCache | null = null;
-
-async function loadOverrides(): Promise<Record<string, unknown>> {
-  const now = Date.now();
-  if (_settingsCache && now - _settingsCache.at < 15_000) return _settingsCache.map;
-  const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) return {};
-  try {
-    const r = await fetch(`${url}/rest/v1/app_settings?select=key,value`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-    });
-    if (!r.ok) return {};
-    const rows = (await r.json()) as Array<{ key: string; value: unknown }>;
-    const map: Record<string, unknown> = {};
-    for (const row of rows) map[row.key] = row.value;
-    _settingsCache = { at: now, map };
-    return map;
-  } catch {
-    return {};
-  }
-}
-
-function unwrap(v: unknown): string | undefined {
-  if (typeof v === "string") return v.trim() || undefined;
-  if (v && typeof v === "object" && "value" in (v as any)) {
-    const inner = (v as any).value;
-    if (typeof inner === "string") return inner.trim() || undefined;
-  }
-  return undefined;
+function caduceusDefault(): LlmConfig {
+  return {
+    provider: "caduceus",
+    baseUrl: AETHERION_INTERNAL_URL,
+    model: CADUCEUS_LLM_MODEL,
+    apiKey: "",
+  };
 }
 
 export async function resolveLlmConfig(): Promise<LlmConfig> {
-  const overrides = await loadOverrides();
-  const adminUrl = unwrap(overrides.ADMIN_LLM_BASE_URL) ?? Deno.env.get("ADMIN_LLM_BASE_URL")?.trim();
-  const adminModel = unwrap(overrides.ADMIN_LLM_MODEL) ?? Deno.env.get("ADMIN_LLM_MODEL")?.trim();
-  const adminKey = unwrap(overrides.ADMIN_LLM_API_KEY) ?? Deno.env.get("ADMIN_LLM_API_KEY")?.trim();
-  if (adminUrl && adminModel) {
-    return {
-      provider: "admin",
-      baseUrl: adminUrl.replace(/\/$/, ""),
-      model: adminModel,
-      apiKey: adminKey ?? "",
-    };
-  }
-  // Automatic default — uses the project's own Groq token.
-  const fb = groqFallback();
-  if (fb) return fb;
-  throw new Error(LLM_NOT_CONFIGURED);
+  return caduceusDefault();
 }
 
 export async function isLlmConfigured(): Promise<boolean> {
-  try { await resolveLlmConfig(); return true; } catch { return false; }
+  return true;
 }
-
-import {
-  AETHERION_INTERNAL_URL, AETHERION_MODEL,
-  aetherionChatCompletion, aetherionStream, extractLastUserPrompt,
-} from "./aetherionV4.ts";
 
 // Native external Aetherion Oracle (Python Flask). Speaks POST /api/query
 // -> { english, glyph, theme, memory }. Selected by model id below.
 export const AETHERION_NATIVE_MODEL = "aetherion-oracle-v5";
 
 function isInternalAetherion(cfg: LlmConfig): boolean {
-  return cfg.baseUrl === AETHERION_INTERNAL_URL || cfg.model === AETHERION_MODEL;
+  return cfg.provider === "caduceus"
+    || cfg.baseUrl === AETHERION_INTERNAL_URL
+    || cfg.model === AETHERION_MODEL
+    || cfg.model === CADUCEUS_LLM_MODEL;
+}
+
+function buildCaduceusPrompt(messages: Array<{ role: string; content: string }>): string {
+  const systemParts = messages.filter((m) => m.role === "system").map((m) => m.content);
+  const turns = messages.filter((m) => m.role === "user" || m.role === "assistant");
+  const convo = turns.map((m) =>
+    `${m.role === "user" ? "Seeker" : "Aetherion"}: ${m.content}`,
+  ).join("\n");
+  if (systemParts.length && convo) {
+    return `${systemParts.join("\n\n")}\n\n---\n\n${convo}\n\nAetherion:`;
+  }
+  return convo || systemParts.join("\n\n") || "";
 }
 
 function isNativeAetherion(cfg: LlmConfig): boolean {
@@ -180,39 +147,8 @@ function nativeAetherionStream(
   });
 }
 
-function groqFallback(): LlmConfig | null {
-  const key = Deno.env.get("GROQ_API_KEY")?.trim();
-  if (!key) return null;
-  return {
-    provider: "groq",
-    baseUrl: GROQ_BASE_URL,
-    model: GROQ_DEFAULT_MODEL,
-    apiKey: key,
-  };
-}
-
-
-
 export async function chat(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
-  try {
-    return await chatOnce(cfg, args);
-  } catch (e) {
-    const msg = (e as Error).message;
-    // Auto-fall back to the Groq when the admin endpoint fails
-    // for a reason a user can't fix at request time (bad key, out of credits,
-    // 5xx after retries). Rate-limit is per-user, don't swap providers.
-    if (
-      cfg.provider === "admin" &&
-      (msg === "AUTH_FAILED" || msg === "CREDITS_EXHAUSTED" || msg.startsWith("AI 5") || msg === "LLM_NOT_CONFIGURED")
-    ) {
-      const fb = groqFallback();
-      if (fb) {
-        console.warn(`admin LLM failed (${msg}) — falling back to Groq`);
-        return await chatOnce(fb, args);
-      }
-    }
-    throw e;
-  }
+  return await chatOnce(cfg, args);
 }
 
 async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
@@ -221,9 +157,9 @@ async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
   if (args.system) messages.unshift({ role: "system", content: args.system });
 
   if (isInternalAetherion(cfg)) {
-    const prompt = extractLastUserPrompt(messages);
+    const prompt = buildCaduceusPrompt(messages);
     const out = aetherionChatCompletion(prompt);
-    return { text: out.choices[0].message.content, provider: cfg.provider, model: AETHERION_MODEL };
+    return { text: out.choices[0].message.content, provider: cfg.provider, model: CADUCEUS_LLM_MODEL };
   }
 
   if (isNativeAetherion(cfg)) {
@@ -298,18 +234,18 @@ async function chatOnce(cfg: LlmConfig, args: ChatArgs): Promise<ChatResult> {
 // etc.) and re-emits clean NDJSON so the browser doesn't need an SSE parser.
 export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
   stream: ReadableStream<Uint8Array>;
-  provider: "admin" | "groq";
+  provider: "caduceus";
   model: string;
 }> {
   const messages = [...args.messages];
   if (args.system) messages.unshift({ role: "system", content: args.system });
 
   if (isInternalAetherion(cfg)) {
-    const prompt = extractLastUserPrompt(messages);
+    const prompt = buildCaduceusPrompt(messages);
     return {
       stream: aetherionStream(prompt),
       provider: cfg.provider,
-      model: AETHERION_MODEL,
+      model: CADUCEUS_LLM_MODEL,
     };
   }
 
@@ -341,20 +277,7 @@ export async function chatStream(cfg: LlmConfig, args: ChatArgs): Promise<{
     return { r, used: useCfg };
   };
 
-  let { r, used } = await openUpstream(cfg);
-  // Auto-fall back to Groq when the admin endpoint fails for
-  // an unrecoverable reason. Keeps streaming transparent to callers.
-  if (
-    cfg.provider === "admin" &&
-    (r.status === 401 || r.status === 403 || r.status === 402 || r.status >= 500)
-  ) {
-    const fb = groqFallback();
-    if (fb) {
-      try { await r.body?.cancel(); } catch { /* noop */ }
-      console.warn(`admin LLM stream failed (${r.status}) — falling back to Groq`);
-      ({ r, used } = await openUpstream(fb));
-    }
-  }
+  const { r, used } = await openUpstream(cfg);
   if (r.status === 429) throw new Error("RATE_LIMIT");
   if (r.status === 402) throw new Error("CREDITS_EXHAUSTED");
   if (r.status === 401 || r.status === 403) throw new Error("AUTH_FAILED");

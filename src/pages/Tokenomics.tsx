@@ -30,7 +30,7 @@ import {
 import { URUU_ADDRESS, URUU_CHAIN, URUU_TICK, uruuShort } from "@/lib/uruu";
 import { AETHERION_X_SPHINX } from "@/lib/brand";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const TOKENS = [
   {
@@ -105,7 +105,7 @@ const TOKENS = [
     chain: "EXS Tetra-PoW · Proof-of-Forge",
     supply: "21,000,000",
     mint: "50 EXS per successful Tetra-PoW forge",
-    role: "Host-chain merge at www.excaliburcrypto.com — prophecy → Tetra-PoW → Taproot.",
+    role: "Host-chain merge at aetherion-oracle.com — prophecy → Tetra-PoW → Taproot.",
     color: "text-amber-300",
     href: "/exs",
     status: "Lattice host",
