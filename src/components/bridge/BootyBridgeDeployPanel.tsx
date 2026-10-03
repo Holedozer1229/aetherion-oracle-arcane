@@ -13,7 +13,6 @@ import {
   Loader2,
   Rocket,
   Shield,
-  Wallet,
   Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -31,14 +30,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { CANONICAL_BOOTY_ETH } from "@/lib/pirateTreasureFunding";
 import {
-  connectEvmWallet,
-  detectWalletName,
   formatEth,
-  getEvmChainId,
   getInjectedProvider,
   getNativeBalance,
-  switchOrAddChain,
 } from "@/lib/evmWallet";
+import ConnectWallet from "@/components/wallet/ConnectWallet";
+import { useAetherionWallet } from "@/hooks/useAetherionWallet";
 import {
   BRIDGE_DEPLOY_ARTIFACT_PATH,
   buildDeployedArtifact,
@@ -72,9 +69,7 @@ function shortAddr(a: string) {
 type Props = { className?: string; autoDeploy?: boolean };
 
 export default function BootyBridgeDeployPanel({ className = "", autoDeploy = true }: Props) {
-  const [account, setAccount] = useState<string | null>(null);
-  const [walletName, setWalletName] = useState("—");
-  const [chainId, setChainId] = useState<number | null>(null);
+  const { account, chainId, walletName, switchChain, refreshChainId } = useAetherionWallet();
   const [balanceWei, setBalanceWei] = useState<bigint>(0n);
   const [preflight, setPreflight] = useState<BridgeDeployPreflight | null>(null);
   const [step, setStep] = useState<BridgeDeployStep>("connect");
@@ -101,8 +96,7 @@ export default function BootyBridgeDeployPanel({ className = "", autoDeploy = tr
   }, []);
 
   const runPreflight = useCallback(async () => {
-    const cid = chainId ?? (await getEvmChainId());
-    setChainId(cid);
+    const cid = chainId ?? (await refreshChainId());
     const pre = await runBridgeDeployPreflight({
       signerAddress: account,
       balanceWei,
@@ -113,19 +107,26 @@ export default function BootyBridgeDeployPanel({ className = "", autoDeploy = tr
     if (pre.ok) setStep("deploy");
     else setStep("preflight");
     return pre;
-  }, [account, balanceWei, chainId, estimateGas]);
+  }, [account, balanceWei, chainId, estimateGas, refreshChainId]);
 
-  const connect = async () => {
+  useEffect(() => {
+    if (account) void refreshBalance(account);
+  }, [account, refreshBalance]);
+
+  useEffect(() => {
+    if (account && step === "preflight" && !preflight && !busy) {
+      void runPreflight();
+    }
+  }, [account, step, preflight, busy, runPreflight]);
+
+  const onConnected = async () => {
+    if (!account) return;
     setBusy("connect");
     setToast(null);
     try {
-      const addr = await connectEvmWallet();
-      setAccount(addr);
-      setWalletName(detectWalletName(getInjectedProvider()));
-      await switchOrAddChain(ETH_MAINNET);
-      const cid = await getEvmChainId();
-      setChainId(cid);
-      await refreshBalance(addr);
+      await switchChain(ETH_MAINNET);
+      await refreshChainId();
+      await refreshBalance(account);
       setStep("preflight");
       setToast(`Connected ${walletName} — run preflight on mainnet.`);
     } catch (e) {
@@ -136,10 +137,9 @@ export default function BootyBridgeDeployPanel({ className = "", autoDeploy = tr
   };
 
   useEffect(() => {
-    if (account && step === "preflight" && !preflight && !busy) {
-      void runPreflight();
-    }
-  }, [account, step, preflight, busy, runPreflight]);
+    if (account) void onConnected();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when account appears
+  }, [account]);
 
   const deploy = async () => {
     const eth = getInjectedProvider();
@@ -150,7 +150,7 @@ export default function BootyBridgeDeployPanel({ className = "", autoDeploy = tr
     setBusy("deploy");
     setToast(null);
     try {
-      await switchOrAddChain(ETH_MAINNET);
+      await switchChain(ETH_MAINNET);
       const hash = (await eth.request({
         method: "eth_sendTransaction",
         params: [
@@ -207,7 +207,7 @@ export default function BootyBridgeDeployPanel({ className = "", autoDeploy = tr
 
   const handleAutoDeployClick = async () => {
     if (!account) {
-      await connect();
+      setToast("Connect wallet first.");
       return;
     }
     const pre = preflight ?? (await runPreflight());
@@ -327,10 +327,10 @@ export default function BootyBridgeDeployPanel({ className = "", autoDeploy = tr
 
         <div className="flex flex-wrap gap-2">
           {!account ? (
-            <Button type="button" onClick={connect} disabled={!!busy} data-testid="bridge-deploy-connect">
-              {busy === "connect" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wallet className="mr-2 h-4 w-4" />}
-              Connect wallet
-            </Button>
+            <ConnectWallet
+              connectOptions={{ deepLinkPath: "/bridge/booty" }}
+              data-testid="bridge-deploy-connect"
+            />
           ) : (
             <>
               <Button

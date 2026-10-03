@@ -5,8 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { HELM_PIPELINES, parseFeedHint, type FeedHint } from "@/lib/helmPipelines";
+import ConnectWallet from "@/components/wallet/ConnectWallet";
+import { useAetherionWallet } from "@/hooks/useAetherionWallet";
 import { clearBurnerWallet, createBurnerWallet, loadOrCreateBurner, type BurnerWallet } from "@/lib/burnerWallet";
-import { connectInjectedWallet, rainbowDeepLink } from "@/lib/rainbowDeepLink";
+import { getMetaMaskDeepLink } from "@/lib/walletConnect";
+import { rainbowDeepLink } from "@/lib/rainbowDeepLink";
 import { LAST_VACUUM_NET_WEI } from "@/lib/engineSelfFund";
 import { ETH_USD_ORACLE } from "@/lib/pirateTreasureFunding";
 import { buildContractAtlas, type OptimizeStep } from "@/lib/contractAtlas";
@@ -51,6 +54,7 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 export default function HelmDashboard() {
+  const { account: sdkAccount, walletName: sdkWalletName } = useAetherionWallet();
   const [burner, setBurner] = useState<BurnerWallet | null>(null);
   const [injected, setInjected] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -69,6 +73,11 @@ export default function HelmDashboard() {
   const rainbowApp = useMemo(() => rainbowDeepLink("/", "app"), []);
   const rainbowScheme = useMemo(() => rainbowDeepLink("/", "scheme"), []);
   const rainbowHref = preferRainbowKind() === "scheme" ? rainbowScheme : rainbowWeb;
+  const metamaskDeepLink = useMemo(() => getMetaMaskDeepLink("/founder-bootstrap"), []);
+
+  useEffect(() => {
+    if (sdkAccount) setInjected(sdkAccount);
+  }, [sdkAccount]);
 
   useEffect(() => {
     setBurner(loadOrCreateBurner());
@@ -142,22 +151,12 @@ export default function HelmDashboard() {
 
   const connectRainbow = useCallback(async () => {
     setErr(null);
-    const eth = (window as unknown as { ethereum?: Parameters<typeof connectInjectedWallet>[0] }).ethereum;
-    try {
-      const session = await connectInjectedWallet(eth);
-      if (session) {
-        setInjected(session.address);
-        return;
-      }
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "wallet rejected");
-    }
     window.open(rainbowHref, "_blank", "noopener,noreferrer");
   }, [rainbowHref]);
 
   const stockUsd = ((Number(LAST_VACUUM_NET_WEI) / 1e18) * ETH_USD_ORACLE).toFixed(2);
   const liveUsd = ledger?.totals.nativeUsd.toFixed(2) ?? stockUsd;
-  const helmAddress = injected ?? burner?.address ?? null;
+  const helmAddress = sdkAccount ?? injected ?? burner?.address ?? null;
 
   return (
     <section id="helm" className="w-full scroll-mt-20" data-testid="helm-dashboard">
@@ -270,6 +269,25 @@ export default function HelmDashboard() {
           </CardContent>
         </Card>
 
+        <Card className="border-orange-500/30 bg-card/40" data-testid="helm-metamask-card">
+          <CardContent className="space-y-3 p-5">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">MetaMask SDK</p>
+            <p className="font-mono text-lg">{sdkAccount ? shortAddr(sdkAccount) : "not connected"}</p>
+            <p className="text-xs text-muted-foreground">
+              Extension on desktop · deep link on mobile · QR relay when no extension.
+              {sdkAccount ? ` · ${sdkWalletName}` : ""}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <ConnectWallet connectOptions={{ deepLinkPath: "/founder-bootstrap" }} size="sm" />
+              <Button size="sm" variant="outline" asChild>
+                <a href={metamaskDeepLink} target="_blank" rel="noreferrer">
+                  Deep link <ExternalLink className="ml-1 h-3 w-3" />
+                </a>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="border-cyan-500/30 bg-card/40" data-testid="helm-rainbow-card">
           <CardContent className="space-y-3 p-5">
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Rainbow Wallet</p>
@@ -308,7 +326,7 @@ export default function HelmDashboard() {
       {helmAddress && (
         <p className="mt-3 text-center font-mono text-[11px] text-muted-foreground" data-testid="helm-session-identity">
           Session helm · {shortAddr(helmAddress)}
-          {injected ? " · Rainbow" : " · burner"}
+          {sdkAccount ? " · MetaMask" : injected ? " · Rainbow" : " · burner"}
         </p>
       )}
 
