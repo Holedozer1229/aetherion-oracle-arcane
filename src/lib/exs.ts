@@ -1,6 +1,6 @@
 /**
  * Excalibur-EXS ($EXS) — Tetra-PoW / Proof-of-Forge chain.
- * Merged into the Aetherion lattice hosted at www.excaliburcrypto.com.
+ * Merged into the Aetherion lattice hosted at aetherion-oracle.com.
  * Upstream: https://github.com/Holedozer1229/Excalibur-EXS
  */
 
@@ -14,7 +14,7 @@ export const EXS_FORGE_REWARD = 50;
 export const EXS_MAX_FORGES = 210_000;
 export const EXS_PBKDF2_ITERS = 600_000;
 export const EXS_REPO = "https://github.com/Holedozer1229/Excalibur-EXS";
-export const EXS_SITE = "https://www.excaliburcrypto.com";
+export const EXS_SITE = "https://aetherion-oracle.com";
 
 /** Canonical 13-word prophecy axiom (public protocol constant). */
 export const EXS_AXIOM =

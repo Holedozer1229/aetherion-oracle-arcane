@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>∮ Continuity · Unity Surprise</title>
+  <style>
+    :root {
+      --violet: #9b6dff;
+      --cyan: #4de8e8;
+      --gold: #e8c547;
+      --void: #050510;
+      --left: #6ec4ff;
+      --right: #ff8a6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--void);
+      color: #e8e6f0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      overflow-x: hidden;
+    }
+    canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0;
+    }
+    main {
+      position: relative; z-index: 2;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem 1.5rem 4rem;
+      text-align: center;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .eq {
+      font-size: 0.78rem;
+      opacity: 0.65;
+      max-width: 36rem;
+      line-height: 1.7;
+      margin-bottom: 2rem;
+      font-family: "SF Mono", "Consolas", monospace;
+    }
+    .meters {
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2rem;
+      width: 100%; max-width: 32rem;
+    }
+    .meter {
+      flex: 1; min-width: 120px;
+      text-align: left;
+    }
+    .meter label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      opacity: 0.55;
+    }
+    .meter .bar {
+      height: 6px;
+      background: #ffffff12;
+      border-radius: 3px;
+      margin-top: 0.4rem;
+      overflow: hidden;
+    }
+    .meter .fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.08s linear;
+    }
+    .meter.left .fill { background: var(--left); }
+    .meter.right .fill { background: var(--right); }
+    .meter .val {
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin-top: 0.35rem;
+      color: var(--gold);
+    }
+    .unity-badge {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      opacity: 0;
+      transition: opacity 1s;
+      margin-bottom: 1.5rem;
+    }
+    .unity-badge.show { opacity: 1; }
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      border: 1px solid var(--violet);
+      background: #9b6dff18;
+      color: #ddd6ff;
+      border-radius: 999px;
+      transition: box-shadow 0.4s, transform 0.2s;
+    }
+    button:hover {
+      box-shadow: 0 0 40px #9b6dff55;
+      transform: scale(1.04);
+    }
+    button:disabled { opacity: 0.4; cursor: wait; }
+    .reveal {
+      margin-top: 2.5rem;
+      max-width: 34rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+      pointer-events: none;
+    }
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .reveal p {
+      line-height: 1.75;
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+    .reveal .verdict {
+      font-size: 1.4rem;
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+      margin: 1.2rem 0;
+    }
+    .links {
+      display: flex; flex-direction: column; gap: 0.6rem;
+      margin-top: 1.2rem;
+    }
+    .links a {
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-family: monospace;
+      text-decoration: none;
+      border-bottom: 1px solid #e8c54733;
+      padding-bottom: 2px;
+    }
+    .links a:hover { border-color: var(--gold); }
+    .seal {
+      font-family: monospace;
+      font-size: 0.72rem;
+      word-break: break-all;
+      opacity: 0.5;
+      margin-top: 1.5rem;
+    }
+    .flash {
+      position: fixed; inset: 0; z-index: 10;
+      background: #ff0022;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s;
+    }
+    .flash.on { /* opacity set inline from harness artifact */ }
+    .flash.green { background: #22ffaa; opacity: 0.25; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="flash" id="flash"></div>
+  <main>
+    <h1>You asked for a break</h1>
+    <p class="eq" id="eq">f(x)·(4/3)·cos(0) = field(v,u)·(sin x·cos x)²·(75/17) = C = 1 = x</p>
+
+    <div class="meters">
+      <div class="meter left">
+        <label>Structural · 4/3</label>
+        <div class="bar"><div class="fill" id="leftBar" style="width:66%"></div></div>
+        <div class="val" id="leftVal">—</div>
+      </div>
+      <div class="meter right">
+        <label>Oscillatory · balanced</label>
+        <div class="bar"><div class="fill" id="rightBar" style="width:50%"></div></div>
+        <div class="val" id="rightVal">—</div>
+      </div>
+    </div>
+
+    <div class="unity-badge" id="badge">sides equal · C = 1 · x = 1</div>
+
+    <button type="button" id="breakBtn">Attempt the break</button>
+
+    <div class="reveal" id="reveal">
+      <p id="revelation">—</p>
+      <div class="verdict" id="verdict">NEGATIVE</div>
+      <p id="twist" style="opacity:0.8;font-size:0.95rem">—</p>
+      <div class="links" id="links"></div>
+      <div class="seal" id="seal"></div>
+    </div>
+  </main>
+  <script>
+    const FOUR_THIRDS = 4 / 3;
+    const RATIO = 75 / 17;
+    let x = 0.3;
+    let phase = 0;
+
+    function sinCosSq(t) {
+      const p = Math.sin(2 * t) / 2;
+      return p * p;
+    }
+    function balance(t) {
+      const d = sinCosSq(t) * RATIO;
+      return d === 0 ? 0 : FOUR_THIRDS / d;
+    }
+    function left(t) { return FOUR_THIRDS; }
+    function rightBalanced(t) {
+      return balance(t) * sinCosSq(t) * RATIO;
+    }
+
+    const leftBar = document.getElementById('leftBar');
+    const rightBar = document.getElementById('rightBar');
+    const leftVal = document.getElementById('leftVal');
+    const rightVal = document.getElementById('rightVal');
+    const badge = document.getElementById('badge');
+
+    function tickMeters() {
+      x += 0.004;
+      if (x > 1.05) x = 0.2;
+      const l = left(x);
+      const r = rightBalanced(x);
+      const max = 1.5;
+      leftBar.style.width = (l / max * 100) + '%';
+      rightBar.style.width = (r / max * 100) + '%';
+      leftVal.textContent = l.toFixed(6);
+      rightVal.textContent = r.toFixed(6);
+      if (Math.abs(l - r) < 0.002 && Math.abs(x - 1) < 0.08) badge.classList.add('show');
+      else badge.classList.remove('show');
+    }
+    setInterval(tickMeters, 40);
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      canvas.width = innerWidth * devicePixelRatio;
+      canvas.height = innerHeight * devicePixelRatio;
+    }
+    addEventListener('resize', resize);
+    resize();
+
+    function drawField() {
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = '#050510';
+      ctx.fillRect(0, 0, w, h);
+      phase += 0.012;
+      const cx = w * 0.5, cy = h * 0.48;
+      const R = Math.min(w, h) * 0.32;
+
+      for (let i = 0; i <= 64; i++) {
+        const u = (i / 64) * Math.PI * 2;
+        for (let j = 0; j <= 64; j++) {
+          const v = (j / 64) * Math.PI * 2;
+          const f = Math.cos(v + phase * 0.3) * Math.cos(u + phase * 0.2);
+          const px = cx + Math.cos(u) * R * (0.5 + f * 0.5);
+          const py = cy + Math.sin(u) * R * (0.5 + f * 0.5);
+          const g = Math.floor(80 + f * 120);
+          ctx.fillStyle = `rgb(${g * 0.4 | 0},${g * 0.6 | 0},${g | 0})`;
+          ctx.fillRect(px, py, 3, 3);
+        }
+      }
+
+      ctx.strokeStyle = '#9b6dff44';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.55, 0, Math.PI * 2);
+      ctx.stroke();
+
+      requestAnimationFrame(drawField);
+    }
+    drawField();
+
+    const flash = document.getElementById('flash');
+    const breakBtn = document.getElementById('breakBtn');
+    const reveal = document.getElementById('reveal');
+
+    breakBtn.addEventListener('click', async () => {
+      breakBtn.disabled = true;
+      breakBtn.textContent = 'Fracturing…';
+
+      let flashParams = { color: '#ff0022', opacity: 0.65, ms: 750, resolveMs: 300, resolveColor: '#22ffaa' };
+      let data = {};
+      try {
+        const [hRes, cRes] = await Promise.all([
+          fetch('/treasure/surprise/red-flash-harness.json'),
+          fetch('/treasure/surprise/unity-continuity.json'),
+        ]);
+        const h = await hRes.json();
+        data = await cRes.json();
+        if (h.phases?.fracture) {
+          flashParams.color = h.phases.fracture.color;
+          flashParams.opacity = h.phases.fracture.opacity;
+          flashParams.ms = h.phases.fracture.ms;
+        }
+        if (h.phases?.resolve) {
+          flashParams.resolveColor = h.phases.resolve.color;
+          flashParams.resolveMs = h.phases.resolve.ms;
+        }
+      } catch (_) {}
+
+      flash.style.background = flashParams.color;
+      flash.style.opacity = String(flashParams.opacity);
+      flash.classList.add('on');
+      await new Promise(r => setTimeout(r, flashParams.ms));
+      flash.classList.remove('on');
+      flash.style.opacity = '0';
+
+      flash.style.background = flashParams.resolveColor;
+      flash.style.opacity = String(Math.min(flashParams.opacity * 0.7, 0.5));
+      flash.classList.add('green');
+      await new Promise(r => setTimeout(r, flashParams.resolveMs));
+      flash.classList.remove('green');
+      flash.style.opacity = '0';
+
+      document.getElementById('revelation').textContent =
+        data.revelation || 'Nothing broke. Unity holds; secp256k1 still signs.';
+      document.getElementById('twist').textContent =
+        data.twist || 'The surprise is continuity.';
+      document.getElementById('verdict').textContent =
+        data.seals?.negativeVerdict || 'NEGATIVE';
+
+      const links = document.getElementById('links');
+      links.innerHTML = '';
+      if (data.l1?.explorerUnity) {
+        const a = document.createElement('a');
+        a.href = data.l1.explorerUnity;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Unity receipt on Etherscan →';
+        links.appendChild(a);
+      }
+      if (data.l1?.explorerWallet) {
+        const a = document.createElement('a');
+        a.href = data.l1.explorerWallet;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Wallet inscription on Etherscan →';
+        links.appendChild(a);
+      }
+      if (data.redFlash?.explorer) {
+        const a = document.createElement('a');
+        a.href = data.redFlash.explorer;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Red flash harness on Etherscan →';
+        links.appendChild(a);
+      }
+
+      const sealParts = [
+        data.seals?.unity || '',
+        data.seals?.bundle || '',
+        data.redFlash?.harnessSeal ? `harness · ${data.redFlash.harnessSeal}` : '',
+      ].filter(Boolean);
+      document.getElementById('seal').textContent = sealParts.join('\n');
+
+      reveal.classList.add('show');
+      breakBtn.textContent = 'Continuity holds';
+    });
+
+    fetch('/treasure/surprise/unity-continuity.json')
+      .then(r => r.json())
+      .then(d => { if (d.equation) document.getElementById('eq').textContent = d.equation; })
+      .catch(() => {});
+  </script>
+</body>
+</html>

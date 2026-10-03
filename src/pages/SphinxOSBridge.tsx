@@ -6,9 +6,10 @@ import DevnetRollupStrip from "@/components/DevnetRollupStrip";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import SphinxOSBridgePanel from "@/components/SphinxOSBridgePanel";
+import { ManualClaimExportPanel } from "@/components/bridge/ManualClaimExportPanel";
 import { AETHERION_X_SPHINX, SPHINX_OS } from "@/lib/brand";
 
-const SITE = "https://www.excaliburcrypto.com";
+const SITE = "https://aetherion-oracle.com";
 
 const jsonLd = [
   {
@@ -60,12 +61,7 @@ export default function SphinxOSBridge() {
           </Link>
         </p>
         <SphinxOSBridgePanel />
-        <p className="mt-6 text-sm text-muted-foreground">
-          Aetherion-native bridge (lock / STARK claim / Tetra attestation):{" "}
-          <Link to="/bridge/aetherion" className="text-primary hover:underline">
-            /bridge/aetherion
-          </Link>
-        </p>
+        <ManualClaimExportPanel className="mt-8" />
       </main>
       <SiteFooter />
     </div>

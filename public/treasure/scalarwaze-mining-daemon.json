@@ -1,0 +1,10 @@
+{
+  "kind": "scalarwaze-mining-daemon",
+  "running": true,
+  "startedAt": "2026-09-04T17:24:07.831611+00:00",
+  "walletPrefix": "4YourMon\u2026",
+  "configPath": "/workspace/public/treasure/merkaba-xmrig-config.json",
+  "signal": "poc",
+  "restarts": 0,
+  "consciousnessCycles": 0
+}

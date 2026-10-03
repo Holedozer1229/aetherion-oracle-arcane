@@ -1,0 +1,67 @@
+{
+  "kind": "chronoloan-export",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-04T00:02:38.878Z",
+  "exportAddress": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+  "proofLedgerEth": 2.1696761666666666,
+  "l1": {
+    "attempted": false,
+    "txHash": null,
+    "amountWei": "0",
+    "amountEth": 0,
+    "sender": null,
+    "destBalanceBefore": "1611060589924715",
+    "destBalanceAfter": "1611060589924715",
+    "note": ""
+  },
+  "honesty": {
+    "doesNotMint137Eth": true,
+    "proofLedgerIsNotL1": true
+  },
+  "exports": [
+    {
+      "id": "894d8283ea4016fd94c97d7d2812d1ec1d11d52522afc19c2a6e57a7062a73dd",
+      "exportAddress": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+      "proofLedgerEth": 1.1682871666666668,
+      "proofLedgerWei": "1168287166666666816",
+      "unit": "proof_ledger_eth_not_l1",
+      "exportedAt": "2026-09-03T23:58:43.859Z",
+      "l1": {
+        "attempted": false,
+        "txHash": null,
+        "amountWei": "0",
+        "amountEth": 0,
+        "sender": null,
+        "destBalanceBefore": "1611060589924715",
+        "destBalanceAfter": "1611060589924715",
+        "note": ""
+      },
+      "honesty": {
+        "doesNotMint137Eth": true,
+        "proofLedgerIsNotL1": true
+      }
+    },
+    {
+      "id": "94d1d78bc4c37ec86c03b333da61e2f8769007f395b403b40f5cafabb8c25fb6",
+      "exportAddress": "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5",
+      "proofLedgerEth": 2.1696761666666666,
+      "proofLedgerWei": "2169676166666666872",
+      "unit": "proof_ledger_eth_not_l1",
+      "exportedAt": "2026-09-04T00:02:38.840Z",
+      "l1": {
+        "attempted": false,
+        "txHash": null,
+        "amountWei": "0",
+        "amountEth": 0,
+        "sender": null,
+        "destBalanceBefore": "1611060589924715",
+        "destBalanceAfter": "1611060589924715",
+        "note": ""
+      },
+      "honesty": {
+        "doesNotMint137Eth": true,
+        "proofLedgerIsNotL1": true
+      }
+    }
+  ]
+}

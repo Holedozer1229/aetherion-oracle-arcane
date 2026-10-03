@@ -1,0 +1,9 @@
+{
+  "static_efficiency": 1179.483771298057,
+  "conscious_efficiency": 1054.2518430592659,
+  "improvement_percent": -10.617520247944547,
+  "duration_seconds": 5,
+  "num_threads": 8,
+  "mode": "simulate",
+  "honesty": "Simulation does not prove mainnet RandomX gains."
+}

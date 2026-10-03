@@ -1,0 +1,193 @@
+{
+  "kind": "deploy-all-windfall",
+  "version": "1.0.0",
+  "updatedAt": "2026-08-31T22:50:43.450Z",
+  "mode": "live",
+  "verdict": "FAIL_CLOSED",
+  "honestSummary": "Fail-closed: Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — need seed gas or recovery first. ~$52 net does not mint 137 ETH.",
+  "credentials": {
+    "operatorAddress": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6",
+    "operatorL1Wei": "0",
+    "vaultKeyPresent": false,
+    "solanaKeypairPresent": true,
+    "signerSource": "solana_keypair",
+    "signerIsVault": false,
+    "canBroadcastL1": false
+  },
+  "budget": {
+    "netRecoverableEth": 0.020963529999999998,
+    "netRecoverableUsd": 52.40882499999999,
+    "totalDeployGasEth": 0.0003325691765,
+    "totalDeployGasUsd": 0.83142294125,
+    "totalRecoveryGasEth": 0.000027996277949000005,
+    "totalRecoveryGasUsd": 0.06999069487250001,
+    "combinedGasEth": 0.000360565454449,
+    "combinedGasUsd": 0.9014136361225,
+    "surplusEth": 0.020602964545550998,
+    "surplusUsd": 51.507411363877495,
+    "coversAllL1Deploys": true,
+    "coversSolanaDeploy": false,
+    "solanaMinSol": 5,
+    "solanaMinUsd": 750,
+    "l1WeiPerGas": "60467123",
+    "note": "~$52 net covers L1 deploy gas (~$0.83) with surplus ~$51.51 — after recovery lands on operator. Solana (~$750) is separate."
+  },
+  "recovery": [
+    {
+      "id": "vacuum-one-shot",
+      "phase": "recovery",
+      "title": "Vacuum leftover stock (one-shot)",
+      "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
+      "liveFlag": "VACUUM_LIVE=1",
+      "gasEstimateWei": "1269809583000",
+      "gasEstimateEth": 0.000001269809583,
+      "gasEstimateUsd": 0.0031745239575,
+      "recoverableNetWei": "7123148111589634",
+      "recoverableNetEth": 0.007123148111589634,
+      "status": "blocked",
+      "blockers": [
+        "Operator lacks seed gas for vacuum sweep"
+      ]
+    },
+    {
+      "id": "zksync-vault-withdraw",
+      "phase": "recovery",
+      "title": "zkSync vault dust → L1 finalize",
+      "command": "CLAIM_WITHDRAWAL_LIVE=1 npm run claim:withdrawal",
+      "liveFlag": "CLAIM_WITHDRAWAL_LIVE=1",
+      "gasEstimateWei": "24186849200000",
+      "gasEstimateEth": 0.0000241868492,
+      "gasEstimateUsd": 0.060467123000000005,
+      "recoverableNetWei": "6664630444351097",
+      "recoverableNetEth": 0.006664630444351097,
+      "status": "blocked",
+      "blockers": [
+        "Vault key required for zkSync withdraw"
+      ]
+    },
+    {
+      "id": "skynt-l1-consolidate",
+      "phase": "recovery",
+      "title": "SKYNT portfolio L1 micro-consolidate",
+      "command": "VACUUM_LIVE=1 npm run vacuum:dust:once",
+      "liveFlag": "VACUUM_LIVE=1",
+      "gasEstimateWei": "1269809583000",
+      "gasEstimateEth": 0.000001269809583,
+      "gasEstimateUsd": 0.0031745239575,
+      "recoverableNetWei": "155757356182537",
+      "recoverableNetEth": 0.000155757356182537,
+      "status": "blocked",
+      "blockers": [
+        "Operator lacks seed gas"
+      ]
+    },
+    {
+      "id": "vault-l1-dust",
+      "phase": "recovery",
+      "title": "Vault L1 micro-dust",
+      "command": "npm run ledger:live",
+      "gasEstimateWei": "1269809583000",
+      "gasEstimateEth": 0.000001269809583,
+      "gasEstimateUsd": 0.0031745239575,
+      "recoverableNetWei": "4799693119737",
+      "recoverableNetEth": 0.000004799693119737,
+      "status": "blocked",
+      "blockers": [
+        "Vault key required"
+      ]
+    }
+  ],
+  "deploys": [
+    {
+      "id": "sphinx-bridge",
+      "phase": "deploy",
+      "title": "SphinxBootyBridge (inject:booty)",
+      "command": "INJECT_LIVE=1 npm run inject:booty",
+      "liveFlag": "INJECT_LIVE=1",
+      "gasEstimateWei": "151167807500000",
+      "gasEstimateEth": 0.0001511678075,
+      "gasEstimateUsd": 0.37791951875,
+      "status": "blocked",
+      "blockers": [
+        "Operator gas insufficient for bridge deploy"
+      ]
+    },
+    {
+      "id": "excal-create2",
+      "phase": "deploy",
+      "title": "EXCAL CREATE2 (CamelotScavenger)",
+      "command": "EXCAL_LIVE=1 npm run excal:create2",
+      "liveFlag": "EXCAL_LIVE=1",
+      "gasEstimateWei": "108840821400000",
+      "gasEstimateEth": 0.0001088408214,
+      "gasEstimateUsd": 0.2721020535,
+      "status": "blocked",
+      "blockers": [
+        "Operator gas insufficient for EXCAL CREATE2"
+      ]
+    },
+    {
+      "id": "solana-fair-lattice",
+      "phase": "deploy",
+      "title": "Solana fair_lattice mainnet",
+      "command": "CLUSTER=mainnet-beta npm run solana:deploy",
+      "gasEstimateWei": "0",
+      "gasEstimateEth": 0,
+      "gasEstimateUsd": 750,
+      "status": "blocked",
+      "blockers": [
+        "Needs ≥5 SOL on deploy wallet — not fundable from ~$52 ETH alone"
+      ]
+    },
+    {
+      "id": "umbrella-create2",
+      "phase": "deploy",
+      "title": "Umbrella backstop CREATE2 (optional)",
+      "command": "UMBRELLA_LIVE=1 npm run umbrella:deploy",
+      "liveFlag": "UMBRELLA_LIVE=1",
+      "gasEstimateWei": "72560547600000",
+      "gasEstimateEth": 0.0000725605476,
+      "gasEstimateUsd": 0.18140136899999998,
+      "status": "blocked",
+      "blockers": [
+        "Optional — run after L1 deploys funded"
+      ]
+    }
+  ],
+  "liveCommandSequence": [
+    "# 1. Optional seed (~0.0001 ETH) if operator is empty and no vault key",
+    "# export TREASURE_BRIDGE_PRIVATE_KEY=0x…  # vault EOA for zkSync dust",
+    "npm run windfall:hunt",
+    "npm run deploy:all-windfall",
+    "CLAIM_WITHDRAWAL_LIVE=1 node scripts/claim-withdrawal-l1.mjs  # if vault key set",
+    "VACUUM_LIVE=1 npm run vacuum:dust:once",
+    "INJECT_LIVE=1 npm run inject:booty",
+    "EXCAL_LIVE=1 npm run excal:create2",
+    "# Solana (separate capital): CLUSTER=mainnet-beta npm run solana:deploy"
+  ],
+  "blockers": [
+    "Operator 0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6 has 0 ETH on L1 — need seed gas or recovery first",
+    "Signer is not vault — set TREASURE_BRIDGE_PRIVATE_KEY to vault EOA for zkSync dust",
+    "Operator lacks seed gas for vacuum sweep",
+    "Vault key required for zkSync withdraw",
+    "Operator lacks seed gas",
+    "Vault key required",
+    "Operator gas insufficient for bridge deploy",
+    "Operator gas insufficient for EXCAL CREATE2",
+    "Needs ≥5 SOL on deploy wallet — not fundable from ~$52 ETH alone",
+    "Optional — run after L1 deploys funded"
+  ],
+  "crossRefs": {
+    "windfallHunt": "/treasure/windfall-hunt.json",
+    "spendability": "/treasure/spendability-playbook.json",
+    "injectBooty": "/treasure/inject-booty-status.json",
+    "excal": "/treasure/eip7949-excal.json",
+    "mainnetOperator": "/treasure/mainnet-operator-status.json"
+  },
+  "honesty": {
+    "failClosed": true,
+    "doesNotMint137Eth": true,
+    "proofLedgerExcludedEth": 137.190325,
+    "note": "~$52 net (~0.021 ETH) funds L1 deploys once gas exists — not 137 ETH. Solana needs ≥5 SOL separately. No fake txs."
+  }
+}

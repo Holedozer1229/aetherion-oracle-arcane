@@ -38,7 +38,7 @@ export default function SiteFooter({ className = "" }: Props) {
             <span className="font-display uppercase tracking-[0.32em] text-xs">{SITE}</span>
           </Link>
           <p className="mt-3 text-[12px] font-serif leading-snug text-muted-foreground/90">
-            Hosted at www.excaliburcrypto.com on Excalibur-EXS Tetra-PoW. Cryptographic tarot,
+            Hosted at aetherion-oracle.com on Excalibur-EXS Tetra-PoW. Cryptographic tarot,
             dream weaving, and the Caduceus engine — every reading sealed on-chain and yours to keep.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
@@ -69,6 +69,8 @@ export default function SiteFooter({ className = "" }: Props) {
             <Link to="/bridge?mode=faucet-lab" className="text-primary/80 hover:text-primary underline underline-offset-4">Faucet lab</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/legal" className="text-muted-foreground hover:text-foreground">Legal</Link>
+            <span className="text-muted-foreground/40">·</span>
+            <Link to="/contact" className="text-muted-foreground hover:text-foreground">Contact</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/verify" className="text-muted-foreground hover:text-foreground">Verify a seal</Link>
           </div>

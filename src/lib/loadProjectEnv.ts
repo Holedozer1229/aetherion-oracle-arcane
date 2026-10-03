@@ -1,12 +1,11 @@
 /**
- * Browser-safe project env loader for tests and isomorphic checks.
- * Node deploy scripts use scripts/lib/load-project-env.mjs.
+ * Load project .env files into process.env (Node scripts only).
+ * Later files do not override keys already set in the environment.
  */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
-export type LoadProjectEnvResult = {
-  loaded: string[];
-  root: string;
-};
+const ENV_FILES = [".env", ".env.local", ".env.development", ".env.production"] as const;
 
 function parseEnvLine(line: string): { key: string; value: string } | null {
   const trimmed = line.trim();
@@ -24,55 +23,29 @@ function parseEnvLine(line: string): { key: string; value: string } | null {
   return { key, value };
 }
 
-/** Parse .env text into key/value pairs (does not mutate process.env in browser). */
-export function parseProjectEnvText(text: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const line of text.split("\n")) {
-    const parsed = parseEnvLine(line);
-    if (parsed) out[parsed.key] = parsed.value;
-  }
-  return out;
-}
-
-/** Node-only: load .env files into process.env when available. */
-export function loadProjectEnv(opts?: { root?: string; files?: string[] }): LoadProjectEnvResult {
-  const root = opts?.root ?? process.cwd();
-  const files = opts?.files ?? [".env", ".env.local"];
-  const loaded: string[] = [];
-
-  if (typeof process === "undefined" || !process.env) {
-    return { loaded, root };
-  }
-
-  try {
-    // Dynamic require for Node fs — skipped in browser bundles
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require("node:fs") as typeof import("node:fs");
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const path = require("node:path") as typeof import("node:path");
-
-    for (const file of files) {
-      const filePath = path.join(root, file);
-      if (!fs.existsSync(filePath)) continue;
-      const text = fs.readFileSync(filePath, "utf8");
-      for (const line of text.split("\n")) {
-        const parsed = parseEnvLine(line);
-        if (!parsed) continue;
-        if (process.env[parsed.key] === undefined) {
-          process.env[parsed.key] = parsed.value;
-          if (!loaded.includes(parsed.key)) loaded.push(parsed.key);
-        }
+/** Merge .env* from project root into process.env; returns keys loaded from disk. */
+export function loadProjectEnv(root: string): Record<string, string> {
+  const loaded: Record<string, string> = {};
+  for (const name of ENV_FILES) {
+    const path = join(root, name);
+    if (!existsSync(path)) continue;
+    const text = readFileSync(path, "utf8");
+    for (const line of text.split("\n")) {
+      const parsed = parseEnvLine(line);
+      if (!parsed) continue;
+      loaded[parsed.key] = parsed.value;
+      if (process.env[parsed.key] == null || process.env[parsed.key] === "") {
+        process.env[parsed.key] = parsed.value;
       }
     }
-  } catch {
-    /* browser or missing fs */
   }
-
-  return { loaded, root };
+  return loaded;
 }
 
-export function projectEnvKeyPresent(key = "TREASURE_BRIDGE_PRIVATE_KEY"): boolean {
-  loadProjectEnv();
-  const val = process.env?.[key] ?? process.env?.PRIVATE_KEY;
-  return Boolean(val && val.trim().length > 0);
+export function isLiveFlag(
+  env: NodeJS.Dict<string> | Record<string, string | undefined>,
+  key: string,
+): boolean {
+  const v = env[key];
+  return v === "1" || v === "true";
 }

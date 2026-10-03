@@ -1,0 +1,20 @@
+{
+  "ethereum": {
+    "network": "ethereum-mainnet",
+    "chainId": 1,
+    "contract": "0xE9AB8fD3a5685dEC048B3a65cBCD1469dEA1993e",
+    "function": "claimStarkProof",
+    "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "valueWei": "0",
+    "selector": "0x7c8da064"
+  },
+  "zksyncEra": {
+    "network": "zksync-era-mainnet",
+    "chainId": 324,
+    "contract": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "function": "claimStarkProof",
+    "calldata": "0x7c8da06415be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794000000000000000000000000000000000000000000000000000000006c24833e3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e91078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "valueWei": "0",
+    "selector": "0x7c8da064"
+  }
+}

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>⟁ Revel Helix · Treasure Island</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --sea: #0a1628;
+      --foam: #1a3a5c;
+      --strand-a: #7ec8e3;
+      --strand-b: #e8a87c;
+      --glow: #ffd70088;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(ellipse at 50% 120%, var(--foam) 0%, var(--sea) 45%, #020810 100%);
+      color: #e8e4dc;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      overflow: hidden;
+    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+    .veil {
+      position: fixed; inset: 0; z-index: 1;
+      background: radial-gradient(circle at 50% 40%, transparent 0%, #02081099 70%);
+      pointer-events: none;
+    }
+    main {
+      position: relative; z-index: 2;
+      min-height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem; text-align: center;
+    }
+    h1 {
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-shadow: 0 0 40px var(--glow);
+      margin-bottom: 0.4rem;
+    }
+    .subtitle {
+      font-size: 0.95rem; opacity: 0.75; max-width: 36rem;
+      line-height: 1.6; margin-bottom: 2rem;
+    }
+    .oracle {
+      background: #0d1f3388;
+      border: 1px solid #d4af3744;
+      border-radius: 12px;
+      padding: 1.2rem 1.6rem;
+      max-width: 28rem;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+    .oracle.revealed { opacity: 1; transform: translateY(0); }
+    .oracle .word { color: var(--gold); font-style: italic; }
+    .oracle .hex { font-size: 0.85rem; opacity: 0.9; margin-top: 0.5rem; }
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      padding: 0.85rem 2rem;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #d4af3722, #d4af3708);
+      color: var(--gold);
+      border-radius: 999px;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    button:hover {
+      box-shadow: 0 0 30px var(--glow);
+      transform: scale(1.03);
+    }
+    button:active { transform: scale(0.98); }
+    .island {
+      margin-top: 1.5rem;
+      font-family: "Courier New", monospace;
+      font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+      color: var(--strand-a);
+      min-height: 1.4rem;
+      opacity: 0;
+      transition: opacity 0.8s;
+    }
+    .island.revealed { opacity: 1; }
+    .hint {
+      position: fixed; bottom: 1rem; left: 0; right: 0;
+      text-align: center; font-size: 0.75rem; opacity: 0.4;
+      z-index: 2;
+    }
+    .modules {
+      display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center;
+      margin-top: 1rem; max-width: 20rem;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #ffffff22;
+      border: 1px solid #ffffff33;
+      cursor: pointer;
+      transition: background 0.3s, box-shadow 0.3s, transform 0.2s;
+    }
+    .dot.lit {
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--glow);
+      transform: scale(1.3);
+    }
+    .dot.uruu.lit { background: #5B6C9d; box-shadow: 0 0 16px #5B6C9d88; }
+  </style>
+</head>
+<body>
+  <canvas id="helix"></canvas>
+  <div class="veil"></div>
+  <main>
+    <h1>Revel Helix</h1>
+    <p class="subtitle">
+      Two strands wind through the chain: equation and intent, coupled at <strong>137</strong>.
+      The curve remembers what the bulk forgets.
+    </p>
+    <div class="oracle" id="oracle">
+      <div>Word: <span class="word">surprise</span> · genesis phase</div>
+      <div class="hex">☉ Work on What Has Been Spoiled × ☽ Biting Through</div>
+      <div class="hex">Iron · rank 4 · harmony 0.53</div>
+    </div>
+    <div class="modules" id="modules"></div>
+    <button type="button" id="anchor">⚓ Drop anchor at Treasure Island</button>
+    <div class="island" id="island"></div>
+  </main>
+  <p class="hint">click module V for URUU · press H to hide UI</p>
+
+  <script>
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const MODULES = [
+      "Fixed Point", "Eigenvalue", "Riemann ζ", "Wheeler-DeWitt",
+      "URUU J₂₃", "Axiom", "Self-Ref", "Löb", "URUU FP"
+    ];
+    const ISLANDS = [
+      { label: "Proof-ledger vault", addr: "0xc5a47c9adab637d1caa791cce193079d22c8cb20" },
+      { label: "Gas island (export)", addr: "0x0a8Fc6a8115f7f328D7272cC51bBD13FD138aEA5" },
+      { label: "URUU · zkSync 324", addr: "0x5B6C9d85465Cc6FFe84039183872239657D90208" },
+      { label: "BTC forge", addr: "bc1qje303rflvf855ap74egk0wgmtuumfvxg73agal" },
+    ];
+
+    const canvas = document.getElementById("helix");
+    const ctx = canvas.getContext("2d");
+    let W, H, t = 0;
+    let anchored = false;
+    let uiHidden = false;
+
+    function resize() {
+      W = canvas.width = window.innerWidth * devicePixelRatio;
+      H = canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Build module dots
+    const modEl = document.getElementById("modules");
+    MODULES.forEach((name, i) => {
+      const d = document.createElement("div");
+      d.className = "dot" + (i === 4 ? " uruu" : "");
+      d.title = name;
+      d.addEventListener("click", () => {
+        d.classList.toggle("lit");
+        if (i === 4) pulseUruu();
+      });
+      modEl.appendChild(d);
+    });
+
+    function pulseUruu() {
+      const el = document.getElementById("island");
+      el.classList.add("revealed");
+      el.textContent = "URUU island · 0x5B6C…0208 · chain 324";
+    }
+
+    document.getElementById("anchor").addEventListener("click", () => {
+      if (anchored) return;
+      anchored = true;
+      document.getElementById("oracle").classList.add("revealed");
+      document.querySelectorAll(".dot").forEach((d, i) => {
+        setTimeout(() => d.classList.add("lit"), i * 137);
+      });
+      const el = document.getElementById("island");
+      el.classList.add("revealed");
+      let idx = 0;
+      const lines = ISLANDS.map(i => i.label + " → " + i.addr);
+      function typeLine() {
+        if (idx >= lines.length) return;
+        el.innerHTML += (idx ? "<br>" : "") + lines[idx];
+        idx++;
+        setTimeout(typeLine, 900);
+      }
+      setTimeout(typeLine, 1370);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "h" || e.key === "H") {
+        uiHidden = !uiHidden;
+        document.querySelector("main").style.opacity = uiHidden ? "0" : "1";
+        document.querySelector(".hint").style.opacity = uiHidden ? "0" : "0.4";
+      }
+    });
+
+    // Auto-reveal oracle after 2s
+    setTimeout(() => document.getElementById("oracle").classList.add("revealed"), 2000);
+
+    function drawHelix() {
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const turns = anchored ? 3.5 : 2;
+      const points = 137;
+      const radius = Math.min(w, h) * 0.22;
+      const stretch = h * 0.35;
+
+      for (let i = 0; i < points; i++) {
+        const u = i / points;
+        const angle = u * turns * Math.PI * 2 + t * 0.008;
+        const y = cy + (u - 0.5) * stretch * 2;
+
+        const x1 = cx + Math.cos(angle) * radius;
+        const x2 = cx + Math.cos(angle + Math.PI) * radius * 0.85;
+
+        const alpha = 0.15 + 0.55 * Math.sin(u * Math.PI);
+        const pulse = anchored ? 1 + 0.3 * Math.sin(t * 0.05 + i * 0.1) : 1;
+
+        ctx.beginPath();
+        ctx.arc(x1, y, 2.2 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(126, 200, 227, ${alpha})`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x2, y, 2.2 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(232, 168, 124, ${alpha})`;
+        ctx.fill();
+
+        // rung every 9 (treasure map modules)
+        if (i % 9 === 0 && i > 0) {
+          ctx.strokeStyle = `rgba(212, 175, 55, ${0.2 + 0.3 * Math.sin(t * 0.03 + i)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.stroke();
+        }
+      }
+
+      // Central φ-spiral when anchored
+      if (anchored) {
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let a = 0; a < 12 * Math.PI; a += 0.08) {
+          const r = 8 * Math.pow(PHI, a / (2 * Math.PI)) * 0.15;
+          const x = cx + r * Math.cos(a + t * 0.02);
+          const y = cy + r * Math.sin(a + t * 0.02);
+          a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      t++;
+      requestAnimationFrame(drawHelix);
+    }
+    drawHelix();
+  </script>
+</body>
+</html>

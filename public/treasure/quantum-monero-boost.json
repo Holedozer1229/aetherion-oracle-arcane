@@ -1,0 +1,85 @@
+{
+  "kind": "quantum-monero-boost",
+  "version": "1.0.0",
+  "updatedAt": "2026-09-03T07:30:00.000Z",
+  "honesty": "Grover-inspired lane prioritization + Tetra quantumRoot seal binding. RandomX hashrate unchanged — orchestration may improve share timing variance. Lab Grover √N ≠ Monero mainnet PoW break.",
+  "claims": {
+    "randomXUnchanged": true,
+    "groverBreaksRx0": false,
+    "labGroverSpeedup": "√N query model on 3-qubit lane register — orchestration only",
+    "realProfitFormula": "RandomX hashrate × uptime × pool luck × (1 - pool fee)"
+  },
+  "quantum": {
+    "tetraTipHash": "000df8343b0990ac36e363528bf53c784f053d54bbf00a6d7ca629dc822d87d1",
+    "quantumRoot": "45454081da254c1ae443a6922480b7b73daab94228a071c11537476f1f84a03f",
+    "groverTipHash": "2c6a174437aa4b2df6da607c656c5a83ec26a72bae3c94aed7a2434fa3a02f7d",
+    "merkabaSeal": "7a6e423f45827cd6e11f3c21a21889b836529ac420426c7eda61531fc25fab69",
+    "groverRounds": 2,
+    "lanePriorities": [
+      {
+        "lane": 0,
+        "label": "alpha",
+        "weight": 0.0396,
+        "amplitude": 0.0395,
+        "threadHint": 0,
+        "marked": false
+      },
+      {
+        "lane": 1,
+        "label": "beta",
+        "weight": 0.0662,
+        "amplitude": 0.0662,
+        "threadHint": 1,
+        "marked": false
+      },
+      {
+        "lane": 2,
+        "label": "gamma",
+        "weight": 0.6199,
+        "amplitude": 0.6124,
+        "threadHint": 1,
+        "marked": true
+      },
+      {
+        "lane": 3,
+        "label": "delta",
+        "weight": 0.1418,
+        "amplitude": 0.1417,
+        "threadHint": 1,
+        "marked": false
+      },
+      {
+        "lane": 4,
+        "label": "epsilon",
+        "weight": 0.0688,
+        "amplitude": 0.0687,
+        "threadHint": 1,
+        "marked": false
+      },
+      {
+        "lane": 5,
+        "label": "zeta",
+        "weight": 0.0637,
+        "amplitude": 0.0636,
+        "threadHint": 0,
+        "marked": false
+      }
+    ]
+  },
+  "mining": {
+    "poolId": "moneroocean",
+    "poolUrl": "gulf.moneroocean.stream:443",
+    "cpuThreads": 4,
+    "hashrateHps": 756.1,
+    "hashrateHuman": "756.10 H/s",
+    "sharesAccepted": 0,
+    "estimatedDailyXmr": 0.00005759,
+    "networkHeight": 3755317,
+    "networkHashRate": 5671605584
+  },
+  "groverHonestyRails": [
+    "Soft Silicon simulation — not room-temperature fault-tolerant Grover hardware",
+    "Lab search capped at 12 key bits (N ≤ 4096)",
+    "256-bit secp256k1 / Bitcoin mainnet keys: infeasible (2^128 Grover queries still astronomical)"
+  ]
+}
