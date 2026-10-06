@@ -110,9 +110,9 @@ gate-for-gate; the Python is the executable spec.
 ## 5. Roadmap
 
 1. **Now (design study):** this document + `trit.py` reference model. ✔
-2. **Post-shuttle:** ternary ALU slice in RTL (binary gates, ternary
-   semantics), co-simulated against `trit.py` via the existing testbench
-   infrastructure.
+2. **Ternary ALU slice:** `rtl/ternary_alu.sv` — 12-trit TADD/TSUB/TNEG/TMUL/
+   TCMP, co-simulated against `trit.py` via `rtl/tb/ternary_alu_tb.sv`
+   (219/219 pass, iverilog). ✔
 3. **Tapeout+1:** evaluate ternary register file density vs binary;
    prototype `TCMP`-driven control flow in firmware.
 4. **Future silicon:** true single-wire ternary on CNTFET or multi-Vt
