@@ -61,6 +61,9 @@ export type StarkBridgeClaimInput = {
     traceRoot: string;
     transcript: string;
     queries: Array<{ verified: boolean }>;
+    traceLength?: number;
+    sound?: boolean;
+    publicInputs?: Record<string, string>;
   };
 };
 
