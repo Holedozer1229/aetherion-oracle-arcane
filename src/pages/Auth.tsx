@@ -126,8 +126,9 @@ const Auth = () => {
         });
         if (result.error) throw result.error;
         if (result.redirected) {
-          if (typeof window !== "undefined" && result.redirectUrl) {
-            window.location.assign(result.redirectUrl);
+          const redirectUrl = (result as { redirectUrl?: string }).redirectUrl;
+          if (typeof window !== "undefined" && redirectUrl) {
+            window.location.assign(redirectUrl);
           }
           return;
         }
