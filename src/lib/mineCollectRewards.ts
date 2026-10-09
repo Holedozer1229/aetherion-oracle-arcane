@@ -37,7 +37,14 @@ import {
   mineBlock,
   TETRA_DIFFICULTY_BITS,
 } from "./tetraPow";
-import { isLiveFlag } from "./loadProjectEnv";
+// Browser-safe copy of isLiveFlag (loadProjectEnv.ts is Node-only).
+function isLiveFlag(
+  env: Record<string, string | undefined>,
+  key: string,
+): boolean {
+  const v = env[key];
+  return v === "1" || v === "true";
+}
 
 export const MINE_COLLECT_REWARDS_PATH = "/treasure/mine-collect-rewards.json";
 
