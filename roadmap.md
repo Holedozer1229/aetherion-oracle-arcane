@@ -14,3 +14,5 @@
 
 ## Queued (2026-10-01)
 - [x] Fix Google OAuth login error
+
+- [ ] Fuse URUU L1 / BTC rails into Aethernet fusion (awaiting scope from user)
