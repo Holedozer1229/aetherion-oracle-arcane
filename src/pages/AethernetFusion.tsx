@@ -13,6 +13,7 @@ import {
 } from "@/lib/aethernetFusion";
 import { DEFAULT_RPC_URL, fetchBlocks, fetchStatus } from "@/lib/uruu/rpc";
 
+const BtcSealPanel = lazy(() => import("@/components/BtcSealPanel"));
 const AetherionChatTerminal = lazy(() => import("@/components/AetherionChatTerminal"));
 
 const REGIME_TONE: Record<FusionSnapshot["regime"], string> = {
@@ -258,6 +259,8 @@ export default function AethernetFusion() {
           </p>
         </section>
       </div>
+
+      <Suspense fallback={null}><BtcSealPanel snap={snap} /></Suspense>
 
       <section className="mt-8">
         <h2 className="mb-2 text-sm font-semibold">Oracle reasoning over the live lanes</h2>
