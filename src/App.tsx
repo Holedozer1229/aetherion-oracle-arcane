@@ -101,6 +101,7 @@ const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
 const ChronoloanBtc500 = lazy(() => import("./pages/ChronoloanBtc500.tsx"));
 const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
 const AethernetFusion = lazy(() => import("./pages/AethernetFusion.tsx"));
+const AtomicSwap = lazy(() => import("./pages/AtomicSwap.tsx"));
 const AetherionOSActivate = lazy(() => import("./pages/AetherionOSActivate.tsx"));
 const UruuSpec = lazy(() => import("./pages/uruu/UruuSpec.tsx"));
 const UruuExplorer = lazy(() => import("./pages/uruu/UruuExplorer.tsx"));
@@ -171,6 +172,7 @@ const App = () => (
               <Route path="/p2p/forge" element={<P2pForge />} />
               <Route path="/p2p/cabal" element={<P2pCabal />} />
               <Route path="/aethernet" element={<AethernetFusion />} />
+              <Route path="/atomic-swap" element={<AtomicSwap />} />
               <Route path="/uruu" element={<UruuSpec />} />
               <Route path="/uruu/explorer" element={<UruuExplorer />} />
               <Route path="/uruu/validators" element={<UruuValidators />} />

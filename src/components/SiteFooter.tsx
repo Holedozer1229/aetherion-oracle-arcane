@@ -44,6 +44,8 @@ export default function SiteFooter({ className = "" }: Props) {
           <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
             <Link to="/tokenomics" className="text-primary/80 hover:text-primary underline underline-offset-4">Tokenomics</Link>
             <span className="text-muted-foreground/40">·</span>
+            <Link to="/atomic-swap" className="text-primary/80 hover:text-primary underline underline-offset-4">Atomic Swap</Link>
+            <span className="text-muted-foreground/40">·</span>
             <Link to="/airdrop" className="text-primary/80 hover:text-primary underline underline-offset-4">Airdrop</Link>
             <span className="text-muted-foreground/40">·</span>
             <Link to="/exs" className="text-primary/80 hover:text-primary underline underline-offset-4">EXS Tetra-PoW</Link>
