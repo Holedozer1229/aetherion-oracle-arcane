@@ -14,6 +14,7 @@ import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import {
   DeferredGalactic,
   DeferredTerminal,
+  DeferredLiveBtc,
   DeferredTetra,
   DeferredWrap,
   DeferredHelm,
@@ -378,6 +379,7 @@ export default function PublicHome({ hasSession }: PublicHomeProps) {
             Press Run to load a tool here, or Open for the full page — first paint stays light.
           </p>
           <div className="space-y-4">
+            <DeferredLiveBtc />
             <DeferredTetra />
             <DeferredWrap />
             <DeferredHelm />

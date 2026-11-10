@@ -121,6 +121,21 @@ export function DeferredTerminal() {
   );
 }
 
+/**
+ * Live BTC Solo Miner — v11. Mounts automatically (no click-to-run):
+ * it only fetches the miner-status JSON, so it stays light. Real data
+ * only -- every number comes from /miner-status.json, refreshed from
+ * the live v11 miner log every 15 minutes on the host.
+ */
+export function DeferredLiveBtc() {
+  const Comp = useState(() => lazy(() => import("@/components/LiveBtcMiner")))[0];
+  return (
+    <Suspense fallback={<SoftFallback h="16rem" />}>
+      <Comp />
+    </Suspense>
+  );
+}
+
 export function DeferredTetra() {
   return (
     <RunOnDemand
