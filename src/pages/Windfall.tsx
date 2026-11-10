@@ -38,7 +38,7 @@ import {
   MINE_COLLECT_REWARDS_PATH,
   MINE_COLLECT_HONESTY,
   type MineCollectReport,
-} from "@/lib/mineCollectRewards";
+} from "@/lib/mineCollectRewardsMeta";
 import { runCrossChainMine } from "@/lib/crossChainCpuMine";
 import { runStxOreMine } from "@/lib/stxOreShares";
 import {

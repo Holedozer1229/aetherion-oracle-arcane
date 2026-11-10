@@ -263,7 +263,10 @@ export function executeChronoloanDraw(
     unit: "proof_ledger_eth_not_l1",
     foldDigestHex: seal.foldDigestHex,
     collateralSealKind: seal.kind,
-    wallet: toPublicWalletBinding(status.wallet),
+    wallet: {
+      ...toPublicWalletBinding(status.wallet),
+      verifiedAgainstExport: status.wallet.verifiedAgainstExport,
+    },
     speculative: true,
     doesNotMintL1Eth: true,
     note: `${mode} chronoloan draw #${drawIndexToday} on ${status.todayUtc} — proof-ledger only, not L1 ETH`,

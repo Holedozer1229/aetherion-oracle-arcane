@@ -185,9 +185,9 @@ export async function runMerkabaTetraBtcUntilClaim(p?: {
 
   if (found && lastAttempt) {
     const sub = lastAttempt.submitted;
-    if (sub && sub !== false && sub.live && sub.ok) {
+    if (sub && sub.live && sub.ok) {
       claimStatus = "BLOCK_ACCEPTED";
-    } else if (sub && sub !== false && sub.live && !sub.ok) {
+    } else if (sub && sub.live && !sub.ok) {
       claimStatus = "SUBMIT_FAILED";
       submitError = sub.error ?? "submitblock rejected";
       liveSubmitAttempted = true;

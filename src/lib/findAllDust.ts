@@ -5,7 +5,18 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createPublicClient, erc20Abi, formatEther, http, type Hex } from "viem";
+import { createPublicClient, formatEther, http, type Chain, type Hex } from "viem";
+
+/** Minimal balanceOf ABI — viem's full erc20Abi const trips a TS overload bug here. */
+const BALANCE_OF_ABI = [
+  {
+    type: "function",
+    name: "balanceOf",
+    stateMutability: "view",
+    inputs: [{ name: "account", type: "address" }],
+    outputs: [{ name: "balance", type: "uint256" }],
+  },
+] as const;
 import { mainnet } from "viem/chains";
 import {
   CANONICAL_BOOTY_ETH,
@@ -206,7 +217,7 @@ function chainIdFor(id: string): number {
   return map[id] ?? 1;
 }
 
-function viemChain(chainId: number, rpc: string) {
+function viemChain(chainId: number, rpc: string): Chain {
   return {
     ...mainnet,
     id: chainId,
@@ -349,12 +360,15 @@ async function getErc20Balance(
       chain: viemChain(chainId, rpc),
       transport: http(rpc, UA),
     });
-    return await client.readContract({
+    // viem 2.52's ReadContractParameters union incorrectly requires
+    // `authorizationList` on every read — assertion bypasses the bad overload.
+    const balance = (await client.readContract({
       address: token,
-      abi: erc20Abi,
+      abi: BALANCE_OF_ABI,
       functionName: "balanceOf",
       args: [holder],
-    });
+    } as never)) as bigint;
+    return balance;
   } catch {
     return 0n;
   }

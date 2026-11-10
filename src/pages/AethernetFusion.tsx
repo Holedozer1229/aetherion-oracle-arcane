@@ -13,6 +13,7 @@ import {
 } from "@/lib/aethernetFusion";
 import { DEFAULT_RPC_URL, fetchBlocks, fetchStatus } from "@/lib/uruu/rpc";
 
+const BtcSealPanel = lazy(() => import("@/components/BtcSealPanel"));
 const AetherionChatTerminal = lazy(() => import("@/components/AetherionChatTerminal"));
 
 const REGIME_TONE: Record<FusionSnapshot["regime"], string> = {
@@ -76,20 +77,26 @@ export default function AethernetFusion() {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const s = await fetchStatus(DEFAULT_RPC_URL);
-      const blocks = await fetchBlocks(DEFAULT_RPC_URL, s.height, 1);
-      if (!alive) return;
-      setHead({
-        height: Number(s.height),
-        hash: blocks[0]?.hash ?? "0x00",
-        chainId: s.chainId.toString(),
-      });
-    })().catch(() => {
-      if (alive) setHeadError("chain head unavailable — lane runs on the local seed");
-    });
+    const poll = async () => {
+      try {
+        const s = await fetchStatus(DEFAULT_RPC_URL);
+        const blocks = await fetchBlocks(DEFAULT_RPC_URL, s.height, 1);
+        if (!alive) return;
+        setHeadError(null);
+        setHead({
+          height: Number(s.height),
+          hash: blocks[0]?.hash ?? "0x00",
+          chainId: s.chainId.toString(),
+        });
+      } catch {
+        if (alive) setHeadError("chain head unavailable — lane runs on the local seed");
+      }
+    };
+    void poll();
+    const id = window.setInterval(poll, 12000);
     return () => {
       alive = false;
+      window.clearInterval(id);
     };
   }, []);
 
@@ -252,6 +259,8 @@ export default function AethernetFusion() {
           </p>
         </section>
       </div>
+
+      <Suspense fallback={null}><BtcSealPanel snap={snap} /></Suspense>
 
       <section className="mt-8">
         <h2 className="mb-2 text-sm font-semibold">Oracle reasoning over the live lanes</h2>

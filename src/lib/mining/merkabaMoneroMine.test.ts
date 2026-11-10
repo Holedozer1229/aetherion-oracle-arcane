@@ -53,7 +53,7 @@ describe("merkabaMoneroMine", () => {
     });
     const cfg = buildMerkabaXmrigConfig(job, "4TestWalletAddress") as {
       cpu: { msr: boolean; rx: { threads: number }[] };
-      pools: { pass: string }[];
+      pools: { pass: string; url: string }[];
     };
     expect(cfg.cpu.msr).toBe(true);
     expect(cfg.cpu.rx.length).toBeGreaterThan(0);

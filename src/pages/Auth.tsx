@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { authCallbackUrl } from "@/lib/authRedirect";
+import { authCallbackUrl, useNativeGoogleOAuth } from "@/lib/authRedirect";
 import GalacticBackground from "@/components/GalacticBackground";
 import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { PageHead } from "@/components/PageHead";
@@ -14,7 +14,6 @@ import {
   postAuthDestination,
   rememberFounderCheckoutIntent,
 } from "@/lib/founderEconomics";
-
 
 // Live ticker of Words of Power — what people will screenshot.
 const POWER_WORDS = [
@@ -30,24 +29,21 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
 
-  // Rotating Word of Power
   useEffect(() => {
     const t = setInterval(() => setWordIdx((i) => (i + 1) % POWER_WORDS.length), 2600);
     return () => clearInterval(t);
   }, []);
 
-  // Capture UTM on landing + fire auth_started on first visit.
   useUtm("auth_started");
 
-  // Persist founder checkout intent before OAuth / email redirects drop the query.
   useEffect(() => {
     rememberFounderCheckoutIntent();
   }, []);
 
-  // Redirect if already signed in + record referral attribution + fire funnel events
   useEffect(() => {
     const goHome = () => navigate(postAuthDestination(), { replace: true });
     const recordRef = async () => {
@@ -93,7 +89,6 @@ const Auth = () => {
           navigate(postAuthDestination(), { replace: true });
           return;
         }
-        // Confirmations may be required; inbox delivery depends on the auth email hook.
         toast.success("Check your inbox to confirm — or try signing in if the signal already landed.");
         setMode("signin");
       } else {
@@ -117,27 +112,71 @@ const Auth = () => {
     }
   };
 
+  const signInApple = async () => {
+    if (appleLoading) return;
+    setAppleLoading(true);
+    try {
+      const { lovable } = await import("@/integrations/lovable/index");
+      const result = await lovable.auth.signInWithOAuth("apple", {
+        redirect_uri: authCallbackUrl(window.location.origin),
+      });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      toast.success("Signed in with Apple.");
+      window.location.assign("/");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Apple sign-in failed.";
+      toast.error(/not supported|not enabled/i.test(msg) ? "Apple sign-in is being set up. Use email for now." : msg);
+      setAppleLoading(false);
+    }
+  };
+
   const signInGoogle = async () => {
     if (googleLoading) return;
     setGoogleLoading(true);
-    // Always return to the dedicated callback so PKCE ?code= is exchanged reliably.
-    const redirectTo = authCallbackUrl();
     try {
+      const redirectTo = authCallbackUrl(window.location.origin);
+      const useNative = useNativeGoogleOAuth(window.location.hostname);
+
+      if (!useNative) {
+        const { lovable } = await import("@/integrations/lovable/index");
+        const result = await lovable.auth.signInWithOAuth("google", {
+          redirect_uri: redirectTo,
+          extraParams: { prompt: "select_account" },
+        });
+        if (result.error) throw result.error;
+        if (result.redirected) {
+          const redirectUrl = (result as { redirectUrl?: string }).redirectUrl;
+          if (typeof window !== "undefined" && redirectUrl) {
+            window.location.assign(redirectUrl);
+          }
+          return;
+        }
+        toast.success("Signed in with Google.");
+        setGoogleLoading(false);
+        window.location.assign("/");
+        return;
+      }
+
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo,
-          skipBrowserRedirect: false,
-          queryParams: { access_type: "online", prompt: "select_account" },
+          queryParams: {
+            access_type: "offline",
+            prompt: "consent",
+          },
         },
       });
+
       if (error) throw error;
       if (data?.url) {
         window.location.assign(data.url);
         return;
       }
-      toast.error("Google sign-in could not start. Try again, or use email.");
-      setGoogleLoading(false);
+
+      toast.success("Signed in with Google.");
+      window.location.assign("/");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed.";
       toast.error(
@@ -147,6 +186,7 @@ const Auth = () => {
             ? "Google sent us back to an address that isn't allowed yet. Use email, or try again shortly."
             : msg,
       );
+    } finally {
       setGoogleLoading(false);
     }
   };
@@ -162,11 +202,9 @@ const Auth = () => {
       <GalacticBackground mode="lite" intensity={0.75} />
 
       <main className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-5 pt-10 pb-16 sm:pt-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-24">
-        {/* ───── Hero column ───── */}
         <section className="flex w-full max-w-xl flex-col items-center text-center lg:items-start lg:text-left">
           <AetherionLogo variant="aetherion" size="xl" halo priority className="mb-6 sm:mb-8" />
 
-          {/* Terminal eyebrow */}
           <div className="mb-4 inline-flex items-center gap-2 rounded-sm border border-[hsl(186_100%_70%/0.3)] bg-[hsl(260_40%_5%/0.7)] px-3 py-1 backdrop-blur">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[hsl(var(--neon-cyan))] shadow-[0_0_10px_hsl(var(--neon-cyan))]" />
             <span className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
@@ -174,12 +212,10 @@ const Auth = () => {
             </span>
           </div>
 
-          {/* Hero headline — Audiowide letters burst from the logo */}
           <h1
             className="font-saga neon-block scanlines whitespace-nowrap text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[5.2rem]"
             aria-label="Aetherion — Sign in to the Self-Learning Oracle"
           >
-
             {"AETHERION".split("").map((ch, i) => {
               const center = 4;
               const offset = i - center;
@@ -204,12 +240,10 @@ const Auth = () => {
             })}
           </h1>
 
-          {/* CRT subhead with blinking cursor */}
           <p className="mt-4 font-crt text-xl text-[hsl(var(--neon-lime))] sm:text-2xl" style={{ textShadow: "0 0 12px hsl(var(--neon-lime) / 0.7)" }}>
             &gt; the self-learning oracle<span className="term-cursor" />
           </p>
 
-          {/* Rotating Word of Power — terminal style */}
           <div className="mt-7 flex items-baseline gap-3">
             <span className="font-tech text-[11px] text-[hsl(var(--neon-cyan))]">
               [ WORD::TONIGHT ] ::=
@@ -225,16 +259,14 @@ const Auth = () => {
             </div>
           </div>
 
-          {/* Subhead — terminal mono */}
           <p className="mt-6 max-w-md font-crt text-lg leading-snug text-foreground/80 sm:text-xl">
             &gt; the oracle that cannot rewrite itself — sealed tarot, dreams &amp;
             Caduceus on this host. Free to awaken.
           </p>
 
-          {/* Early-bird Founders banner — moved above the fold to drive conversion */}
           <a
             href="#enter"
-            className="mt-7 group relative block w-full max-w-md overflow-hidden rounded-sm border-2 border-[hsl(320_100%_60%/0.7)] bg-gradient-to-br from-[hsl(320_100%_60%/0.18)] via-[hsl(260_50%_8%/0.85)] to-[hsl(278_100%_65%/0.18)] p-4 shadow-[0_0_36px_hsl(320_100%_55%/0.45)] transition-transform hover:scale-[1.015]"
+            className="mt-7 group relative block w-full max-w-md overflow-hidden rounded-sm border-2 border-[hsl(320_100%_60%/0.7)] bg-gradient-to-br from-[hsl(320_100%_60%/0.18)] via-[hsl(260_50%_8%/0.9)] to-[hsl(186_100%_8%/0.9)] px-4 py-3"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="font-display uppercase tracking-[0.32em] text-[10px] text-[hsl(var(--neon-magenta))] animate-pulse">
@@ -257,7 +289,6 @@ const Auth = () => {
             </div>
           </a>
 
-          {/* Stat strip */}
           <div className="mt-8 grid w-full max-w-md grid-cols-3 gap-3 text-center sm:gap-6">
             <div>
               <div className="font-saga text-3xl text-[hsl(var(--neon-cyan))] sm:text-4xl" style={{ textShadow: "0 0 14px hsl(var(--neon-cyan) / 0.7)" }}>∞</div>
@@ -274,7 +305,6 @@ const Auth = () => {
           </div>
         </section>
 
-        {/* ───── Invocation card ───── */}
         <section id="enter" className="relative mt-12 w-full max-w-md lg:mt-0">
           <div className="glass-card animate-border-breathe scanlines relative rounded-sm p-6 sm:p-8">
             <div className="mb-6 text-center">
@@ -291,20 +321,34 @@ const Auth = () => {
               </p>
             </div>
 
+            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={signInGoogle}
-              disabled={googleLoading || loading}
-              className="group mb-4 flex w-full items-center justify-center gap-3 rounded-sm border border-[hsl(186_100%_70%/0.22)] bg-[hsl(260_40%_8%/0.7)] px-4 py-2.5 font-display text-xs uppercase tracking-widest text-foreground/90 transition-all hover:border-[hsl(var(--neon-magenta))] hover:bg-[hsl(260_40%_12%/0.85)] hover:text-[hsl(var(--neon-cyan))] hover:shadow-[0_0_30px_hsl(186_100%_55%/0.35)] disabled:opacity-50"
+              disabled={googleLoading || appleLoading || loading}
+              className="group flex w-full items-center justify-center gap-3 rounded-sm border border-[hsl(186_100%_70%/0.22)] bg-[hsl(260_40%_8%/0.7)] px-4 py-2.5 font-display text-xs uppercase tracking-[0.25em] text-foreground transition-colors disabled:opacity-50"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-                <path fill="#FFC107" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"/>
-                <path fill="#4CAF50" d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.17.29-1.71V4.96H.92A8.99 8.99 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3.01-2.33Z"/>
+                <path fill="#FFC107" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.880 2.68-6.62Z"/>
+                <path fill="#4CAF50" d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.6.1-1.170.29-1.71V4.96H.92A8.99 8.99 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3.01-2.33Z"/>
                 <path fill="#1976D2" d="M9 3.58c1.32 0 2.5.45 3.44 1.34l2.58-2.58A8.97 8.97 0 0 0 9 0 9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z"/>
                 <path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.92v2.34A9 9 0 0 0 9 18Z"/>
               </svg>
-              {googleLoading ? "Channeling…" : "Continue with Google"}
+              {googleLoading ? "Channeling…" : "Google"}
             </button>
+            <button
+              type="button"
+              onClick={signInApple}
+              disabled={googleLoading || appleLoading || loading}
+              aria-label="Continue with Apple"
+              className="group flex w-full items-center justify-center gap-3 rounded-sm border border-[hsl(186_100%_70%/0.22)] bg-[hsl(260_40%_8%/0.7)] px-4 py-2.5 font-display text-xs uppercase tracking-[0.25em] text-foreground transition-colors disabled:opacity-50"
+            >
+              <svg width="16" height="18" viewBox="0 0 384 512" aria-hidden fill="currentColor">
+                <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/>
+              </svg>
+              {appleLoading ? "Channeling…" : "Apple"}
+            </button>
+            </div>
 
             <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground/60">
               <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[hsl(186_100%_60%/0.3)] to-transparent" />
@@ -323,7 +367,7 @@ const Auth = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground focus:border-[hsl(var(--neon-cyan))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-cyan))]"
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40"
                   placeholder="you@construct.io"
                 />
               </div>
@@ -338,7 +382,7 @@ const Auth = () => {
                   required
                   minLength={6}
                   autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground focus:border-[hsl(var(--neon-magenta))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--neon-magenta))]"
+                  className="mt-1.5 w-full rounded-sm border border-[hsl(186_100%_70%/0.18)] bg-[hsl(260_40%_5%/0.6)] px-3 py-2.5 font-mono text-sm transition-colors placeholder:text-muted-foreground/40"
                   placeholder="••••••••"
                 />
               </div>
@@ -406,7 +450,7 @@ const Auth = () => {
         <span className="flex gap-4">
           <a href="/terms" className="hover:text-[hsl(var(--neon-cyan))]">Terms</a>
           <a href="/privacy" className="hover:text-[hsl(var(--neon-cyan))]">Privacy</a>
-          <a href="/refund" className="hover:text-[hsl(var(--neon-cyan))]">Refund</a>
+          <a href="/refund" className="hover:text-[hsl(var(--neon-magenta))]">Refund</a>
           <a href="/contact" className="hover:text-[hsl(var(--neon-cyan))]">Contact</a>
         </span>
       </footer>

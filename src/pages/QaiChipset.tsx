@@ -67,6 +67,7 @@ import { posEvidenceTraceLines, type PosEvidence } from "@/lib/qai/posEvidence";
 import { merkabaHashTraceLines } from "@/lib/sacredGeometry/hexagramSequenceHash";
 import { unityFieldTraceLines } from "@/lib/qai/unityField";
 import { temporalWormholeTraceLines } from "@/lib/qai/temporalWormholeTraversal";
+import { ManualClaimExportPanel } from "@/components/bridge/ManualClaimExportPanel";
 
 type LabFocus =
   | "superpower"
@@ -812,6 +813,8 @@ export default function QaiChipset() {
             <Link to="/caduceus/speculative/hexagram-tetra">Hexagram · Tetra</Link>
           </Button>
         </div>
+
+        <ManualClaimExportPanel className="mt-8" />
       </main>
       <SiteFooter />
     </div>

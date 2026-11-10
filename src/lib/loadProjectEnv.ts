@@ -23,6 +23,26 @@ function parseEnvLine(line: string): { key: string; value: string } | null {
   return { key, value };
 }
 
+/** Parse .env text into a key/value record (quotes stripped, comments skipped). */
+export function parseProjectEnvText(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const line of text.split("\n")) {
+    const parsed = parseEnvLine(line);
+    if (parsed) out[parsed.key] = parsed.value;
+  }
+  return out;
+}
+
+/** True when a wallet/private-key env var is present in process.env. */
+export function projectEnvKeyPresent(
+  keys: readonly string[] = ["TREASURE_BRIDGE_PRIVATE_KEY", "PRIVATE_KEY"],
+): boolean {
+  return keys.some((k) => {
+    const v = process.env[k];
+    return v != null && v !== "";
+  });
+}
+
 /** Merge .env* from project root into process.env; returns keys loaded from disk. */
 export function loadProjectEnv(root: string): Record<string, string> {
   const loaded: Record<string, string> = {};

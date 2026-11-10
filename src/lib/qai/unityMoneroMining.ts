@@ -220,11 +220,7 @@ export function buildUnityXmrigConfig(input: {
       priority: input.cpuPriority ?? null,
       asm: true,
       msr: true,
-      rx: input.threadPlan.map(({ intensity, threads, affinity }) => ({
-        intensity,
-        threads,
-        affinity,
-      })),
+      rx: input.threadPlan,
     },
     opencl: { enabled: false },
     cuda: { enabled: false },
