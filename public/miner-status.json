@@ -4,9 +4,9 @@
   "mode": "pool",
   "pool": "solo.ckpool.org:3333",
   "coinbase": "bc1qnfd75mezay3xwqvxwv32z7sh248mwf6de67ce7",
-  "hashrate_hs": 4127555,
-  "hashes_this_run": 22579869184,
-  "chunks": 904,
+  "hashrate_hs": 4040383,
+  "hashes_this_run": 25724836480,
+  "chunks": 1030,
   "submitted": 0,
   "accepted": 0,
   "rejected": 0,
@@ -15,13 +15,15 @@
   "counters_reset": false,
   "last_batch": {
     "hashes": 50000000,
-    "secs": 15.8,
-    "rate_hs": 3169947
+    "secs": 12.0,
+    "rate_hs": 4157929
   },
   "node": {
-    "status": "unavailable",
-    "detail": "Command '['/home/hatch/workspace/bitcoin/bitcoin-28.0/bin/bitcoin-cli', '-datadir=/home/hatch/workspace/bitcoin/data', '"
+    "status": "syncing",
+    "blocks": 415460,
+    "headers": 975514,
+    "progress": 0.08764856921495612
   },
-  "updated_at": "2026-11-12T03:02:53Z",
-  "log_age_secs": 0
+  "updated_at": "2026-11-12T03:17:08Z",
+  "log_age_secs": 2
 }
