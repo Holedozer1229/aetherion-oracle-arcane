@@ -19,6 +19,7 @@ export type PipelineId =
   | "skynt"
   | "excal"
   | "bootstrap"
+  | "aetherion-os"
   | "eip"
   | "commitment"
   | "eip-claim"
@@ -190,6 +191,15 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     blurb: "Autoscale watchers on NEW leftover only. $1M/72h is not this well.",
   },
   {
+    id: "aetherion-os",
+    label: "AetherionOS activation",
+    path: "/aetherion-os/activate",
+    feed: "/treasure/aetherion-os-activation.json",
+    script: "npm run aetherion:activate",
+    status: "fail-closed",
+    blurb: "Ceremony: labs + evidence + helm dry-runs. Live needs operator L1 gas.",
+  },
+  {
     id: "eip",
     label: "EIP conformance",
     path: "/live-ledger",
@@ -271,6 +281,7 @@ export const HELM_REQUIRED_SCRIPTS = [
   "trace:skynt",
   "excal:create2",
   "bootstrap:auto",
+  "aetherion:activate",
   "eip:console",
   "claim:eip-uruu",
   "umbrella:deploy",
@@ -297,6 +308,11 @@ export function parseFeedHint(label: string, fallback: string, json: Record<stri
     (typeof json.usd === "number" && json.usd);
   if (typeof usd === "number") return { label, value: `$${usd.toFixed(2)}` };
 
+  if (json.kind === "aetherion-os-activation") {
+    const c = json.checklist as Record<string, boolean> | undefined;
+    const labs = c ? [c.unityField, c.wormhole, c.erEpr, c.chipsetLabs].filter(Boolean).length : 0;
+    return { label, value: `${json.verdict ?? "?"} · ${labs}/4 labs · ${String(json.mode ?? "dry-run")}` };
+  }
   if (json.broadcast === "FAIL_CLOSED" || json.berthEmpty === true) {
     const blockers = Array.isArray(json.blockers) ? json.blockers.join(", ") : "fail-closed";
     return { label, value: String(blockers || "fail-closed") };

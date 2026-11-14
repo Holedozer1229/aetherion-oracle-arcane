@@ -33,7 +33,6 @@
     "booty:plunder": "bash ./scripts/plunder-fund-rollup.sh",
     "booty:mainnet": "CLUSTER=mainnet-beta bash ./scripts/plunder-fund-rollup.sh",
     "bridge:booty": "bash ./scripts/bridge-booty.sh",
-    "bridge:aetherion:deploy": "npx --yes tsx ./scripts/deploy-aetherion-bridge.mjs",
     "swap:booty": "bash ./scripts/swap-booty-to-sol.sh",
     "inject:booty": "bash ./scripts/inject-booty-mainnet.sh",
     "trace:skynt": "npx --yes tsx ./scripts/trace-skynt-provenance.mjs",
@@ -57,8 +56,11 @@
     "skynt:chains": "npx --yes tsx ./scripts/skynt-as-bitcoin.mjs",
     "tetra:mine": "npx --yes tsx ./scripts/tetra-mine.mjs",
     "mine:mainnet": "npx --yes tsx ./scripts/mainnet-mine.mjs",
+    "spendability:audit": "npx --yes tsx ./scripts/spendability-audit.mjs",
     "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
-    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs"
+    "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
+    "compare:merkaba-sha256": "npx --yes tsx ./scripts/compare-merkaba-dual-sha256.mjs",
+    "aetherion:activate": "npx --yes tsx ./scripts/aetherion-os-activate.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

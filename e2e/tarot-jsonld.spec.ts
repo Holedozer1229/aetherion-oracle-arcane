@@ -38,7 +38,12 @@ async function readJsonLd(page: import("@playwright/test").Page): Promise<Json[]
       .filter(Boolean)
       .map((t, i) => {
         try { return JSON.parse(t) as Json; }
-        catch (e) { throw new Error(`JSON-LD block #${i} is not valid JSON: ${(e as Error).message}\n---\n${t}`); }
+        catch (e) {
+          throw new Error(
+            `JSON-LD block #${i} is not valid JSON: ${(e as Error).message}\n---\n${t}`,
+            { cause: e },
+          );
+        }
       }),
   );
 }

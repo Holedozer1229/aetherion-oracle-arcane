@@ -35,11 +35,7 @@ const Refund = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.
 const LegalHub = lazy(() => import("./pages/Legal.tsx").then((m) => ({ default: m.LegalHub })));
 const MeetAetherion = lazy(() => import("./pages/MeetAetherion.tsx"));
 const SphinxOSBridge = lazy(() => import("./pages/SphinxOSBridge.tsx"));
-<<<<<<< HEAD
-const AetherionBridge = lazy(() => import("./pages/AetherionBridge.tsx"));
-=======
 const BridgeBootyDeploy = lazy(() => import("./pages/BridgeBootyDeploy.tsx"));
->>>>>>> origin/main
 const Airdrop = lazy(() => import("./pages/Airdrop.tsx"));
 const ExsTetraPow = lazy(() => import("./pages/ExsTetraPow.tsx"));
 const CamelotFair = lazy(() => import("./pages/CamelotFair.tsx"));
@@ -98,6 +94,8 @@ const QaiChipset = lazy(() => import("./pages/QaiChipset.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
+const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
+const AetherionOSActivate = lazy(() => import("./pages/AetherionOSActivate.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -180,11 +178,7 @@ const App = () => (
             <Route path="/legal" element={<LegalHub />} />
             <Route path="/aetherion" element={<MeetAetherion />} />
             <Route path="/bridge" element={<SphinxOSBridge />} />
-<<<<<<< HEAD
-            <Route path="/bridge/aetherion" element={<AetherionBridge />} />
-=======
             <Route path="/bridge/booty" element={<BridgeBootyDeploy />} />
->>>>>>> origin/main
             <Route path="/airdrop" element={<Airdrop />} />
             <Route path="/exs" element={<ExsTetraPow />} />
             <Route path="/camelot-fair" element={<CamelotFair />} />
@@ -216,7 +210,9 @@ const App = () => (
             <Route path="/lattice/nh" element={<NonHermitianLattice />} />
             <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
             <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
+            <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
             <Route path="/chipset" element={<QaiChipset />} />
+            <Route path="/aetherion-os/activate" element={<AetherionOSActivate />} />
             <Route path="/lattice/loop" element={<QuantumTimeLoop />} />
             <Route path="/lattice/bit" element={<WheelerBit />} />
             <Route path="/chat" element={<Chat />} />
