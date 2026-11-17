@@ -51,7 +51,7 @@ export const excaliburGet = {
   peerInfo: () => excaliburRpc<unknown[]>("getpeerinfo"),
   networkInfo: <T = { connections: number; network_active: boolean }>() =>
     excaliburRpc<T>("getnetworkinfo"),
-  metrics: () => excaliburRpc<unknown>("getmetrics"),
+  metrics: <T = unknown>() => excaliburRpc<T>("getmetrics"),
 };
 
 // PUSH: Submit to chain

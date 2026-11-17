@@ -18,6 +18,7 @@ import {
   Waves,
 } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
+import { ExcalNodeStatusPanel } from "@/components/ExcalNodeStatusPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { excaliburGet } from "@/lib/excaliburRpc";
@@ -287,6 +288,8 @@ export default function LivingChain() {
             </div>
           </div>
         </section>
+
+        <ExcalNodeStatusPanel />
 
         <section aria-label="Live chain statistics" className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Chain height" value={headerHeight?.toLocaleString() ?? "—"} detail="Latest active block" icon={Blocks} accent="cyan" />
