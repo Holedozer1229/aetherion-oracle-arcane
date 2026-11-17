@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AqaiChipVisual } from "@/components/qai/AqaiChipVisual";
 import { AetherionLogo } from "@/components/brand/AetherionLogo";
+import { QuantumAssemblyStudio } from "@/components/qai/QuantumAssemblyStudio";
 import {
   AQAI_AXIOMS,
   AQAI_OPCODES,
@@ -748,6 +749,12 @@ export default function QaiChipset() {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {focus === "asm" && (
+          <section className="mb-8 space-y-3">
+            <QuantumAssemblyStudio />
           </section>
         )}
 

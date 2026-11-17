@@ -185,7 +185,7 @@ export type CoinbaseTx = {
 };
 
 function le(value: bigint, bytes: number): string {
-  let hex = value.toString(16).padStart(bytes * 2, "0");
+  const hex = value.toString(16).padStart(bytes * 2, "0");
   let out = "";
   for (let i = hex.length - 2; i >= 0; i -= 2) out += hex.slice(i, i + 2);
   return out;

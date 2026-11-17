@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-let loadedRoots = new Set<string>();
+const loadedRoots = new Set<string>();
 
 function parseEnvFile(content: string): void {
   for (const line of content.split("\n")) {

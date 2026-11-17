@@ -408,7 +408,7 @@ Respond in markdown. Be direct and substantive. Use the engine state only when i
 
 
     // ── Personal memory injection (pgvector) — Caduceus-only: skip external embeddings ──
-    let memoryBlock = "";
+    const memoryBlock = "";
     if (allowMemory) {
       console.warn("memory recall skipped: Caduceus LLM uses on-origin context only (no outside embeddings).");
     }

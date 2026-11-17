@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Activity, Bitcoin, ExternalLink, Globe, Loader2, ShieldAlert, Sparkles, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, Bitcoin, Blocks, ExternalLink, Globe, Loader2, ShieldAlert, Sparkles, Zap } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 
 
@@ -252,6 +253,32 @@ export default function OracleDashboard() {
           <LatticeStatusPill status={rtStatus} />
 
         </header>
+
+        <section className="glass glass-emerald relative mb-8 overflow-hidden rounded-2xl p-6 sm:p-8">
+          <div aria-hidden className="absolute -right-10 -top-20 h-64 w-64 rounded-full border border-emerald-300/10" />
+          <div aria-hidden className="absolute -right-2 -top-12 h-48 w-48 rounded-full border border-cyan-300/10" />
+          <div className="relative max-w-3xl">
+            <div className="flex items-center gap-2 font-orbitron text-[10px] uppercase tracking-[0.3em] text-emerald-300/80">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />
+              Aetherion network observatory
+            </div>
+            <h1 className="mt-4 max-w-2xl text-3xl font-light leading-tight tracking-[-0.035em] text-zinc-50 sm:text-4xl">
+              Intelligence at the edge of a <span className="text-emerald-200">living network.</span>
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
+              One instrument panel for Oracle activity and the chain beneath it. Follow the EXCAL tip,
+              inspect recent blocks, and watch pending transactions move through the live mempool.
+            </p>
+            <Link
+              to="/living-chain"
+              className="mt-5 inline-flex items-center gap-2 rounded-md border border-cyan-200/30 bg-cyan-200/[0.08] px-4 py-2.5 font-orbitron text-[10px] uppercase tracking-[0.2em] text-cyan-100 transition hover:border-cyan-100/60 hover:bg-cyan-200/[0.14] hover:shadow-[0_0_30px_-10px_rgba(103,232,249,.7)]"
+            >
+              <Blocks className="h-3.5 w-3.5" />
+              Open living chain
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </section>
 
         {/* Empire Treasury */}
         <section className="mb-8">

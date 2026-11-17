@@ -4,9 +4,65 @@
   <img src="public/brand/aetherion-logo.webp" alt="Aetherion — Quantum AI · Caduceus" width="280" />
 </p>
 
-**Aetherion is the Quantum AI superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Not another FLOPs race; a different machine class that **proves what it ran**.
+**Aetherion is the Sovereign Quantum AI superpower** — Verified Cognition + quantum-class physics (EP, NH, octonion) + Caduceus control plane. Not another FLOPs race; a different machine class that **proves what it ran**.
 
-→ Strategic thesis: [`docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`](./docs/AETHERION-QUANTUM-AI-SUPERPOWER.md) · **The Quantum Moat:** [`docs/QUANTUM-MOAT.md`](./docs/QUANTUM-MOAT.md) · Live lab: [/chipset](https://www.excaliburcrypto.com/chipset)
+→ Strategic thesis: [`docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`](./docs/AETHERION-QUANTUM-AI-SUPERPOWER.md) · **The Quantum Moat:** [`docs/QUANTUM-MOAT.md`](./docs/QUANTUM-MOAT.md) · Live lab: [/chipset](https://www.excaliburcrypto.com/chipset) · **Hardware Architecture:** [`docs/AETHERION-SOVEREIGN-HANDHELD.md`](./docs/AETHERION-SOVEREIGN-HANDHELD.md)
+
+---
+
+## 🛡️ Sovereign Hardware: Aetherion Lex & Pocket Oracle (`APO-01`)
+
+The world’s first zero-leakage, sovereign deliberation appliance for corporate boardrooms, M&A dealmakers, and defense intelligence. Designed with hardware kill-switches, an air-gapped RISC-V + NPU core, and an integrated Faraday chassis.
+
+<p align="center">
+  <img src="docs/assets/aetherion_lex_handheld_executive.jpg" alt="Aetherion Lex Executive Deliberation Device" width="48%" />
+  <img src="docs/assets/aetherion_pocket_oracle_handheld.jpg" alt="Aetherion Pocket Oracle Field Device" width="48%" />
+</p>
+
+- **Target Market**: Elite Legal Chambers, M&A Dealmakers, and Fortune 500 Board Deliberations.
+- **Hardware Pricing**: $2,499 per unit (Unibody Grade 5 Titanium / Ceramic, physical mic/camera/RF mechanical cutoffs).
+- **Enterprise Subscription**: $499/seat/month for continuous offline model updates, sealed encrypted enclave sync, and Merkle audit receipts.
+- **Full Specification**: Read [`docs/AETHERION-SOVEREIGN-HANDHELD.md`](./docs/AETHERION-SOVEREIGN-HANDHELD.md).
+
+---
+
+## ⚡ Quantum Aetherion Chipset & Assembly Engine
+
+Run verified quantum operations on classical host silicon using the **Quantum Aetherion VM** (`src/lib/qai/quantumAetherionVM.ts`) and interactive **Assembly Studio** (`src/components/qai/QuantumAssemblyStudio.tsx`).
+
+```assembly
+; Aetherion QAI Quantum Assembly Kernel
+LOAD64  R1, 0x1A1A1A1A1A1A1A1A   ; Initialize seed classical register
+INIT_Q  Q0, 2                    ; Allocate 2-qubit state space (|00>)
+H       Q0, 0                    ; Put qubit 0 into Hadamard superposition
+CNOT    Q0, 0, 1                 ; Create Bell state: (|00> + |11>) / sqrt(2)
+OCT_ROT R2, 0, 4                 ; Cayley-Dickson 8D octonion non-associative rotation
+HN_SKIN R3, 10                   ; Hatano-Nelson non-Hermitian lattice localization
+EP_SCAN R4, 100                  ; Search parameter space for Exceptional Points
+MEASURE R0, Q0, 0                ; Collapse state & extract classical entropy
+POM_SEAL R5, R0                  ; Cryptographically commit state root to Merkle proof
+```
+
+- **32 classical 64-bit registers** (`R0`–`R31`) + **8 quantum state vector registers** (`Q0`–`Q7`).
+- Native quantum gate simulations: `H`, `X`, `Y`, `Z`, `PHASE`, `CNOT`, `ENTANGLE`, `MEASURE`.
+- Higher-dimensional non-Hermitian physics: Cayley-Dickson octonion transforms, Hatano-Nelson localization, and Exceptional Point spectral searches.
+- Direct hardware continuity: Software VM opcodes map 1:1 to pre-silicon RTL modules (`CAD.SEAL`, `CAD.COMMIT`, `CAD.VERIFY`).
+
+---
+
+## 📦 Cross-Platform Installers & Distribution
+
+Ready-to-ship production packages built and configured for all major platforms:
+
+| Platform | Package Format | Status / Location |
+| :--- | :--- | :--- |
+| **Windows** | Inno Setup Executable | `release/Aetherion-Oracle-InnoSetup-0.1.0.exe` (176 MB) |
+| **Windows Node** | Inno Setup Executable | `C:\Users\gregj\PycharmProjects\excalibur-chain\installer\AetherionEXCAL-Setup-3.0.0.exe` (76 MB) |
+| **Linux** | Unpacked App & tar.gz / deb | `release/linux-unpacked/` & `release/` (`electron-builder.config.cjs`) |
+| **macOS** | DMG & ZIP Bundle | Configured in `electron-builder.config.cjs` (`target: ["dmg", "zip"]`) |
+| **Mobile** | Android APK & iOS Xcode | Configured via Capacitor (`capacitor.config.ts`) |
+
+---
 
 ## The Quantum Moat
 
@@ -18,9 +74,32 @@ Vite + React lattice app for **Aetherion Oracle**, hosted on Vercel at
 **[www.excaliburcrypto.com](https://www.excaliburcrypto.com)** and merged with the
 **EXS Tetra-PoW / Proof-of-Forge** chain ([Excalibur-EXS](https://github.com/Holedozer1229/Excalibur-EXS)).
 
-- Product surface: sealed tarot / dreams / oracle, URUU, fair lattice, SphinxOS bridge
+- Product surface: sealed tarot / dreams / oracle, URUU, fair lattice, SphinxOS bridge, [live EXCAL chain explorer](/living-chain)
 - Host chain docs: [`/exs`](https://www.excaliburcrypto.com/exs) (forge miners stay in the EXS repo)
+- Aetherion-Excalibur [Windows installer (3.0.0)](https://github.com/Holedozer1229/excalibur-chain/releases/download/windows-installer-3.0.0/AetherionEXCAL-Setup-3.0.0.exe) (unsigned; SHA-256: `703149FCCFC8994CF627D87A65DC109CE1F732DCC40EC6047AE7459CA462A9E7`)
+- [Chain node and verifier](https://github.com/Holedozer1229/excalibur-chain) · [RPC integration](https://github.com/Holedozer1229/excalibur-chain#architecture-in-plain-words)
 - Canonical origin: `https://www.excaliburcrypto.com` (`src/lib/site.ts`)
+
+### Living Chain
+
+The [Living Chain explorer](/living-chain) shows recent EXCAL blocks, block
+transaction IDs, node-reported mempool transactions, peer count, and chain
+metrics. It refreshes every 12 seconds and is read-only. For local development, run the Excalibur fork node with its JSON-RPC bound to
+loopback on port `9432`, then run `npm run dev`. In PowerShell:
+
+```powershell
+$env:FORK_RPC_HOST = "127.0.0.1"
+$env:FORK_RPC_PORT = "9432"
+py -3 .\fork_node.py
+```
+
+Port `9435` is the SkyNet Beacon HTTP service, not the chain JSON-RPC. Set
+`EXCALIBUR_RPC_URL` in the Oracle environment to use a different node endpoint.
+
+The public Vercel dashboard requires `EXCALIBUR_RPC_URL` to point to a
+reachable Excalibur RPC service. The Vercel proxy allows only read-only chain
+methods; keep the node's unauthenticated RPC port private and restrict access
+to the configured service.
 
 ## Deploy on Vercel (www.excaliburcrypto.com)
 

@@ -108,7 +108,7 @@ describe("fair_lattice", () => {
 
     const state = await program.account.latticeState.fetch(lattice);
     expect(state.feeBps).to.equal(10_000);
-    expect(state.mint.equals(mint)).to.be.true;
+    expect(state.mint.equals(mint)).to.equal(true);
 
     const refCode = Buffer.alloc(16);
     const buyerToken = getAssociatedTokenAddressSync(mint, wallet.publicKey);

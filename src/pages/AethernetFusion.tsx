@@ -115,7 +115,7 @@ export default function AethernetFusion() {
         blockHash: head?.hash ?? "0x00",
       }),
     // tick drives the animation frame
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
     [warp, tick, head, running],
   );
 

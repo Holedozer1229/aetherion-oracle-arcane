@@ -1,11 +1,22 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "aetherion-oracle",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "main": "dist-electron/main.js",
+  "description": "Aetherion Oracle - Autonomous Cryptographic Intelligence & Sovereign QAI Node",
+  "author": "Aetherion Sovereign Systems",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "oracle": "npx --yes tsx bin/aetherion-oracle.ts",
+    "oracle:test": "npx --yes tsx bin/aetherion-oracle.test.ts",
+    "electron:dev:compile": "tsc -p tsconfig.electron.json --watch",
+    "electron:dev": "npm run electron:build:deps && concurrently -k \"npm run dev\" \"wait-on http://localhost:8080 && electron ./dist-electron/main.js\"",
+    "electron:build:deps": "tsc -p tsconfig.electron.json",
+    "electron:build": "npm run build && npm run electron:build:deps && electron-builder --win --config electron-builder.config.js",
+    "electron:build:win": "npm run build && npm run electron:build:deps && electron-builder --win nsis --config electron-builder.config.js",
+    "electron:build:win:portable": "npm run build && npm run electron:build:deps && electron-builder --win portable --config electron-builder.config.js",
     "build:vercel": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
@@ -39,7 +50,7 @@
     "inject:booty": "bash ./scripts/inject-booty-mainnet.sh",
     "trace:skynt": "npx --yes tsx ./scripts/trace-skynt-provenance.mjs",
     "claim:zkstarknet": "bash ./scripts/generate-zkstarknet-claim.sh && node ./scripts/claim-zkstarknet-mainnet.mjs",
-    "claim:export": "npx --yes tsx ./scripts/export-manual-claim.mjs",
+    "claim:export": "echo 'Run manual-claim-export branch or npm run claim:zkstarknet for claim artifacts'",
     "zk:validate": "npx --yes tsx ./scripts/zk-claim-validate.mjs",
     "zk:submit": "npx --yes tsx ./scripts/zk-claim-submit.mjs",
     "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
@@ -70,18 +81,15 @@
     "dust:octonion": "python3 ./scripts/octonionic-dust-collect.py",
     "dust:octonion:test": "python3 ./scripts/test_octonionic_dust_collect.py",
     "find:dust": "npx --yes tsx ./scripts/find-all-dust.ts",
-    "pos:evidence": "npx --yes tsx ./scripts/pos-evidence.mjs",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "chronoloan:btc500": "npx --yes tsx ./scripts/chronoloan-btc500-evidence.mjs",
     "chronoloan:disburse": "npx --yes tsx ./scripts/chronoloan-disburse.mjs",
     "chronoloan:disburse:live": "CHRONOLOAN_DISBURSE_LIVE=1 npx --yes tsx ./scripts/chronoloan-disburse.mjs",
-    "windfall:hunt": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "windfall:refresh": "npx --yes tsx ./scripts/windfall-hunt.mjs",
     "mine:crosschain": "npx --yes tsx ./scripts/cross-chain-mine.mjs",
     "mine:stx-ore": "npx --yes tsx ./scripts/mine-stx-ore.mjs",
     "mine:collect": "npx --yes tsx ./scripts/mine-collect-rewards.mjs",
-    "mine:collect:live": "MINE_COLLECT_LIVE=1 npx --yes tsx ./scripts/mine-collect-rewards.mjs",
-    "claim:export": "echo 'Run manual-claim-export branch or npm run claim:zkstarknet for claim artifacts'"
+    "mine:collect:live": "MINE_COLLECT_LIVE=1 npx --yes tsx ./scripts/mine-collect-rewards.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
@@ -165,6 +173,49 @@
     "viem": "^2.52.0",
     "zod": "^3.25.76"
   },
+  "build": {
+    "appId": "com.aetherion.oracle",
+    "productName": "Aetherion Oracle",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "public/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/",
+        "to": "bin/",
+        "filter": [
+          "*.ts"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "public/favicon.ico",
+      "artifactName": "Aetherion-Oracle-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "public/favicon.ico",
+      "uninstallerIcon": "public/favicon.ico",
+      "installerHeaderIcon": "public/favicon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Aetherion Oracle",
+      "artifactName": "Aetherion-Oracle-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Aetherion-Oracle-Portable-${version}.exe"
+    }
+  },
   "devDependencies": {
     "@capacitor/cli": "^8.4.0",
     "@eslint/js": "^9.32.0",
@@ -180,8 +231,11 @@
     "@vitejs/plugin-react-swc": "^3.11.0",
     "autoprefixer": "^10.4.21",
     "axe-core": "^4.12.1",
+    "concurrently": "^9.1.0",
     "drizzle-kit": "^0.31.10",
     "drizzle-orm": "^0.45.2",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
@@ -195,7 +249,8 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
     "vite": "^5.4.19",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "wait-on": "^8.0.1"
   },
   "overrides": {
     "@solana-mobile/wallet-adapter-mobile": "file:vendor/solana-mobile-wallet-stub",
@@ -206,5 +261,15 @@
     "axios": "^1.18.0",
     "uuid": "^14.0.0",
     "esbuild": "^0.25.0"
+  },
+  "allowScripts": {
+    "@swc/core@1.16.1": true,
+    "bigint-buffer@1.1.5": true,
+    "bufferutil@4.1.0": true,
+    "core-js@3.50.0": true,
+    "esbuild@0.25.12": true,
+    "protobufjs@6.11.6": true,
+    "utf-8-validate@5.0.10": true,
+    "electron@33.4.11": true
   }
 }

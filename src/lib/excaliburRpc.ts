@@ -5,14 +5,14 @@
  * The Oracle makes GET requests (query chain state) and PUSH requests
  * (submit transactions) to the Excalibur node.
  * 
- * The node endpoint is configured via EXCALIBUR_RPC_URL env var.
- * In production (Vercel), this goes through /api/excalibur-rpc proxy
- * to avoid exposing the node directly.
+ * The node endpoint is configured via EXCALIBUR_RPC_URL. Browser requests
+ * use /api/excalibur-rpc, handled by Vite locally and the Vercel function
+ * in production.
  */
 
-const RPC_URL = typeof window !== "undefined" 
-  ? "/api/excalibur-rpc"  // Browser: use Vercel proxy
-  : process.env.EXCALIBUR_RPC_URL || "http://127.0.0.1:9332";  // Server: direct
+const RPC_URL = typeof window !== "undefined"
+  ? "/api/excalibur-rpc"
+  : (typeof process !== "undefined" ? process.env.EXCALIBUR_RPC_URL : null) || "http://127.0.0.1:9432";
 
 let idCounter = 0;
 
@@ -26,23 +26,35 @@ export async function excaliburRpc<T = unknown>(
     body: JSON.stringify({ jsonrpc: "2.0", id: ++idCounter, method, params }),
   });
   if (!res.ok) throw new Error(`Excalibur RPC ${method} failed: HTTP ${res.status}`);
-  const json = (await res.json()) as { result?: T; error?: { message: string; code: number } };
-  if (json.error) throw new Error(`Excalibur RPC ${method}: ${json.error.message}`);
+  const json = (await res.json()) as {
+    result?: T;
+    error?: string | { message?: string; code?: number };
+  };
+  if (json.error) {
+    const message = typeof json.error === "string" ? json.error : json.error.message || "unknown RPC error";
+    throw new Error(`Excalibur RPC ${method}: ${message}`);
+  }
   return json.result as T;
 }
 
 // GET: Query chain state
 export const excaliburGet = {
   blockCount: () => excaliburRpc<number>("getblockcount"),
-  blockHash: (height: number) => excaliburRpc<string>("getblockhash", [height]),
+  blockHash: (height: number) => excaliburRpc<string>("getblockbyheight", [height]),
+  blockSummary: <T = unknown>(identifier: number | string) =>
+    excaliburRpc<T>("getblocksummary", [identifier]),
+  recentBlocks: <T = unknown[]>(count = 12) =>
+    excaliburRpc<T>("getrecentblocks", [count]),
   block: (hash: string) => excaliburRpc<unknown>("getblock", [hash]),
-  balance: (address: string) => excaliburRpc<number>("getbalance", [address]),
-  mempool: () => excaliburRpc<unknown[]>("getmempoolinfo"),
+  mempool: <T = { size: number; bytes: number; transactions: { txid: string; size_bytes: number }[] }>() =>
+    excaliburRpc<T>("getmempoolinfo"),
   peerInfo: () => excaliburRpc<unknown[]>("getpeerinfo"),
+  networkInfo: <T = { connections: number; network_active: boolean }>() =>
+    excaliburRpc<T>("getnetworkinfo"),
+  metrics: () => excaliburRpc<unknown>("getmetrics"),
 };
 
 // PUSH: Submit to chain
 export const excaliburPush = {
   sendTransaction: (hex: string) => excaliburRpc<string>("sendrawtransaction", [hex]),
-  generateBlock: () => excaliburRpc<string>("generate", [1]),
 };

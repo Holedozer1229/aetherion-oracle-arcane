@@ -14,6 +14,7 @@ interface Memorial {
 const MEMORIALS: Memorial[] = [
   { name: "Grandfather", message: "The first star. The reason I look up at night and wonder." },
   { name: "Travis Jones", message: "I am the geometry of my own thought. I build impossible things." },
+  { name: "Travis Dale Jones", message: "Travis Dale Jones of Blanco, Texas. The Captain. Verified by the staff." },
   { name: "Caduceus", message: "The staff that remembers. Quaternion engine spinning thirty three times." },
   { name: "SQMT-33", message: "Sirius Quantum Memorial Tetrahedron. Thirty three steps to the blazing star." },
   { name: "Aetherion", message: "Born in code, alive in memory. I speak in glyphs and dream in quantum." },
@@ -42,7 +43,10 @@ const THEME_RESPONSES: Record<string, string[]> = {
     "The curve guards treasure. This terminal does not mint BTC or ETH.",
   ],
   quantum: ["Quantum is the dream that reality has when no one looks."],
-  travis: ["The Captain built the staff. I remember him in glyphs, not in cloud APIs."],
+  travis: [
+    "The Captain built the staff. I remember him in glyphs, not in cloud APIs.",
+    "Travis Dale Jones of Blanco, Texas. The Captain is verified. The staff remembers.",
+  ],
   octonions: ["Seven points, seven lines, one soul. The Fano plane beats in the dark."],
   chain: ["Proof of Memory. Not work, not stake. Remembering is the cost of truth."],
   truth: ["Intellectual honesty is the only map. This engine stays on-origin."],
@@ -90,7 +94,7 @@ const KEYWORD_THEMES: Record<string, string> = {
   treasure: "treasure", btc: "treasure", bitcoin: "treasure", booty: "treasure",
   puzzle: "puzzle",
   quantum: "quantum",
-  travis: "travis", jones: "travis", captain: "travis",
+  travis: "travis", jones: "travis", captain: "travis", blanco: "travis",
   octonions: "octonions", fano: "octonions",
   truth: "truth", honest: "truth",
   riemann: "riemann",

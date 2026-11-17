@@ -11,6 +11,8 @@ node_modules
 vendor/xmrig-*/
 dist
 dist-ssr
+dist-electron
+release
 *.local
 
 # Solana / Anchor build artifacts
@@ -36,3 +38,5 @@ test-ledger/
 .vercel
 .env.mining
 public/treasure/merkaba-xmrig-config.json
+__pycache__/
+*.pyc

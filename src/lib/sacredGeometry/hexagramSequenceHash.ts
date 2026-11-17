@@ -217,7 +217,7 @@ export function merkabaSeal(corners: Uint8Array[]): Uint8Array {
 
 /** Six rhombi band mixes over a pass-2 padded block (round-band isomorphism). */
 export function sixFoldBandMix(block512: Uint8Array): Uint8Array {
-  let bandMix = new Uint8Array(32);
+  const bandMix = new Uint8Array(32);
   for (let v = 0; v < 6; v++) {
     const rhomb = new Uint8Array(32);
     for (let i = 0; i < 32; i++) {

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aetherion Quasicrystal — Riemann Zero Visualization</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0a0f;
+    color: #e0e0e8;
+    min-height: 100vh;
+  }
+  .header {
+    text-align: center;
+    padding: 2rem 1rem 1rem;
+    background: linear-gradient(180deg, #12121a 0%, #0a0a0f 100%);
+    border-bottom: 1px solid #1a1a2e;
+  }
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: #c8b8ff;
+    margin-bottom: 0.5rem;
+  }
+  .header p {
+    color: #8888aa;
+    font-size: 0.95rem;
+  }
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1rem;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    background: #12121a;
+    border: 1px solid #1a1a2e;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    text-align: center;
+    min-width: 120px;
+  }
+  .stat-card .value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #a78bfa;
+  }
+  .stat-card .label {
+    font-size: 0.75rem;
+    color: #666688;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: #12121a;
+    border: 1px solid #1a1a2e;
+    border-radius: 12px;
+    padding: 1.5rem;
+    overflow: hidden;
+  }
+  .panel h2 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #c8b8ff;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #1a1a2e;
+  }
+  .panel.full-width {
+    grid-column: 1 / -1;
+  }
+  canvas {
+    width: 100%;
+    border-radius: 8px;
+    background: #08080c;
+  }
+  .legend {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: #8888aa;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-A { background: #4ade80; }
+  .dot-B { background: #f87171; }
+  .dot-V { background: #4b5563; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+  }
+  .data-table th, .data-table td {
+    padding: 0.4rem 0.6rem;
+    text-align: right;
+    border-bottom: 1px solid #1a1a2e;
+  }
+  .data-table th {
+    color: #8888aa;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+  .data-table td {
+    color: #c8c8d8;
+  }
+  .data-table tr:hover {
+    background: #1a1a2e;
+  }
+  .formula {
+    background: #08080c;
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: #a78bfa;
+    margin: 0.5rem 0;
+    line-height: 1.6;
+  }
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .controls button {
+    background: #1a1a2e;
+    color: #c8b8ff;
+    border: 1px solid #2a2a3e;
+    border-radius: 6px;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .controls button:hover {
+    background: #2a2a3e;
+    border-color: #a78bfa;
+  }
+  .controls button.active {
+    background: #a78bfa;
+    color: #0a0a0f;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AETHERION QUASICRYSTAL</h1>
+  <p>Riemann Zero Spectral Construction &mdash; Möbius Atomic Species &mdash; Bell State Entanglement</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="value">10</div>
+    <div class="label">Riemann Zeros</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">309</div>
+    <div class="label">Lattice Atoms</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">94</div>
+    <div class="label">Type A (μ=+1)</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">95</div>
+    <div class="label">Type B (μ=-1)</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">120</div>
+    <div class="label">Vacancy (μ=0)</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">465</div>
+    <div class="label">Bell Pairs</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">0.505</div>
+    <div class="label">Avg Fidelity</div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- Lattice Visualization -->
+  <div class="panel">
+    <h2>Quasicrystal Lattice</h2>
+    <div class="controls">
+      <button onclick="filterSpecies('all')" class="active" id="btn-all">All</button>
+      <button onclick="filterSpecies('A')" id="btn-A">Type A (μ=+1)</button>
+      <button onclick="filterSpecies('B')" id="btn-B">Type B (μ=-1)</button>
+      <button onclick="filterSpecies('V')" id="btn-V">Vacancy</button>
+    </div>
+    <canvas id="latticeCanvas" width="600" height="600"></canvas>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot dot-A"></span> Type A (Emitter, μ=+1)</span>
+      <span class="legend-item"><span class="legend-dot dot-B"></span> Type B (Absorber, μ=-1)</span>
+      <span class="legend-item"><span class="legend-dot dot-V"></span> Vacancy (μ=0)</span>
+    </div>
+  </div>
+
+  <!-- Diffraction Pattern -->
+  <div class="panel">
+    <h2>X-ray Diffraction Pattern</h2>
+    <canvas id="diffractionCanvas" width="600" height="600"></canvas>
+    <div class="legend">
+      <span>Intensity: dark → bright = low → high</span>
+    </div>
+  </div>
+
+  <!-- Wave Displacement Field -->
+  <div class="panel full-width">
+    <h2>Scalar Wave Displacement Field &phi;(t) = &Sigma; cos(&gamma;<sub>k</sub>·t) / &gamma;<sub>k</sub></h2>
+    <div class="formula">
+      &phi;(t) = &Sigma;<sub>k</sub> cos(&gamma;<sub>k</sub> · t) / &gamma;<sub>k</sub><br>
+      &phi;'(t) = -&Sigma;<sub>k</sub> sin(&gamma;<sub>k</sub> · t)<br>
+      E(t) = ½ [&phi;(t)² + &phi;'(t)²]
+    </div>
+    <canvas id="waveCanvas" width="1200" height="300"></canvas>
+  </div>
+
+  <!-- Radial Diffraction Average -->
+  <div class="panel">
+    <h2>Radial Diffraction Average I(q)</h2>
+    <canvas id="radialCanvas" width="600" height="300"></canvas>
+  </div>
+
+  <!-- Bell State Entanglement -->
+  <div class="panel">
+    <h2>Bell State Entanglement Network</h2>
+    <div class="formula">
+      |&Phi;<sup>+</sup>&rang; = (|00&rang; + |11&rang;)/&radic;2 &nbsp; (A-A pairs)<br>
+      |&Phi;<sup>-</sup>&rang; = (|00&rang; - |11&rang;)/&radic;2 &nbsp; (B-B pairs)<br>
+      |&Psi;<sup>+</sup>&rang; = (|01&rang; + |10&rang;)/&radic;2 &nbsp; (A-B pairs)<br>
+      |&Psi;<sup>-</sup>&rang; = (|01&rang; - |10&rang;)/&radic;2 &nbsp; (B-A pairs)
+    </div>
+    <canvas id="bellCanvas" width="600" height="400"></canvas>
+    <div class="legend">
+      <span style="color:#4ade80">● Φ⁺</span> &nbsp;
+      <span style="color:#f87171">● Φ⁻</span> &nbsp;
+      <span style="color:#60a5fa">● Ψ⁺</span> &nbsp;
+      <span style="color:#fbbf24">● Ψ⁻</span>
+    </div>
+  </div>
+
+  <!-- Prime Counting -->
+  <div class="panel full-width">
+    <h2>Explicit Formula for Prime Counting &pi;(x)</h2>
+    <div class="formula">
+      &pi;(x) = Li(x) - &Sigma;<sub>&rho;</sub> Li(x<sup>&rho;</sup>) - ½ Li(&radic;x) - log(2)<br>
+      R(x) = &Sigma;<sub>k</sub> &mu;(k)/k · Li(x<sup>1/k</sup>)
+    </div>
+    <canvas id="primeCanvas" width="1200" height="350"></canvas>
+  </div>
+
+  <!-- Riemann Zeros Table -->
+  <div class="panel">
+    <h2>Riemann Zeros &gamma;<sub>k</sub></h2>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>&gamma;<sub>k</sub></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>14.134725</td></tr><tr><td>2</td><td>21.02204</td></tr><tr><td>3</td><td>25.010859</td></tr><tr><td>4</td><td>30.424876</td></tr><tr><td>5</td><td>32.935062</td></tr><tr><td>6</td><td>37.586178</td></tr><tr><td>7</td><td>40.918719</td></tr><tr><td>8</td><td>43.327078</td></tr><tr><td>9</td><td>48.005151</td></tr><tr><td>10</td><td>49.773832</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diffraction Peaks Table -->
+  <div class="panel">
+    <h2>Bragg Peak Positions (Top 1)</h2>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>q<sub>x</sub></th><th>q<sub>y</sub></th><th>Intensity</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0.0000</td><td>0.0000</td><td>25760.25</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Growth History -->
+  <div class="panel">
+    <h2>Crystal Growth History</h2>
+    <table class="data-table">
+      <thead><tr><th>Step</th><th>New Pairs</th><th>Total Pairs</th><th>Total Entanglement</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>10</td><td>10</td><td>10.00</td></tr><tr><td>2</td><td>10</td><td>20</td><td>20.00</td></tr><tr><td>3</td><td>10</td><td>30</td><td>30.00</td></tr><tr><td>4</td><td>10</td><td>40</td><td>40.00</td></tr><tr><td>5</td><td>10</td><td>50</td><td>50.00</td></tr><tr><td>6</td><td>10</td><td>60</td><td>60.00</td></tr><tr><td>7</td><td>10</td><td>70</td><td>70.00</td></tr><tr><td>8</td><td>10</td><td>80</td><td>80.00</td></tr><tr><td>9</td><td>10</td><td>90</td><td>90.00</td></tr><tr><td>10</td><td>10</td><td>100</td><td>100.00</td></tr><tr><td>11</td><td>10</td><td>110</td><td>110.00</td></tr><tr><td>12</td><td>10</td><td>120</td><td>120.00</td></tr><tr><td>13</td><td>10</td><td>130</td><td>130.00</td></tr><tr><td>14</td><td>10</td><td>140</td><td>140.00</td></tr><tr><td>15</td><td>10</td><td>150</td><td>150.00</td></tr><tr><td>16</td><td>10</td><td>160</td><td>160.00</td></tr><tr><td>17</td><td>10</td><td>170</td><td>170.00</td></tr><tr><td>18</td><td>10</td><td>180</td><td>180.00</td></tr><tr><td>19</td><td>10</td><td>190</td><td>190.00</td></tr><tr><td>20</td><td>10</td><td>200</td><td>200.00</td></tr><tr><td>21</td><td>10</td><td>210</td><td>210.00</td></tr><tr><td>22</td><td>10</td><td>220</td><td>220.00</td></tr><tr><td>23</td><td>10</td><td>230</td><td>230.00</td></tr><tr><td>24</td><td>10</td><td>240</td><td>240.00</td></tr><tr><td>25</td><td>10</td><td>250</td><td>250.00</td></tr><tr><td>26</td><td>10</td><td>260</td><td>260.00</td></tr><tr><td>27</td><td>10</td><td>270</td><td>270.00</td></tr><tr><td>28</td><td>10</td><td>280</td><td>280.00</td></tr><tr><td>29</td><td>10</td><td>290</td><td>290.00</td></tr><tr><td>30</td><td>10</td><td>300</td><td>300.00</td></tr><tr><td>31</td><td>10</td><td>310</td><td>310.00</td></tr><tr><td>32</td><td>10</td><td>320</td><td>320.00</td></tr><tr><td>33</td><td>10</td><td>330</td><td>330.00</td></tr><tr><td>34</td><td>10</td><td>340</td><td>340.00</td></tr><tr><td>35</td><td>10</td><td>350</td><td>350.00</td></tr><tr><td>36</td><td>10</td><td>360</td><td>360.00</td></tr><tr><td>37</td><td>10</td><td>370</td><td>370.00</td></tr><tr><td>38</td><td>10</td><td>380</td><td>380.00</td></tr><tr><td>39</td><td>10</td><td>390</td><td>390.00</td></tr><tr><td>40</td><td>10</td><td>400</td><td>400.00</td></tr><tr><td>41</td><td>10</td><td>410</td><td>410.00</td></tr><tr><td>42</td><td>10</td><td>420</td><td>420.00</td></tr><tr><td>43</td><td>10</td><td>430</td><td>430.00</td></tr><tr><td>44</td><td>10</td><td>440</td><td>440.00</td></tr><tr><td>45</td><td>10</td><td>450</td><td>450.00</td></tr><tr><td>46</td><td>10</td><td>460</td><td>460.00</td></tr><tr><td>47</td><td>5</td><td>465</td><td>465.00</td></tr><tr><td>48</td><td>0</td><td>465</td><td>465.00</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Entanglement Summary -->
+  <div class="panel">
+    <h2>Entanglement Summary</h2>
+    <table class="data-table">
+      <tr><th>Total Bell Pairs</th><td>465</td></tr>
+      <tr><th>Average Fidelity</th><td>0.5052</td></tr>
+      <tr><th>Total Entropy (bits)</th><td>465.00</td></tr>
+      <tr><th>von Neumann Entropy</th><td>322.3134</td></tr>
+      <tr><th>Φ⁺ Pairs (A-A)</th><td>109</td></tr>
+      <tr><th>Φ⁻ Pairs (B-B)</th><td>110</td></tr>
+      <tr><th>Ψ⁺ Pairs (A-B)</th><td>120</td></tr>
+      <tr><th>Ψ⁻ Pairs (B-A)</th><td>126</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// Data
+const latticePoints = [{"x": -4.375, "y": -9.6875, "species": "A", "intensity": 0.12175465425549713}, {"x": -1.25, "y": -9.6875, "species": "B", "intensity": 0.11939435934816703}, {"x": 0.0, "y": -9.6875, "species": "B", "intensity": 0.11368427228108245}, {"x": 4.0625, "y": -9.6875, "species": "V", "intensity": 0.11713680865228043}, {"x": -9.375, "y": -9.375, "species": "B", "intensity": 0.18762499793638562}, {"x": -6.5625, "y": -9.375, "species": "A", "intensity": 0.06677001880168149}, {"x": -5.3125, "y": -9.375, "species": "B", "intensity": 0.09828472305649646}, {"x": 3.125, "y": -9.375, "species": "V", "intensity": 0.10565353249771123}, {"x": 5.3125, "y": -9.375, "species": "V", "intensity": 0.09509085481780848}, {"x": 7.5, "y": -9.375, "species": "A", "intensity": 0.07408832806420242}, {"x": 8.4375, "y": -9.375, "species": "B", "intensity": 0.20211993510846463}, {"x": -5.9375, "y": -9.0625, "species": "V", "intensity": 0.05456019049558394}, {"x": -3.4375, "y": -9.0625, "species": "B", "intensity": 0.07648269963911843}, {"x": -2.1875, "y": -9.0625, "species": "A", "intensity": 0.053586614554800585}, {"x": 2.1875, "y": -9.0625, "species": "A", "intensity": 0.07801746014846839}, {"x": -7.1875, "y": -8.75, "species": "V", "intensity": 0.12785491778755714}, {"x": 0.0, "y": -8.75, "species": "B", "intensity": 0.09619425754382986}, {"x": 0.9375, "y": -8.75, "species": "V", "intensity": 0.14496869223281195}, {"x": 4.0625, "y": -8.75, "species": "B", "intensity": 0.09500777836754812}, {"x": 6.5625, "y": -8.75, "species": "V", "intensity": 0.11118043828632193}, {"x": 9.375, "y": -8.75, "species": "A", "intensity": 0.14529745280098344}, {"x": -9.375, "y": -8.4375, "species": "A", "intensity": 0.15816828462839652}, {"x": -5.3125, "y": -8.4375, "species": "B", "intensity": 0.11259163806296885}, {"x": -4.0625, "y": -8.4375, "species": "V", "intensity": 0.050924344994786166}, {"x": -2.1875, "y": -8.4375, "species": "V", "intensity": 0.056640897756027056}, {"x": -1.25, "y": -8.4375, "species": "A", "intensity": 0.17309249697818765}, {"x": 5.3125, "y": -8.4375, "species": "V", "intensity": 0.12301844899194954}, {"x": 7.5, "y": -8.125, "species": "V", "intensity": 0.12068226682265158}, {"x": -8.4375, "y": -7.8125, "species": "B", "intensity": 0.15044327660113957}, {"x": -5.9375, "y": -7.8125, "species": "B", "intensity": 0.07182259500385567}, {"x": -3.125, "y": -7.8125, "species": "B", "intensity": 0.16537408264487288}, {"x": 2.1875, "y": -7.8125, "species": "V", "intensity": 0.12747216495829328}, {"x": 3.125, "y": -7.8125, "species": "A", "intensity": 0.1293965242715413}, {"x": 6.25, "y": -7.8125, "species": "A", "intensity": 0.09264251675102873}, {"x": 8.125, "y": -7.8125, "species": "A", "intensity": 0.11403806163880766}, {"x": -7.1875, "y": -7.5, "species": "V", "intensity": 0.16072710224595044}, {"x": -4.0625, "y": -7.5, "species": "B", "intensity": 0.09301976885886001}, {"x": 0.0, "y": -7.5, "species": "A", "intensity": 0.17766247827099632}, {"x": 0.9375, "y": -7.5, "species": "A", "intensity": 0.17824926234553642}, {"x": 9.375, "y": -7.5, "species": "V", "intensity": 0.12073935690539771}, {"x": -9.375, "y": -7.1875, "species": "B", "intensity": 0.15318636230789953}, {"x": -5.3125, "y": -7.1875, "species": "B", "intensity": 0.14812541934802362}, {"x": -2.1875, "y": -7.1875, "species": "B", "intensity": 0.13263437275319706}, {"x": 4.375, "y": -7.1875, "species": "V", "intensity": 0.1474045198083876}, {"x": -7.5, "y": -6.875, "species": "V", "intensity": 0.09640862299709614}, {"x": -6.25, "y": -6.875, "species": "A", "intensity": 0.1398075162205435}, {"x": -0.9375, "y": -6.875, "species": "B", "intensity": 0.14564198752966193}, {"x": 2.1875, "y": -6.875, "species": "V", "intensity": 0.2645273435138416}, {"x": 5.3125, "y": -6.875, "species": "V", "intensity": 0.1326610806154624}, {"x": 6.25, "y": -6.875, "species": "V", "intensity": 0.12393287760633974}, {"x": 7.5, "y": -6.875, "species": "A", "intensity": 0.12867903036221212}, {"x": -9.6875, "y": -6.5625, "species": "V", "intensity": 0.13759024481336307}, {"x": -8.4375, "y": -6.5625, "species": "B", "intensity": 0.191775298100374}, {"x": -3.125, "y": -6.5625, "species": "V", "intensity": 0.17362034566138212}, {"x": 0.0, "y": -6.5625, "species": "A", "intensity": 0.22017468467100865}, {"x": 8.125, "y": -6.5625, "species": "V", "intensity": 0.10949952329788645}, {"x": -5.3125, "y": -6.25, "species": "A", "intensity": 0.15968317070456645}, {"x": -2.1875, "y": -6.25, "species": "A", "intensity": 0.140583699101804}, {"x": 3.125, "y": -6.25, "species": "B", "intensity": 0.11388972098050602}, {"x": -7.5, "y": -5.9375, "species": "V", "intensity": 0.18411694581134538}, {"x": -4.375, "y": -5.9375, "species": "B", "intensity": 0.1543033912900262}, {"x": -0.9375, "y": -5.9375, "species": "A", "intensity": 0.06048981948436998}, {"x": 4.375, "y": -5.9375, "species": "V", "intensity": 0.15612782027620076}, {"x": 7.5, "y": -5.9375, "species": "V", "intensity": 0.13562996263511037}, {"x": -9.6875, "y": -5.625, "species": "A", "intensity": 0.17115138214294487}, {"x": -6.5625, "y": -5.625, "species": "B", "intensity": 0.10547350640107486}, {"x": -3.125, "y": -5.625, "species": "B", "intensity": 0.1614599998957865}, {"x": 0.9375, "y": -5.625, "species": "V", "intensity": 0.1290937049722225}, {"x": 2.1875, "y": -5.625, "species": "A", "intensity": 0.22868456302024373}, {"x": 6.25, "y": -5.625, "species": "B", "intensity": 0.08812319144952332}, {"x": 0.0, "y": -5.3125, "species": "B", "intensity": 0.1629290405017953}, {"x": 5.3125, "y": -5.3125, "species": "V", "intensity": 0.12181191523251794}, {"x": -8.4375, "y": -5.0, "species": "B", "intensity": 0.04918095706236818}, {"x": -5.3125, "y": -5.0, "species": "A", "intensity": 0.13782016974180628}, {"x": -2.1875, "y": -5.0, "species": "V", "intensity": 0.1666125835003746}, {"x": 3.125, "y": -5.0, "species": "V", "intensity": 0.16464335229173419}, {"x": 8.4375, "y": -5.0, "species": "A", "intensity": 0.09691671431152007}, {"x": -7.5, "y": -4.6875, "species": "B", "intensity": 0.19414190469260575}, {"x": -4.375, "y": -4.6875, "species": "B", "intensity": 0.16958845910335008}, {"x": -0.9375, "y": -4.6875, "species": "V", "intensity": 0.08088074846326561}, {"x": 2.1875, "y": -4.6875, "species": "V", "intensity": 0.10732951884762432}, {"x": 6.25, "y": -4.6875, "species": "A", "intensity": 0.13077076174879226}, {"x": 7.5, "y": -4.6875, "species": "B", "intensity": 0.14731023093921178}, {"x": -9.6875, "y": -4.375, "species": "V", "intensity": 0.1426104896284573}, {"x": -3.125, "y": -4.375, "species": "A", "intensity": 0.13954948579531562}, {"x": 0.0, "y": -4.375, "species": "A", "intensity": 0.11405805846142295}, {"x": 0.9375, "y": -4.375, "species": "A", "intensity": 0.1457071779908335}, {"x": 5.3125, "y": -4.375, "species": "V", "intensity": 0.13165231727091867}, {"x": -6.25, "y": -4.0625, "species": "B", "intensity": 0.1215607739274628}, {"x": 4.375, "y": -4.0625, "species": "V", "intensity": 0.13007516173488914}, {"x": 8.4375, "y": -4.0625, "species": "A", "intensity": 0.22291046388149308}, {"x": -5.3125, "y": -3.75, "species": "V", "intensity": 0.11974552903183554}, {"x": -2.1875, "y": -3.75, "species": "A", "intensity": 0.18377397612457944}, {"x": 2.1875, "y": -3.75, "species": "A", "intensity": 0.16411939034700515}, {"x": 3.125, "y": -3.75, "species": "A", "intensity": 0.1650979765028092}, {"x": 6.25, "y": -3.75, "species": "V", "intensity": 0.23836569156087112}, {"x": 7.5, "y": -3.75, "species": "B", "intensity": 0.09342382060678961}, {"x": -8.125, "y": -3.4375, "species": "V", "intensity": 0.10559704077082599}, {"x": -7.5, "y": -3.4375, "species": "V", "intensity": 0.1312079311507961}, {"x": -1.5625, "y": -3.4375, "species": "V", "intensity": 0.11139864353283688}, {"x": 0.9375, "y": -3.4375, "species": "B", "intensity": 0.12144326860611519}, {"x": 3.75, "y": -3.4375, "species": "B", "intensity": 0.13782022088800014}, {"x": 9.375, "y": -3.4375, "species": "B", "intensity": 0.07864360460377008}, {"x": -4.0625, "y": -3.125, "species": "V", "intensity": 0.1604966749106435}, {"x": -0.9375, "y": -3.125, "species": "B", "intensity": 0.11759416008806017}, {"x": 0.0, "y": -3.125, "species": "A", "intensity": 0.15200225288788835}, {"x": 4.375, "y": -3.125, "species": "B", "intensity": 0.1556331925281748}, {"x": 7.1875, "y": -3.125, "species": "V", "intensity": 0.09160018540683354}, {"x": -9.375, "y": -2.8125, "species": "B", "intensity": 0.12651643685417893}, {"x": -6.25, "y": -2.8125, "species": "B", "intensity": 0.18248389379639965}, {"x": -3.4375, "y": -2.8125, "species": "A", "intensity": 0.11523727505773713}, {"x": -2.1875, "y": -2.8125, "species": "V", "intensity": 0.15754772249721932}, {"x": 3.125, "y": -2.8125, "species": "B", "intensity": 0.0941572103505865}, {"x": 5.3125, "y": -2.8125, "species": "B", "intensity": 0.07439907787221658}, {"x": 8.4375, "y": -2.8125, "species": "A", "intensity": 0.17778903523548872}, {"x": -7.5, "y": -2.5, "species": "V", "intensity": 0.10890678333221634}, {"x": 0.9375, "y": -2.5, "species": "V", "intensity": 0.06837754573414528}, {"x": 2.1875, "y": -2.5, "species": "A", "intensity": 0.12128473251344155}, {"x": 6.25, "y": -2.5, "species": "A", "intensity": 0.11799429648037381}, {"x": -8.125, "y": -2.1875, "species": "V", "intensity": 0.14965653619816574}, {"x": -5.3125, "y": -2.1875, "species": "V", "intensity": 0.13078699511509573}, {"x": -1.5625, "y": -2.1875, "species": "A", "intensity": 0.10904414496121487}, {"x": 0.0, "y": -2.1875, "species": "A", "intensity": 0.09258008289488956}, {"x": -9.375, "y": -1.875, "species": "V", "intensity": 0.19347798744276543}, {"x": -4.0625, "y": -1.875, "species": "V", "intensity": 0.11198575107759426}, {"x": -2.1875, "y": -1.875, "species": "V", "intensity": 0.07893001079708457}, {"x": -0.9375, "y": -1.875, "species": "B", "intensity": 0.10302552435591701}, {"x": 4.375, "y": -1.875, "species": "V", "intensity": 0.11455694018646208}, {"x": 7.5, "y": -1.875, "species": "A", "intensity": 0.12066884930833649}, {"x": -7.5, "y": -1.5625, "species": "B", "intensity": 0.14278381895701844}, {"x": -6.25, "y": -1.5625, "species": "B", "intensity": 0.09208727978329616}, {"x": 2.1875, "y": -1.5625, "species": "V", "intensity": 0.09810364177288519}, {"x": -8.4375, "y": -1.25, "species": "A", "intensity": 0.09306857088662568}, {"x": -3.125, "y": -1.25, "species": "A", "intensity": 0.1308474406654222}, {"x": 0.0, "y": -1.25, "species": "V", "intensity": 0.189652816835585}, {"x": 5.3125, "y": -1.25, "species": "V", "intensity": 0.16925118458498872}, {"x": 8.125, "y": -1.25, "species": "B", "intensity": 0.09374548803064828}, {"x": -5.3125, "y": -0.9375, "species": "B", "intensity": 0.14940429634241678}, {"x": -2.1875, "y": -0.9375, "species": "B", "intensity": 0.18721052991791567}, {"x": 1.25, "y": -0.9375, "species": "V", "intensity": 0.08212464133269129}, {"x": 3.125, "y": -0.9375, "species": "A", "intensity": 0.11490748676985474}, {"x": 6.5625, "y": -0.9375, "species": "A", "intensity": 0.11597900124710497}, {"x": -9.375, "y": -0.625, "species": "A", "intensity": 0.13398946121941507}, {"x": -7.5, "y": -0.625, "species": "V", "intensity": 0.07979731857145003}, {"x": -6.25, "y": -0.625, "species": "A", "intensity": 0.07113197261326816}, {"x": -0.9375, "y": -0.625, "species": "A", "intensity": 0.10348428140792343}, {"x": 4.375, "y": -0.625, "species": "V", "intensity": 0.1397041359821733}, {"x": 5.9375, "y": -0.625, "species": "V", "intensity": 0.09567193544279022}, {"x": 7.5, "y": -0.625, "species": "B", "intensity": 0.1686239941572053}, {"x": -4.375, "y": -0.3125, "species": "V", "intensity": 0.15097700316560161}, {"x": 2.1875, "y": -0.3125, "species": "B", "intensity": 0.24175716849735387}, {"x": 5.3125, "y": -0.3125, "species": "V", "intensity": 0.1690601401630297}, {"x": -8.125, "y": 0.0, "species": "V", "intensity": 0.11751278419578835}, {"x": -6.5625, "y": 0.0, "species": "B", "intensity": 0.10917126321891045}, {"x": -3.125, "y": 0.0, "species": "A", "intensity": 0.13713168822393926}, {"x": 0.0, "y": 0.0, "species": "V", "intensity": 0.33657657605211033}, {"x": 3.125, "y": 0.0, "species": "B", "intensity": 0.13713168822393926}, {"x": 6.5625, "y": 0.0, "species": "A", "intensity": 0.10917126321891045}, {"x": 8.125, "y": 0.0, "species": "A", "intensity": 0.11751278419578835}, {"x": -5.3125, "y": 0.3125, "species": "V", "intensity": 0.1690601401630297}, {"x": -2.1875, "y": 0.3125, "species": "A", "intensity": 0.24175716849735387}, {"x": 4.375, "y": 0.3125, "species": "V", "intensity": 0.15097700316560161}, {"x": -7.5, "y": 0.625, "species": "B", "intensity": 0.1686239941572053}, {"x": -5.9375, "y": 0.625, "species": "V", "intensity": 0.09567193544279022}, {"x": -4.375, "y": 0.625, "species": "B", "intensity": 0.1397041359821733}, {"x": 0.9375, "y": 0.625, "species": "A", "intensity": 0.10348428140792343}, {"x": 6.25, "y": 0.625, "species": "B", "intensity": 0.07113197261326816}, {"x": 7.5, "y": 0.625, "species": "V", "intensity": 0.07979731857145003}, {"x": 9.375, "y": 0.625, "species": "V", "intensity": 0.13398946121941507}, {"x": -9.6875, "y": 0.9375, "species": "B", "intensity": 0.2105746892074773}, {"x": -6.5625, "y": 0.9375, "species": "V", "intensity": 0.11597900124710497}, {"x": -3.125, "y": 0.9375, "species": "V", "intensity": 0.11490748676985474}, {"x": -1.25, "y": 0.9375, "species": "B", "intensity": 0.08212464133269129}, {"x": 2.1875, "y": 0.9375, "species": "B", "intensity": 0.18721052991791567}, {"x": 5.3125, "y": 0.9375, "species": "V", "intensity": 0.14940429634241678}, {"x": -8.125, "y": 1.25, "species": "V", "intensity": 0.09374548803064828}, {"x": -5.3125, "y": 1.25, "species": "A", "intensity": 0.16925118458498872}, {"x": 0.0, "y": 1.25, "species": "A", "intensity": 0.189652816835585}, {"x": 3.125, "y": 1.25, "species": "B", "intensity": 0.1308474406654222}, {"x": 8.4375, "y": 1.25, "species": "V", "intensity": 0.09306857088662568}, {"x": -2.1875, "y": 1.5625, "species": "B", "intensity": 0.09810364177288519}, {"x": 6.25, "y": 1.5625, "species": "B", "intensity": 0.09208727978329616}, {"x": 7.5, "y": 1.5625, "species": "A", "intensity": 0.14278381895701844}, {"x": -7.5, "y": 1.875, "species": "V", "intensity": 0.12066884930833649}, {"x": -4.375, "y": 1.875, "species": "A", "intensity": 0.11455694018646208}, {"x": 0.9375, "y": 1.875, "species": "B", "intensity": 0.10302552435591701}, {"x": 2.1875, "y": 1.875, "species": "A", "intensity": 0.07893001079708457}, {"x": 4.0625, "y": 1.875, "species": "V", "intensity": 0.11198575107759426}, {"x": 9.375, "y": 1.875, "species": "V", "intensity": 0.19347798744276543}, {"x": -9.6875, "y": 2.1875, "species": "B", "intensity": 0.14219526494102008}, {"x": 0.0, "y": 2.1875, "species": "B", "intensity": 0.09258008289488956}, {"x": 1.5625, "y": 2.1875, "species": "V", "intensity": 0.10904414496121487}, {"x": 5.3125, "y": 2.1875, "species": "B", "intensity": 0.13078699511509573}, {"x": 8.125, "y": 2.1875, "species": "A", "intensity": 0.14965653619816574}, {"x": -6.25, "y": 2.5, "species": "B", "intensity": 0.11799429648037381}, {"x": -2.1875, "y": 2.5, "species": "V", "intensity": 0.12128473251344155}, {"x": -0.9375, "y": 2.5, "species": "B", "intensity": 0.06837754573414528}, {"x": 7.5, "y": 2.5, "species": "V", "intensity": 0.10890678333221634}, {"x": -8.4375, "y": 2.8125, "species": "B", "intensity": 0.17778903523548872}, {"x": -5.3125, "y": 2.8125, "species": "V", "intensity": 0.07439907787221658}, {"x": -3.125, "y": 2.8125, "species": "A", "intensity": 0.0941572103505865}, {"x": 2.1875, "y": 2.8125, "species": "A", "intensity": 0.15754772249721932}, {"x": 3.4375, "y": 2.8125, "species": "A", "intensity": 0.11523727505773713}, {"x": 6.25, "y": 2.8125, "species": "V", "intensity": 0.18248389379639965}, {"x": 9.375, "y": 2.8125, "species": "A", "intensity": 0.12651643685417893}, {"x": -7.1875, "y": 3.125, "species": "A", "intensity": 0.09160018540683354}, {"x": -4.375, "y": 3.125, "species": "V", "intensity": 0.1556331925281748}, {"x": 0.0, "y": 3.125, "species": "V", "intensity": 0.15200225288788835}, {"x": 0.9375, "y": 3.125, "species": "A", "intensity": 0.11759416008806017}, {"x": 4.0625, "y": 3.125, "species": "A", "intensity": 0.1604966749106435}, {"x": -9.375, "y": 3.4375, "species": "B", "intensity": 0.07864360460377008}, {"x": -3.75, "y": 3.4375, "species": "V", "intensity": 0.13782022088800014}, {"x": -0.9375, "y": 3.4375, "species": "A", "intensity": 0.12144326860611519}, {"x": 1.5625, "y": 3.4375, "species": "A", "intensity": 0.11139864353283688}, {"x": 7.5, "y": 3.4375, "species": "A", "intensity": 0.1312079311507961}, {"x": 8.125, "y": 3.4375, "species": "V", "intensity": 0.10559704077082599}, {"x": -7.5, "y": 3.75, "species": "A", "intensity": 0.09342382060678961}, {"x": -6.25, "y": 3.75, "species": "A", "intensity": 0.23836569156087112}, {"x": -3.125, "y": 3.75, "species": "A", "intensity": 0.1650979765028092}, {"x": -2.1875, "y": 3.75, "species": "V", "intensity": 0.16411939034700515}, {"x": 2.1875, "y": 3.75, "species": "A", "intensity": 0.18377397612457944}, {"x": 5.3125, "y": 3.75, "species": "B", "intensity": 0.11974552903183554}, {"x": -8.4375, "y": 4.0625, "species": "B", "intensity": 0.22291046388149308}, {"x": -4.375, "y": 4.0625, "species": "V", "intensity": 0.13007516173488914}, {"x": 6.25, "y": 4.0625, "species": "V", "intensity": 0.1215607739274628}, {"x": -9.6875, "y": 4.375, "species": "A", "intensity": 0.14573558274515952}, {"x": -5.3125, "y": 4.375, "species": "B", "intensity": 0.13165231727091867}, {"x": -0.9375, "y": 4.375, "species": "V", "intensity": 0.1457071779908335}, {"x": 0.0, "y": 4.375, "species": "B", "intensity": 0.11405805846142295}, {"x": 3.125, "y": 4.375, "species": "B", "intensity": 0.13954948579531562}, {"x": -7.5, "y": 4.6875, "species": "B", "intensity": 0.14731023093921178}, {"x": -6.25, "y": 4.6875, "species": "V", "intensity": 0.13077076174879226}, {"x": -2.1875, "y": 4.6875, "species": "B", "intensity": 0.10732951884762432}, {"x": 0.9375, "y": 4.6875, "species": "V", "intensity": 0.08088074846326561}, {"x": 4.375, "y": 4.6875, "species": "A", "intensity": 0.16958845910335008}, {"x": 7.5, "y": 4.6875, "species": "V", "intensity": 0.19414190469260575}, {"x": -8.4375, "y": 5.0, "species": "A", "intensity": 0.09691671431152007}, {"x": -3.125, "y": 5.0, "species": "B", "intensity": 0.16464335229173419}, {"x": 2.1875, "y": 5.0, "species": "B", "intensity": 0.1666125835003746}, {"x": 5.3125, "y": 5.0, "species": "V", "intensity": 0.13782016974180628}, {"x": 8.4375, "y": 5.0, "species": "B", "intensity": 0.04918095706236818}, {"x": -9.6875, "y": 5.3125, "species": "V", "intensity": 0.09237626878612006}, {"x": -5.3125, "y": 5.3125, "species": "V", "intensity": 0.12181191523251794}, {"x": 0.0, "y": 5.3125, "species": "V", "intensity": 0.1629290405017953}, {"x": -6.25, "y": 5.625, "species": "V", "intensity": 0.08812319144952332}, {"x": -2.1875, "y": 5.625, "species": "B", "intensity": 0.22868456302024373}, {"x": -0.9375, "y": 5.625, "species": "A", "intensity": 0.1290937049722225}, {"x": 3.125, "y": 5.625, "species": "V", "intensity": 0.1614599998957865}, {"x": 6.5625, "y": 5.625, "species": "A", "intensity": 0.10547350640107486}, {"x": -7.5, "y": 5.9375, "species": "V", "intensity": 0.13562996263511037}, {"x": -4.375, "y": 5.9375, "species": "B", "intensity": 0.15612782027620076}, {"x": 0.9375, "y": 5.9375, "species": "V", "intensity": 0.06048981948436998}, {"x": 4.375, "y": 5.9375, "species": "A", "intensity": 0.1543033912900262}, {"x": 7.5, "y": 5.9375, "species": "A", "intensity": 0.18411694581134538}, {"x": -9.6875, "y": 6.25, "species": "B", "intensity": 0.06337982077771867}, {"x": -3.125, "y": 6.25, "species": "V", "intensity": 0.11388972098050602}, {"x": 2.1875, "y": 6.25, "species": "B", "intensity": 0.140583699101804}, {"x": 5.3125, "y": 6.25, "species": "B", "intensity": 0.15968317070456645}, {"x": -8.125, "y": 6.5625, "species": "A", "intensity": 0.10949952329788645}, {"x": 0.0, "y": 6.5625, "species": "V", "intensity": 0.22017468467100865}, {"x": 3.125, "y": 6.5625, "species": "V", "intensity": 0.17362034566138212}, {"x": 8.4375, "y": 6.5625, "species": "A", "intensity": 0.191775298100374}, {"x": -7.5, "y": 6.875, "species": "B", "intensity": 0.12867903036221212}, {"x": -6.25, "y": 6.875, "species": "V", "intensity": 0.12393287760633974}, {"x": -5.3125, "y": 6.875, "species": "A", "intensity": 0.1326610806154624}, {"x": -2.1875, "y": 6.875, "species": "B", "intensity": 0.2645273435138416}, {"x": 0.9375, "y": 6.875, "species": "A", "intensity": 0.14564198752966193}, {"x": 6.25, "y": 6.875, "species": "V", "intensity": 0.1398075162205435}, {"x": 7.5, "y": 6.875, "species": "B", "intensity": 0.09640862299709614}, {"x": -4.375, "y": 7.1875, "species": "V", "intensity": 0.1474045198083876}, {"x": 2.1875, "y": 7.1875, "species": "B", "intensity": 0.13263437275319706}, {"x": 5.3125, "y": 7.1875, "species": "V", "intensity": 0.14812541934802362}, {"x": 9.375, "y": 7.1875, "species": "B", "intensity": 0.15318636230789953}, {"x": -9.375, "y": 7.5, "species": "A", "intensity": 0.12073935690539771}, {"x": -0.9375, "y": 7.5, "species": "V", "intensity": 0.17824926234553642}, {"x": 0.0, "y": 7.5, "species": "V", "intensity": 0.17766247827099632}, {"x": 4.0625, "y": 7.5, "species": "B", "intensity": 0.09301976885886001}, {"x": 7.1875, "y": 7.5, "species": "A", "intensity": 0.16072710224595044}, {"x": -8.125, "y": 7.8125, "species": "V", "intensity": 0.11403806163880766}, {"x": -6.25, "y": 7.8125, "species": "V", "intensity": 0.09264251675102873}, {"x": -3.125, "y": 7.8125, "species": "B", "intensity": 0.1293965242715413}, {"x": -2.1875, "y": 7.8125, "species": "B", "intensity": 0.12747216495829328}, {"x": 3.125, "y": 7.8125, "species": "B", "intensity": 0.16537408264487288}, {"x": 5.9375, "y": 7.8125, "species": "V", "intensity": 0.07182259500385567}, {"x": 8.4375, "y": 7.8125, "species": "B", "intensity": 0.15044327660113957}, {"x": -7.5, "y": 8.125, "species": "B", "intensity": 0.12068226682265158}, {"x": -5.3125, "y": 8.4375, "species": "A", "intensity": 0.12301844899194954}, {"x": 1.25, "y": 8.4375, "species": "V", "intensity": 0.17309249697818765}, {"x": 2.1875, "y": 8.4375, "species": "V", "intensity": 0.056640897756027056}, {"x": 4.0625, "y": 8.4375, "species": "B", "intensity": 0.050924344994786166}, {"x": 5.3125, "y": 8.4375, "species": "A", "intensity": 0.11259163806296885}, {"x": 9.375, "y": 8.4375, "species": "V", "intensity": 0.15816828462839652}, {"x": -9.375, "y": 8.75, "species": "B", "intensity": 0.14529745280098344}, {"x": -6.5625, "y": 8.75, "species": "V", "intensity": 0.11118043828632193}, {"x": -4.0625, "y": 8.75, "species": "A", "intensity": 0.09500777836754812}, {"x": -0.9375, "y": 8.75, "species": "V", "intensity": 0.14496869223281195}, {"x": 0.0, "y": 8.75, "species": "V", "intensity": 0.09619425754382986}, {"x": 7.1875, "y": 8.75, "species": "A", "intensity": 0.12785491778755714}, {"x": -2.1875, "y": 9.0625, "species": "A", "intensity": 0.07801746014846839}, {"x": 2.1875, "y": 9.0625, "species": "V", "intensity": 0.053586614554800585}, {"x": 3.4375, "y": 9.0625, "species": "A", "intensity": 0.07648269963911843}, {"x": 5.9375, "y": 9.0625, "species": "A", "intensity": 0.05456019049558394}, {"x": -8.4375, "y": 9.375, "species": "A", "intensity": 0.20211993510846463}, {"x": -7.5, "y": 9.375, "species": "V", "intensity": 0.07408832806420242}, {"x": -5.3125, "y": 9.375, "species": "A", "intensity": 0.09509085481780848}, {"x": -3.125, "y": 9.375, "species": "V", "intensity": 0.10565353249771123}, {"x": 5.3125, "y": 9.375, "species": "B", "intensity": 0.09828472305649646}, {"x": 6.5625, "y": 9.375, "species": "V", "intensity": 0.06677001880168149}, {"x": 9.375, "y": 9.375, "species": "A", "intensity": 0.18762499793638562}];
+const diffractionPeaks = [{"qx": 0.0, "qy": 0.0, "intensity": 25760.24999999998}];
+const radialAvg = [{"q": 0.15625, "intensity": 25760.24999999998}, {"q": 0.46875, "intensity": 0.0}, {"q": 0.78125, "intensity": 60.03542689725204}, {"q": 1.09375, "intensity": 0.0}, {"q": 1.40625, "intensity": 44.84019800505985}, {"q": 1.71875, "intensity": 4.389971307780652}, {"q": 2.03125, "intensity": 18.869947517665945}, {"q": 2.34375, "intensity": 9.354012467965953}, {"q": 2.65625, "intensity": 6.949026891199659}, {"q": 2.96875, "intensity": 0.0}, {"q": 3.28125, "intensity": 4.756666703078335}, {"q": 3.59375, "intensity": 2.55872067412747}, {"q": 3.90625, "intensity": 2.04670845311611}, {"q": 4.21875, "intensity": 1.0330184359127834}, {"q": 4.53125, "intensity": 0.5283200192751688}, {"q": 4.84375, "intensity": 0.21856092447028322}, {"q": 5.15625, "intensity": 0.12409875247942422}, {"q": 5.46875, "intensity": 0.049334934843685584}, {"q": 5.78125, "intensity": 0.026438494050111838}, {"q": 6.09375, "intensity": 0.004691179457759597}, {"q": 6.40625, "intensity": 0.00342855994269038}, {"q": 6.71875, "intensity": 0.0009405786275756154}, {"q": 7.03125, "intensity": 0.00037036737050476996}, {"q": 7.34375, "intensity": 0.00021395543709441564}, {"q": 7.65625, "intensity": 3.644068392095116e-05}, {"q": 7.96875, "intensity": 1.7065174493925097e-05}, {"q": 8.28125, "intensity": 6.142628753239306e-06}, {"q": 8.59375, "intensity": 1.0392019470887666e-06}, {"q": 8.90625, "intensity": 2.472372101088519e-07}, {"q": 9.21875, "intensity": 4.4229534513434087e-08}, {"q": 9.53125, "intensity": 2.8301886113098884e-08}, {"q": 9.84375, "intensity": 4.68634693568144e-09}, {"q": 10.15625, "intensity": 8.32914102411817e-10}, {"q": 10.46875, "intensity": 2.403066671290359e-10}, {"q": 10.78125, "intensity": 2.8162000510768968e-11}, {"q": 11.09375, "intensity": 3.8835564982674234e-12}, {"q": 11.40625, "intensity": 6.40461854674122e-13}, {"q": 11.71875, "intensity": 1.806615151665638e-13}, {"q": 12.03125, "intensity": 2.7658007450921323e-14}, {"q": 12.34375, "intensity": 1.963325610057275e-15}, {"q": 12.65625, "intensity": 5.73309904820989e-16}, {"q": 12.96875, "intensity": 5.775502643663718e-17}, {"q": 13.28125, "intensity": 8.28826333350907e-18}, {"q": 13.59375, "intensity": 6.700846619683355e-19}, {"q": 13.90625, "intensity": 1.4110662340542243e-19}, {"q": 14.21875, "intensity": 1.3215349864465002e-20}, {"q": 14.53125, "intensity": 2.501069534129812e-21}, {"q": 14.84375, "intensity": 1.8419397248371352e-22}, {"q": 15.15625, "intensity": 1.4194619190118883e-23}, {"q": 15.46875, "intensity": 1.2552681646798418e-24}, {"q": 15.78125, "intensity": 1.4288440270068223e-25}, {"q": 16.09375, "intensity": 8.215090884005725e-27}, {"q": 16.40625, "intensity": 6.25272387972205e-28}, {"q": 16.71875, "intensity": 3.443561304903619e-29}, {"q": 17.03125, "intensity": 4.487767122238981e-30}, {"q": 17.34375, "intensity": 2.922165497239878e-31}, {"q": 17.65625, "intensity": 1.7541202026930837e-32}, {"q": 17.96875, "intensity": 1.0137580534976245e-33}, {"q": 18.28125, "intensity": 7.353478103715224e-35}, {"q": 18.59375, "intensity": 6.17060391993843e-36}, {"q": 18.90625, "intensity": 1.7553283993315994e-37}, {"q": 19.21875, "intensity": 9.278343886885635e-39}, {"q": 19.53125, "intensity": 6.339758589314464e-40}, {"q": 19.84375, "intensity": 2.441612311070747e-42}];
+const waveSamples = [{"t": -5.0, "phi": 0.010691493727190372}, {"t": -4.979959919839679, "phi": 0.034990800148307494}, {"t": -4.959919839679359, "phi": 0.05837112669578178}, {"t": -4.939879759519038, "phi": 0.05901741480937678}, {"t": -4.919839679358717, "phi": 0.027986576368634258}, {"t": -4.8997995991983965, "phi": -0.01953834148708533}, {"t": -4.8797595190380765, "phi": -0.05181027330116546}, {"t": -4.859719438877756, "phi": -0.042238549465083035}, {"t": -4.839679358717435, "phi": 0.01106657435460203}, {"t": -4.819639278557114, "phi": 0.08278189050049772}, {"t": -4.799599198396794, "phi": 0.13640964528421695}, {"t": -4.779559118236473, "phi": 0.14633599361320743}, {"t": -4.759519038076152, "phi": 0.1100203725176662}, {"t": -4.739478957915832, "phi": 0.04375431165640462}, {"t": -4.719438877755511, "phi": -0.031255962845810226}, {"t": -4.69939879759519, "phi": -0.09981475601909061}, {"t": -4.679358717434869, "phi": -0.15356979023302275}, {"t": -4.659318637274549, "phi": -0.1853924112121522}, {"t": -4.6392785571142285, "phi": -0.18649711448572062}, {"t": -4.619238476953908, "phi": -0.1511441511984531}, {"t": -4.599198396793588, "phi": -0.08452084595721322}, {"t": -4.579158316633267, "phi": -0.004803477637683077}, {"t": -4.559118236472946, "phi": 0.0647739339173661}, {"t": -4.539078156312625, "phi": 0.10841336968258364}, {"t": -4.519038076152305, "phi": 0.12452225298593557}, {"t": -4.498997995991984, "phi": 0.1214449475672589}, {"t": -4.478957915831663, "phi": 0.10711227825695352}, {"t": -4.458917835671342, "phi": 0.08312760347251984}, {"t": -4.438877755511022, "phi": 0.048903554727381025}, {"t": -4.4188376753507015, "phi": 0.010559313135332617}, {"t": -4.398797595190381, "phi": -0.016745402150724835}, {"t": -4.37875751503006, "phi": -0.018703883777634413}, {"t": -4.35871743486974, "phi": 0.0032415652550031974}, {"t": -4.338677354709419, "phi": 0.02692977791805903}, {"t": -4.318637274549098, "phi": 0.023033867259115735}, {"t": -4.298597194388778, "phi": -0.020715036162127044}, {"t": -4.278557114228457, "phi": -0.08460731856082608}, {"t": -4.258517034068136, "phi": -0.12674902356428963}, {"t": -4.238476953907815, "phi": -0.11345238111880149}, {"t": -4.218436873747495, "phi": -0.047414252015862975}, {"t": -4.198396793587174, "phi": 0.03011781409018732}, {"t": -4.1783567134268536, "phi": 0.06755533237212527}, {"t": -4.158316633266534, "phi": 0.0411048341735508}, {"t": -4.138276553106213, "phi": -0.02696085114647691}, {"t": -4.118236472945892, "phi": -0.08479509529668403}, {"t": -4.098196392785571, "phi": -0.08954944147125461}, {"t": -4.078156312625251, "phi": -0.03776040098073712}, {"t": -4.05811623246493, "phi": 0.03559012165571561}, {"t": -4.038076152304609, "phi": 0.08665815720272287}, {"t": -4.018036072144288, "phi": 0.09551047744925625}, {"t": -3.9979959919839683, "phi": 0.07582664283044123}, {"t": -3.9779559118236474, "phi": 0.05632860017625804}, {"t": -3.9579158316633265, "phi": 0.05288500007459263}, {"t": -3.937875751503006, "phi": 0.05659569579874585}, {"t": -3.9178356713426856, "phi": 0.04697614746234231}, {"t": -3.8977955911823647, "phi": 0.01586333849774897}, {"t": -3.877755511022044, "phi": -0.02178005343508782}, {"t": -3.8577154308617234, "phi": -0.04105915853861308}, {"t": -3.837675350701403, "phi": -0.03204793293243148}, {"t": -3.817635270541082, "phi": -0.012188377692108577}, {"t": -3.7975951903807617, "phi": -0.012697635001104025}, {"t": -3.777555110220441, "phi": -0.04954359106647447}, {"t": -3.7575150300601203, "phi": -0.10506466552324074}, {"t": -3.7374749498997994, "phi": -0.13852586418647064}, {"t": -3.717434869739479, "phi": -0.11880449734549607}, {"t": -3.6973947895791586, "phi": -0.05192403117769638}, {"t": -3.6773547094188377, "phi": 0.0210723205899691}, {"t": -3.657314629258517, "phi": 0.05585110954663579}, {"t": -3.6372745490981964, "phi": 0.0404989450000895}, {"t": -3.617234468937876, "phi": 0.005270478933918752}, {"t": -3.597194388777555, "phi": -0.0024114172029741157}, {"t": -3.5771543086172346, "phi": 0.04244080868993948}, {"t": -3.557114228456914, "phi": 0.12052109985446753}, {"t": -3.5370741482965933, "phi": 0.1817179602373579}, {"t": -3.5170340681362724, "phi": 0.18254346451178008}, {"t": -3.496993987975952, "phi": 0.1172981262876644}, {"t": -3.4769539078156315, "phi": 0.019368535614708162}, {"t": -3.4569138276553106, "phi": -0.06561684955235743}, {"t": -3.4368737474949898, "phi": -0.11103310616989563}, {"t": -3.4168336673346693, "phi": -0.12045164355932324}, {"t": -3.396793587174349, "phi": -0.11375226094131265}, {"t": -3.376753507014028, "phi": -0.1045015760722153}, {"t": -3.3567134268537075, "phi": -0.08981957910227868}, {"t": -3.336673346693387, "phi": -0.05969712329672894}, {"t": -3.3166332665330662, "phi": -0.013790872697627098}, {"t": -3.2965931863727453, "phi": 0.03231954491401016}, {"t": -3.276553106212425, "phi": 0.05793104259174768}, {"t": -3.2565130260521045, "phi": 0.054406122305383664}, {"t": -3.2364729458917836, "phi": 0.0318596644957172}, {"t": -3.2164328657314627, "phi": 0.008898528440267058}, {"t": -3.1963927855711423, "phi": -0.004290227758230519}, {"t": -3.176352705410822, "phi": -0.012578193914984766}, {"t": -3.156312625250501, "phi": -0.025533945029114803}, {"t": -3.1362725450901805, "phi": -0.040773857293478225}, {"t": -3.11623246492986, "phi": -0.03937573482428021}, {"t": -3.096192384769539, "phi": -0.0012180393959912682}, {"t": -3.0761523046092183, "phi": 0.07164980070318604}, {"t": -3.056112224448898, "phi": 0.1459988168479693}, {"t": -3.0360721442885774, "phi": 0.17522354150842195}, {"t": -3.0160320641282565, "phi": 0.1332330972900943}, {"t": -2.995991983967936, "phi": 0.03746758878168888}, {"t": -2.975951903807615, "phi": -0.05977587362052313}, {"t": -2.9559118236472948, "phi": -0.10757054613331637}, {"t": -2.935871743486974, "phi": -0.09274180152534708}, {"t": -2.9158316633266534, "phi": -0.04755661181082081}, {"t": -2.8957915831663326, "phi": -0.02238319186978982}, {"t": -2.875751503006012, "phi": -0.045188114016032774}, {"t": -2.8557114228456917, "phi": -0.10019401415642373}, {"t": -2.835671342685371, "phi": -0.1420121384949509}, {"t": -2.8156312625250504, "phi": -0.13255206408455822}, {"t": -2.7955911823647295, "phi": -0.07017928905790809}, {"t": -2.775551102204409, "phi": 0.011640897109138976}, {"t": -2.755511022044088, "phi": 0.07289697016628172}, {"t": -2.7354709418837677, "phi": 0.09742763624801752}, {"t": -2.715430861723447, "phi": 0.09999346017058844}, {"t": -2.6953907815631264, "phi": 0.10611626506916981}, {"t": -2.6753507014028055, "phi": 0.12427242144785776}, {"t": -2.655310621242485, "phi": 0.13577240467693188}, {"t": -2.6352705410821646, "phi": 0.11145187097525389}, {"t": -2.6152304609218437, "phi": 0.04064808809094357}, {"t": -2.5951903807615233, "phi": -0.05290018937703263}, {"t": -2.5751503006012024, "phi": -0.12284758065923991}, {"t": -2.555110220440882, "phi": -0.13157427855234752}, {"t": -2.535070140280561, "phi": -0.07714817021558129}, {"t": -2.5150300601202407, "phi": 0.004337083283043781}, {"t": -2.49498997995992, "phi": 0.062200578603538635}, {"t": -2.4749498997995993, "phi": 0.06287420760581075}, {"t": -2.4549098196392785, "phi": 0.008205568900556515}, {"t": -2.434869739478958, "phi": -0.0695515619875924}, {"t": -2.4148296593186376, "phi": -0.12920760768627254}, {"t": -2.3947895791583167, "phi": -0.14280400406361746}, {"t": -2.3747494989979963, "phi": -0.10622736013655035}, {"t": -2.3547094188376754, "phi": -0.03629858845054587}, {"t": -2.334669338677355, "phi": 0.03978621112737888}, {"t": -2.314629258517034, "phi": 0.09584812561040208}, {"t": -2.2945891783567136, "phi": 0.11551041262708804}, {"t": -2.2745490981963927, "phi": 0.09742058770673725}, {"t": -2.2545090180360723, "phi": 0.055639147188472925}, {"t": -2.2344689378757514, "phi": 0.013483400377348678}, {"t": -2.214428857715431, "phi": -0.008249932145532449}, {"t": -2.1943887775551105, "phi": -0.002908678024959763}, {"t": -2.1743486973947896, "phi": 0.018540244892074974}, {"t": -2.154308617234469, "phi": 0.03591007977000285}, {"t": -2.1342685370741483, "phi": 0.03496416094521625}, {"t": -2.114228456913828, "phi": 0.018004733250666646}, {"t": -2.094188376753507, "phi": 0.001058122204402323}, {"t": -2.0741482965931866, "phi": -0.0007617571411746918}, {"t": -2.0541082164328657, "phi": 0.011992373223792189}, {"t": -2.0340681362725452, "phi": 0.020974126888954746}, {"t": -2.0140280561122244, "phi": 0.0036106654996215307}, {"t": -1.993987975951904, "phi": -0.04748919474611382}, {"t": -1.9739478957915835, "phi": -0.11467161889887444}, {"t": -1.9539078156312626, "phi": -0.16359328237500725}, {"t": -1.9338677354709422, "phi": -0.16464155880751635}, {"t": -1.9138276553106213, "phi": -0.11225558050285964}, {"t": -1.8937875751503008, "phi": -0.02855915107293161}, {"t": -1.87374749498998, "phi": 0.050690800217803665}, {"t": -1.8537074148296595, "phi": 0.097453051852117}, {"t": -1.8336673346693386, "phi": 0.10564657241667111}, {"t": -1.8136272545090182, "phi": 0.09026463722261173}, {"t": -1.7935871743486977, "phi": 0.07423021854923319}, {"t": -1.7735470941883769, "phi": 0.07302796134431364}, {"t": -1.7535070140280564, "phi": 0.08648241515753048}, {"t": -1.7334669338677355, "phi": 0.10082178385459874}, {"t": -1.713426853707415, "phi": 0.09784213762009067}, {"t": -1.6933867735470942, "phi": 0.0653678543230631}, {"t": -1.6733466933867738, "phi": 0.004219599728828448}, {"t": -1.653306613226453, "phi": -0.07074120304796344}, {"t": -1.6332665330661325, "phi": -0.13580889787625855}, {"t": -1.6132264529058116, "phi": -0.16819734268250738}, {"t": -1.5931863727454911, "phi": -0.156482286759066}, {"t": -1.5731462925851707, "phi": -0.10647222869744823}, {"t": -1.5531062124248498, "phi": -0.038685697041255525}, {"t": -1.5330661322645294, "phi": 0.02180072051803948}, {"t": -1.5130260521042085, "phi": 0.05731124985822958}, {"t": -1.492985971943888, "phi": 0.06407395408460842}, {"t": -1.4729458917835672, "phi": 0.04993342695344449}, {"t": -1.4529058116232467, "phi": 0.026442635312685616}, {"t": -1.4328657314629258, "phi": 0.0021958757072902315}, {"t": -1.4128256513026054, "phi": -0.01805159977621387}, {"t": -1.3927855711422845, "phi": -0.030060016961969867}, {"t": -1.372745490981964, "phi": -0.02824264114907914}, {"t": -1.3527054108216436, "phi": -0.008904156819291643}, {"t": -1.3326653306613228, "phi": 0.024047382099897905}, {"t": -1.3126252505010023, "phi": 0.05766999303530178}, {"t": -1.2925851703406814, "phi": 0.07675695369801812}, {"t": -1.272545090180361, "phi": 0.07477765958979946}, {"t": -1.25250501002004, "phi": 0.059396994549811455}, {"t": -1.2324649298597197, "phi": 0.04607407241981955}, {"t": -1.2124248496993988, "phi": 0.04354066437152187}, {"t": -1.1923847695390783, "phi": 0.04357395227661124}, {"t": -1.1723446893787575, "phi": 0.025718590690942192}, {"t": -1.152304609218437, "phi": -0.024563014515041996}, {"t": -1.1322645290581166, "phi": -0.09859539164179501}, {"t": -1.1122244488977957, "phi": -0.1639555437345954}, {"t": -1.0921843687374753, "phi": -0.18413390308109914}, {"t": -1.0721442885771544, "phi": -0.14476061687463562}, {"t": -1.052104208416834, "phi": -0.06570319486054219}, {"t": -1.032064128256513, "phi": 0.01167207542293593}, {"t": -1.0120240480961926, "phi": 0.053102651772451964}, {"t": -0.9919839679358722, "phi": 0.053801723978548696}, {"t": -0.9719438877755513, "phi": 0.03735158678590901}, {"t": -0.9519038076152304, "phi": 0.03307816048560265}, {"t": -0.9318637274549104, "phi": 0.051393181363556396}, {"t": -0.9118236472945895, "phi": 0.07754134012102276}, {"t": -0.8917835671342687, "phi": 0.08778756123675313}, {"t": -0.8717434869739478, "phi": 0.07256190701611062}, {"t": -0.8517034068136278, "phi": 0.04543392042227392}, {"t": -0.8316633266533069, "phi": 0.029886173276370793}, {"t": -0.811623246492986, "phi": 0.036076120874886805}, {"t": -0.7915831663326651, "phi": 0.04914035160319018}, {"t": -0.7715430861723451, "phi": 0.04064193282703101}, {"t": -0.7515030060120242, "phi": -0.005874575775301257}, {"t": -0.7314629258517034, "phi": -0.0773476778400594}, {"t": -0.7114228456913834, "phi": -0.13761587282734347}, {"t": -0.6913827655310625, "phi": -0.15342367217813496}, {"t": -0.6713426853707416, "phi": -0.11887719939765277}, {"t": -0.6513026052104207, "phi": -0.05851861814145556}, {"t": -0.6312625250501007, "phi": -0.007309390598017981}, {"t": -0.6112224448897798, "phi": 0.015122438739764625}, {"t": -0.591182364729459, "phi": 0.014974695403910073}, {"t": -0.5711422845691381, "phi": 0.012811417103761307}, {"t": -0.5511022044088181, "phi": 0.022511280971152518}, {"t": -0.5310621242484972, "phi": 0.039954834813210535}, {"t": -0.5110220440881763, "phi": 0.05024174686041503}, {"t": -0.4909819639278563, "phi": 0.04461159849368214}, {"t": -0.47094188376753543, "phi": 0.029909176649008953}, {"t": -0.45090180360721455, "phi": 0.0216161451040184}, {"t": -0.43086172344689366, "phi": 0.027867838318119426}, {"t": -0.41082164328657367, "phi": 0.04069397215840479}, {"t": -0.3907815631262528, "phi": 0.043578574276048984}, {"t": -0.3707414829659319, "phi": 0.028237726495465545}, {"t": -0.350701402805611, "phi": 0.003960206262956838}, {"t": -0.330661322645291, "phi": -0.010482844394091976}, {"t": -0.31062124248497014, "phi": -0.005389672391002189}, {"t": -0.29058116232464926, "phi": 0.0088851142910939}, {"t": -0.27054108216432926, "phi": 0.010411840259406085}, {"t": -0.2505010020040084, "phi": -0.012942295022533537}, {"t": -0.2304609218436875, "phi": -0.04946107070941456}, {"t": -0.2104208416833666, "phi": -0.07202546415233849}, {"t": -0.19038076152304662, "phi": -0.0636489537386152}, {"t": -0.17034068136272573, "phi": -0.03694348187560556}, {"t": -0.15030060120240485, "phi": -0.026900963673097723}, {"t": -0.13026052104208397, "phi": -0.05914915024692307}, {"t": -0.11022044088176397, "phi": -0.1197558588847783}, {"t": -0.09018036072144309, "phi": -0.15558069764736346}, {"t": -0.0701402805611222, "phi": -0.11095343128317421}, {"t": -0.05010020040080221, "phi": 0.02496556844587281}, {"t": -0.030060120240481325, "phi": 0.1985521471331283}, {"t": -0.010020040080160442, "phi": 0.3195714331711844}, {"t": 0.010020040080160442, "phi": 0.3195714331711844}, {"t": 0.030060120240480437, "phi": 0.19855214713313557}, {"t": 0.05010020040080132, "phi": 0.024965568445880316}, {"t": 0.0701402805611222, "phi": -0.11095343128317421}, {"t": 0.09018036072144309, "phi": -0.15558069764736346}, {"t": 0.11022044088176308, "phi": -0.11975585888478088}, {"t": 0.13026052104208397, "phi": -0.05914915024692307}, {"t": 0.15030060120240485, "phi": -0.026900963673097723}, {"t": 0.17034068136272484, "phi": -0.03694348187560451}, {"t": 0.19038076152304573, "phi": -0.06364895373861422}, {"t": 0.2104208416833666, "phi": -0.07202546415233849}, {"t": 0.2304609218436875, "phi": -0.04946107070941456}, {"t": 0.2505010020040075, "phi": -0.012942295022534998}, {"t": 0.2705410821643284, "phi": 0.010411840259405647}, {"t": 0.29058116232464926, "phi": 0.0088851142910939}, {"t": 0.31062124248497014, "phi": -0.005389672391002189}, {"t": 0.33066132264529013, "phi": -0.010482844394092172}, {"t": 0.350701402805611, "phi": 0.003960206262956838}, {"t": 0.3707414829659319, "phi": 0.028237726495465545}, {"t": 0.3907815631262519, "phi": 0.04357857427604873}, {"t": 0.4108216432865728, "phi": 0.04069397215840512}, {"t": 0.43086172344689366, "phi": 0.027867838318119426}, {"t": 0.45090180360721455, "phi": 0.0216161451040184}, {"t": 0.47094188376753454, "phi": 0.029909176649008294}, {"t": 0.4909819639278554, "phi": 0.04461159849368167}, {"t": 0.5110220440881763, "phi": 0.05024174686041503}, {"t": 0.5310621242484972, "phi": 0.039954834813210535}, {"t": 0.5511022044088172, "phi": 0.022511280971153243}, {"t": 0.5711422845691381, "phi": 0.012811417103761307}, {"t": 0.591182364729459, "phi": 0.014974695403910073}, {"t": 0.611222444889779, "phi": 0.015122438739764993}, {"t": 0.6312625250500998, "phi": -0.007309390598016326}, {"t": 0.6513026052104207, "phi": -0.05851861814145556}, {"t": 0.6713426853707416, "phi": -0.11887719939765277}, {"t": 0.6913827655310616, "phi": -0.15342367217813446}, {"t": 0.7114228456913825, "phi": -0.1376158728273454}, {"t": 0.7314629258517034, "phi": -0.0773476778400594}, {"t": 0.7515030060120242, "phi": -0.005874575775301257}, {"t": 0.7715430861723442, "phi": 0.04064193282702976}, {"t": 0.7915831663326651, "phi": 0.04914035160319018}, {"t": 0.811623246492986, "phi": 0.036076120874886805}, {"t": 0.831663326653306, "phi": 0.02988617327637057}, {"t": 0.8517034068136269, "phi": 0.04543392042227286}, {"t": 0.8717434869739478, "phi": 0.07256190701611062}, {"t": 0.8917835671342687, "phi": 0.08778756123675313}, {"t": 0.9118236472945886, "phi": 0.07754134012102368}, {"t": 0.9318637274549095, "phi": 0.05139318136355768}, {"t": 0.9519038076152304, "phi": 0.03307816048560265}, {"t": 0.9719438877755513, "phi": 0.03735158678590901}, {"t": 0.9919839679358713, "phi": 0.05380172397854795}, {"t": 1.0120240480961922, "phi": 0.053102651772452436}, {"t": 1.032064128256513, "phi": 0.01167207542293593}, {"t": 1.052104208416833, "phi": -0.06570319486053826}, {"t": 1.072144288577154, "phi": -0.14476061687463448}, {"t": 1.0921843687374748, "phi": -0.18413390308109895}, {"t": 1.1122244488977957, "phi": -0.1639555437345954}, {"t": 1.1322645290581157, "phi": -0.09859539164179831}, {"t": 1.1523046092184366, "phi": -0.024563014515043405}, {"t": 1.1723446893787575, "phi": 0.025718590690942192}, {"t": 1.1923847695390783, "phi": 0.04357395227661124}, {"t": 1.2124248496993983, "phi": 0.04354066437152185}, {"t": 1.2324649298597192, "phi": 0.04607407241981959}, {"t": 1.25250501002004, "phi": 0.059396994549811455}, {"t": 1.27254509018036, "phi": 0.07477765958979915}, {"t": 1.292585170340681, "phi": 0.07675695369801813}, {"t": 1.3126252505010019, "phi": 0.05766999303530253}, {"t": 1.3326653306613228, "phi": 0.024047382099897905}, {"t": 1.3527054108216428, "phi": -0.008904156819290538}, {"t": 1.3727454909819636, "phi": -0.028242641149078845}, {"t": 1.3927855711422845, "phi": -0.030060016961969867}, {"t": 1.4128256513026045, "phi": -0.01805159977621428}, {"t": 1.4328657314629254, "phi": 0.002195875707289758}, {"t": 1.4529058116232463, "phi": 0.02644263531268524}, {"t": 1.4729458917835672, "phi": 0.04993342695344449}, {"t": 1.4929859719438872, "phi": 0.0640739540846078}, {"t": 1.513026052104208, "phi": 0.05731124985823011}, {"t": 1.533066132264529, "phi": 0.021800720518040537}, {"t": 1.5531062124248498, "phi": -0.038685697041255525}, {"t": 1.5731462925851698, "phi": -0.10647222869744535}, {"t": 1.5931863727454907, "phi": -0.15648228675906548}, {"t": 1.6132264529058116, "phi": -0.16819734268250738}, {"t": 1.6332665330661316, "phi": -0.13580889787626133}, {"t": 1.6533066132264524, "phi": -0.07074120304796501}, {"t": 1.6733466933867733, "phi": 0.0042195997288264646}, {"t": 1.6933867735470942, "phi": 0.0653678543230631}, {"t": 1.7134268537074142, "phi": 0.09784213762008939}, {"t": 1.733466933867735, "phi": 0.10082178385459908}, {"t": 1.753507014028056, "phi": 0.0864824151575309}, {"t": 1.7735470941883769, "phi": 0.07302796134431364}, {"t": 1.7935871743486969, "phi": 0.07423021854923267}, {"t": 1.8136272545090177, "phi": 0.0902646372226109}, {"t": 1.8336673346693386, "phi": 0.10564657241667111}, {"t": 1.8537074148296586, "phi": 0.09745305185211797}, {"t": 1.8737474949899795, "phi": 0.05069080021780549}, {"t": 1.8937875751503004, "phi": -0.028559151072929737}, {"t": 1.9138276553106213, "phi": -0.11225558050285964}, {"t": 1.9338677354709413, "phi": -0.164641558807515}, {"t": 1.9539078156312621, "phi": -0.16359328237500792}, {"t": 1.973947895791583, "phi": -0.11467161889887599}, {"t": 1.993987975951904, "phi": -0.04748919474611382}, {"t": 2.014028056112224, "phi": 0.0036106654996209686}, {"t": 2.034068136272545, "phi": 0.020974126888955003}, {"t": 2.0541082164328657, "phi": 0.011992373223792189}, {"t": 2.0741482965931857, "phi": -0.0007617571411741957}, {"t": 2.0941883767535066, "phi": 0.0010581222044023647}, {"t": 2.1142284569138274, "phi": 0.01800473325066637}, {"t": 2.1342685370741483, "phi": 0.03496416094521625}, {"t": 2.1543086172344683, "phi": 0.03591007977000335}, {"t": 2.174348697394789, "phi": 0.01854024489207548}, {"t": 2.19438877755511, "phi": -0.0029086780249587534}, {"t": 2.214428857715431, "phi": -0.008249932145532449}, {"t": 2.234468937875751, "phi": 0.013483400377348194}, {"t": 2.254509018036072, "phi": 0.05563914718847165}, {"t": 2.2745490981963927, "phi": 0.09742058770673725}, {"t": 2.2945891783567127, "phi": 0.11551041262708828}, {"t": 2.3146292585170336, "phi": 0.095848125610403}, {"t": 2.3346693386773545, "phi": 0.03978621112738042}, {"t": 2.3547094188376754, "phi": -0.03629858845054587}, {"t": 2.3747494989979954, "phi": -0.10622736013654731}, {"t": 2.3947895791583163, "phi": -0.14280400406361726}, {"t": 2.414829659318637, "phi": -0.1292076076862738}, {"t": 2.434869739478958, "phi": -0.0695515619875924}, {"t": 2.454909819639278, "phi": 0.008205568900554707}, {"t": 2.474949899799599, "phi": 0.0628742076058098}, {"t": 2.49498997995992, "phi": 0.062200578603538635}, {"t": 2.5150300601202398, "phi": 0.004337083283047223}, {"t": 2.5350701402805607, "phi": -0.07714817021557933}, {"t": 2.5551102204408815, "phi": -0.13157427855234663}, {"t": 2.5751503006012024, "phi": -0.12284758065923991}, {"t": 2.5951903807615224, "phi": -0.05290018937703682}, {"t": 2.6152304609218433, "phi": 0.04064808809094219}, {"t": 2.635270541082164, "phi": 0.11145187097525275}, {"t": 2.655310621242485, "phi": 0.13577240467693188}, {"t": 2.675350701402805, "phi": 0.12427242144785813}, {"t": 2.695390781563126, "phi": 0.10611626506917003}, {"t": 2.715430861723447, "phi": 0.09999346017058844}, {"t": 2.735470941883767, "phi": 0.09742763624801747}, {"t": 2.7555110220440877, "phi": 0.07289697016628258}, {"t": 2.7755511022044086, "phi": 0.011640897109141131}, {"t": 2.7955911823647295, "phi": -0.07017928905790809}, {"t": 2.8156312625250495, "phi": -0.1325520640845563}, {"t": 2.8356713426853704, "phi": -0.14201213849495073}, {"t": 2.8557114228456912, "phi": -0.10019401415642488}, {"t": 2.875751503006012, "phi": -0.045188114016032774}, {"t": 2.895791583166332, "phi": -0.022383191869789425}, {"t": 2.915831663326653, "phi": -0.047556611810819036}, {"t": 2.935871743486974, "phi": -0.09274180152534708}, {"t": 2.955911823647294, "phi": -0.10757054613331711}, {"t": 2.9759519038076148, "phi": -0.05977587362052474}, {"t": 2.9959919839679356, "phi": 0.03746758878168605}, {"t": 3.0160320641282556, "phi": 0.13323309729009072}, {"t": 3.0360721442885765, "phi": 0.175223541508422}, {"t": 3.0561122244488974, "phi": 0.14599881684797023}, {"t": 3.0761523046092183, "phi": 0.07164980070318604}, {"t": 3.096192384769539, "phi": -0.0012180393959912682}, {"t": 3.11623246492986, "phi": -0.03937573482428021}, {"t": 3.136272545090179, "phi": -0.040773857293479}, {"t": 3.1563126252505, "phi": -0.025533945029115997}, {"t": 3.176352705410821, "phi": -0.012578193914986064}, {"t": 3.196392785571142, "phi": -0.004290227758230389}, {"t": 3.2164328657314627, "phi": 0.008898528440267058}, {"t": 3.2364729458917836, "phi": 0.0318596644957172}, {"t": 3.2565130260521045, "phi": 0.054406122305383664}, {"t": 3.2765531062124253, "phi": 0.0579310425917479}, {"t": 3.2965931863727445, "phi": 0.03231954491401263}, {"t": 3.3166332665330653, "phi": -0.013790872697624097}, {"t": 3.336673346693386, "phi": -0.059697123296726426}, {"t": 3.356713426853707, "phi": -0.08981957910227813}, {"t": 3.376753507014028, "phi": -0.1045015760722153}, {"t": 3.396793587174349, "phi": -0.11375226094131265}, {"t": 3.4168336673346698, "phi": -0.12045164355932343}, {"t": 3.436873747494989, "phi": -0.11103310616989716}, {"t": 3.4569138276553097, "phi": -0.06561684955236104}, {"t": 3.4769539078156306, "phi": 0.01936853561470423}, {"t": 3.4969939879759515, "phi": 0.11729812628766256}, {"t": 3.5170340681362724, "phi": 0.18254346451178008}, {"t": 3.5370741482965933, "phi": 0.1817179602373579}, {"t": 3.557114228456914, "phi": 0.12052109985446753}, {"t": 3.5771543086172333, "phi": 0.042440808689944216}, {"t": 3.597194388777554, "phi": -0.0024114172029734253}, {"t": 3.617234468937875, "phi": 0.0052704789339174385}, {"t": 3.637274549098196, "phi": 0.04049894500008913}, {"t": 3.657314629258517, "phi": 0.05585110954663579}, {"t": 3.6773547094188377, "phi": 0.0210723205899691}, {"t": 3.6973947895791586, "phi": -0.05192403117769638}, {"t": 3.7174348697394795, "phi": -0.1188044973454973}, {"t": 3.7374749498997986, "phi": -0.1385258641864716}, {"t": 3.7575150300601194, "phi": -0.10506466552324313}, {"t": 3.7775551102204403, "phi": -0.04954359106647592}, {"t": 3.797595190380761, "phi": -0.012697635001104875}, {"t": 3.817635270541082, "phi": -0.012188377692108577}, {"t": 3.837675350701403, "phi": -0.03204793293243148}, {"t": 3.857715430861724, "phi": -0.04105915853861325}, {"t": 3.877755511022043, "phi": -0.021780053435089528}, {"t": 3.897795591182364, "phi": 0.015863338497748316}, {"t": 3.9178356713426847, "phi": 0.04697614746234123}, {"t": 3.9378757515030056, "phi": 0.056595695798746036}, {"t": 3.9579158316633265, "phi": 0.05288500007459263}, {"t": 3.9779559118236474, "phi": 0.05632860017625804}, {"t": 3.9979959919839683, "phi": 0.07582664283044123}, {"t": 4.018036072144287, "phi": 0.09551047744925517}, {"t": 4.038076152304608, "phi": 0.08665815720272475}, {"t": 4.058116232464929, "phi": 0.03559012165571882}, {"t": 4.07815631262525, "phi": -0.03776040098073328}, {"t": 4.098196392785571, "phi": -0.08954944147125461}, {"t": 4.118236472945892, "phi": -0.08479509529668403}, {"t": 4.138276553106213, "phi": -0.02696085114647691}, {"t": 4.158316633266534, "phi": 0.0411048341735508}, {"t": 4.178356713426853, "phi": 0.0675553323721252}, {"t": 4.1983967935871735, "phi": 0.030117814090190747}, {"t": 4.218436873747494, "phi": -0.047414252015859644}, {"t": 4.238476953907815, "phi": -0.11345238111880149}, {"t": 4.258517034068136, "phi": -0.12674902356428963}, {"t": 4.278557114228457, "phi": -0.08460731856082608}, {"t": 4.298597194388778, "phi": -0.020715036162127044}, {"t": 4.318637274549097, "phi": 0.02303386725911584}, {"t": 4.338677354709418, "phi": 0.0269297779180605}, {"t": 4.358717434869739, "phi": 0.0032415652550045436}, {"t": 4.37875751503006, "phi": -0.018703883777634413}, {"t": 4.398797595190381, "phi": -0.016745402150724835}, {"t": 4.4188376753507015, "phi": 0.010559313135332617}, {"t": 4.438877755511022, "phi": 0.048903554727381025}, {"t": 4.4589178356713415, "phi": 0.08312760347251869}, {"t": 4.478957915831662, "phi": 0.10711227825695292}, {"t": 4.498997995991983, "phi": 0.12144494756725926}, {"t": 4.519038076152304, "phi": 0.12452225298593668}, {"t": 4.539078156312625, "phi": 0.10841336968258364}, {"t": 4.559118236472946, "phi": 0.0647739339173661}, {"t": 4.579158316633267, "phi": -0.004803477637683077}, {"t": 4.599198396793588, "phi": -0.08452084595721322}, {"t": 4.619238476953907, "phi": -0.15114415119845084}, {"t": 4.639278557114228, "phi": -0.18649711448572026}, {"t": 4.6593186372745485, "phi": -0.18539241121215347}, {"t": 4.679358717434869, "phi": -0.15356979023302275}, {"t": 4.69939879759519, "phi": -0.09981475601909061}, {"t": 4.719438877755511, "phi": -0.031255962845810226}, {"t": 4.739478957915832, "phi": 0.04375431165640462}, {"t": 4.759519038076151, "phi": 0.11002037251766296}, {"t": 4.779559118236472, "phi": 0.14633599361320684}, {"t": 4.799599198396793, "phi": 0.13640964528421756}, {"t": 4.819639278557114, "phi": 0.08278189050049772}, {"t": 4.839679358717435, "phi": 0.01106657435460203}, {"t": 4.859719438877756, "phi": -0.042238549465083035}, {"t": 4.8797595190380765, "phi": -0.05181027330116546}, {"t": 4.899799599198396, "phi": -0.01953834148708646}, {"t": 4.9198396793587165, "phi": 0.02798657636863156}, {"t": 4.939879759519037, "phi": 0.05901741480937624}, {"t": 4.959919839679358, "phi": 0.058371126695782684}, {"t": 4.979959919839679, "phi": 0.034990800148307494}, {"t": 5.0, "phi": 0.010691493727190372}];
+const bellStates = [{"site_a": 94, "site_b": 101, "bell_type": "Psi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 121, "site_b": 126, "bell_type": "Psi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 144, "site_b": 153, "bell_type": "Psi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 157, "site_b": 166, "bell_type": "Psi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 202, "site_b": 209, "bell_type": "Phi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 205, "site_b": 216, "bell_type": "Phi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 208, "site_b": 213, "bell_type": "Phi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 258, "site_b": 262, "bell_type": "Psi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 268, "site_b": 277, "bell_type": "Psi-", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 301, "site_b": 306, "bell_type": "Psi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 101, "site_b": 106, "bell_type": "Phi-", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 213, "site_b": 220, "bell_type": "Phi+", "fidelity": 0.705121167964639, "entropy": 1.0}, {"site_a": 22, "site_b": 29, "bell_type": "Phi-", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 128, "site_b": 136, "bell_type": "Psi+", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 148, "site_b": 158, "bell_type": "Psi-", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 182, "site_b": 193, "bell_type": "Phi+", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 289, "site_b": 300, "bell_type": "Psi-", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 290, "site_b": 301, "bell_type": "Phi+", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 2, "site_b": 16, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 4, "site_b": 21, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 29, "site_b": 41, "bell_type": "Phi-", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 101, "site_b": 112, "bell_type": "Phi-", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 136, "site_b": 148, "bell_type": "Phi-", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 201, "site_b": 213, "bell_type": "Phi+", "fidelity": 0.6427870842704151, "entropy": 1.0}, {"site_a": 6, "site_b": 22, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 9, "site_b": 10, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 37, "site_b": 38, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 42, "site_b": 57, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 46, "site_b": 61, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 69, "site_b": 81, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 37, "site_b": 54, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 41, "site_b": 56, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 70, "site_b": 85, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 76, "site_b": 90, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 82, "site_b": 96, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 86, "site_b": 100, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 93, "site_b": 94, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 104, "site_b": 105, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 130, "site_b": 144, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 140, "site_b": 156, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 85, "site_b": 86, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 94, "site_b": 112, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 105, "site_b": 122, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 141, "site_b": 157, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 166, "site_b": 181, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 173, "site_b": 186, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 177, "site_b": 190, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 196, "site_b": 212, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 200, "site_b": 218, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 201, "site_b": 220, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 186, "site_b": 201, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 216, "site_b": 230, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 222, "site_b": 236, "bell_type": "Psi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 232, "site_b": 245, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 253, "site_b": 268, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 256, "site_b": 270, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 265, "site_b": 281, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 276, "site_b": 289, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 286, "site_b": 304, "bell_type": "Phi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 290, "site_b": 306, "bell_type": "Psi+", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 280, "site_b": 281, "bell_type": "Phi-", "fidelity": 0.6257840096045911, "entropy": 1.0}, {"site_a": 0, "site_b": 6, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 29, "site_b": 45, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 30, "site_b": 36, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 46, "site_b": 54, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 56, "site_b": 60, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 72, "site_b": 77, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 73, "site_b": 78, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 76, "site_b": 82, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 90, "site_b": 96, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 41, "site_b": 45, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 100, "site_b": 105, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 106, "site_b": 113, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 112, "site_b": 117, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 122, "site_b": 126, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 129, "site_b": 132, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 133, "site_b": 138, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 137, "site_b": 144, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 141, "site_b": 148, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 150, "site_b": 156, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 113, "site_b": 118, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 154, "site_b": 160, "bell_type": "Phi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 173, "site_b": 178, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 185, "site_b": 190, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 210, "site_b": 225, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 216, "site_b": 222, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 230, "site_b": 236, "bell_type": "Psi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 232, "site_b": 237, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 248, "site_b": 253, "bell_type": "Phi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 252, "site_b": 257, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 190, "site_b": 196, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 261, "site_b": 268, "bell_type": "Psi+", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 276, "site_b": 282, "bell_type": "Phi-", "fidelity": 0.610116177884174, "entropy": 1.0}, {"site_a": 0, "site_b": 12, "bell_type": "Psi+", "fidelity": 0.5692888169137715, "entropy": 1.0}, {"site_a": 1, "site_b": 13, "bell_type": "Psi-", "fidelity": 0.5692888169137715, "entropy": 1.0}, {"site_a": 10, "site_b": 20, "bell_type": "Psi-", "fidelity": 0.5692888169137715, "entropy": 1.0}, {"site_a": 21, "site_b": 28, "bell_type": "Psi+", "fidelity": 0.5692888169137715, "entropy": 1.0}, {"site_a": 30, "site_b": 42, "bell_type": "Phi-", "fidelity": 0.5692888169137715, "entropy": 1.0}, {"site_a": 34, "site_b": 50, "bell_type": "Phi+", "fidelity": 0.5692888169137715, "entropy": 1.0}, {"site_a": 37, "site_b": 46, "bell_type": "Psi+", "fidelity": 0.5692888169137715, "entropy": 1.0}];
+const primeComparison = [{"x": 10, "pi_actual": 4, "pi_explicit": 4.16, "pi_riemann_R": 4.56, "explicit_error": 0.16, "riemann_R_error": 0.56}, {"x": 20, "pi_actual": 8, "pi_explicit": 8.1, "pi_riemann_R": 7.52, "explicit_error": 0.1, "riemann_R_error": 0.48}, {"x": 30, "pi_actual": 10, "pi_explicit": 10.42, "pi_riemann_R": 10.16, "explicit_error": 0.42, "riemann_R_error": 0.16}, {"x": 40, "pi_actual": 12, "pi_explicit": 12.49, "pi_riemann_R": 12.62, "explicit_error": 0.49, "riemann_R_error": 0.62}, {"x": 50, "pi_actual": 15, "pi_explicit": 15.63, "pi_riemann_R": 14.96, "explicit_error": 0.63, "riemann_R_error": 0.04}, {"x": 60, "pi_actual": 17, "pi_explicit": 17.44, "pi_riemann_R": 17.22, "explicit_error": 0.44, "riemann_R_error": 0.22}, {"x": 70, "pi_actual": 19, "pi_explicit": 19.89, "pi_riemann_R": 19.4, "explicit_error": 0.89, "riemann_R_error": 0.4}, {"x": 80, "pi_actual": 22, "pi_explicit": 22.26, "pi_riemann_R": 21.53, "explicit_error": 0.26, "riemann_R_error": 0.47}, {"x": 90, "pi_actual": 24, "pi_explicit": 24.22, "pi_riemann_R": 23.61, "explicit_error": 0.22, "riemann_R_error": 0.39}, {"x": 100, "pi_actual": 25, "pi_explicit": 25.67, "pi_riemann_R": 25.65, "explicit_error": 0.67, "riemann_R_error": 0.65}, {"x": 110, "pi_actual": 29, "pi_explicit": 29.07, "pi_riemann_R": 27.65, "explicit_error": 0.07, "riemann_R_error": 1.35}, {"x": 120, "pi_actual": 30, "pi_explicit": 30.48, "pi_riemann_R": 29.62, "explicit_error": 0.48, "riemann_R_error": 0.38}, {"x": 130, "pi_actual": 31, "pi_explicit": 32.22, "pi_riemann_R": 31.57, "explicit_error": 1.22, "riemann_R_error": 0.57}, {"x": 140, "pi_actual": 34, "pi_explicit": 34.38, "pi_riemann_R": 33.48, "explicit_error": 0.38, "riemann_R_error": 0.52}, {"x": 150, "pi_actual": 35, "pi_explicit": 36.04, "pi_riemann_R": 35.38, "explicit_error": 1.04, "riemann_R_error": 0.38}, {"x": 160, "pi_actual": 37, "pi_explicit": 37.86, "pi_riemann_R": 37.25, "explicit_error": 0.86, "riemann_R_error": 0.25}, {"x": 170, "pi_actual": 39, "pi_explicit": 40.1, "pi_riemann_R": 39.11, "explicit_error": 1.1, "riemann_R_error": 0.11}, {"x": 180, "pi_actual": 41, "pi_explicit": 42.15, "pi_riemann_R": 40.95, "explicit_error": 1.15, "riemann_R_error": 0.05}, {"x": 190, "pi_actual": 42, "pi_explicit": 43.91, "pi_riemann_R": 42.77, "explicit_error": 1.91, "riemann_R_error": 0.77}, {"x": 200, "pi_actual": 46, "pi_explicit": 46.37, "pi_riemann_R": 44.57, "explicit_error": 0.37, "riemann_R_error": 1.43}];
+
+let currentFilter = 'all';
+
+// Species colors
+const speciesColor = {
+  'A': '#4ade80',
+  'B': '#f87171',
+  'V': '#4b5563'
+};
+
+const bellColor = {
+  'Phi+': '#4ade80',
+  'Phi-': '#f87171',
+  'Psi+': '#60a5fa',
+  'Psi-': '#fbbf24'
+};
+
+function filterSpecies(species) {
+  currentFilter = species;
+  document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + species).classList.add('active');
+  drawLattice();
+}
+
+// Draw lattice
+function drawLattice() {
+  const canvas = document.getElementById('latticeCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Find bounds
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  latticePoints.forEach(p => {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  });
+
+  if (minX === Infinity) return;
+
+  const padding = 20;
+  const rangeX = maxX - minX || 1;
+  const rangeY = maxY - minY || 1;
+  const scale = Math.min((w - 2 * padding) / rangeX, (h - 2 * padding) / rangeY);
+
+  const cx = w / 2;
+  const cy = h / 2;
+
+  function toScreen(x, y) {
+    return [
+      cx + (x - (minX + maxX) / 2) * scale,
+      cy - (y - (minY + maxY) / 2) * scale
+    ];
+  }
+
+  // Draw points
+  latticePoints.forEach(p => {
+    if (currentFilter !== 'all' && p.species !== currentFilter) return;
+    const [sx, sy] = toScreen(p.x, p.y);
+    const color = speciesColor[p.species] || '#888';
+    const radius = 3 + Math.min(6, Math.abs(p.intensity) * 0.5);
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    // Glow
+    ctx.beginPath();
+    ctx.arc(sx, sy, radius * 2, 0, 2 * Math.PI);
+    const grad = ctx.createRadialGradient(sx, sy, radius * 0.5, sx, sy, radius * 2);
+    grad.addColorStop(0, color + '40');
+    grad.addColorStop(1, color + '00');
+    ctx.fillStyle = grad;
+    ctx.fill();
+  });
+}
+
+// Draw diffraction pattern
+function drawDiffraction() {
+  const canvas = document.getElementById('diffractionCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Draw Bragg peaks
+  if (diffractionPeaks.length === 0) return;
+
+  let maxIntensity = 0;
+  diffractionPeaks.forEach(p => { if (p.intensity > maxIntensity) maxIntensity = p.intensity; });
+  if (maxIntensity === 0) maxIntensity = 1;
+
+  const peaks = diffractionPeaks;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  peaks.forEach(p => {
+    if (p.qx < minX) minX = p.qx;
+    if (p.qx > maxX) maxX = p.qx;
+    if (p.qy < minY) minY = p.qy;
+    if (p.qy > maxY) maxY = p.qy;
+  });
+
+  const padding = 20;
+  const rangeX = maxX - minX || 1;
+  const rangeY = maxY - minY || 1;
+  const scale = Math.min((w - 2 * padding) / rangeX, (h - 2 * padding) / rangeY);
+  const cx = w / 2;
+  const cy = h / 2;
+
+  function toScreen(qx, qy) {
+    return [
+      cx + (qx - (minX + maxX) / 2) * scale,
+      cy - (qy - (minY + maxY) / 2) * scale
+    ];
+  }
+
+  // Draw peaks with glow
+  peaks.forEach(p => {
+    const [sx, sy] = toScreen(p.qx, p.qy);
+    const intensity = p.intensity / maxIntensity;
+    const radius = 2 + intensity * 12;
+
+    // Glow
+    const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, radius * 3);
+    grad.addColorStop(0, `rgba(167, 139, 250, ${intensity})`);
+    grad.addColorStop(0.5, `rgba(167, 139, 250, ${intensity * 0.3})`);
+    grad.addColorStop(1, 'rgba(167, 139, 250, 0)');
+    ctx.beginPath();
+    ctx.arc(sx, sy, radius * 3, 0, 2 * Math.PI);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Core
+    ctx.beginPath();
+    ctx.arc(sx, sy, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = `rgba(200, 184, 255, ${0.5 + intensity * 0.5})`;
+    ctx.fill();
+  });
+
+  // Center crosshair
+  ctx.strokeStyle = 'rgba(200, 184, 255, 0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+  ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+  ctx.stroke();
+}
+
+// Draw wave displacement field
+function drawWave() {
+  const canvas = document.getElementById('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (waveSamples.length === 0) return;
+
+  let minPhi = Infinity, maxPhi = -Infinity;
+  waveSamples.forEach(s => {
+    if (s.phi < minPhi) minPhi = s.phi;
+    if (s.phi > maxPhi) maxPhi = s.phi;
+  });
+
+  const range = maxPhi - minPhi || 1;
+  const padding = 30;
+
+  function toX(t) {
+    const tMin = waveSamples[0].t;
+    const tMax = waveSamples[waveSamples.length - 1].t;
+    return padding + (t - tMin) / (tMax - tMin) * (w - 2 * padding);
+  }
+
+  function toY(phi) {
+    return padding + (1 - (phi - minPhi) / range) * (h - 2 * padding);
+  }
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(200, 184, 255, 0.1)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padding, h / 2);
+  ctx.lineTo(w - padding, h / 2);
+  ctx.stroke();
+
+  // Wave line
+  ctx.beginPath();
+  ctx.strokeStyle = '#a78bfa';
+  ctx.lineWidth = 2;
+  waveSamples.forEach((s, i) => {
+    const x = toX(s.t);
+    const y = toY(s.phi);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Fill under curve
+  ctx.lineTo(toX(waveSamples[waveSamples.length - 1].t), h / 2);
+  ctx.lineTo(toX(waveSamples[0].t), h / 2);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, 'rgba(167, 139, 250, 0.15)');
+  grad.addColorStop(0.5, 'rgba(167, 139, 250, 0.02)');
+  grad.addColorStop(1, 'rgba(167, 139, 250, 0.15)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Labels
+  ctx.fillStyle = '#8888aa';
+  ctx.font = '12px monospace';
+  ctx.fillText('φ(t)', padding, padding - 10);
+  ctx.fillText('t', w - padding - 10, h - 10);
+}
+
+// Draw radial diffraction average
+function drawRadial() {
+  const canvas = document.getElementById('radialCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (radialAvg.length === 0) return;
+
+  let maxI = 0;
+  radialAvg.forEach(r => { if (r.intensity > maxI) maxI = r.intensity; });
+  if (maxI === 0) maxI = 1;
+
+  const padding = 40;
+  const plotW = w - 2 * padding;
+  const plotH = h - 2 * padding;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(200, 184, 255, 0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padding + (i / 4) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(w - padding, y);
+    ctx.stroke();
+  }
+
+  // Plot
+  ctx.beginPath();
+  ctx.strokeStyle = '#a78bfa';
+  ctx.lineWidth = 2;
+  radialAvg.forEach((r, i) => {
+    const x = padding + (i / (radialAvg.length - 1)) * plotW;
+    const y = padding + (1 - r.intensity / maxI) * plotH;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = '#8888aa';
+  ctx.font = '12px monospace';
+  ctx.fillText('I(q)', padding - 5, padding);
+  ctx.fillText('q', w - padding, h - 10);
+}
+
+// Draw Bell state network
+function drawBell() {
+  const canvas = document.getElementById('bellCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (bellStates.length === 0) return;
+
+  const padding = 30;
+  const plotW = w - 2 * padding;
+  const plotH = h - 2 * padding;
+
+  // Place nodes in a circle
+  const numUniqueSites = new Set(bellStates.flatMap(b => [b.site_a, b.site_b])).size;
+  const nodePositions = {};
+  const siteList = [...new Set(bellStates.flatMap(b => [b.site_a, b.site_b]))];
+
+  siteList.forEach((site, i) => {
+    const angle = (2 * Math.PI * i / siteList.length) - Math.PI / 2;
+    const radius = Math.min(plotW, plotH) / 2.5;
+    nodePositions[site] = {
+      x: w / 2 + radius * Math.cos(angle),
+      y: h / 2 + radius * Math.sin(angle)
+    };
+  });
+
+  // Draw edges
+  bellStates.forEach(bs => {
+    const pa = nodePositions[bs.site_a];
+    const pb = nodePositions[bs.site_b];
+    if (!pa || !pb) return;
+
+    const color = bellColor[bs.bell_type] || '#888';
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = color + '60';
+    ctx.lineWidth = 1 + bs.fidelity * 2;
+    ctx.stroke();
+  });
+
+  // Draw nodes
+  siteList.forEach(site => {
+    const pos = nodePositions[site];
+    if (!pos) return;
+
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#c8b8ff';
+    ctx.fill();
+  });
+}
+
+// Draw prime counting comparison
+function drawPrime() {
+  const canvas = document.getElementById('primeCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (primeComparison.length === 0) return;
+
+  let maxVal = 0;
+  primeComparison.forEach(p => {
+    if (p.pi_actual > maxVal) maxVal = p.pi_actual;
+    if (Math.abs(p.pi_explicit) > maxVal) maxVal = Math.abs(p.pi_explicit);
+    if (Math.abs(p.pi_riemann_R) > maxVal) maxVal = Math.abs(p.pi_riemann_R);
+  });
+  maxVal *= 1.1;
+
+  const padding = { top: 20, right: 20, bottom: 40, left: 50 };
+  const plotW = w - padding.left - padding.right;
+  const plotH = h - padding.top - padding.bottom;
+
+  const maxX = primeComparison[primeComparison.length - 1].x;
+
+  function toX(x) { return padding.left + (x / maxX) * plotW; }
+  function toY(v) { return padding.top + (1 - v / maxVal) * plotH; }
+
+  // Grid
+  ctx.strokeStyle = 'rgba(200, 184, 255, 0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = padding.top + (i / 5) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(w - padding.right, y);
+    ctx.stroke();
+
+    const val = Math.round(maxVal * (1 - i / 5));
+    ctx.fillStyle = '#666688';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(val.toString(), padding.left - 8, y + 4);
+  }
+
+  // X-axis labels
+  ctx.textAlign = 'center';
+  primeComparison.forEach((p, i) => {
+    if (i % 5 === 0) {
+      ctx.fillText(p.x.toString(), toX(p.x), h - padding.bottom + 20);
+    }
+  });
+
+  // Actual π(x) — green line
+  ctx.beginPath();
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 2;
+  primeComparison.forEach((p, i) => {
+    const x = toX(p.x);
+    const y = toY(p.pi_actual);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Explicit formula — purple line
+  ctx.beginPath();
+  ctx.strokeStyle = '#a78bfa';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  primeComparison.forEach((p, i) => {
+    const x = toX(p.x);
+    const y = toY(p.pi_explicit);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Riemann R — blue line
+  ctx.beginPath();
+  ctx.strokeStyle = '#60a5fa';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([2, 4]);
+  primeComparison.forEach((p, i) => {
+    const x = toX(p.x);
+    const y = toY(p.pi_riemann_R);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Legend
+  const legendY = padding.top + 10;
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(w - padding.right - 200, legendY, 20, 3);
+  ctx.fillStyle = '#c8c8d8';
+  ctx.fillText('Actual π(x)', w - padding.right - 175, legendY + 5);
+
+  ctx.fillStyle = '#a78bfa';
+  ctx.fillRect(w - padding.right - 200, legendY + 20, 20, 3);
+  ctx.fillStyle = '#c8c8d8';
+  ctx.fillText('Explicit formula', w - padding.right - 175, legendY + 25);
+
+  ctx.fillStyle = '#60a5fa';
+  ctx.fillRect(w - padding.right - 200, legendY + 40, 20, 3);
+  ctx.fillStyle = '#c8c8d8';
+  ctx.fillText('Riemann R(x)', w - padding.right - 175, legendY + 45);
+
+  // Axis labels
+  ctx.fillStyle = '#8888aa';
+  ctx.font = '12px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('x', w / 2, h - 5);
+}
+
+// Initialize all visualizations
+drawLattice();
+drawDiffraction();
+drawWave();
+drawRadial();
+drawBell();
+drawPrime();
+</script>
+
+</body>
+</html>

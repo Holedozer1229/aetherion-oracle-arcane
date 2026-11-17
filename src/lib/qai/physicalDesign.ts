@@ -110,7 +110,7 @@ export function parseBlockInventoryYaml(raw: string): PdInventory {
     }
 
     if (section === "meta") {
-      const m = line.match(/^  (\w+):\s*"?(.+?)"?\s*$/);
+      const m = line.match(/^ {2}(\w+):\s*"?(.+?)"?\s*$/);
       if (m) {
         const [, k, v] = m;
         if (k === "version") version = v.replace(/"/g, "");
@@ -123,20 +123,20 @@ export function parseBlockInventoryYaml(raw: string): PdInventory {
     }
 
     if (section === "blocks") {
-      if (line.match(/^  - id:/)) {
+      if (line.match(/^ {2}- id:/)) {
         flushBlock();
         cur = { id: line.split(":")[1].trim() };
         listKey = null;
         continue;
       }
       if (!cur) continue;
-      if (line.match(/^      - /)) {
-        const item = line.replace(/^      - /, "").trim();
+      if (line.match(/^ {6}- /)) {
+        const item = line.replace(/^ {6}- /, "").trim();
         if (listKey === "axioms") (cur.axioms as number[]).push(Number(item));
         else if (listKey === "opcodes") (cur.opcodes as string[]).push(item);
         continue;
       }
-      const m = line.match(/^    (\w+):\s*(.*)$/);
+      const m = line.match(/^ {4}(\w+):\s*(.*)$/);
       if (!m) continue;
       const [, key, rest] = m;
       if (key === "axioms" || key === "opcodes") {
@@ -155,18 +155,18 @@ export function parseBlockInventoryYaml(raw: string): PdInventory {
     }
 
     if (section === "skus") {
-      if (line.match(/^  - id:/)) {
+      if (line.match(/^ {2}- id:/)) {
         flushSku();
         cur = { id: line.split(":")[1].trim(), active_blocks: [] as string[] };
         listKey = null;
         continue;
       }
       if (!cur) continue;
-      if (line.match(/^      - /)) {
-        (cur.active_blocks as string[]).push(line.replace(/^      - /, "").trim());
+      if (line.match(/^ {6}- /)) {
+        (cur.active_blocks as string[]).push(line.replace(/^ {6}- /, "").trim());
         continue;
       }
-      const m = line.match(/^    (\w+):\s*(.*)$/);
+      const m = line.match(/^ {4}(\w+):\s*(.*)$/);
       if (!m) continue;
       const [, key, rest] = m;
       if (key === "active_blocks") {

@@ -95,7 +95,7 @@ const Mining = () => {
     setRows((data ?? []) as Attestation[]);
   };
 
-  useEffect(() => { if (session) refresh(); /* eslint-disable-next-line */ }, [session]);
+  useEffect(() => { if (session) refresh();   }, [session]);
 
   // Live recompute attestation hash whenever the canonical payload changes.
   useEffect(() => {

@@ -102,7 +102,7 @@ const Ledger = () => {
     let attestationDetails: PublicAtt[] = [];
     let computedRoot: string | null = null;
     let verificationStatus: "unverified" | "valid" | "mismatch" = "unverified";
-    let concatenationOrder: Array<{
+    const concatenationOrder: Array<{
       index: number;
       attestation_id: string;
       round_number: number;
@@ -111,7 +111,7 @@ const Ledger = () => {
       hash_length_chars: number;
       offset_chars: number;
     }> = [];
-    let intermediateSteps: Array<{
+    const intermediateSteps: Array<{
       step: number;
       appended_attestation_id: string;
       appended_hash: string;

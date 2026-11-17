@@ -13,7 +13,7 @@ import {
   assessMiningProfitGate,
   loadMiningProfitGateConfig,
 } from "../src/lib/mining/miningProfitGate.ts";
-import { buildVolitionMinerStatus, type VolitionIntent } from "../src/lib/mining/volitionMiner.ts";
+import { buildVolitionMinerStatus } from "../src/lib/mining/volitionMiner.ts";
 import { computePoc } from "../src/lib/mining/pocBridge.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,7 +26,7 @@ const ENV_MINING = join(ROOT, ".env.mining");
 
 const args = new Set(process.argv.slice(2));
 const intentArg = process.argv.find((a, i) => process.argv[i - 1] === "--intent") ?? "auto";
-const intent = intentArg as VolitionIntent;
+const intent = intentArg;
 const apply = args.has("--apply");
 const refreshGate = args.has("--refresh-gate");
 const jsonOut = args.has("--json");
@@ -43,7 +43,7 @@ async function fetchHashrate() {
   try {
     const res = await fetch("http://127.0.0.1:18080/1/summary");
     if (!res.ok) return null;
-    const d = (await res.json()) as { hashrate?: { total?: number[] } };
+    const d = await res.json();
     const t = d.hashrate?.total;
     return t ? Number(t[1] ?? t[0] ?? 0) : null;
   } catch {
@@ -51,7 +51,7 @@ async function fetchHashrate() {
   }
 }
 
-function demoTelemetry(hr: number | null) {
+function demoTelemetry(hr) {
   const base = hr ?? 1950;
   return Array.from({ length: 7 }, (_, i) => ({
     hashrate: base * (0.95 + 0.1 * ((i % 3) / 3)),

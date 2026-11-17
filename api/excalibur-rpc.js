@@ -9,9 +9,28 @@
  * public RPC endpoint.
  */
 
+const READ_ONLY_METHODS = new Set([
+  "getblockcount",
+  "getblockbyheight",
+  "getblock",
+  "getblocksummary",
+  "getrecentblocks",
+  "getmempoolinfo",
+  "getmetrics",
+  "getnetworkinfo",
+]);
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const rpcRequest = req.body;
+  if (!rpcRequest || typeof rpcRequest !== "object" || Array.isArray(rpcRequest)) {
+    return res.status(400).json({ error: "Invalid JSON-RPC request" });
+  }
+  if (!READ_ONLY_METHODS.has(rpcRequest.method)) {
+    return res.status(403).json({ error: "RPC method is not available through the public proxy" });
   }
 
   const nodeUrl = process.env.EXCALIBUR_RPC_URL;
@@ -26,7 +45,7 @@ export default async function handler(req, res) {
     const response = await fetch(nodeUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(req.body),
+      body: JSON.stringify(rpcRequest),
     });
     
     const data = await response.json();

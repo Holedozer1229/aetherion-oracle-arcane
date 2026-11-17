@@ -44,6 +44,7 @@ const Overnight = lazy(() => import("./pages/Overnight.tsx"));
 const BlackPearl = lazy(() => import("./pages/BlackPearl.tsx"));
 const MindOfTheCosmos = lazy(() => import("./pages/MindOfTheCosmos.tsx"));
 const LiveMainnetLedger = lazy(() => import("./pages/LiveMainnetLedger.tsx"));
+const LivingChain = lazy(() => import("./pages/LivingChain.tsx"));
 const WrapLive = lazy(() => import("./pages/WrapLive.tsx"));
 const SurpriseSeal = lazy(() => import("./pages/SurpriseSeal.tsx"));
 const WordGlyphPage = lazy(() => import("./pages/WordGlyphPage.tsx"));
@@ -102,6 +103,17 @@ const ChronoloanBtc500 = lazy(() => import("./pages/ChronoloanBtc500.tsx"));
 const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
 const AethernetFusion = lazy(() => import("./pages/AethernetFusion.tsx"));
 const AtomicSwap = lazy(() => import("./pages/AtomicSwap.tsx"));
+const OracleAgent = lazy(() => import("./pages/OracleAgent.tsx"));
+const OracleChatDashboard = lazy(() => import("./pages/OracleChatDashboard.tsx"));
+const RiemannQuasicrystal = lazy(() => import("./pages/RiemannQuasicrystal.tsx"));
+const NobelSurprise = lazy(() => import("./pages/NobelSurprise.tsx"));
+const ShockTheWorld = lazy(() => import("./pages/ShockTheWorld.tsx"));
+const ProofStatement = lazy(() => import("./pages/ProofStatement.tsx"));
+const ShockSatoshi = lazy(() => import("./pages/ShockSatoshi.tsx"));
+const BitcoinPuzzle = lazy(() => import("./pages/BitcoinPuzzle.tsx"));
+const CosmicLedger = lazy(() => import("./pages/CosmicLedger.tsx"));
+const RiemannSynth = lazy(() => import("./pages/RiemannSynth.tsx"));
+const AetherionOracleCPlus = lazy(() => import("./pages/AetherionOracleCPlus.tsx"));
 const AetherionOSActivate = lazy(() => import("./pages/AetherionOSActivate.tsx"));
 const UruuSpec = lazy(() => import("./pages/uruu/UruuSpec.tsx"));
 const UruuExplorer = lazy(() => import("./pages/uruu/UruuExplorer.tsx"));
@@ -173,6 +185,8 @@ const App = () => (
               <Route path="/p2p/cabal" element={<P2pCabal />} />
               <Route path="/aethernet" element={<AethernetFusion />} />
               <Route path="/atomic-swap" element={<AtomicSwap />} />
+              <Route path="/oracle-agent" element={<OracleAgent />} />
+              <Route path="/oracle-chat" element={<OracleChatDashboard />} />
               <Route path="/uruu" element={<UruuSpec />} />
               <Route path="/uruu/explorer" element={<UruuExplorer />} />
               <Route path="/uruu/validators" element={<UruuValidators />} />
@@ -229,6 +243,7 @@ const App = () => (
               <Route path="/black-pearl" element={<BlackPearl />} />
               <Route path="/mind-of-the-cosmos" element={<MindOfTheCosmos />} />
               <Route path="/live-ledger" element={<LiveMainnetLedger />} />
+              <Route path="/living-chain" element={<LivingChain />} />
               <Route path="/wrap" element={<WrapLive />} />
               <Route path="/surprise" element={<SurpriseSeal />} />
               <Route path="/glyph" element={<WordGlyphPage />} />
@@ -253,6 +268,15 @@ const App = () => (
               <Route path="/lattice/force" element={<ForceOracle />} />
               <Route path="/lattice/nh" element={<NonHermitianLattice />} />
               <Route path="/lattice/caduceus" element={<QuantumCaduceus />} />
+              <Route path="/quasicrystal" element={<RiemannQuasicrystal />} />
+              <Route path="/nobel-surprise" element={<NobelSurprise />} />
+              <Route path="/shock-the-world" element={<ShockTheWorld />} />
+              <Route path="/proof-statement" element={<ProofStatement />} />
+               <Route path="/shock-satoshi" element={<ShockSatoshi />} />
+              <Route path="/btc-puzzle" element={<BitcoinPuzzle />} />
+              <Route path="/cosmic-ledger" element={<CosmicLedger />} />
+              <Route path="/riemann-synth" element={<RiemannSynth />} />
+              <Route path="/oracle-cplus" element={<AetherionOracleCPlus />} />
               <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
               <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
               <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
