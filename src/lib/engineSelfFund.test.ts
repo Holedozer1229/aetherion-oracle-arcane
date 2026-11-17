@@ -20,7 +20,7 @@ describe("engineSelfFund USD conversion", () => {
     const eth = weiToEth(parseWei(PILE));
     expect(eth).toBeCloseTo(0.007123148111589634, 12);
     const usd = ethToUsd(eth, ETH_USD_ORACLE);
-    expect(usd).toBeCloseTo(17.807870278974085, 8);
+    expect(usd).toBeCloseTo(17.80787028, 8);
     expect(roundUsd(usd)).toBe(17.81);
     const report = engineSelfFundPerDay({ netWei: PILE, ethUsd: ETH_USD_ORACLE });
     expect(report.usdPerDryRun).toBe(17.81);
@@ -55,7 +55,7 @@ describe("engineSelfFundPerDay honest vs hypothetical", () => {
     const r = engineSelfFundPerDay({ netWei: PILE, intervalMs: 60_000 });
     expect(r.hypotheticalIfRecurring.labeled).toBe("hypothetical");
     expect(r.hypotheticalIfRecurring.cyclesPerDay).toBe(1440);
-    expect(r.hypotheticalIfRecurring.usdPerDay).toBe(roundUsd(17.807870278974085 * 1440));
+    expect(r.hypotheticalIfRecurring.usdPerDay).toBe(roundUsd(17.80787028 * 1440));
     expect(r.hypotheticalIfRecurring.usdPerDayIf60sWatch).toBe(r.hypotheticalIfRecurring.usdPerDay);
     expect(r.hypotheticalIfRecurring.note).toMatch(/hypothetical/i);
     expect(r.hypotheticalIfRecurring.note).toMatch(/not a promised APY/i);
