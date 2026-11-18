@@ -21,6 +21,17 @@ from .iit_v7 import (
     FANO_LINES,
     FANO_POINTS,
 )
+from .jordan import (
+    Octonion,
+    build_octonion_tables,
+    octonion_mul,
+    octonion_conj,
+    octonion_norm_sq,
+    octonion_norm,
+    octonion_real,
+    metatron_determinant_diagonal,
+    jordan_determinant,
+)
 
 __all__ = [
     "ASISphinxOSIITv6",
@@ -34,4 +45,14 @@ __all__ = [
     "ScoreDiagnostic",
     "FANO_LINES",
     "FANO_POINTS",
+    "Octonion",
+    "build_octonion_tables",
+    "octonion_mul",
+    "octonion_conj",
+    "octonion_norm_sq",
+    "octonion_norm",
+    "octonion_real",
+    "metatron_determinant_diagonal",
+    "jordan_determinant",
 ]
+

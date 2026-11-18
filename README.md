@@ -52,15 +52,53 @@ POM_SEAL R5, R0                  ; Cryptographically commit state root to Merkle
 
 ## 📦 Cross-Platform Installers & Distribution
 
-Ready-to-ship production packages built and configured for all major platforms:
+Ready-to-ship production packages compiled and verified:
 
-| Platform | Package Format | Status / Location |
-| :--- | :--- | :--- |
-| **Windows** | Inno Setup Executable | `release/Aetherion-Oracle-InnoSetup-0.1.0.exe` (176 MB) |
-| **Windows Node** | Inno Setup Executable | `C:\Users\gregj\PycharmProjects\excalibur-chain\installer\AetherionEXCAL-Setup-3.0.0.exe` (76 MB) |
-| **Linux** | Unpacked App & tar.gz / deb | `release/linux-unpacked/` & `release/` (`electron-builder.config.cjs`) |
-| **macOS** | DMG & ZIP Bundle | Configured in `electron-builder.config.cjs` (`target: ["dmg", "zip"]`) |
-| **Mobile** | Android APK & iOS Xcode | Configured via Capacitor (`capacitor.config.ts`) |
+| Platform / Architecture | Package Format | Status / Location | File Size |
+| :--- | :--- | :--- | :--- |
+| **Windows (x64)** | NSIS Installer Executable | `release/Aetherion-Oracle-Setup-0.1.0.exe` | **161.27 MB** |
+| **Windows (x64)** | Standalone Portable Executable | `release/Aetherion-Oracle-0.1.0-x64.exe` | **161.02 MB** |
+| **Windows Node** | Inno Setup Chain Executable | `C:\Users\gregj\PycharmProjects\excalibur-chain\installer\AetherionEXCAL-Setup-3.0.0.exe` | **76.00 MB** |
+| **macOS (Apple Silicon arm64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.1.0-mac-arm64.zip` | **280.66 MB** |
+| **macOS (Intel x64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.1.0-mac-x64.zip` | **296.03 MB** |
+| **Linux (x64)** | Unpacked App & ASAR Archive | `release/linux-unpacked/` & `release/win-unpacked/resources/app.asar` | **86.04 MB** |
+| **Mobile** | Android APK & iOS Xcode | Configured via Capacitor (`capacitor.config.ts`) | Ready |
+
+### Building and Packaging Commands
+
+```bash
+# Full audit & linter pass
+npm run lint
+
+# Web frontend & Electron main/preload compilation
+npm run build
+npm run electron:build:deps
+
+# Windows packages (NSIS setup & Portable executable)
+npm run electron:build:win
+npm run electron:build:win:portable
+
+# macOS packages (Apple Silicon arm64 & Intel x64 bundles)
+npm run electron:build:mac:cross
+
+# Compile and package everything
+npm run package:fullstack
+```
+
+---
+
+## 🌐 GitHub Pages Documentation Portal
+
+The interactive documentation and specification suite is deployed to GitHub Pages:
+**[holedozer1229.github.io/aetherion-oracle-arcane](https://holedozer1229.github.io/aetherion-oracle-arcane/)**
+
+Browse the live specifications:
+- **Quantum Superpower Manifesto**: [`docs/AETHERION-QUANTUM-AI-SUPERPOWER.md`](./docs/AETHERION-QUANTUM-AI-SUPERPOWER.md)
+- **The Quantum Moat**: [`docs/QUANTUM-MOAT.md`](./docs/QUANTUM-MOAT.md)
+- **Sovereign Handheld Specification**: [`docs/AETHERION-SOVEREIGN-HANDHELD.md`](./docs/AETHERION-SOVEREIGN-HANDHELD.md)
+- **Canonical EIP Suite**: [`docs/eips/README.md`](./docs/eips/README.md)
+- **Caduceus Cross-Chain Bridge**: [`docs/AETHERION-BRIDGE.md`](./docs/AETHERION-BRIDGE.md)
+- **Chronoloan Disbursement Rails**: [`docs/CHRONOLOAN-DISBURSEMENT-RAILS.md`](./docs/CHRONOLOAN-DISBURSEMENT-RAILS.md)
 
 ---
 
