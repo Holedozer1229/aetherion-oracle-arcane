@@ -1,0 +1,399 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "initializedAt": "2026-11-18T05:18:28.268Z",
+    "updatedAt": "2026-11-18T05:20:59.235Z"
+  },
+  "models": {
+    "caduceus-2.4b-v5": {
+      "modelId": "caduceus-2.4b-v5",
+      "name": "Aetherion CaduceusLLM v5",
+      "parameters": 2400000000,
+      "quantization": "int4-ternary",
+      "layers": 24,
+      "hiddenDimension": 2048,
+      "heads": 16,
+      "contextLength": 8192,
+      "architecture": "twin-staff-sphinx-anubis",
+      "version": 5,
+      "iteration": 3,
+      "loss": 0.04366,
+      "status": "active",
+      "createdAt": "2026-11-18T05:18:28.278Z",
+      "updatedAt": "2026-11-18T05:19:45.392Z"
+    }
+  },
+  "weights": {
+    "layer_0_weights": {
+      "layer": 0,
+      "checksum": "f1a904d5d5fc1b196bb8c296f8d43e03ccf1202d8c9a8e262b280bc4d1650026",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.281Z"
+    },
+    "layer_1_weights": {
+      "layer": 1,
+      "checksum": "0a5624de32527e04d0d552503a0e2c9e6f20d311ffd944e4e9bee2c7af60e8d0",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.281Z"
+    },
+    "layer_2_weights": {
+      "layer": 2,
+      "checksum": "4aaac5a75d139ccdc365b19ab5e19f02d8f17f34d9b1ccd18c3dad0d37d3e756",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.281Z"
+    },
+    "layer_3_weights": {
+      "layer": 3,
+      "checksum": "7229caeaa8cfb452c1ad74e962c29bf099c76409606333f636b030a57d87ee8d",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.281Z"
+    },
+    "layer_4_weights": {
+      "layer": 4,
+      "checksum": "7ecebe70bc22ca99a3226999c822d9e7b68453a70066057a5b8151c8c18b8a24",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.281Z"
+    },
+    "layer_5_weights": {
+      "layer": 5,
+      "checksum": "96a4bf7fda57115b97e8ebd1970a1f6313b1af70c567d3a55b55443deef82862",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.281Z"
+    },
+    "layer_6_weights": {
+      "layer": 6,
+      "checksum": "1f0355fd01fe74dac74ae58bc0960f3d0507fbfa11f1f27f8b7c8533a0fdd707",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_7_weights": {
+      "layer": 7,
+      "checksum": "4e3eb8e9b3f7f8ffb4136c6e32601455a1b1c3bbd81eb929b38419f00d562e0b",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_8_weights": {
+      "layer": 8,
+      "checksum": "ea9341b91e8cda1f8a3f622aa129fa92269a99553e5d28711c7e78a816c92120",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_9_weights": {
+      "layer": 9,
+      "checksum": "8c3957d3027d86b9b3b30d40bc5beea51587590898331bd90eccf009095a7ba7",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_10_weights": {
+      "layer": 10,
+      "checksum": "a4fd27a59a1b5e63fb0be7393fd610545b800f9832aa87680e69bcd8f3f73244",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_11_weights": {
+      "layer": 11,
+      "checksum": "a21398243bf53b248f84006a2e9b5d15c64c9792494e3c2b44cba1fdebf592cb",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_12_weights": {
+      "layer": 12,
+      "checksum": "4f425084ee1a7d286ec0a1eec4af7fc30c747fe0f8c074998f31907f63c8275d",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_13_weights": {
+      "layer": 13,
+      "checksum": "84dd455a94fd5b3e0391f4423cd0d3d799c601adc62710a1d551bbd08aa268fe",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_14_weights": {
+      "layer": 14,
+      "checksum": "14ed5846ab7524e3e37492a09ced4c12a956aee5e0076bce67566812f15f2a94",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_15_weights": {
+      "layer": 15,
+      "checksum": "cbdf5d2cd57c667d82defeb3c2545a7cfefa606bc777b900580480f87dba4bad",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_16_weights": {
+      "layer": 16,
+      "checksum": "75fb6cc07659610a27599cc80cad8a617e83c1e5e7aada7f58a1a36df4681db5",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_17_weights": {
+      "layer": 17,
+      "checksum": "7d7bf9059eb7f4b83e1b09598ba1de1c9a60a4db1be72fbed04442e759bd5cfd",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_18_weights": {
+      "layer": 18,
+      "checksum": "1226cb20ceb9a93e67e3092655e70e29f65934fbc0480b10360731eb207394b0",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_19_weights": {
+      "layer": 19,
+      "checksum": "6384d8368b95c2e20b3b4dcbb82ac83450158f87615e6781796489319a932fac",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_20_weights": {
+      "layer": 20,
+      "checksum": "86278a817e66e8904f81a005bd0bf5ad3c30d682c7469802737d5562a59e55fc",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_21_weights": {
+      "layer": 21,
+      "checksum": "b32bccdbbe0f58f31b6fbbdcf974df43890750ff2a2c89ae2cf00d72547fb6d1",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_22_weights": {
+      "layer": 22,
+      "checksum": "190787f56db830e5db6e80234682af2b5e1caef2934dac74b98803a2dd1d54af",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    },
+    "layer_23_weights": {
+      "layer": 23,
+      "checksum": "d06def39fba59c41dcaf099e64f046766f56a8971c5227dac6b50c5b87e9969c",
+      "dimensions": [
+        2048,
+        2048
+      ],
+      "sparsity": 0.42,
+      "ternaryBalance": 0.333,
+      "updatedAt": "2026-11-18T05:18:28.282Z"
+    }
+  },
+  "trainingCorpus": [],
+  "deliberationReceipts": [
+    {
+      "receiptId": "rcpt_b16a0fe41bea2f38",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Status of SkyNet quantum mesh",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.9369,
+        "anubisChaos": 0.0377,
+        "harmony": 0.7566,
+        "latencyMs": 1
+      },
+      "merkleRoot": "b16a0fe41bea2f3825235aeea2c0e477853f1f11ea3442ad24e9104f95c10d54",
+      "timestamp": "2026-11-18T05:20:59.235Z",
+      "verified": true
+    },
+    {
+      "receiptId": "rcpt_407f9186b28199c3",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 0
+      },
+      "merkleRoot": "407f9186b28199c3e046fc9007a4e9f1bedc8cea78b2d9f9b4458ad4824febf0",
+      "timestamp": "2026-11-18T05:19:45.388Z",
+      "verified": true
+    },
+    {
+      "receiptId": "rcpt_ee60aa4a5c646071",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 1
+      },
+      "merkleRoot": "ee60aa4a5c646071599f5da20585ffe94269b8c69f70b2b446b86c242688bbdf",
+      "timestamp": "2026-11-18T05:18:28.291Z",
+      "verified": true
+    }
+  ],
+  "skynetPeers": {
+    "APO-01-TX-001": {
+      "nodeId": "APO-01-TX-001",
+      "deviceType": "handheld_pocket_oracle",
+      "role": "deliberation_mesh",
+      "ip": "10.137.0.1",
+      "port": 9444,
+      "latencyMs": 1.4,
+      "quantumFidelity": 0.9992,
+      "entangledQubits": 8,
+      "lastSeen": "2026-11-18T05:18:28.282Z",
+      "status": "online",
+      "updatedAt": "2026-11-18T05:18:28.283Z"
+    },
+    "ALEX-EXEC-002": {
+      "nodeId": "ALEX-EXEC-002",
+      "deviceType": "executive_deliberation_lex",
+      "role": "boardroom_enclave",
+      "ip": "10.137.0.2",
+      "port": 9444,
+      "latencyMs": 2.1,
+      "quantumFidelity": 0.9985,
+      "entangledQubits": 16,
+      "lastSeen": "2026-11-18T05:18:28.284Z",
+      "status": "online",
+      "updatedAt": "2026-11-18T05:18:28.284Z"
+    },
+    "APO-01-PILOT-99": {
+      "nodeId": "APO-01-PILOT-99",
+      "deviceType": "handheld_pocket_oracle",
+      "role": "field_deliberator",
+      "ip": "127.0.0.1",
+      "port": 9444,
+      "latencyMs": 2,
+      "quantumFidelity": 0.9984,
+      "entangledQubits": 8,
+      "status": "online",
+      "lastSeen": "2026-11-18T05:19:45.393Z",
+      "updatedAt": "2026-11-18T05:19:45.393Z"
+    }
+  },
+  "frameworkMetrics": {
+    "valuationTargetUsd": 1173432000,
+    "enterpriseSeatsActive": 10000,
+    "handheldUnitsDeployed": 50000,
+    "enterpriseSeatPriceMonth": 499,
+    "handheldRetailPrice": 699,
+    "handheldEnterprisePrice": 2499,
+    "annualRecurringRevenueUsd": 59880000,
+    "hardwareRevenueRunrateUsd": 52950000,
+    "blendedMultiple": 10.4,
+    "status": "initiated_active",
+    "deployedAt": "2026-11-18T05:18:28.277Z",
+    "lastAuditTimestamp": "2026-11-18T05:19:45.397Z",
+    "updatedAt": "2026-11-18T05:19:45.397Z"
+  }
+}

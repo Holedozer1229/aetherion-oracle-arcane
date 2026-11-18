@@ -11,6 +11,8 @@
     "build": "vite build",
     "oracle": "npx --yes tsx bin/aetherion-oracle.ts",
     "oracle:test": "npx --yes tsx bin/aetherion-oracle.test.ts",
+    "caduceus:server": "node server/caduceus-server.mjs",
+    "caduceus:test": "node scripts/test-caduceus-server.mjs",
     "electron:dev:compile": "tsc -p tsconfig.electron.json --watch",
     "electron:dev": "npm run electron:build:deps && concurrently -k \"npm run dev\" \"wait-on http://localhost:8080 && electron ./dist-electron/main.js\"",
     "electron:build:deps": "tsc -p tsconfig.electron.json",
