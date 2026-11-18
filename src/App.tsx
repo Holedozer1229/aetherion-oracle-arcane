@@ -68,6 +68,7 @@ const TarotYesNo = lazy(() => import("./pages/TarotYesNo.tsx"));
 const VerifyDivination = lazy(() => import("./pages/VerifyDivination.tsx"));
 const VerifyDeliberation = lazy(() => import("./pages/VerifyDeliberation.tsx"));
 const EnterpriseDeliberation = lazy(() => import("./pages/EnterpriseDeliberation.tsx"));
+const EnterprisePortal = lazy(() => import("./pages/EnterprisePortal.tsx"));
 const DevnetRollup = lazy(() => import("./pages/DevnetRollup.tsx"));
 const Lp = lazy(() => import("./pages/Lp.tsx"));
 const FounderBootstrap = lazy(() => import("./pages/FounderBootstrap.tsx"));
@@ -210,6 +211,7 @@ const App = () => (
               <Route path="/verify" element={<VerifyDivination />} />
               <Route path="/verify/deliberation" element={<VerifyDeliberation />} />
               <Route path="/enterprise/deliberation" element={<EnterpriseDeliberation />} />
+              <Route path="/enterprise/portal" element={<EnterprisePortal />} />
               <Route path="/rollup" element={<DevnetRollup />} />
               <Route path="/d/:token" element={<SharedDream />} />
               <Route path="/debug" element={<Debug />} />

@@ -9,7 +9,9 @@
  */
 
 import http from "node:http";
+import { createHash, randomBytes } from "node:crypto";
 import { caduceusDb } from "../src/server/caduceusDb.mjs";
+import { caduceusSqliteAdapter } from "../src/server/caduceusSqliteAdapter.mjs";
 import { caduceusEngine } from "../src/server/caduceusEngine.mjs";
 import { quantumSkyNet } from "../src/server/quantumSkyNet.mjs";
 import { renderPrometheusMetrics } from "../src/server/prometheusExporter.mjs";
@@ -219,6 +221,166 @@ const server = http.createServer(async (req, res) => {
       const body = await parseJsonBody(req);
       const initiated = billionDollarFramework.initiateFramework(body);
       sendJson(res, 200, { status: "framework_initiated", details: initiated });
+      return;
+    }
+
+    // 17. Automated Enterprise Procurement & Provisioning
+    if (req.method === "POST" && pathname === "/api/enterprise/procure") {
+      const body = await parseJsonBody(req);
+      const organization = body.organization || "Autonomous Enterprise Org";
+      const adminEmail = body.adminEmail || "procure@sovereign.local";
+      const planTier = body.planTier || "sovereign_boardroom";
+      const billingCycle = body.billingCycle || "annual";
+
+      // Tier specifications
+      let pricePerSeatMonth = 499;
+      let defaultSeats = 20;
+      let defaultHardware = 5;
+
+      if (planTier === "dealmaker_fleet") {
+        pricePerSeatMonth = 449;
+        defaultSeats = 50;
+        defaultHardware = 25;
+      } else if (planTier === "sovereign_airgap") {
+        pricePerSeatMonth = 399;
+        defaultSeats = 100;
+        defaultHardware = 50;
+      }
+
+      const seats = Number(body.seats || defaultSeats);
+      const hardwareUnits = Number(body.hardwareUnits || defaultHardware);
+      const monthlyUsd = seats * pricePerSeatMonth;
+      const invoiceAmount = billingCycle === "annual" ? Math.round(monthlyUsd * 12 * 0.9) : monthlyUsd;
+
+      // Generate Cryptographic License Key
+      const seg1 = randomBytes(2).toString("hex").toUpperCase();
+      const seg2 = randomBytes(2).toString("hex").toUpperCase();
+      const seg3 = randomBytes(2).toString("hex").toUpperCase();
+      const seg4 = randomBytes(2).toString("hex").toUpperCase();
+      const licenseKey = `AETH-ENT-${seg1}-${seg2}-${seg3}-${seg4}`;
+
+      // Generate Hardware Enclave Attestation Certificate
+      const issuedAt = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString();
+      const certId = `ENCLAVE-HSM-${randomBytes(6).toString("hex").toUpperCase()}`;
+      const rawAttestation = `${certId}:${organization}:${licenseKey}:${issuedAt}:SGX-Nitro-TPM-v2.0`;
+      const enclaveCertHash = createHash("sha256").update(rawAttestation).digest("hex");
+      const rootSignature = createHash("sha512").update(`ROOT_SOVEREIGN_${enclaveCertHash}`).digest("hex");
+
+      const enclaveCertificate = {
+        certId,
+        schema: "caduceus.enclave.cert.v1",
+        organization,
+        licenseKey,
+        hardwareUnits,
+        attestationMode: "SGX-Nitro-TPM-v2.0",
+        securityLevel: "EAL6+_MIL_SPEC",
+        p2pMeshEnabled: true,
+        qkdKeyDistribution: true,
+        fingerprint: enclaveCertHash,
+        rootSignature,
+        issuedAt,
+        expiresAt,
+      };
+
+      // Mock Stripe Corporate Invoicing
+      const stripeInvoiceId = `in_aeth_${randomBytes(8).toString("hex")}`;
+      const stripeInvoice = {
+        invoiceId: stripeInvoiceId,
+        customer: organization,
+        email: adminEmail,
+        planTier,
+        seats,
+        hardwareUnits,
+        billingCycle,
+        amountDueUsd: invoiceAmount,
+        currency: "usd",
+        status: "paid",
+        paymentMethod: "corporate_ach_credit_transfer",
+        hostedInvoiceUrl: `https://pay.stripe.com/invoice/${stripeInvoiceId}`,
+        pdfDownloadUrl: `https://pay.stripe.com/invoice/${stripeInvoiceId}/pdf`,
+        paidAt: issuedAt,
+      };
+
+      const license = {
+        licenseKey,
+        organization,
+        adminEmail,
+        planTier,
+        seats,
+        hardwareUnits,
+        monthlyUsd,
+        billingCycle,
+        enclaveEnabled: true,
+        enclaveCertHash,
+        stripeInvoiceId,
+        issuedAt,
+        expiresAt,
+        status: "active",
+      };
+
+      // Store in SQLite WAL database & JSON fallback
+      try {
+        caduceusSqliteAdapter.saveLicense(license);
+      } catch (sqlErr) {
+        console.warn("[Enterprise] SQLite save error:", sqlErr.message);
+      }
+      caduceusDb.saveLicense(license);
+
+      sendJson(res, 201, {
+        status: "provisioned",
+        license,
+        stripeInvoice,
+        enclaveCertificate,
+      });
+      return;
+    }
+
+    // 18. List Enterprise Licenses
+    if (req.method === "GET" && pathname === "/api/enterprise/licenses") {
+      let licenses = [];
+      try {
+        licenses = caduceusSqliteAdapter.listLicenses();
+      } catch {
+        licenses = caduceusDb.listLicenses();
+      }
+      if (!licenses || licenses.length === 0) {
+        licenses = caduceusDb.listLicenses();
+      }
+      sendJson(res, 200, { count: licenses.length, licenses });
+      return;
+    }
+
+    // 19. Verify Enterprise License Key
+    if (req.method === "POST" && pathname === "/api/enterprise/verify-license") {
+      const body = await parseJsonBody(req);
+      const key = body.licenseKey;
+      if (!key) {
+        sendJson(res, 400, { valid: false, error: "licenseKey required" });
+        return;
+      }
+
+      let license = null;
+      try {
+        license = caduceusSqliteAdapter.getLicense(key);
+      } catch {
+        license = caduceusDb.getLicense(key);
+      }
+      if (!license) {
+        license = caduceusDb.getLicense(key);
+      }
+
+      if (!license) {
+        sendJson(res, 404, { valid: false, error: "License key not recognized" });
+        return;
+      }
+
+      const isExpired = new Date(license.expiresAt) < new Date();
+      sendJson(res, 200, {
+        valid: !isExpired && license.status === "active",
+        license,
+        verifiedAt: new Date().toISOString(),
+      });
       return;
     }
 

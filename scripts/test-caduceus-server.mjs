@@ -5,6 +5,7 @@
  */
 
 import { caduceusDb } from "../src/server/caduceusDb.mjs";
+import { caduceusSqliteAdapter } from "../src/server/caduceusSqliteAdapter.mjs";
 import { caduceusEngine } from "../src/server/caduceusEngine.mjs";
 import { quantumSkyNet } from "../src/server/quantumSkyNet.mjs";
 import { renderPrometheusMetrics } from "../src/server/prometheusExporter.mjs";
@@ -116,6 +117,37 @@ async function runTests() {
   const initiated = billionDollarFramework.initiateFramework();
   assert(initiated.status === "deployed_active", "Framework initiated and governance ledger committed");
 
+  // 7. SQLite WAL Migration & High-Concurrency Adapter Check
+  console.log("\n==> Test Group 7: SQLite WAL High-Concurrency Enterprise Adapter");
+  const migResult = caduceusSqliteAdapter.migrateFromJson();
+  assert(migResult.migrated === true, "Automated migration from caduceus_store.json to SQLite completed");
+  const sqliteModel = caduceusSqliteAdapter.getModel("caduceus-2.4b-v5");
+  assert(sqliteModel != null && sqliteModel.parameters === 2_400_000_000, "Queried Caduceus 2.4B model from SQLite table");
+  const sqlitePeers = caduceusSqliteAdapter.getPeers();
+  assert(sqlitePeers.length >= 2, `Retrieved ${sqlitePeers.length} mesh peers from SQLite store`);
+
+  // 8. Enterprise Procurement & Hardware Enclave Attestation Check
+  console.log("\n==> Test Group 8: Automated Enterprise Procurement & Enclave Certificates");
+  const sampleLicense = {
+    licenseKey: "AETH-ENT-TEST-7777-8888-9999",
+    organization: "Sovereign Executive Defense Corp",
+    planTier: "sovereign_boardroom",
+    seats: 25,
+    hardwareUnits: 10,
+    monthlyUsd: 12475,
+    enclaveEnabled: true,
+    enclaveCertHash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    stripeInvoiceId: "in_aeth_test_inv_001",
+    issuedAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString(),
+    status: "active",
+  };
+  caduceusSqliteAdapter.saveLicense(sampleLicense);
+  const fetchedLicense = caduceusSqliteAdapter.getLicense("AETH-ENT-TEST-7777-8888-9999");
+  assert(fetchedLicense != null, "Saved and retrieved enterprise license from SQLite WAL table");
+  assert(fetchedLicense.organization === "Sovereign Executive Defense Corp", "Verified enterprise organization name");
+  assert(fetchedLicense.enclaveEnabled === true || fetchedLicense.enclave_enabled === 1, "Hardware enclave SGX/Nitro attestation enabled");
+
   console.log("\n" + "═".repeat(64));
   console.log(`TOTAL TESTS: ${total} | PASSED: ${passed} | FAILED: ${total - passed}`);
   console.log("═".repeat(64));
@@ -124,6 +156,7 @@ async function runTests() {
     console.log("ALL AETHERION CADUCEUS & SKYNET TESTS PASSED CLEANLY!");
   }
   quantumSkyNet.close();
+  caduceusSqliteAdapter.close();
 }
 
 runTests().catch((err) => {

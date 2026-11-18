@@ -40,3 +40,6 @@ test-ledger/
 public/treasure/merkaba-xmrig-config.json
 __pycache__/
 *.pyc
+*.db
+*.db-wal
+*.db-shm

@@ -27,6 +27,7 @@ export class CaduceusDatabase {
       trainingCorpus: [],
       deliberationReceipts: [],
       skynetPeers: {},
+      enterpriseLicenses: {},
       frameworkMetrics: {
         valuationTargetUsd: 1_250_000_000,
         enterpriseSeatsActive: 10_000,
@@ -176,6 +177,26 @@ export class CaduceusDatabase {
     };
     this.save();
     return this.state.frameworkMetrics;
+  }
+
+  saveLicense(license) {
+    if (!this.state.enterpriseLicenses) this.state.enterpriseLicenses = {};
+    this.state.enterpriseLicenses[license.licenseKey] = {
+      ...license,
+      updatedAt: new Date().toISOString(),
+    };
+    this.save();
+    return this.state.enterpriseLicenses[license.licenseKey];
+  }
+
+  getLicense(licenseKey) {
+    if (!this.state.enterpriseLicenses) return null;
+    return this.state.enterpriseLicenses[licenseKey] || null;
+  }
+
+  listLicenses() {
+    if (!this.state.enterpriseLicenses) return [];
+    return Object.values(this.state.enterpriseLicenses);
   }
 }
 
