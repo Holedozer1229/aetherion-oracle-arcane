@@ -1,7 +1,7 @@
 {
   "name": "aetherion-oracle",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "main": "dist-electron/main.js",
   "description": "Aetherion Oracle - Autonomous Cryptographic Intelligence & Sovereign QAI Node",
   "author": "Aetherion Sovereign Systems",
