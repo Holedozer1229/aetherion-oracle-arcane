@@ -72,12 +72,36 @@ async function runTests() {
   });
   assert(broadcast.status === "relayed", "Broadcast encrypted quantum packet across mesh");
 
+  // WebRTC Direct Data Channel Handshake
+  const offer = quantumSkyNet.createWebRtcOffer("ALEX-EXEC-002");
+  assert(offer.type === "offer" && offer.protocol === "aetherion-quantum-dc-v1", "Created WebRTC SDP offer with quantum DTLS fingerprint");
+
+  const answer = quantumSkyNet.handleWebRtcOffer(offer);
+  assert(answer.type === "answer", "Processed WebRTC offer and generated matching SDP answer");
+
+  const establishRes = quantumSkyNet.handleWebRtcAnswer(answer, "ALEX-EXEC-002");
+  assert(establishRes.status === "data_channel_established", "Finalized WebRTC data channel handshake");
+
+  const candidateRes = quantumSkyNet.handleIceCandidate("ALEX-EXEC-002", "candidate:1 1 UDP 2130706431 127.0.0.1 9444 typ host");
+  assert(candidateRes.status === "candidate_registered", "Registered ICE candidate for direct UDP traversal");
+
+  const dataTx = quantumSkyNet.sendWebRtcData("ALEX-EXEC-002", { type: "quantum_state_sync", bellState: 1 });
+  assert(dataTx.status === "transmitted_direct", "Transmitted payload directly through WebRTC data channel");
+
+  // Local mDNS Zero-Config Discovery
+  const beacon = quantumSkyNet.broadcastMdnsAnnouncement({ role: "deliberation_mesh_v5" });
+  assert(beacon.service === "_aetherion-skynet._udp.local", "Broadcast mDNS multicast announcement on 224.0.0.251:5353");
+  const discovered = quantumSkyNet.getDiscoveredMdnsNodes();
+  assert(discovered.length >= 1, `Discovered ${discovered.length} local handheld nodes via mDNS`);
+
   // 5. Prometheus Telemetry Exporter Check
   console.log("\n==> Test Group 5: Prometheus Telemetry & OpenMetrics Export");
   const metrics = renderPrometheusMetrics();
   assert(metrics.includes("aetherion_caduceus_self_build_iterations_total"), "Prometheus exports self-build iteration counter");
   assert(metrics.includes("aetherion_caduceus_loss_gauge"), "Prometheus exports loss gauge");
   assert(metrics.includes("aetherion_skynet_p2p_active_peers"), "Prometheus exports active P2P mesh peers");
+  assert(metrics.includes("aetherion_webrtc_data_channels_active"), "Prometheus exports active WebRTC data channels");
+  assert(metrics.includes("aetherion_mdns_discovered_nodes_total"), "Prometheus exports mDNS discovered nodes counter");
   assert(metrics.includes("aetherion_quantum_fidelity_ratio"), "Prometheus exports quantum fidelity ratio");
   assert(metrics.includes("aetherion_valuation_target_usd"), "Prometheus exports valuation target metric");
 
@@ -99,6 +123,7 @@ async function runTests() {
   if (passed === total) {
     console.log("ALL AETHERION CADUCEUS & SKYNET TESTS PASSED CLEANLY!");
   }
+  quantumSkyNet.close();
 }
 
 runTests().catch((err) => {

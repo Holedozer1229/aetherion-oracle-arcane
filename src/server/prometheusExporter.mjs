@@ -61,6 +61,14 @@ export function renderPrometheusMetrics() {
     "# TYPE aetherion_handheld_units_deployed gauge",
     `aetherion_handheld_units_deployed ${metrics.handheldUnitsDeployed}`,
     "",
+    "# HELP aetherion_webrtc_data_channels_active Active peer-to-peer WebRTC data channels",
+    "# TYPE aetherion_webrtc_data_channels_active gauge",
+    `aetherion_webrtc_data_channels_active ${skyNetStatus.webRtcChannels.activeCount}`,
+    "",
+    "# HELP aetherion_mdns_discovered_nodes_total Handheld devices discovered via local mDNS multicast",
+    "# TYPE aetherion_mdns_discovered_nodes_total gauge",
+    `aetherion_mdns_discovered_nodes_total ${skyNetStatus.mDnsDiscovery.discoveredNodesCount}`,
+    "",
   ];
 
   return lines.join("\n");

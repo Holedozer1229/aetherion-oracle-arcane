@@ -154,6 +154,59 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // 11. WebRTC Create Offer
+    if (req.method === "POST" && pathname === "/api/skynet/webrtc/offer") {
+      const body = await parseJsonBody(req);
+      const target = body.targetNodeId || "ALEX-EXEC-002";
+      const offer = quantumSkyNet.createWebRtcOffer(target);
+      sendJson(res, 200, offer);
+      return;
+    }
+
+    // 12. WebRTC Handle Offer & Return Answer
+    if (req.method === "POST" && pathname === "/api/skynet/webrtc/answer") {
+      const body = await parseJsonBody(req);
+      if (body.type === "offer") {
+        const answer = quantumSkyNet.handleWebRtcOffer(body);
+        sendJson(res, 200, answer);
+      } else {
+        const result = quantumSkyNet.handleWebRtcAnswer(body);
+        sendJson(res, 200, result);
+      }
+      return;
+    }
+
+    // 13. WebRTC ICE Candidate
+    if (req.method === "POST" && pathname === "/api/skynet/webrtc/ice-candidate") {
+      const body = await parseJsonBody(req);
+      const result = quantumSkyNet.handleIceCandidate(body.peerNodeId, body.candidate);
+      sendJson(res, 200, result);
+      return;
+    }
+
+    // 14. WebRTC Direct Data Channel Transmission
+    if (req.method === "POST" && pathname === "/api/skynet/webrtc/send") {
+      const body = await parseJsonBody(req);
+      const result = quantumSkyNet.sendWebRtcData(body.peerNodeId, body.message);
+      sendJson(res, 200, result);
+      return;
+    }
+
+    // 15. mDNS Discovered Local Nodes
+    if (req.method === "GET" && pathname === "/api/skynet/mdns/nodes") {
+      const nodes = quantumSkyNet.getDiscoveredMdnsNodes();
+      sendJson(res, 200, { count: nodes.length, nodes });
+      return;
+    }
+
+    // 16. mDNS Broadcast Local Announcement Beacon
+    if (req.method === "POST" && pathname === "/api/skynet/mdns/announce") {
+      const body = await parseJsonBody(req);
+      const beacon = quantumSkyNet.broadcastMdnsAnnouncement(body);
+      sendJson(res, 200, { status: "beacon_multicast_sent", beacon });
+      return;
+    }
+
     // 11. Billion Dollar Company Framework Valuation
     if (req.method === "GET" && pathname === "/api/framework/valuation") {
       const model = billionDollarFramework.calculateModel();

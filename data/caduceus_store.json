@@ -2,7 +2,7 @@
   "meta": {
     "version": "1.0.0",
     "initializedAt": "2026-11-18T05:18:28.268Z",
-    "updatedAt": "2026-11-18T05:20:59.235Z"
+    "updatedAt": "2026-11-18T05:57:38.771Z"
   },
   "models": {
     "caduceus-2.4b-v5": {
@@ -20,7 +20,7 @@
       "loss": 0.04366,
       "status": "active",
       "createdAt": "2026-11-18T05:18:28.278Z",
-      "updatedAt": "2026-11-18T05:19:45.392Z"
+      "updatedAt": "2026-11-18T05:57:38.767Z"
     }
   },
   "weights": {
@@ -292,6 +292,86 @@
   "trainingCorpus": [],
   "deliberationReceipts": [
     {
+      "receiptId": "rcpt_902ba8f1dccd7e4a",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 1
+      },
+      "merkleRoot": "902ba8f1dccd7e4abe95ec0ade307cd90bc8ab13c213b7ee4fb234950dd2fdbd",
+      "timestamp": "2026-11-18T05:57:38.762Z",
+      "verified": true
+    },
+    {
+      "receiptId": "rcpt_cefb2fe3dc2f4e2e",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 0
+      },
+      "merkleRoot": "cefb2fe3dc2f4e2eb73c87b708feb5cc2a5c7939ee48c2fd4bdaf77bdd46101a",
+      "timestamp": "2026-11-18T05:46:15.041Z",
+      "verified": true
+    },
+    {
+      "receiptId": "rcpt_f9887ccd551b9402",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 0
+      },
+      "merkleRoot": "f9887ccd551b9402d9760f253cadaaf9234c5c2a7ddfa8eca2c3e8db193287c4",
+      "timestamp": "2026-11-18T05:43:51.207Z",
+      "verified": true
+    },
+    {
+      "receiptId": "rcpt_1c880a9527396c28",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 1
+      },
+      "merkleRoot": "1c880a9527396c286bd9e2f66915fcbe15a2a2f36f5a79e8e4f63e945c61b003",
+      "timestamp": "2026-11-18T05:43:01.386Z",
+      "verified": true
+    },
+    {
+      "receiptId": "rcpt_6f7cf5534c2c3eff",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 1
+      },
+      "merkleRoot": "6f7cf5534c2c3eff580bda261b1a5bdc0fd5c9018a30d406daa5d28e196385dc",
+      "timestamp": "2026-11-18T05:33:27.581Z",
+      "verified": true
+    },
+    {
       "receiptId": "rcpt_b16a0fe41bea2f38",
       "schema": "caduceus.seal.v1",
       "modelId": "caduceus-2.4b-v5",
@@ -377,8 +457,9 @@
       "quantumFidelity": 0.9984,
       "entangledQubits": 8,
       "status": "online",
-      "lastSeen": "2026-11-18T05:19:45.393Z",
-      "updatedAt": "2026-11-18T05:19:45.393Z"
+      "discoveryProtocol": "manual",
+      "lastSeen": "2026-11-18T05:57:38.768Z",
+      "updatedAt": "2026-11-18T05:57:38.768Z"
     }
   },
   "frameworkMetrics": {
@@ -393,7 +474,7 @@
     "blendedMultiple": 10.4,
     "status": "initiated_active",
     "deployedAt": "2026-11-18T05:18:28.277Z",
-    "lastAuditTimestamp": "2026-11-18T05:19:45.397Z",
-    "updatedAt": "2026-11-18T05:19:45.397Z"
+    "lastAuditTimestamp": "2026-11-18T05:57:38.771Z",
+    "updatedAt": "2026-11-18T05:57:38.771Z"
   }
 }
