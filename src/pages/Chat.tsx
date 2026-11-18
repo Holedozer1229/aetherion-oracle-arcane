@@ -194,7 +194,7 @@ export default function Chat() {
         }
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [userId]);
 
   // Load messages for active thread

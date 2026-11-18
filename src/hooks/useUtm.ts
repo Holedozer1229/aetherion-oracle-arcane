@@ -10,6 +10,6 @@ export function useUtm(pageEvent?: FunnelEvent, metadata?: Record<string, unknow
   useEffect(() => {
     captureUtmFromUrl();
     if (pageEvent) void trackEvent(pageEvent, metadata ?? {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 }

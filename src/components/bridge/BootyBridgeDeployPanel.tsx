@@ -138,7 +138,7 @@ export default function BootyBridgeDeployPanel({ className = "", autoDeploy = tr
 
   useEffect(() => {
     if (account) void onConnected();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when account appears
+     
   }, [account]);
 
   const deploy = async () => {

@@ -129,6 +129,7 @@ function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
 function tryDecodeUtf8(bytes: Uint8Array): string | undefined {
   try {
     const s = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    // eslint-disable-next-line no-control-regex
     if (/[\x00-\x08\x0e-\x1f\x7f-\x9f]/.test(s)) return undefined;
     return s;
   } catch {

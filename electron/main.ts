@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -8,21 +8,17 @@ const __dirname = path.dirname(__filename);
 
 // ── State ──────────────────────────────────────────────────────────────
 let mainWindow: BrowserWindow | null = null;
+let isQuitting = false;
 
 // ── Environment detection ──────────────────────────────────────────────
 const isDev = !app.isPackaged;
 
-// In dev mode, load the Vite dev server; in production, load the built files
-const getStartUrl = () => {
-  if (isDev) {
-    return "http://localhost:8080";
-  }
-  // Production: load the built HTML from the dist/ folder bundled by electron-builder
-  return `file://${path.join(__dirname, "../dist/index.html")}`;
-};
-
 // ── Window creation ────────────────────────────────────────────────────
 const createWindow = () => {
+  const iconPath = process.platform === "win32"
+    ? path.join(__dirname, "../public/favicon.ico")
+    : path.join(__dirname, "../public/brand/aetherion-logo.png");
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -30,8 +26,8 @@ const createWindow = () => {
     minHeight: 600,
     title: "Aetherion Oracle",
     show: false,
-    autoHideMenuBar: true,
-    titleBarStyle: "hiddenInset",
+    autoHideMenuBar: process.platform !== "darwin",
+    titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     trafficLightPosition: { x: 16, y: 16 },
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -39,7 +35,7 @@ const createWindow = () => {
       nodeIntegration: false,
       sandbox: true,
     },
-    icon: path.join(__dirname, "../public/favicon.ico"),
+    icon: iconPath,
   });
 
   // Show window when ready to prevent white flash
@@ -47,19 +43,27 @@ const createWindow = () => {
     mainWindow?.show();
   });
 
-  // Handle window close — on macOS, closing the window doesn't quit the app
+  // Open external links in user's default browser instead of electron window
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("http:") || url.startsWith("https:")) {
+      shell.openExternal(url);
+    }
+    return { action: "deny" };
+  });
+
+  // Handle window close — on macOS, closing the window hides it unless quitting
   mainWindow.on("close", (event) => {
-    if (process.platform === "darwin") {
+    if (process.platform === "darwin" && !isQuitting) {
       event.preventDefault();
       mainWindow?.hide();
     }
   });
 
-  mainWindow.loadURL(getStartUrl());
-
-  // Open dev tools in dev mode
   if (isDev) {
+    mainWindow.loadURL("http://localhost:8080");
     mainWindow.webContents.openDevTools();
+  } else {
+    mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
   }
 };
 
@@ -71,6 +75,8 @@ app.whenReady().then(() => {
     // On macOS, re-create window when dock icon is clicked and no windows are open
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
+    } else {
+      mainWindow?.show();
     }
   });
 });
@@ -82,7 +88,7 @@ app.on("window-all-closed", () => {
 });
 
 app.on("before-quit", () => {
-  // Clean shutdown
+  isQuitting = true;
   mainWindow = null;
 });
 

@@ -84,7 +84,7 @@ const DreamState = ({ idleMs = 45000, harmony = 0.5, enabled = true, wakeDebounc
       if (timerRef.current) clearTimeout(timerRef.current);
       if (wakeTimerRef.current) clearTimeout(wakeTimerRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [enabled, idleMs, wakeDebounceMs]);
 
   // Spawn drifting fragments while dreaming

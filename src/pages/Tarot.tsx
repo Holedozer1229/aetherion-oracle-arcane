@@ -125,7 +125,7 @@ const Tarot = () => {
       next.delete("purchase"); next.delete("pack");
       setSearchParams(next, { replace: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   // Auto-cast the spread once when arrived via /tarot?symbol=<slug>
@@ -136,7 +136,7 @@ const Tarot = () => {
       const t = setTimeout(() => { performReading(); }, 300);
       return () => clearTimeout(t);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [presetSymbol]);
 
 

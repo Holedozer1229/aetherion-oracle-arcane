@@ -34,7 +34,7 @@ export function GlyphSigil({ glyph, theme, loading = false, className }: GlyphSi
     } else if (theme !== displayedTheme) {
       setDisplayedTheme(theme ?? null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [glyph, theme]);
 
   const containerCls =

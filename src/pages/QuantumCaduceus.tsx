@@ -111,14 +111,14 @@ export default function QuantumCaduceus() {
     if (word && word !== "caduceus") next.set("word", word);
     else next.delete("word");
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [word]);
 
   useEffect(() => {
     const w = params.get("word")?.trim();
     if (w && w !== word) setWord(w);
     if (!w && word !== "caduceus") setWord("caduceus");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [params]);
 
   const r = useMemo(() => reflect(word), [word]);

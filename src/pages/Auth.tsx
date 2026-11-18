@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { authCallbackUrl, useNativeGoogleOAuth } from "@/lib/authRedirect";
+import { authCallbackUrl, shouldUseNativeGoogleOAuth } from "@/lib/authRedirect";
 import GalacticBackground from "@/components/GalacticBackground";
 import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { PageHead } from "@/components/PageHead";
@@ -136,7 +136,7 @@ const Auth = () => {
     setGoogleLoading(true);
     try {
       const redirectTo = authCallbackUrl(window.location.origin);
-      const useNative = useNativeGoogleOAuth(window.location.hostname);
+      const useNative = shouldUseNativeGoogleOAuth(window.location.hostname);
 
       if (!useNative) {
         const { lovable } = await import("@/integrations/lovable/index");

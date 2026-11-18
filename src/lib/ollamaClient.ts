@@ -73,14 +73,13 @@ export async function ollamaChat(
   const apiKey = getApiKey();
 
   // Build message list with system prompt
-  const allMessages: OllamaMessage[] = [];
-  if (options.system || true) {
-    allMessages.push({
+  const allMessages: OllamaMessage[] = [
+    {
       role: "system",
       content: options.system || AETHERION_SYSTEM_PROMPT,
-    });
-  }
-  allMessages.push(...messages);
+    },
+    ...messages,
+  ];
 
   // Build request body
   const body: Record<string, unknown> = {

@@ -21,7 +21,7 @@ export function IntentFieldPanel({ field, attach, onAttachChange }: IntentFieldP
   // Auto-open the first time the field starts running so users see the result.
   useEffect(() => {
     if (field.running && !open) setOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [field.running]);
 
   const berryDeg = (field.berryPhase * 180) / Math.PI;

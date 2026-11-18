@@ -202,10 +202,8 @@ interface QALExecutionResult {
 // Digamma approximation (Lanczos)
 function digamma(x: number): number {
   if (x <= 0) return NaN;
-  const c = [
-    76.18009172947146, -86.50532032941677, 24.01409824083091,
-    -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5
-  ];
+  // eslint-disable-next-line no-loss-of-precision
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
   const y = x;
   let tmp = x + 5.5;
   let ser = 76.18009172947146;

@@ -37,11 +37,11 @@ module.exports = {
     artifactName: "Aetherion-Oracle-Setup-${version}.exe",
   },
   mac: {
-    target: ["dmg", "zip"],
-    icon: "public/favicon.ico",
+    target: ["zip", "dmg"],
+    icon: "public/brand/aetherion-logo.png",
     category: "public.app-category.productivity",
     artifactName: "Aetherion-Oracle-${version}-mac-${arch}.${ext}",
-    hardenedRuntime: true,
+    hardenedRuntime: false,
     gatekeeperAssess: false,
   },
   dmg: {
@@ -62,7 +62,7 @@ module.exports = {
   },
   linux: {
     target: ["AppImage", "deb", "tar.gz"],
-    icon: "public/favicon.ico",
+    icon: "public/brand/aetherion-logo.png",
     category: "Utility;Office;",
     artifactName: "Aetherion-Oracle-${version}-linux-${arch}.${ext}",
   },

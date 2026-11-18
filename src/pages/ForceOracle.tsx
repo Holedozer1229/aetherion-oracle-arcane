@@ -53,7 +53,7 @@ export default function ForceOracle() {
     if (next.toString() !== params.toString()) {
       setParams(next, { replace: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [seed]);
 
   // Sync URL -> seed (back/forward navigation)
@@ -61,7 +61,7 @@ export default function ForceOracle() {
     const s = params.get("seed")?.trim();
     if (s && s !== seed) setSeed(s);
     if (!s && seed !== today) setSeed(today);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [params]);
 
   const vision = useMemo(() => computeForce(seed), [seed]);

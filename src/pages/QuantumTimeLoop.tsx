@@ -30,14 +30,14 @@ export default function QuantumTimeLoop() {
     if (seed && seed !== today) next.set("seed", seed);
     else next.delete("seed");
     if (next.toString() !== params.toString()) setParams(next, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [seed]);
 
   useEffect(() => {
     const s = params.get("seed")?.trim();
     if (s && s !== seed) setSeed(s);
     if (!s && seed !== today) setSeed(today);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [params]);
 
   const loop = useMemo(() => computeRegalLoop(seed), [seed]);

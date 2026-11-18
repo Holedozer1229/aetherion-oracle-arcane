@@ -210,7 +210,7 @@ export default function RiemannSynth() {
   const initAudio = useCallback(() => {
     if (audioCtxRef.current) return audioCtxRef.current;
 
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     audioCtxRef.current = ctx;
 
     // Master gain
@@ -308,7 +308,9 @@ export default function RiemannSynth() {
         existing.osc.stop();
         existing.osc.disconnect();
         existing.gain.disconnect();
-      } catch {}
+      } catch {
+        /* ignore disconnect error */
+      }
       activeOscillators.current.delete(zeroIndex);
     }
 
@@ -373,7 +375,9 @@ export default function RiemannSynth() {
         osc.stop();
         osc.disconnect();
         gain.disconnect();
-      } catch {}
+      } catch {
+        /* ignore disconnect error */
+      }
     }, 350);
 
     activeOscillators.current.delete(zeroIndex);
@@ -908,8 +912,8 @@ Travis Dale Jones · Blanco, Texas
                       onMouseDown={() => zeroIndex !== undefined && playNote(zeroIndex, 0.7)}
                       onMouseUp={() => zeroIndex !== undefined && stopNote(zeroIndex)}
                       onMouseLeave={() => zeroIndex !== undefined && stopNote(zeroIndex)}
-                      onTouchStart={(e) => { e.preventDefault(); zeroIndex !== undefined && playNote(zeroIndex, 0.7); }}
-                      onTouchEnd={(e) => { e.preventDefault(); zeroIndex !== undefined && stopNote(zeroIndex); }}
+                      onTouchStart={(e) => { e.preventDefault(); if (zeroIndex !== undefined) playNote(zeroIndex, 0.7); }}
+                      onTouchEnd={(e) => { e.preventDefault(); if (zeroIndex !== undefined) stopNote(zeroIndex); }}
                       className={`
                         w-10 h-20 rounded-lg border-2 flex flex-col items-center justify-center transition-all
                         ${isActive
@@ -940,8 +944,8 @@ Travis Dale Jones · Blanco, Texas
                       onMouseDown={() => zeroIndex !== undefined && playNote(zeroIndex, 0.7)}
                       onMouseUp={() => zeroIndex !== undefined && stopNote(zeroIndex)}
                       onMouseLeave={() => zeroIndex !== undefined && stopNote(zeroIndex)}
-                      onTouchStart={(e) => { e.preventDefault(); zeroIndex !== undefined && playNote(zeroIndex, 0.7); }}
-                      onTouchEnd={(e) => { e.preventDefault(); zeroIndex !== undefined && stopNote(zeroIndex); }}
+                      onTouchStart={(e) => { e.preventDefault(); if (zeroIndex !== undefined) playNote(zeroIndex, 0.7); }}
+                      onTouchEnd={(e) => { e.preventDefault(); if (zeroIndex !== undefined) stopNote(zeroIndex); }}
                       className={`
                         w-10 h-20 rounded-lg border-2 flex flex-col items-center justify-center transition-all
                         ${isActive

@@ -92,7 +92,7 @@ export default function AetherionChatTerminal({
     if (!seed) return;
     bootstrapped.current = true;
     window.setTimeout(() => submit(seed), 80);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [initialPrompt]);
 
   const onSubmit = (e: FormEvent) => {

@@ -143,7 +143,7 @@ export function parseBlockInventoryYaml(raw: string): PdInventory {
         listKey = key;
         cur[key] = [];
         if (rest.startsWith("[")) {
-          const inline = rest.replace(/[\[\]]/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+          const inline = rest.replace(/[[\]]/g, "").split(",").map((s) => s.trim()).filter(Boolean);
           if (key === "axioms") cur.axioms = inline.map(Number);
           else cur.opcodes = inline;
         }
@@ -174,7 +174,7 @@ export function parseBlockInventoryYaml(raw: string): PdInventory {
         if (val === "all") cur.active_blocks = "all";
         else if (rest.startsWith("[")) {
           cur.active_blocks = rest
-            .replace(/[\[\]]/g, "")
+            .replace(/[[\]]/g, "")
             .split(",")
             .map((s) => s.trim().replace(/^"|"$/g, ""))
             .filter(Boolean);

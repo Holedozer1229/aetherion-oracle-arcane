@@ -33,7 +33,7 @@ const PRODUCTION_HOSTS = new Set([
 ]);
 
 /** True when we should use native Supabase Google (not Lovable Cloud OAuth). */
-export function useNativeGoogleOAuth(hostname = typeof window !== "undefined" ? window.location.hostname : ""): boolean {
+export function shouldUseNativeGoogleOAuth(hostname = typeof window !== "undefined" ? window.location.hostname : ""): boolean {
   if (!hostname) return true;
   if (PRODUCTION_HOSTS.has(hostname)) return true;
   if (hostname === "localhost" || hostname === "127.0.0.1") return true;
@@ -46,6 +46,9 @@ export function useNativeGoogleOAuth(hostname = typeof window !== "undefined" ? 
     hostname.endsWith(".gptengineer.run")
   );
 }
+
+/** @deprecated Use shouldUseNativeGoogleOAuth instead */
+export const useNativeGoogleOAuth = shouldUseNativeGoogleOAuth;
 
 /**
  * Origin used in OAuth redirectTo.
