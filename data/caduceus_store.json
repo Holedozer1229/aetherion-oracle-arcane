@@ -2,7 +2,7 @@
   "meta": {
     "version": "1.0.0",
     "initializedAt": "2026-11-18T05:18:28.268Z",
-    "updatedAt": "2026-11-18T06:20:28.864Z"
+    "updatedAt": "2026-11-18T08:08:12.060Z"
   },
   "models": {
     "caduceus-2.4b-v5": {
@@ -20,7 +20,7 @@
       "loss": 0.04366,
       "status": "active",
       "createdAt": "2026-11-18T05:18:28.278Z",
-      "updatedAt": "2026-11-18T06:20:28.850Z"
+      "updatedAt": "2026-11-18T08:08:12.057Z"
     }
   },
   "weights": {
@@ -292,6 +292,22 @@
   "trainingCorpus": [],
   "deliberationReceipts": [
     {
+      "receiptId": "rcpt_0cb9bd883e2845e2",
+      "schema": "caduceus.seal.v1",
+      "modelId": "caduceus-2.4b-v5",
+      "prompt": "Explain quantum non-Hermitian skin effect in Caduceus staff",
+      "response": "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.",
+      "metrics": {
+        "sphinxWisdom": 0.7744,
+        "anubisChaos": 0.2805,
+        "harmony": 0.9518,
+        "latencyMs": 0
+      },
+      "merkleRoot": "0cb9bd883e2845e2e37fa6af639eba1c2f6a9b06bad014a0acf8f1d0da268217",
+      "timestamp": "2026-11-18T08:08:12.055Z",
+      "verified": true
+    },
+    {
       "receiptId": "rcpt_9ffd65cd1d2c177f",
       "schema": "caduceus.seal.v1",
       "modelId": "caduceus-2.4b-v5",
@@ -485,13 +501,13 @@
       "role": "field_deliberator",
       "ip": "127.0.0.1",
       "port": 9444,
-      "latencyMs": 5,
-      "quantumFidelity": 0.9999,
+      "latencyMs": 2,
+      "quantumFidelity": 0.9994,
       "entangledQubits": 8,
       "status": "online",
       "discoveryProtocol": "manual",
-      "lastSeen": "2026-11-18T06:20:28.855Z",
-      "updatedAt": "2026-11-18T06:20:28.855Z"
+      "lastSeen": "2026-11-18T08:08:12.058Z",
+      "updatedAt": "2026-11-18T08:08:12.058Z"
     }
   },
   "frameworkMetrics": {
@@ -506,7 +522,7 @@
     "blendedMultiple": 10.4,
     "status": "initiated_active",
     "deployedAt": "2026-11-18T05:18:28.277Z",
-    "lastAuditTimestamp": "2026-11-18T06:20:28.864Z",
-    "updatedAt": "2026-11-18T06:20:28.864Z"
+    "lastAuditTimestamp": "2026-11-18T08:08:12.060Z",
+    "updatedAt": "2026-11-18T08:08:12.060Z"
   }
 }

@@ -1,11 +1,10 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "app.lovable.79f908b3ebce42e1846122cff5d3c167",
-  appName: "aetherion-oracle-arcane",
+  appId: "com.aetherion.oracle",
+  appName: "Aetherion Oracle",
   webDir: "dist",
   server: {
-    url: "https://79f908b3-ebce-42e1-8461-22cff5d3c167.lovableproject.com?forceHideBadge=true",
     cleartext: true,
   },
   ios: {

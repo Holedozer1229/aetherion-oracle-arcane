@@ -69,6 +69,7 @@ const VerifyDivination = lazy(() => import("./pages/VerifyDivination.tsx"));
 const VerifyDeliberation = lazy(() => import("./pages/VerifyDeliberation.tsx"));
 const EnterpriseDeliberation = lazy(() => import("./pages/EnterpriseDeliberation.tsx"));
 const EnterprisePortal = lazy(() => import("./pages/EnterprisePortal.tsx"));
+const AgenticAssemblyChat = lazy(() => import("./pages/AgenticAssemblyChat.tsx"));
 const DevnetRollup = lazy(() => import("./pages/DevnetRollup.tsx"));
 const Lp = lazy(() => import("./pages/Lp.tsx"));
 const FounderBootstrap = lazy(() => import("./pages/FounderBootstrap.tsx"));
@@ -188,6 +189,8 @@ const App = () => (
               <Route path="/atomic-swap" element={<AtomicSwap />} />
               <Route path="/oracle-agent" element={<OracleAgent />} />
               <Route path="/oracle-chat" element={<OracleChatDashboard />} />
+              <Route path="/agentic-chat" element={<AgenticAssemblyChat />} />
+              <Route path="/asm-studio" element={<AgenticAssemblyChat />} />
               <Route path="/uruu" element={<UruuSpec />} />
               <Route path="/uruu/explorer" element={<UruuExplorer />} />
               <Route path="/uruu/validators" element={<UruuValidators />} />
