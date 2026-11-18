@@ -2,6 +2,9 @@
   "cluster": "mainnet-beta",
   "programId": "ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6",
   "rpc": "https://api.mainnet-beta.solana.com",
+  "solanaCompassProgramUrl": "https://solanacompass.com/programs/ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6",
+  "solanaCompassWalletUrl": "https://solanacompass.com/address/ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
+  "solanaCompassEpochUrl": "https://solanacompass.com/statistics/epochs",
   "deployWallet": "ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
   "walletBalanceSol": 0,
   "minSolRequired": 5,
@@ -13,8 +16,8 @@
   "builtAt": "2026-08-30T05:08:25Z",
   "deployedAt": null,
   "onChain": false,
-  "attemptedAt": "2026-08-30T05:08:25Z",
+  "attemptedAt": "2026-11-18T04:26:19.849Z",
   "blocker": "Deploy wallet has 0 SOL on mainnet-beta. Need ≥5 SOL. 137 ETH booty is proof-ledger only — not spendable L1. Do not invent balances.",
-  "next": "Send ≥5 SOL to ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt, then: CLUSTER=mainnet-beta ./scripts/deploy-solana.sh && CLUSTER=mainnet-beta ./scripts/init-lattice.sh",
-  "note": "Program binary built and keypair synced to ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6. Prior reserved id was never on-chain."
+  "next": "Fund ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt with ≥5 SOL to broadcast program on-chain. Track on Solana Compass: https://solanacompass.com/address/ESs5u7DPeq7h8SMgYfL8t4M5X2QXc3PtjEUaMhADU9yt",
+  "note": "Program binary built and keypair synced to ALe6YqHU3rwxw8FQhmSRjdK9sxMLqbDd9zyRVNmTymo6."
 }

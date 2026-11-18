@@ -34,6 +34,7 @@
     "solana:build": "cd solana/fair_lattice && anchor build",
     "solana:test": "cd solana/fair_lattice && anchor test --skip-local-validator --provider.cluster localnet",
     "solana:deploy": "CLUSTER=${CLUSTER:-devnet} ./scripts/deploy-solana.sh",
+    "solana:deploy:mainnet": "node scripts/deploy-solana-mainnet.mjs",
     "solana:host": "bash ./scripts/sync-solana-to-public.sh",
     "prebuild": "bash ./scripts/sync-solana-to-public.sh",
     "stack:start": "bash ./scripts/start-local-stack.sh",

@@ -82,14 +82,24 @@ export default function SolanaDeployCard({ cluster = "devnet", className = "" }:
             <dd>Referral PDAs on swap</dd>
           </div>
         </dl>
-        <a
-          href={explorer}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-        >
-          Explorer <ExternalLink className="h-3 w-3" />
-        </a>
+        <div className="flex flex-wrap items-center gap-4 pt-1">
+          <a
+            href={explorer}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+          >
+            Solana Explorer <ExternalLink className="h-3 w-3" />
+          </a>
+          <a
+            href={`https://solanacompass.com/programs/${FAIR_LATTICE_PROGRAM_ID.toBase58()}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-accent hover:underline font-medium"
+          >
+            Solana Compass <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
         <p className="text-[11px] text-muted-foreground">
           Power curve P(s)=P₀(1+s/S)ⁿ, two-way buy/sell, on-chain referral attributes.
           Deploy: <code className="text-[10px]">CLUSTER={cluster} ./scripts/deploy-solana.sh</code>
