@@ -1,5 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from "react-router-dom";
+
+const isDesktopOrFile =
+  typeof window !== "undefined" &&
+  (window.location.protocol === "file:" ||
+    navigator.userAgent.includes("Electron") ||
+    Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()));
+
+const RouterComponent = isDesktopOrFile ? HashRouter : BrowserRouter;
 import { Suspense, lazy, useEffect, useRef } from "react";
 import { initPixels } from "@/lib/pixels";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -173,7 +181,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        <RouterComponent>
           <PixelGate />
           <Suspense fallback={<RouteFallback />}>
             <Routes>
@@ -299,7 +307,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </BrowserRouter>
+        </RouterComponent>
       </TooltipProvider>
     </WalletProvider>
   </QueryClientProvider>

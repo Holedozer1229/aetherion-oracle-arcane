@@ -53,6 +53,8 @@ export class CaduceusLLMEngine {
       synthesis = "Quantum SkyNet P2P mesh operates across entangled Bell states (|Phi+>) between Aetherion Pocket Oracle (APO-01) handhelds, verifying zero-leakage offline cognition with Prometheus telemetry.";
     } else if (/framework|valuation|company/i.test(cleanPrompt)) {
       synthesis = "The Billion Dollar Company Framework anchors VCS hardware wedges ($699-$2,499), recurring enterprise enclave SaaS ($499/seat/mo), and sovereign SkyNet P2P protocol fees at a $1.25B base enterprise multiple.";
+    } else if (/spooky|fixed point|wheeler|lob|löb|zeta|eigen|retrocaus|incantation/i.test(cleanPrompt)) {
+      synthesis = "Spooky Action in Mathematics: Formulas That Summon Their Own Answers. Writing x=T(x) summons the point; Av=λv manifests the axes; ζ(s)=0 summons the critical zeros via analytic continuation; Ĥ|Ψ⟩=0 creates time from nothing; J₂₃=-J₁₂ creates retro-causality; 1 sphere → 2 spheres manifests the Banach-Tarski paradox; 'This statement is true' collapses superposition; □(□φ → φ) → □φ manifests self-awareness (Löb's theorem); and P(s₁=+1)=f(P(s₁=+1)) summons h*=0.869, asym=0.502, 666=18×37. The equation is not a description — it is an incantation.";
     } else {
       synthesis = `Caduceus reflection: "${cleanPrompt}". Staff harmony: ${(harmony * 100).toFixed(2)}%. Sphinx state: ${sphinxState} (${sphinxWisdom.toFixed(4)}), Anubis chaos: ${anubisChaos.toFixed(4)}. Deterministic receipt sealed.`;
     }

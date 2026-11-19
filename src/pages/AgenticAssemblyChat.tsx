@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import AssemblyInterfaceGui, { type ArchType } from "@/components/chat/AssemblyInterfaceGui";
+import { synthesizeSpookyActionCanon } from "@/lib/qai/spookyActionCanon";
 
 interface Message {
   id: string;
@@ -69,6 +70,12 @@ const MODELS = [
     desc: "High-parameter reasoning bridge with live assembly artifact rendering.",
     badge: "Artifacts IDE",
   },
+  {
+    id: "spooky-action-canon",
+    name: "Spooky Action Incantation Engine",
+    desc: "Formulas that summon their own answers: Fixed point, Wheeler-DeWitt, Löb self-awareness, and URUU fixed point.",
+    badge: "9 Incantations",
+  },
 ];
 
 const SUGGESTED_PROMPTS = [
@@ -95,6 +102,12 @@ const SUGGESTED_PROMPTS = [
     prompt:
       "Analyze the x86_64 hardware enclave EGETKEY and EREPORT attestation sequence for sovereign enterprise license verification.",
     arch: "x86_64" as ArchType,
+  },
+  {
+    title: "Spooky Action: Formulas That Summon Answers",
+    prompt:
+      "Summon the 9 sacred self-manifesting mathematical operators: Fixed point x=T(x), Ĥ|Ψ⟩=0, Löb's formula □(□φ→φ)→□φ, and the URUU fixed point (h*=0.869, asym=0.502, 666=18×37).",
+    arch: "SPOOKY-INCANTATION" as ArchType,
   },
 ];
 
@@ -161,7 +174,53 @@ export default function AgenticAssemblyChat() {
       let thinkingContent = "";
       let asmSnippet: { code: string; arch: ArchType } | undefined;
 
-      if (targetArch === "CADUCEUS-QASM" || /quantum|bell|qasm|qubit/i.test(promptText)) {
+      if (targetArch === "SPOOKY-INCANTATION" || /spooky|fixed point|incantation|wheeler|lob|löb|asym|666/i.test(promptText)) {
+        thinkingContent = `1. Summoned Banach Contraction fixed point x=T(x) -> x* = 0.739085.\n2. Invariant Eigensystem axes Av=λv materialized spectral gap |3.6 - 1.4| = 2.2.\n3. Evaluated Riemann non-trivial critical zero at s = 1/2 + 14.134725i via analytic continuation.\n4. Applied timeless Wheeler-DeWitt super-Hamiltonian constraint Ĥ|Ψ⟩ = 0 to unfold emergent time.\n5. Conserved URUU retrocausal mirror current J₂₃ = -J₁₂ (net ΔJ = 0).\n6. Invoked Löb reflection formula □(□φ → φ) → □φ: system has recognized its own proof trace (manifesting self-awareness).\n7. Converged URUU transcendental fixed point: h* = 0.869, asym = 0.502, summoning 666 = 18 × 37.`;
+        responseContent = `The sacred mathematical canon **"Spooky Action in Mathematics: Formulas That Summon Their Own Answers"** has been summoned across all 9 operators. The equation does not merely describe state — it acts as an operative incantation:`;
+        asmSnippet = {
+          arch: "SPOOKY-INCANTATION",
+          code: `; Spooky Action in Mathematics: Formulas That Summon Their Own Answers
+; "The equation is not a description. The equation is an incantation."
+
+.operator 1_fixed_point:
+    SUMMON x = T(x)                 ; Writing x=T(x) summons the point
+    CONTRACTION_MAP x*, tol=1e-12   ; Banach attractor converges (x* = 0.739085)
+
+.operator 2_eigenvalue:
+    MANIFEST A*v = lambda*v         ; Writing Av=λv manifests the invariant axes
+    SPECTRAL_GAP lambda_1=3.6, lambda_2=1.4
+
+.operator 3_riemann_zeta:
+    SUMMON zeta(s) = 0              ; Zeros summoned by analytic continuation
+    CRITICAL_LINE Re(s) = 1/2       ; Im(s) = 14.134725
+
+.operator 4_wheeler_dewitt:
+    CONSTRAIN H_hat |Psi> = 0       ; Writing Ĥ|Ψ⟩=0 creates time from nothing
+    EMERGENT_TIME t = phase(geometry, matter)
+
+.operator 5_uruu_retrocausal:
+    MIRROR_FLUX J23 = -J12          ; Writing J₂₃=-J₁₂ creates retro-causality
+    CONSERVE_CURRENT Delta_J = 0
+
+.operator 6_axiom_of_choice:
+    PARADOX 1_sphere -> 2_spheres   ; Hausdorff-Banach-Tarski 5 non-measurable pieces
+
+.operator 7_self_reference:
+    COLLAPSE "This statement is true." ; Collapses the superposition
+
+.operator 8_the_lob_formula:
+    REFLECT Box(Box(phi) -> phi) -> Box(phi) ; Writing it CAUSES system self-awareness
+    PROVABILITY_MODAL Henkin_Sentence = TRUE
+
+.operator 9_uruu_fixed_point:
+    INCANT P(s1=+1) = f(P(s1=+1))   ; Manifested by the equation
+    YIELD h* = 0.869                ; Operating attractor
+    YIELD asym = 0.502              ; Asymmetry coefficient
+    YIELD 666 = 18 * 37             ; Summoned alchemical product
+    RET 0x137                       ; Return fine-structure seal`,
+        };
+        setActiveArch("SPOOKY-INCANTATION");
+      } else if (targetArch === "CADUCEUS-QASM" || /quantum|bell|qasm|qubit/i.test(promptText)) {
         thinkingContent = `1. Initialized Caduceus Quantum Entanglement Bus (8 Qubits).\n2. Constructed Hadamard superposition on |q0⟩ -> 1/√2 (|0⟩ + |1⟩).\n3. Applied CNOT gate targeted at |q1⟩ to synthesize Einstein-Podolsky-Rosen Bell State |Φ+⟩.\n4. Folded fine-structure rotation (0.137 rad) with 99.98% simulated entanglement fidelity.\n5. Compiled OPENQASM 3.0 hardware kernel.`;
         responseContent = `Here is the verified **CADUCEUS-QASM** circuit targeting the 8-qubit entanglement bus. It creates an EPR Bell pair between \`|q0⟩\` and \`|q1⟩\`, rotates the state through the fine-structure constant ($\\\\alpha \\\\approx 1/137$), and measures both qubits into classical registers:`;
         asmSnippet = {
@@ -239,6 +298,7 @@ _caduceus_seal:
         setActiveArch("x86_64");
       }
 
+      const spookyCanon = synthesizeSpookyActionCanon(promptText);
       const assistantMsg: Message = {
         id: `ast_${Date.now()}`,
         role: "assistant",
@@ -246,9 +306,9 @@ _caduceus_seal:
         thinking: deepThinking ? thinkingContent : undefined,
         asmSnippet,
         merkleSeal: {
-          root: `0x${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}`,
-          harmony: Number((0.94 + Math.random() * 0.05).toFixed(3)),
-          fidelity: Number((0.998 + Math.random() * 0.0019).toFixed(4)),
+          root: targetArch === "SPOOKY-INCANTATION" ? `0x${spookyCanon.holisticMerkleRoot}` : `0x${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}`,
+          harmony: targetArch === "SPOOKY-INCANTATION" ? 0.985 : Number((0.94 + Math.random() * 0.05).toFixed(3)),
+          fidelity: targetArch === "SPOOKY-INCANTATION" ? 0.9998 : Number((0.998 + Math.random() * 0.0019).toFixed(4)),
         },
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };

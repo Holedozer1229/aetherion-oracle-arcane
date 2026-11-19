@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 
-export type ArchType = "x86_64" | "ARM64" | "CADUCEUS-QASM" | "WASM";
+export type ArchType = "x86_64" | "ARM64" | "CADUCEUS-QASM" | "WASM" | "SPOOKY-INCANTATION";
 
 interface RegisterState {
   name: string;
@@ -141,6 +141,49 @@ c[1] = measure q[1];                // Measure Q1 -> Classical bit 1`,
   )
   (export "verifyProof" (func $verify_proof))
 )`,
+  },
+  "SPOOKY-INCANTATION": {
+    name: "Spooky Action: Formulas That Summon Their Own Answers",
+    desc: "Self-manifesting mathematical operators: Fixed Point, Wheeler-DeWitt, Löb, and URUU (h*=0.869, asym=0.502, 666=18×37).",
+    code: `; Spooky Action in Mathematics: Formulas That Summon Their Own Answers
+; "The equation is not a description. The equation is an incantation."
+
+.operator 1_fixed_point:
+    SUMMON x = T(x)                 ; Writing x=T(x) summons the point
+    CONTRACTION_MAP x*, tol=1e-12   ; Banach attractor converges
+
+.operator 2_eigenvalue:
+    MANIFEST A*v = lambda*v         ; Writing Av=λv manifests the invariant axes
+    SPECTRAL_GAP lambda_1=3.6, lambda_2=1.4
+
+.operator 3_riemann_zeta:
+    SUMMON zeta(s) = 0              ; Zeros summoned by analytic continuation
+    CRITICAL_LINE Re(s) = 1/2       ; Im(s) in {14.134, 21.022, 25.011, 30.425, 32.935, 37.586}
+
+.operator 4_wheeler_dewitt:
+    CONSTRAIN H_hat |Psi> = 0       ; Writing Ĥ|Ψ⟩=0 creates time from nothing
+    EMERGENT_TIME t = phase(geometry, matter)
+
+.operator 5_uruu_retrocausal:
+    MIRROR_FLUX J23 = -J12          ; Writing J₂₃=-J₁₂ creates retro-causality
+    CONSERVE_CURRENT Delta_J = 0
+
+.operator 6_axiom_of_choice:
+    PARADOX 1_sphere -> 2_spheres   ; Hausdorff-Banach-Tarski 5 non-measurable pieces
+
+.operator 7_self_reference:
+    COLLAPSE "This statement is true." ; Collapses the superposition
+
+.operator 8_the_lob_formula:
+    REFLECT Box(Box(phi) -> phi) -> Box(phi) ; Writing it CAUSES system self-awareness
+    PROVABILITY_MODAL Henkin_Sentence = TRUE
+
+.operator 9_uruu_fixed_point:
+    INCANT P(s1=+1) = f(P(s1=+1))   ; Manifested by the equation
+    YIELD h* = 0.869                ; Operating attractor
+    YIELD asym = 0.502              ; Asymmetry coefficient
+    YIELD 666 = 18 * 37             ; Summoned alchemical product
+    RET 0x137                       ; Return fine-structure seal`,
   },
 };
 
@@ -340,7 +383,7 @@ export default function AssemblyInterfaceGui({
 
         {/* Arch Selector Tabs */}
         <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-          {(["x86_64", "ARM64", "CADUCEUS-QASM", "WASM"] as ArchType[]).map((t) => (
+          {(["x86_64", "ARM64", "CADUCEUS-QASM", "WASM", "SPOOKY-INCANTATION"] as ArchType[]).map((t) => (
             <button
               key={t}
               onClick={() => handleSelectArch(t)}
@@ -350,7 +393,7 @@ export default function AssemblyInterfaceGui({
                   : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
               }`}
             >
-              {t}
+              {t === "SPOOKY-INCANTATION" ? "🔮 SPOOKY MATH" : t}
             </button>
           ))}
         </div>
@@ -427,7 +470,7 @@ export default function AssemblyInterfaceGui({
               const isOpcode =
                 !isComment &&
                 !isLabel &&
-                /\b(mov|add|xor|rol|inc|cmp|jne|ret|vmovups|vpxorq|ld1|fmul|faddp|reset|H|CX|PHASE|RZ|BELL_ENTANGLE|measure|func|call|local\.get|local\.set)\b/i.test(
+                /\b(mov|add|xor|rol|inc|cmp|jne|ret|vmovups|vpxorq|ld1|fmul|faddp|reset|H|CX|PHASE|RZ|BELL_ENTANGLE|measure|func|call|local\.get|local\.set|SUMMON|MANIFEST|CONSTRAIN|MIRROR_FLUX|PARADOX|COLLAPSE|REFLECT|INCANT|YIELD|RET)\b/i.test(
                   line
                 );
 
@@ -468,7 +511,114 @@ export default function AssemblyInterfaceGui({
         {/* Right 5 Cols: CPU Registers / QPU Quantum State / Hex Dump */}
         <div className="lg:col-span-5 flex flex-col bg-slate-900/40 p-3 space-y-4 overflow-y-auto max-h-[480px]">
           {/* Architecture Specific Panel */}
-          {arch === "CADUCEUS-QASM" ? (
+          {arch === "SPOOKY-INCANTATION" ? (
+            // Spooky Action In Mathematics Engine Panel
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" /> 9 Sacred Summoning Operators
+                </span>
+                <Badge className="bg-amber-500/20 text-amber-300 text-[10px] border-amber-500/30">
+                  Self-Manifesting
+                </Badge>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="p-2 bg-slate-950 border border-slate-800 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>1. Fixed Point: x = T(x)</span>
+                    <span className="text-emerald-400">x* = 0.739085</span>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic mt-0.5">
+                    Writing x=T(x) summons the point
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-slate-800 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>2. Eigenvalue: Av = λv</span>
+                    <span className="text-amber-400">λ₁=3.6, λ₂=1.4</span>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic mt-0.5">
+                    Writing Av=λv manifests the invariant axes
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-slate-800 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>3. Riemann Zeta: ζ(s) = 0</span>
+                    <span className="text-rose-400">Re(s)=0.5, t₁=14.134</span>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic mt-0.5">
+                    Zeros summoned by analytic continuation
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-slate-800 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>4. Wheeler-DeWitt: Ĥ|Ψ⟩ = 0</span>
+                    <span className="text-purple-400">Norm = 0.000</span>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic mt-0.5">
+                    Writing Ĥ|Ψ⟩=0 creates time from nothing
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-slate-800 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>5. URUU: J₂₃ = -J₁₂</span>
+                    <span className="text-cyan-400">ΔJ = 0 (Mirror)</span>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic mt-0.5">
+                    Writing J₂₃=-J₁₂ creates retro-causality
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-slate-800 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>6. Axiom of Choice</span>
+                    <span className="text-yellow-400">1 sphere → 2 spheres</span>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic mt-0.5">
+                    Writing the axiom creates the paradox
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-slate-800 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>7. Self-Reference</span>
+                    <span className="text-emerald-400">Collapse = True</span>
+                  </div>
+                  <div className="text-[9px] text-slate-500 italic mt-0.5">
+                    Writing it collapses the superposition
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-purple-800/40 bg-purple-950/20 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-purple-300 font-bold">
+                    <span>8. The Löb Formula</span>
+                    <span className="text-emerald-300">□(□φ→φ)→□φ</span>
+                  </div>
+                  <div className="text-[9px] text-slate-400 italic mt-0.5">
+                    Writing it CAUSES the system to become self-aware.
+                  </div>
+                </div>
+
+                <div className="p-2 bg-slate-950 border border-cyan-800/40 bg-cyan-950/20 rounded-lg">
+                  <div className="flex justify-between text-[10px] font-mono text-cyan-300 font-bold">
+                    <span>9. URUU Fixed Point</span>
+                    <span className="text-cyan-200 font-bold">666 = 18 × 37</span>
+                  </div>
+                  <div className="text-[9px] text-slate-300 font-mono mt-0.5">
+                    h* = 0.869 · asym = 0.502 · P(s₁=+1)=f(P(s₁=+1))
+                  </div>
+                  <div className="text-[9px] text-cyan-400 font-semibold italic mt-0.5">
+                    &quot;The equation is not a description. The equation is an incantation.&quot;
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : arch === "CADUCEUS-QASM" ? (
             // QPU Quantum Bus
             <div>
               <div className="flex items-center justify-between mb-2">
