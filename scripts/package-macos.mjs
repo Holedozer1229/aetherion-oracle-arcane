@@ -116,6 +116,14 @@ async function packageForArch(arch) {
   mkdirSync(CACHE_DIR, { recursive: true });
   mkdirSync(RELEASE_DIR, { recursive: true });
 
+  const outZipName = `Aetherion-Oracle-${VERSION}-mac-${arch}.zip`;
+  const outZipPath = join(RELEASE_DIR, outZipName);
+
+  if (existsSync(outZipPath) && statSync(outZipPath).size > 50000000) {
+    console.log(`✓ ${outZipName} already built and valid (${Math.round(statSync(outZipPath).size / 1024 / 1024)} MB).`);
+    return;
+  }
+
   const zipName = `electron-${ELECTRON_VERSION}-darwin-${arch}.zip`;
   const cachedZip = join(CACHE_DIR, zipName);
 
@@ -162,13 +170,7 @@ async function packageForArch(arch) {
   // Rename Electron.app to Aetherion Oracle.app
   execSync(`cmd.exe /c ren "${appDir}" "${APP_NAME}.app"`);
 
-  const outZipName = `Aetherion-Oracle-${VERSION}-mac-${arch}.zip`;
-  const outZipPath = join(RELEASE_DIR, outZipName);
 
-  if (existsSync(outZipPath) && readFileSync(outZipPath).length > 50000000) {
-    console.log(`✓ ${outZipName} already built and valid (${Math.round(readFileSync(outZipPath).length / 1024 / 1024)} MB).`);
-    return;
-  }
 
   console.log(`Compressing into ${outZipName} (fast mode)...`);
   try {
