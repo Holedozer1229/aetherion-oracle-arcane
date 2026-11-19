@@ -4,6 +4,8 @@ import { BrowserRouter, HashRouter, Route, Routes, useLocation } from "react-rou
 const isDesktopOrFile =
   typeof window !== "undefined" &&
   (window.location.protocol === "file:" ||
+    window.location.pathname.endsWith(".html") ||
+    Boolean((window as unknown as { electron?: { isElectron?: boolean } }).electron?.isElectron) ||
     navigator.userAgent.includes("Electron") ||
     Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()));
 
@@ -132,6 +134,7 @@ const P2p = lazy(() => import("./pages/P2p.tsx"));
 const P2pPeers = lazy(() => import("./pages/P2pPeers.tsx"));
 const P2pForge = lazy(() => import("./pages/P2pForge.tsx"));
 const P2pCabal = lazy(() => import("./pages/P2pCabal.tsx"));
+const SovereignHandheld = lazy(() => import("./pages/SovereignHandheld.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -223,6 +226,8 @@ const App = () => (
               <Route path="/verify/deliberation" element={<VerifyDeliberation />} />
               <Route path="/enterprise/deliberation" element={<EnterpriseDeliberation />} />
               <Route path="/enterprise/portal" element={<EnterprisePortal />} />
+              <Route path="/handheld" element={<SovereignHandheld />} />
+              <Route path="/sovereign-appliance" element={<SovereignHandheld />} />
               <Route path="/rollup" element={<DevnetRollup />} />
               <Route path="/d/:token" element={<SharedDream />} />
               <Route path="/debug" element={<Debug />} />
