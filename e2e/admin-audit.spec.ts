@@ -6,7 +6,7 @@ test.describe("/admin/audit", () => {
   test("redirects unauthenticated visitors to /auth", async ({ page }) => {
     const errors = attachErrorCollectors(page);
     await page.goto("/admin/audit", { waitUntil: "domcontentloaded" });
-    await page.waitForURL(/\/auth/, { timeout: 8_000 });
+    await page.waitForURL(/\/auth/, { timeout: 8_000, waitUntil: "domcontentloaded" });
     expect(page.url()).toMatch(/\/auth/);
     expect(filterFatalErrors(errors)).toEqual([]);
   });
@@ -15,14 +15,14 @@ test.describe("/admin/audit", () => {
     const errors = attachErrorCollectors(page);
     await context.clearCookies();
     await page.goto("/admin/audit", { waitUntil: "domcontentloaded" });
-    await page.waitForURL(/\/auth/, { timeout: 8_000 });
+    await page.waitForURL(/\/auth/, { timeout: 8_000, waitUntil: "domcontentloaded" });
     expect(page.url()).toMatch(/\/auth/);
     await expect(page.getByTestId("admin-audit-page")).not.toBeVisible();
     expect(filterFatalErrors(errors)).toEqual([]);
   });
 
   test("page head is no-index and title mentions audit when reachable", async ({ page }) => {
-    await page.goto("/admin/audit", { waitUntil: "domcontentloaded" });
+    await page.goto("/admin/audit", { waitUntil: "load" });
     // Unauthenticated users land on /auth — still verify no server error.
     const status = await page.evaluate(() => document.readyState);
     expect(status).toBe("complete");
@@ -41,7 +41,7 @@ test.describe("/admin/audit DOM contract", () => {
       await route.continue();
     });
     await page.goto("/admin/audit", { waitUntil: "domcontentloaded" });
-    await page.waitForURL(/\/(auth|admin\/audit)/, { timeout: 8_000 });
+    await page.waitForURL(/\/(auth|admin\/audit)/, { timeout: 8_000, waitUntil: "domcontentloaded" });
     const loading = page.getByTestId("admin-audit-loading");
     const denied = page.getByTestId("admin-audit-denied");
     const audit = page.getByTestId("admin-audit-page");

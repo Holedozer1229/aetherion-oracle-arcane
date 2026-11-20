@@ -14,7 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { reflect, type StaffReading } from "@/lib/quantumCaduceus";
+import { reflect, type StaffReading, readingToOctonion } from "@/lib/quantumCaduceus";
+import { caduceusToAlbert } from "@/lib/albertAlgebra";
+import { computeE8CaduceusState } from "@/lib/e8MagicSquare";
 
 const SITE = "https://aetherion-oracle.com";
 
@@ -92,6 +94,92 @@ function StaffCard({ reading }: { reading: StaffReading }) {
         <div className="mt-3 flex justify-between font-mono text-[10px] text-muted-foreground">
           <span>vib {reading.vibration.toFixed(2)}</span>
           <span>axis 0x{(reading.axis % 0x1000000n).toString(16).padStart(6, "0")}</span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function AlbertE8SpectralCard({
+  r,
+}: {
+  r: ReturnType<typeof reflect>;
+}) {
+  const e8 = useMemo(() => {
+    const higherMeet = readingToOctonion(r.higher.sphinx);
+    const lowerMeet = readingToOctonion(r.lower.anubis);
+    const X = caduceusToAlbert({
+      higherEnergy: r.higher.sphinx.wisdom,
+      axisHarmonics: r.combinedHarmony * 10,
+      lowerEnergy: r.lower.anubis.chaos,
+      higherMeet,
+      lowerMeet,
+      holonomy: r.octonion,
+    });
+    return computeE8CaduceusState(X);
+  }, [r]);
+
+  return (
+    <Card className="mb-10 border-violet-500/30 bg-gradient-to-br from-violet-950/20 via-background/80 to-amber-950/10 backdrop-blur">
+      <CardContent className="p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-amber-300" />
+            <h3 className="font-display text-sm uppercase tracking-widest text-amber-100">
+              J₃(𝕆) Albert Algebra & E₈ Spectral Invariants
+            </h3>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="border-amber-400/40 font-mono text-[10px] text-amber-300">
+              dim 27 → 248
+            </Badge>
+            <Badge variant="outline" className="border-violet-400/40 font-mono text-[10px] text-violet-300">
+              det(M) = a·b·c
+            </Badge>
+          </div>
+        </div>
+
+        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-lg border border-amber-300/20 bg-amber-500/5 p-3 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-amber-200/80">Eigenvalue a (Higher)</div>
+            <div className="mt-1 font-mono text-lg font-bold text-amber-100">{e8.eigenvalues[0].toFixed(4)}</div>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-card/60 p-3 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Eigenvalue b (Axis)</div>
+            <div className="mt-1 font-mono text-lg font-bold text-foreground">{e8.eigenvalues[1].toFixed(4)}</div>
+          </div>
+          <div className="rounded-lg border border-violet-400/20 bg-violet-500/5 p-3 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-violet-300/80">Eigenvalue c (Lower)</div>
+            <div className="mt-1 font-mono text-lg font-bold text-violet-200">{e8.eigenvalues[2].toFixed(4)}</div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono text-xs">
+          <div className="rounded border border-border/40 bg-background/50 p-2.5">
+            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Cubic Norm det(X)</span>
+            <span className="text-amber-200">{e8.jordanDeterminant.toFixed(5)}</span>
+          </div>
+          <div className="rounded border border-border/40 bg-background/50 p-2.5">
+            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">E₇ Cartan I₄</span>
+            <span className="text-violet-200">{e8.cartanQuarticInvariant.toFixed(3)}</span>
+          </div>
+          <div className="rounded border border-border/40 bg-background/50 p-2.5">
+            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">BH Entropy S_BH</span>
+            <span className="text-emerald-300">{e8.holographicEntropy.toFixed(3)}</span>
+          </div>
+          <div className="rounded border border-border/40 bg-background/50 p-2.5">
+            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">E₈ Root Overlap</span>
+            <span className="text-cyan-300">{(e8.e8RootResonance * 100).toFixed(1)}%</span>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded bg-background/40 px-3 py-2 text-[11px] text-muted-foreground">
+          <span>
+            <strong className="text-foreground">Eisenstein E₄(q):</strong> 1 + 240q + 2160q² (240 E₈ roots)
+          </span>
+          <span className="font-mono text-amber-300/90">
+            Resonance: {(e8.eigenvalues[0] * e8.eigenvalues[1] * e8.eigenvalues[2]).toFixed(5)} = det(M)
+          </span>
         </div>
       </CardContent>
     </Card>
@@ -278,6 +366,8 @@ export default function QuantumCaduceus() {
           <StaffCard reading={r.higher} />
           <StaffCard reading={r.lower} />
         </div>
+
+        <AlbertE8SpectralCard r={r} />
 
         <article className="mb-10 space-y-4 text-sm leading-relaxed text-muted-foreground">
           <h2 className="font-display text-xl uppercase tracking-widest text-amber-200">What turns inside</h2>

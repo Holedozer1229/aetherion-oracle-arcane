@@ -27,8 +27,8 @@ describe("merkabaDlpBreak", () => {
   });
 
   it("breakDlpLab recovers demo lab scalar (FOUND / BROKEN_LAB)", () => {
-    const demo = generateDemoLabKeypair(seed, 12);
-    const result = breakDlpLab(demo.publicKeyHex, { keyBits: 12 });
+    const demo = generateDemoLabKeypair(seed, MERKABA_DLP_DEMO_BITS);
+    const result = breakDlpLab(demo.publicKeyHex, { keyBits: MERKABA_DLP_DEMO_BITS });
     expect(result.status).toBe("FOUND");
     expect(result.verdict).toBe("BROKEN_LAB");
     expect(result.scalarRecovered).toBe(demo.scalar.toString(10));
@@ -48,7 +48,7 @@ describe("merkabaDlpBreak", () => {
   });
 
   it("breakDlpWithLedger recovers scalar from FoldLedger commitment", () => {
-    const demo = generateDemoLabKeypair(`${seed}:ledger`, 10);
+    const demo = generateDemoLabKeypair(`${seed}:ledger`, MERKABA_DLP_DEMO_BITS);
     const commit = commitScalarInFoldLedger(demo.scalar, `${seed}:ledger`);
     const result = breakDlpWithLedger(commit.publicKeyHex, commit.ledger);
     expect(result.status).toBe("FOUND");
@@ -58,10 +58,10 @@ describe("merkabaDlpBreak", () => {
   });
 
   it("breakDlpSpeculative succeeds with embedded hint seed", () => {
-    const demo = generateDemoLabKeypair(`${seed}:spec`, 12);
+    const demo = generateDemoLabKeypair(`${seed}:spec`, MERKABA_DLP_DEMO_BITS);
     const result = breakDlpSpeculative(demo.publicKeyHex, {
       hintSeed: `${seed}:spec`,
-      keyBits: 12,
+      keyBits: MERKABA_DLP_DEMO_BITS,
     });
     expect(result.status).toBe("FOUND");
     expect(result.method).toBe("speculative");

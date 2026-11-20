@@ -92,10 +92,14 @@ const ROUTES: Array<{ path: string; expectTypes: string[] }> = [
 for (const route of ROUTES) {
   test(`JSON-LD on ${route.path} is well-formed and matches expected schema`, async ({ page }) => {
     await page.goto(route.path, { waitUntil: "domcontentloaded" });
-    // Helmet mounts JSON-LD after hydration — poll for at least one block.
+    // Helmet mounts JSON-LD after hydration — poll until expected types are present.
     await expect
-      .poll(async () => (await readJsonLd(page)).length, { timeout: 8_000 })
-      .toBeGreaterThan(0);
+      .poll(async () => {
+        const current = await readJsonLd(page);
+        const types = new Set(current.map((n) => (Array.isArray(n["@type"]) ? String(n["@type"][0]) : String(n["@type"]))));
+        return route.expectTypes.every((t) => types.has(t));
+      }, { timeout: 8_000 })
+      .toBe(true);
 
     const blocks = await readJsonLd(page);
     const seenTypes = new Set<string>();

@@ -184,7 +184,7 @@ export function spectral137Echo(epoch: {
   };
 }
 
-export function buildRevelHelixArtifact(publicRoot: string): RevelHelixArtifact {
+export function buildRevelHelixArtifact(publicRoot: string, targetUtcDay?: string): RevelHelixArtifact {
   const mapRaw = loadJson<{ commitments: Array<{
     moduleId: number;
     formulaName: string;
@@ -204,7 +204,8 @@ export function buildRevelHelixArtifact(publicRoot: string): RevelHelixArtifact 
     ? analyzeTreasureMapTrail(mapRaw.commitments)
     : { modules: [], xorFoldHex: "0x0", derivedIslandAddress: "0x0" };
 
-  const today = new Date().toISOString().slice(0, 10);
+  const latestMicroDay = [...(drawsRaw?.receipts ?? [])].reverse().find((r) => r.mode === "micro")?.utcDay;
+  const today = targetUtcDay ?? latestMicroDay ?? new Date().toISOString().slice(0, 10);
   const helixProduct = drawsRaw ? chronoloanHelixProduct(drawsRaw.receipts, today) : null;
 
   const sites: TreasureIslandSite[] = [

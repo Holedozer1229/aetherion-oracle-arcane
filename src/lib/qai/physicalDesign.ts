@@ -49,7 +49,7 @@ export type PdFloorplanSummary = {
 
 /** Parse block-inventory.yaml (flat list schema) into typed inventory. */
 export function parseBlockInventoryYaml(raw: string): PdInventory {
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r?\n/);
   let version = "0.0.0";
   let chip = "AQAI-CHIPSET";
   let dieCodename = "caduceus-die-v1";

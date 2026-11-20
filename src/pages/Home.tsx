@@ -44,7 +44,7 @@ export default function Home() {
     if (isDesktop) return "agentic";
     const saved = localStorage.getItem("aetherion.home.mode");
     if (saved === "oracle" || saved === "agentic" || saved === "landing") return saved;
-    return "agentic"; // Default directly to chat interface
+    return "landing";
   });
 
   useEffect(() => {
@@ -65,13 +65,13 @@ export default function Home() {
   useEffect(() => {
     try {
       const seen = localStorage.getItem("aetherion.intro.seen");
-      if (!seen) {
+      if (!seen && isDesktop) {
         setShowIntro(true);
       }
     } catch {
       // fallback
     }
-  }, []);
+  }, [isDesktop]);
 
   if (session === undefined) return <BootFallback />;
 

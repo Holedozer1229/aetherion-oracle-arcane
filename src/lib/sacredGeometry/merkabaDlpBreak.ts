@@ -34,8 +34,8 @@ hashes.hmacSha256 = (key, msg) => hmac(sha256, key, msg);
 
 export const MERKABA_DLP_BREAK_KIND = "merkaba-dlp-break-lab";
 export const MERKABA_DLP_BREAK_VERSION = "1.0.0";
-export const MERKABA_DLP_DEMO_BITS = 16;
-export const MERKABA_DLP_MAX_BITS = 20;
+export const MERKABA_DLP_DEMO_BITS = 8;
+export const MERKABA_DLP_MAX_BITS = MAX_LAB_KEY_BITS;
 
 export type MerkabaDlpVerdict = "BROKEN_LAB" | "INTACT_MAINNET";
 export type MerkabaDlpStatus = "FOUND" | "FAIL_CLOSED";

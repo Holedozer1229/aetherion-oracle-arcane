@@ -135,6 +135,7 @@ const P2pPeers = lazy(() => import("./pages/P2pPeers.tsx"));
 const P2pForge = lazy(() => import("./pages/P2pForge.tsx"));
 const P2pCabal = lazy(() => import("./pages/P2pCabal.tsx"));
 const SovereignHandheld = lazy(() => import("./pages/SovereignHandheld.tsx"));
+const Crowdfund = lazy(() => import("./pages/Crowdfund.tsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -228,6 +229,8 @@ const App = () => (
               <Route path="/enterprise/portal" element={<EnterprisePortal />} />
               <Route path="/handheld" element={<SovereignHandheld />} />
               <Route path="/sovereign-appliance" element={<SovereignHandheld />} />
+              <Route path="/crowdfund" element={<Crowdfund />} />
+              <Route path="/fund" element={<Crowdfund />} />
               <Route path="/rollup" element={<DevnetRollup />} />
               <Route path="/d/:token" element={<SharedDream />} />
               <Route path="/debug" element={<Debug />} />

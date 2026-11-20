@@ -11,7 +11,7 @@
  */
 
 import { hashes, schnorr, utils } from "@noble/secp256k1";
-import { sha256 } from "@noble/hashes/sha2.js";
+import { sha256, sha512 } from "@noble/hashes/sha2.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import {
   SECP256K1_KEY_BITS,
@@ -199,7 +199,7 @@ export function wormholeAttestationRoot(
 
 /** Generate 256-bit scalar, BIP340 pubkey, and EPR-entangled wormhole ledger. */
 export function generateEprWormholeKeypair(seed = "epr-wormhole-256-demo"): EprWormholeKeypair {
-  const entropy = sha256(utf8(`epr-wormhole-keygen:${seed}:${Date.now()}`));
+  const entropy = sha512(utf8(`epr-wormhole-keygen:${seed}:${Date.now()}`));
   const secretKey = utils.randomSecretKey(entropy);
   let scalar = 0n;
   for (let i = 0; i < 32; i++) scalar = (scalar << 8n) + BigInt(secretKey[i]!);

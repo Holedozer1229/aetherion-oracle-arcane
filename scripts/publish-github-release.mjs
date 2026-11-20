@@ -182,11 +182,24 @@ async function main() {
   const existingAssets = release.assets || [];
   const existingNames = new Set(existingAssets.map((a) => a.name));
 
+  const forceOverwrite = process.argv.includes("--overwrite") || process.argv.includes("--force");
+
   for (const artifact of artifacts) {
     const fileName = basename(artifact);
-    if (existingNames.has(fileName)) {
-      console.log(`\n• Asset ${fileName} already uploaded. Skipping.`);
-      continue;
+    const existing = existingAssets.find((a) => a.name === fileName);
+    if (existing) {
+      if (forceOverwrite) {
+        console.log(`\n• Deleting old release asset ${fileName} (${existing.id}) for overwrite...`);
+        try {
+          await apiRequest("DELETE", `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/assets/${existing.id}`);
+          console.log(`  ✓ Old asset deleted.`);
+        } catch (e) {
+          console.error(`  ✗ Failed to delete existing asset:`, e.message);
+        }
+      } else {
+        console.log(`\n• Asset ${fileName} already uploaded. Skipping.`);
+        continue;
+      }
     }
 
     try {

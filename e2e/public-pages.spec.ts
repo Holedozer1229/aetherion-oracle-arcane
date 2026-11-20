@@ -96,7 +96,7 @@ test("/chipset/pitch-deck.html serves investor deck with key substance", async (
 
   await page.goto("/chipset/pitch-deck.html", { waitUntil: "domcontentloaded" });
   await expect(page.locator("h1")).toContainText("AETHERION");
-  await expect(page.getByRole("link", { name: /AQAI lab/i })).toHaveAttribute("href", "/chipset");
+  await expect(page.getByRole("link", { name: /AQAI lab/i }).first()).toHaveAttribute("href", "/chipset");
   await expect(page.getByRole("link", { name: /Contact/i })).toHaveAttribute("href", "mailto:sphinxqasi@gmail.com");
 });
 
