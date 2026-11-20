@@ -11,7 +11,7 @@ module.exports = {
   files: [
     "dist/**/*",
     "dist-electron/**/*",
-    "public/**/*",
+    "!**/node_modules{,/**}",
   ],
   extraResources: [
     {

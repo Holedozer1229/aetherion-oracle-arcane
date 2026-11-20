@@ -62,65 +62,45 @@ function apiRequest(method, urlStr, body = null, headers = {}) {
   });
 }
 
-function uploadAsset(uploadUrlTemplate, filePath) {
-  return new Promise((resolve, reject) => {
-    const fileName = basename(filePath);
-    const fileSize = statSync(filePath).size;
-    console.log(`\n==> Uploading ${fileName} (${(fileSize / (1024 * 1024)).toFixed(2)} MB)...`);
+import { spawnSync } from "node:child_process";
 
-    const cleanUrl = uploadUrlTemplate.replace(/\{(\?name,label)?\}$/, "");
-    const uploadUrl = new URL(`${cleanUrl}?name=${encodeURIComponent(fileName)}`);
+async function uploadAsset(uploadUrlTemplate, filePath) {
+  const fileName = basename(filePath);
+  const fileSize = statSync(filePath).size;
+  console.log(`\n==> Uploading ${fileName} (${(fileSize / (1024 * 1024)).toFixed(2)} MB)...`);
 
-    const options = {
-      method: "POST",
-      hostname: uploadUrl.hostname,
-      path: uploadUrl.pathname + uploadUrl.search,
-      headers: {
-        "User-Agent": "Aetherion-Release-Publisher",
-        Authorization: `token ${TOKEN}`,
-        "Content-Type": "application/octet-stream",
-        "Content-Length": fileSize,
-      },
-    };
+  const cleanUrl = uploadUrlTemplate.replace(/\{(\?name,label)?\}$/, "");
+  const uploadUrl = `${cleanUrl}?name=${encodeURIComponent(fileName)}`;
 
-    const req = https.request(options, (res) => {
-      let data = "";
-      res.on("data", (chunk) => (data += chunk));
-      res.on("end", () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          console.log(`    ✓ ${fileName} successfully uploaded!`);
-          try {
-            resolve(JSON.parse(data));
-          } catch {
-            resolve(data);
-          }
-        } else {
-          console.error(`    ✗ Upload failed (${res.statusCode}): ${data.substring(0, 200)}`);
-          reject(new Error(`Upload failed ${res.statusCode}: ${data}`));
-        }
-      });
-    });
+  console.log(`    Running high-speed curl upload...`);
+  const args = [
+    "-s", "-S",
+    "-X", "POST",
+    "-H", `Authorization: token ${TOKEN}`,
+    "-H", "Content-Type: application/octet-stream",
+    "-H", "User-Agent: Aetherion-Release-Publisher",
+    "--data-binary", `@${filePath}`,
+    uploadUrl,
+  ];
 
-    req.on("error", (err) => {
-      console.error(`    ✗ Request error on ${fileName}:`, err.message);
-      reject(err);
-    });
+  const result = spawnSync("curl.exe", args, { encoding: "utf8" });
+  if (result.status !== 0) {
+    console.error(`    ✗ Upload failed: ${result.stderr || result.stdout}`);
+    throw new Error(`curl upload failed with exit code ${result.status}`);
+  }
 
-    const fileStream = createReadStream(filePath);
-    let uploadedBytes = 0;
-    let lastPercent = 0;
+  try {
+    const json = JSON.parse(result.stdout);
+    if (json.errors) {
+      console.error(`    ✗ GitHub API Error:`, JSON.stringify(json.errors));
+      throw new Error(`GitHub upload error: ${JSON.stringify(json.errors)}`);
+    }
+  } catch (e) {
+    if (e.message.startsWith("GitHub upload error")) throw e;
+  }
 
-    fileStream.on("data", (chunk) => {
-      uploadedBytes += chunk.length;
-      const percent = Math.floor((uploadedBytes / fileSize) * 100);
-      if (percent >= lastPercent + 20 || percent === 100) {
-        process.stdout.write(`    [${percent}%] ${(uploadedBytes / (1024 * 1024)).toFixed(1)} / ${(fileSize / (1024 * 1024)).toFixed(1)} MB\r`);
-        lastPercent = percent;
-      }
-    });
-
-    fileStream.pipe(req);
-  });
+  console.log(`    ✓ ${fileName} successfully uploaded!`);
+  return true;
 }
 
 async function main() {
