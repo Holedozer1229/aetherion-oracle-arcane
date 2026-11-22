@@ -8,11 +8,16 @@
  * The node endpoint is configured via EXCALIBUR_RPC_URL. Browser requests
  * use /api/excalibur-rpc, handled by Vite locally and the Vercel function
  * in production.
+ * 
+ * Security: all fetch calls use AbortController with a 30-second timeout
+ * to prevent hanging connections.
  */
 
 const RPC_URL = typeof window !== "undefined"
   ? "/api/excalibur-rpc"
   : (typeof process !== "undefined" ? process.env.EXCALIBUR_RPC_URL : null) || "http://127.0.0.1:9432";
+
+const RPC_TIMEOUT_MS = 30_000;  // 30 seconds
 
 let idCounter = 0;
 
@@ -20,21 +25,33 @@ export async function excaliburRpc<T = unknown>(
   method: string,
   params: unknown[] = []
 ): Promise<T> {
-  const res = await fetch(RPC_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: ++idCounter, method, params }),
-  });
-  if (!res.ok) throw new Error(`Excalibur RPC ${method} failed: HTTP ${res.status}`);
-  const json = (await res.json()) as {
-    result?: T;
-    error?: string | { message?: string; code?: number };
-  };
-  if (json.error) {
-    const message = typeof json.error === "string" ? json.error : json.error.message || "unknown RPC error";
-    throw new Error(`Excalibur RPC ${method}: ${message}`);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), RPC_TIMEOUT_MS);
+  try {
+    const res = await fetch(RPC_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: ++idCounter, method, params }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`Excalibur RPC ${method} failed: HTTP ${res.status}`);
+    const json = (await res.json()) as {
+      result?: T;
+      error?: string | { message?: string; code?: number };
+    };
+    if (json.error) {
+      const message = typeof json.error === "string" ? json.error : json.error.message || "unknown RPC error";
+      throw new Error(`Excalibur RPC ${method}: ${message}`);
+    }
+    return json.result as T;
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error(`Excalibur RPC ${method} timed out after ${RPC_TIMEOUT_MS}ms`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
-  return json.result as T;
 }
 
 // GET: Query chain state
