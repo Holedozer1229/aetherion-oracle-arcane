@@ -1,15 +1,15 @@
 {
   "kind": "live-mainnet-ledger",
   "version": "1.0.0",
-  "updatedAt": "2026-09-02T01:21:23.044Z",
+  "updatedAt": "2026-11-22T18:03:58.267Z",
   "network": "mainnet",
   "mode": "dry-run",
   "heads": {
-    "ethereumBlock": 25886283,
-    "zksyncBlock": 71812366,
-    "baseBlock": 50761367,
-    "l1BaseFeeWei": "40581432",
-    "l1Gwei": 0.040581432
+    "ethereumBlock": 26472328,
+    "zksyncBlock": 73065764,
+    "baseBlock": 60901296,
+    "l1BaseFeeWei": "105732807",
+    "l1Gwei": 0.105732807
   },
   "accounts": [
     {
@@ -75,8 +75,8 @@
       "wei": "0",
       "eth": 0,
       "usd": 0,
-      "hasCode": false,
-      "classification": "empty"
+      "hasCode": true,
+      "classification": "inventory_only"
     },
     {
       "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
@@ -175,9 +175,9 @@
     "canBroadcast": false
   },
   "signer": {
-    "present": true,
-    "source": "solana_keypair",
-    "address": "0xf8F395CEb5D866ecc94c7b1685A22432ef7F47d6"
+    "present": false,
+    "source": null,
+    "address": null
   },
   "anchor": {
     "action": "post_hash",
@@ -192,5 +192,5 @@
     "note": "This ledger is a live RPC snapshot. 137 ETH stays ledger-only. Operator 0xf8F3… must hold L1 ETH to post the hash on-chain."
   },
   "note": "Arrr — mainnet is read live. Dust is real; the operator has 0 L1 ETH so nothing broadcasts. 137 ETH is not here.",
-  "hash": "0xa8d3bf76f0946173fe2ad01b8ca7d8d600934414328bfc68116aecfb5dd98f81"
+  "hash": "0xb7c88a86eb6fd630a8b251ff6d782cc24be5338f9310ef9936d24ddf96e4161a"
 }

@@ -1,11 +1,11 @@
 {
   "kind": "windfall-status",
   "version": "1.0.0",
-  "updatedAt": "2026-11-22T16:16:13.748Z",
+  "updatedAt": "2026-11-22T18:14:53.623Z",
   "verdict": "MICRO_DUST_WINDFALL",
-  "honestSummary": "PROOF_LEDGER_CLAIM: 137.190325 ETH (~$342,975.81) nominal in artifacts — tx proof required, not spendable L1 today. Micro-dust ~0.020867 ETH (~$52.17) with keys+gas.",
-  "netRecoverableEth": 0.02086654,
-  "netRecoverableUsd": 52.17,
+  "honestSummary": "PROOF_LEDGER_CLAIM: 137.190325 ETH (~$342,975.81) nominal in artifacts — tx proof required, not spendable L1 today. Micro-dust ~0.020874 ETH (~$52.19) with keys+gas.",
+  "netRecoverableEth": 0.02087428,
+  "netRecoverableUsd": 52.19,
   "recoverableTodayEth": 0,
   "recoverableTodayUsd": 0,
   "grantPotentialUsd": 2290000,
@@ -19,5 +19,5 @@
   "proofLedgerClaimUsd": 342975.81,
   "proofLedgerExcludedEth": 137.190325,
   "huntArtifact": "/treasure/windfall-hunt.json",
-  "refreshCount": 4
+  "refreshCount": 5
 }

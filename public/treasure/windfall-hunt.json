@@ -1,15 +1,15 @@
 {
   "kind": "windfall-hunt",
   "version": "1.0.0",
-  "updatedAt": "2026-11-22T16:16:13.748Z",
+  "updatedAt": "2026-11-22T18:14:53.623Z",
   "mode": "dry-run",
   "verdict": "MICRO_DUST_WINDFALL",
-  "honestSummary": "PROOF_LEDGER_CLAIM: 137.190325 ETH (~$342,975.81) nominal in artifacts — tx proof required, not spendable L1 today. Micro-dust ~0.020867 ETH (~$52.17) with keys+gas.",
+  "honestSummary": "PROOF_LEDGER_CLAIM: 137.190325 ETH (~$342,975.81) nominal in artifacts — tx proof required, not spendable L1 today. Micro-dust ~0.020874 ETH (~$52.19) with keys+gas.",
   "totals": {
     "grossRecoverableEth": 0.02107256,
     "grossRecoverableUsd": 52.68,
-    "netRecoverableEth": 0.02086654,
-    "netRecoverableUsd": 52.17,
+    "netRecoverableEth": 0.02087428,
+    "netRecoverableUsd": 52.19,
     "recoverableTodayEth": 0,
     "recoverableTodayUsd": 0,
     "proofLedgerClaimEth": 137.190325,
@@ -111,8 +111,8 @@
       "category": "l1_eth",
       "recoverableEth": 0.007124227199405634,
       "recoverableUsd": 17.81,
-      "netEth": 0.006983084418605634,
-      "netUsd": 17.46,
+      "netEth": 0.006988487309405634,
+      "netUsd": 17.47,
       "recoverableToday": false,
       "requiresVaultKey": false,
       "requiresOperatorGas": true,
@@ -127,7 +127,7 @@
         "npm run compound:live"
       ],
       "blockers": [
-        "Operator needs ~0.000141 ETH for deploy"
+        "Operator needs ~0.000136 ETH for deploy"
       ],
       "honesty": {
         "proofLedgerNotCollateral": true,
@@ -143,8 +143,8 @@
       "category": "l2_eth",
       "recoverableEth": 0.006664630444351097,
       "recoverableUsd": 16.66,
-      "netEth": 0.0066175828507510975,
-      "netUsd": 16.54,
+      "netEth": 0.006619383814351097,
+      "netUsd": 16.55,
       "recoverableToday": false,
       "requiresVaultKey": true,
       "requiresOperatorGas": true,
@@ -176,8 +176,8 @@
       "category": "l1_eth",
       "recoverableEth": 0.000155757356182537,
       "recoverableUsd": 0.39,
-      "netEth": 0.000141643078102537,
-      "netUsd": 0.35,
+      "netEth": 0.000142183367182537,
+      "netUsd": 0.36,
       "recoverableToday": false,
       "requiresVaultKey": false,
       "requiresOperatorGas": true,
