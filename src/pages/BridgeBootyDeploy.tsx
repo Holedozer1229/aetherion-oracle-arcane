@@ -1,11 +1,17 @@
-// /bridge/booty — wallet-connected SphinxBootyBridge deploy on Ethereum L1
+// /bridge/booty — Sovereign ZK Claim Submission & Underwriter Gateway
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Wrench } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import BootyBridgeDeployPanel from "@/components/bridge/BootyBridgeDeployPanel";
 import ZkClaimAuctionDeployCard from "@/components/bridge/ZkClaimAuctionDeployCard";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { AETHERION, SPHINX_OS } from "@/lib/brand";
 
 const SITE = "https://aetherion-oracle.com";
@@ -20,7 +26,7 @@ const jsonLd = [
       {
         "@type": "ListItem",
         position: 3,
-        name: "Booty Bridge Deploy",
+        name: "ZK Claim Submission",
         item: `${SITE}/bridge/booty`,
       },
     ],
@@ -53,8 +59,23 @@ export default function BridgeBootyDeployPage() {
         </nav>
 
         <div className="space-y-8">
+          {/* Main User Submission & Underwriting Portal */}
           <ZkClaimAuctionDeployCard />
-          <BootyBridgeDeployPanel autoDeploy />
+
+          {/* Collapsible Advanced Developer Tools */}
+          <Accordion type="single" collapsible className="w-full border-t border-amber-900/30 pt-2">
+            <AccordionItem value="advanced-bridge" className="border-b-0">
+              <AccordionTrigger className="text-xs text-muted-foreground hover:text-amber-300 py-3">
+                <span className="flex items-center gap-2">
+                  <Wrench className="h-3.5 w-3.5 text-muted-foreground" />
+                  Advanced: Raw SphinxBootyBridge Contract Deployer
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="pt-2 pb-6">
+                <BootyBridgeDeployPanel autoDeploy={false} />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </main>
       <SiteFooter />

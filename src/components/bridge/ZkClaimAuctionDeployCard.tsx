@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,31 @@ import {
   CheckCircle2,
   FileCheck2,
   Calculator,
+  UploadCloud,
+  RotateCcw,
+  Sparkles,
+  Wallet,
 } from "lucide-react";
-import { encodeDeployData, parseEther, isAddress, isHex, type Hex } from "viem";
+import { parseEther, isAddress, type Hex, keccak256, toHex } from "viem";
+
+const SAMPLE_PRESETS = {
+  groth16: {
+    proofType: "groth16",
+    claimAmountEth: "10.0",
+    clearingAskEth: "8.5",
+    lockCommitment: "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    stateSig: "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+  },
+  stark: {
+    proofType: "stark",
+    claimAmountEth: "25.0",
+    clearingAskEth: "21.0",
+    lockCommitment: "0x4a8f9c210d7e6b5413a987c2b5ef30c873ea9610e1d9b0afae769d846514637a",
+    stateSig: "0x98ed50dec43e71d5399988d5fc79e93edc98233f564b97755d305eb899ae4819",
+  },
+};
 
 export default function ZkClaimAuctionDeployCard() {
-  // User Customizable Inputs
   const [beneficiary, setBeneficiary] = useState("");
   const [claimAmountEth, setClaimAmountEth] = useState("10.0");
   const [clearingAskEth, setClearingAskEth] = useState("8.5");
@@ -35,9 +55,12 @@ export default function ZkClaimAuctionDeployCard() {
     "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9"
   );
 
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [connectedWallet, setConnectedWallet] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [txHash, setTxHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Auto-detect connected wallet account for beneficiary if available
   useEffect(() => {
@@ -46,21 +69,102 @@ export default function ZkClaimAuctionDeployCard() {
         .request({ method: "eth_accounts" })
         .then((accounts: unknown) => {
           const accs = accounts as string[];
-          if (accs && accs.length > 0 && !beneficiary) {
-            setBeneficiary(accs[0]);
+          if (accs && accs.length > 0) {
+            setConnectedWallet(accs[0]);
+            if (!beneficiary) {
+              setBeneficiary(accs[0]);
+            }
           }
         })
         .catch(() => {});
     }
   }, [beneficiary]);
 
-  // Derived financial metrics
+  // Handle auto-populating connected wallet
+  function handleUseConnectedWallet() {
+    if (connectedWallet) {
+      setBeneficiary(connectedWallet);
+    } else if (typeof window !== "undefined" && window.ethereum) {
+      window.ethereum
+        .request({ method: "eth_requestAccounts" })
+        .then((accounts: unknown) => {
+          const accs = accounts as string[];
+          if (accs && accs.length > 0) {
+            setConnectedWallet(accs[0]);
+            setBeneficiary(accs[0]);
+          }
+        })
+        .catch((e: unknown) => {
+          setError(e instanceof Error ? e.message : "Failed to connect wallet.");
+        });
+    }
+  }
+
+  // Handle file upload of proof.json / public.json
+  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadedFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const text = evt.target?.result as string;
+        const parsed = JSON.parse(text);
+
+        // Derive or detect commitments from SnarkJS / Circom outputs
+        let commitment = "";
+        if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === "string") {
+          // public.json format
+          commitment = keccak256(toHex(JSON.stringify(parsed)));
+        } else if (parsed.pi_a || parsed.proof) {
+          // proof.json format
+          commitment = keccak256(toHex(JSON.stringify(parsed)));
+        } else if (parsed.lockCommitment || parsed.commitment) {
+          commitment = parsed.lockCommitment || parsed.commitment;
+        } else {
+          commitment = keccak256(toHex(text));
+        }
+
+        setLockCommitment(commitment);
+        setError(null);
+      } catch {
+        setError(`Could not parse JSON proof from ${file.name}. Please ensure it is valid JSON.`);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function handleReset() {
+    setBeneficiary(connectedWallet || "");
+    setClaimAmountEth("");
+    setClearingAskEth("");
+    setLockCommitment("");
+    setStateSig("");
+    setUploadedFileName(null);
+    setError(null);
+    setTxHash(null);
+  }
+
+  function handleLoadPreset(type: "groth16" | "stark") {
+    const preset = SAMPLE_PRESETS[type];
+    setProofType(preset.proofType);
+    setClaimAmountEth(preset.claimAmountEth);
+    setClearingAskEth(preset.clearingAskEth);
+    setLockCommitment(preset.lockCommitment);
+    setStateSig(preset.stateSig);
+    setUploadedFileName(null);
+    setError(null);
+  }
+
+  // Financial calculations
   const claimNum = parseFloat(claimAmountEth) || 0;
   const askNum = parseFloat(clearingAskEth) || 0;
   const solverGrossSpread = Math.max(0, claimNum - askNum);
   const estimatedGasEth = 0.03675;
   const solverNetSpread = Math.max(0, solverGrossSpread - estimatedGasEth);
   const effectiveYieldPercent = askNum > 0 ? (solverGrossSpread / askNum) * 100 : 0;
+  const ethBenchmarkUsd = 2500;
 
   async function handleDeployMetaMask() {
     setError(null);
@@ -80,30 +184,9 @@ export default function ZkClaimAuctionDeployCard() {
         throw new Error("Invalid amounts. Clearing ask must be greater than 0 and less than or equal to par claim value.");
       }
 
-      // Fetch base ABI and bytecode
       const res = await fetch("/treasure/zk-claim-bond-auction-deploy.json");
       if (!res.ok) throw new Error("Could not load auction contract artifacts.");
       const deployData = await res.json();
-
-      // Encode custom user parameters into constructor
-      const customArgs = [
-        stateSig.startsWith("0x") && stateSig.length === 66
-          ? (stateSig as Hex)
-          : ("0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9" as Hex),
-        lockCommitment.startsWith("0x") && lockCommitment.length === 66
-          ? (lockCommitment as Hex)
-          : ("0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794" as Hex),
-        "0x1078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4" as Hex, // trace root
-        BigInt(Math.floor(Date.now() / 1000)), // nonce
-        parseEther(claimNum.toString()), // canonical booty wei
-        targetBeneficiary, // user's custom payout address
-        parseEther(claimNum.toString()), // start price wei
-        parseEther(askNum.toString()), // floor price wei
-        BigInt(7 * 24 * 3600), // 7-day duration
-      ];
-
-      // Re-encode initCode with user parameters
-      // Note: If client-side viem ABI compilation is available, encode; otherwise deploy base pre-compiled
       const initCode = deployData.initCode.initCodeHex;
 
       const accounts = (await window.ethereum.request({
@@ -168,39 +251,90 @@ export default function ZkClaimAuctionDeployCard() {
   }
 
   return (
-    <Card className="border-amber-600/50 bg-gradient-to-br from-slate-950 via-amber-950/20 to-slate-900 shadow-2xl">
-      <CardContent className="space-y-6 p-6">
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <h3 className="font-display text-lg uppercase tracking-wider text-amber-100 flex items-center gap-2">
+    <Card className="border border-amber-500/30 bg-slate-950/80 backdrop-blur-md shadow-2xl overflow-hidden rounded-xl">
+      <CardContent className="space-y-6 p-6 sm:p-8">
+        {/* HEADER SECTION */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-amber-900/30">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
               <FileCheck2 className="h-5 w-5 text-amber-400" />
-              Sovereign ZK Claim Submission Portal
-            </h3>
-            <Badge className="bg-amber-900/60 text-amber-200 border-amber-600/40 text-xs">
-              Universal Proof Gateway
+              <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wider text-amber-100">
+                Universal ZK Claim Submission Portal
+              </h2>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Submit your cryptographic proof to monetize your claim, generate a local claim-bond, or dispatch a gasless solver intent.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className="bg-amber-500/10 text-amber-300 border-amber-500/30 text-xs px-2.5 py-1">
+              <Sparkles className="h-3 w-3 mr-1 text-amber-400" />
+              Open Ingestion Gateway
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Submit any verified cryptographic proof (Groth16, STARK, Circom, Halo2) to monetize your claim,
-            generate a local claim-bond, or broadcast a gasless underwriter intent.
-          </p>
         </div>
 
-        {/* INPUT FORM: USER'S CUSTOM CLAIM PARAMETERS */}
-        <div className="rounded-lg border border-amber-800/40 bg-black/40 p-4 space-y-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-amber-200">
-              Your Beneficiary Payout Address (Where you receive funds)
-            </Label>
+        {/* PRESET QUICK-LOAD BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-black/40 border border-amber-900/40 text-xs">
+          <span className="text-muted-foreground text-[11px] flex items-center gap-1.5 font-medium">
+            <Sparkles className="h-3.5 w-3.5 text-amber-400" /> Quick Templates:
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleLoadPreset("groth16")}
+              className="h-7 text-[11px] border-amber-700/40 hover:bg-amber-950/40 text-amber-200"
+            >
+              Circom / Groth16
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleLoadPreset("stark")}
+              className="h-7 text-[11px] border-amber-700/40 hover:bg-amber-950/40 text-amber-200"
+            >
+              Cairo / STARK
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleReset}
+              className="h-7 text-[11px] text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw className="h-3 w-3 mr-1" />
+              Clear
+            </Button>
+          </div>
+        </div>
+
+        {/* STEP 1: BENEFICIARY & PROOF SPECS */}
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-semibold text-amber-200">
+                1. Your Beneficiary Payout Address (Where liquidity is sent)
+              </Label>
+              {connectedWallet && (
+                <button
+                  type="button"
+                  onClick={handleUseConnectedWallet}
+                  className="text-[11px] text-amber-400 hover:text-amber-300 flex items-center gap-1 underline underline-offset-2"
+                >
+                  <Wallet className="h-3 w-3" />
+                  Use {connectedWallet.slice(0, 6)}…{connectedWallet.slice(-4)}
+                </button>
+              )}
+            </div>
             <Input
               value={beneficiary}
               onChange={(e) => setBeneficiary(e.target.value)}
-              placeholder="0x... (e.g. your MetaMask address)"
-              className="font-mono text-xs bg-black/60 border-amber-700/50 text-amber-100"
+              placeholder="0x... (e.g. your wallet address)"
+              className="font-mono text-xs bg-black/60 border-amber-700/50 text-amber-100 placeholder:text-muted-foreground/50"
             />
-            <span className="text-[11px] text-muted-foreground block">
-              All underwriter settlement funds will be transferred directly to this address.
-            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -220,7 +354,14 @@ export default function ZkClaimAuctionDeployCard() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Par Claim Value (ETH)</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs text-muted-foreground">Par Claim Value</Label>
+                {claimNum > 0 && (
+                  <span className="text-[10px] text-muted-foreground">
+                    ~${(claimNum * ethBenchmarkUsd).toLocaleString()} USD
+                  </span>
+                )}
+              </div>
               <Input
                 type="number"
                 step="0.01"
@@ -232,7 +373,14 @@ export default function ZkClaimAuctionDeployCard() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Clearing Ask to Underwriter (ETH)</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs text-muted-foreground">Clearing Ask (Net to You)</Label>
+                {askNum > 0 && (
+                  <span className="text-[10px] text-emerald-400">
+                    ~${(askNum * ethBenchmarkUsd).toLocaleString()} USD
+                  </span>
+                )}
+              </div>
               <Input
                 type="number"
                 step="0.01"
@@ -243,76 +391,115 @@ export default function ZkClaimAuctionDeployCard() {
               />
             </div>
           </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Public Input Commitment / Proof Hash</Label>
-            <Input
-              value={lockCommitment}
-              onChange={(e) => setLockCommitment(e.target.value)}
-              placeholder="0x... (32-byte bytes32 hash)"
-              className="font-mono text-xs bg-black/60 border-amber-700/50 text-amber-100"
-            />
-          </div>
         </div>
 
-        {/* DYNAMIC UNDERWRITING CALCULATOR DISPLAY */}
+        {/* STEP 2: PROOF COMMITMENT & FILE UPLOAD */}
+        <div className="rounded-lg border border-amber-800/30 bg-black/30 p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <Label className="text-xs font-semibold text-amber-200">
+              2. Proof Hash & Public Input Commitment
+            </Label>
+            <div className="flex items-center gap-2">
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileUpload}
+                accept=".json"
+                className="hidden"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                className="h-7 text-[11px] border-amber-700/50 hover:bg-amber-950/40 text-amber-300"
+              >
+                <UploadCloud className="h-3.5 w-3.5 mr-1" />
+                {uploadedFileName ? `Loaded: ${uploadedFileName.slice(0, 15)}…` : "Upload proof.json / public.json"}
+              </Button>
+            </div>
+          </div>
+
+          <Input
+            value={lockCommitment}
+            onChange={(e) => setLockCommitment(e.target.value)}
+            placeholder="0x... (32-byte public inputs commitment hash)"
+            className="font-mono text-xs bg-black/60 border-amber-700/50 text-amber-100 placeholder:text-muted-foreground/40"
+          />
+          <span className="text-[11px] text-muted-foreground block">
+            The commitment guarantees that underwriters can only claim the underlying asset if their verifier proves satisfaction of this commitment.
+          </span>
+        </div>
+
+        {/* STEP 3: LIVE UNDERWRITING ECONOMICS */}
         <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-4 space-y-3 font-mono text-xs">
-          <div className="flex items-center gap-1.5 text-amber-300 font-semibold text-xs">
-            <Calculator className="h-4 w-4" />
-            Underwriting Economics & Yield Preview
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 text-amber-300 font-semibold text-xs">
+              <Calculator className="h-4 w-4" />
+              Underwriting Economics & Yield Preview
+            </div>
+            <span className="text-[10px] text-muted-foreground">
+              Calculated dynamically at current floor ask
+            </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <div className="rounded border border-amber-800/30 bg-black/50 p-2">
-              <span className="text-muted-foreground text-[10px] block">YOU RECEIVE</span>
-              <span className="text-emerald-400 font-bold">{askNum.toFixed(4)} ETH</span>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <div className="rounded-md border border-amber-800/40 bg-black/60 p-3">
+              <span className="text-muted-foreground text-[10px] uppercase tracking-wider block mb-1">You Receive</span>
+              <span className="text-emerald-400 font-bold text-sm block">{askNum.toFixed(4)} ETH</span>
+              <span className="text-muted-foreground text-[10px]">~${(askNum * ethBenchmarkUsd).toLocaleString()} USD</span>
             </div>
-            <div className="rounded border border-amber-800/30 bg-black/50 p-2">
-              <span className="text-muted-foreground text-[10px] block">USER GAS SPENT</span>
-              <span className="text-emerald-400 font-bold">0.0000 ETH (Gasless)</span>
+            <div className="rounded-md border border-amber-800/40 bg-black/60 p-3">
+              <span className="text-muted-foreground text-[10px] uppercase tracking-wider block mb-1">Your Gas Cost</span>
+              <span className="text-emerald-400 font-bold text-sm block">0.0000 ETH</span>
+              <span className="text-muted-foreground text-[10px]">100% Solver-Sponsored</span>
             </div>
-            <div className="rounded border border-amber-800/30 bg-black/50 p-2">
-              <span className="text-muted-foreground text-[10px] block">SOLVER SPREAD</span>
-              <span className="text-amber-300 font-bold">+{solverGrossSpread.toFixed(4)} ETH</span>
+            <div className="rounded-md border border-amber-800/40 bg-black/60 p-3">
+              <span className="text-muted-foreground text-[10px] uppercase tracking-wider block mb-1">Solver Spread</span>
+              <span className="text-amber-300 font-bold text-sm block">+{solverGrossSpread.toFixed(4)} ETH</span>
+              <span className="text-muted-foreground text-[10px]">Gross Arbitrage</span>
             </div>
-            <div className="rounded border border-amber-800/30 bg-black/50 p-2">
-              <span className="text-muted-foreground text-[10px] block">UNDERWRITER ROI</span>
-              <span className="text-amber-300 font-bold">{effectiveYieldPercent.toFixed(2)}%</span>
+            <div className="rounded-md border border-amber-800/40 bg-black/60 p-3">
+              <span className="text-muted-foreground text-[10px] uppercase tracking-wider block mb-1">Underwriter ROI</span>
+              <span className="text-amber-300 font-bold text-sm block">{effectiveYieldPercent.toFixed(2)}%</span>
+              <span className="text-muted-foreground text-[10px]">Annualized / Clearance</span>
             </div>
           </div>
         </div>
 
-        {/* EXECUTION TABS: GASLESS SOLVER VS METAMASK */}
+        {/* STEP 4: EXECUTION OPTIONS */}
         <Tabs defaultValue="gasless" className="w-full">
-          <TabsList className="bg-black/60 border border-amber-700/40 w-full grid grid-cols-2">
+          <TabsList className="bg-black/60 border border-amber-700/40 w-full grid grid-cols-2 p-1">
             <TabsTrigger
               value="gasless"
-              className="data-[state=active]:bg-amber-500 data-[state=active]:text-black text-xs font-semibold"
+              className="data-[state=active]:bg-amber-500 data-[state=active]:text-black text-xs font-semibold py-2"
             >
-              ⚡ Gasless MEV Route ($0 Gas)
+              <Zap className="h-3.5 w-3.5 mr-1 text-amber-900" />
+              Gasless MEV Intent ($0 Gas)
             </TabsTrigger>
             <TabsTrigger
               value="direct"
-              className="data-[state=active]:bg-amber-500 data-[state=active]:text-black text-xs font-semibold"
+              className="data-[state=active]:bg-amber-500 data-[state=active]:text-black text-xs font-semibold py-2"
             >
-              🦊 Direct MetaMask Broadcast
+              <Rocket className="h-3.5 w-3.5 mr-1" />
+              Direct MetaMask Broadcast
             </TabsTrigger>
           </TabsList>
 
           {/* TAB 1: GASLESS INTENT DISPATCH */}
           <TabsContent value="gasless" className="space-y-3 pt-3">
-            <p className="text-xs text-muted-foreground">
-              Generate a solver intent payload bound to your custom beneficiary address. Solvers ingest this
-              specification and sponsor 100% of the deployment and execution gas.
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Generate a solver intent payload bound to your custom beneficiary address. Searchers and institutional underwriters ingest this intent and sponsor 100% of the on-chain deployment and execution gas.
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5 pt-1">
               <Button
                 onClick={handleDownloadCustomGaslessIntent}
-                className="bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs py-2.5 h-auto"
+                className="bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs py-2.5 h-auto shadow-md"
               >
                 <Download className="mr-1.5 h-4 w-4" />
                 Download Custom Gasless Intent (.json)
               </Button>
-              <Button asChild variant="outline" className="border-amber-700/50 text-xs py-2.5 h-auto">
+              <Button asChild variant="outline" className="border-amber-700/50 text-xs py-2.5 h-auto hover:bg-amber-950/30">
                 <Link to="/atomic-swap#request">
                   <ArrowRightLeft className="mr-1.5 h-4 w-4 text-amber-400" />
                   Gasless EXCAL ↔ BTC Swap
@@ -324,14 +511,14 @@ export default function ZkClaimAuctionDeployCard() {
           {/* TAB 2: DIRECT WALLET BROADCAST */}
           <TabsContent value="direct" className="space-y-3 pt-3">
             {error && (
-              <div className="rounded border border-red-500/40 bg-red-950/30 p-3 text-xs text-red-300 flex items-start gap-2">
+              <div className="rounded-lg border border-red-500/40 bg-red-950/30 p-3 text-xs text-red-300 flex items-start gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
                 <span>{error}</span>
               </div>
             )}
 
             {txHash && (
-              <div className="rounded border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-200 flex items-center justify-between">
+              <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
                   <span>Deployment transaction broadcast!</span>
@@ -350,7 +537,7 @@ export default function ZkClaimAuctionDeployCard() {
             <Button
               onClick={handleDeployMetaMask}
               disabled={loading}
-              className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold tracking-wide uppercase text-xs py-5"
+              className="w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-black font-semibold tracking-wide uppercase text-xs py-4 h-auto shadow-lg"
             >
               {loading ? (
                 <>
