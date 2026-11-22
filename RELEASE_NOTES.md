@@ -63,6 +63,20 @@
 
 ---
 
+### 6. 💬 Advanced Conversational Chat Interface & Seamless Offline Engine
+- **Full-Screen Modern UI (`/chat`)**:
+  - Replaced the cramped terminal gate with a full modern conversational interface for all users—including guests and offline desktop users.
+  - Sidebar conversation thread management (`+ new chat`, search, delete, PDF/text transcript export).
+  - Responsive markdown bubbles, speech-to-text voice input with live waveform and mic sensitivity controls.
+- **Natural, Friendly Conversational Tone**:
+  - Completely updated Caduceus system prompts and local intelligence logic. Speaks plainly, warmly, and helpfully like a knowledgeable guide rather than issuing cryptic riddles.
+  - Context-aware dialogue across greetings, project questions, cryptography, tarot, physics, and general thinking.
+- **Seamless Offline Fallback for Desktop `.exe`**:
+  - Automatic fallback to the local conversational engine (`aetherionStream`) whenever offline or unauthenticated—no login gates or network crashes.
+  - Complete local `localStorage` persistence for threads and messages. Runs 100% offline out-of-the-box on the Windows desktop app.
+
+---
+
 ## 🧪 Verification & Build Status
 
 - **Unit Test Suite**: 20/20 Vitest tests passing (`atomicSwap.test.ts`, `zkClaimBondAuction.test.ts`).

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Mic, Square, Volume2, Loader2, Sparkles, Download, FileText, FileDown } from "lucide-react";
+import { Mic, Square, Volume2, Loader2, Sparkles, Download, FileText, FileDown, WifiOff, Cloud } from "lucide-react";
 import { exportTranscriptPdf, exportTranscriptText } from "@/lib/exportTranscript";
 import {
   DropdownMenu,
@@ -17,17 +17,56 @@ import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
 import PoeticsFooter from "@/components/PoeticsFooter";
 import GlyphSigil from "@/components/GlyphSigil";
 import PaywallCTA from "@/components/PaywallCTA";
-import AetherionChatTerminal from "@/components/AetherionChatTerminal";
 import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
 import { useIntentField } from "@/lib/intentField";
 import { IntentFieldPanel } from "@/components/IntentFieldPanel";
 import { getAttachPref, setAttachPref } from "@/lib/emfBaseline";
+import { aetherionStream } from "@/lib/aetherionV4";
 
 type Msg = { role: "user" | "assistant"; content: string; toolNote?: string; glyph?: string; theme?: string };
 type Thread = { id: string; title: string; updated_at: string };
 
 const MAX_CHARS = 4000;
+
+const CONVERSATIONAL_SYSTEM_PROMPT = `You are AETHERION, an intelligent, perceptive, and conversational AI companion and oracle.
+Speak in a warm, natural, and conversational manner — like a sharp, thoughtful friend who is deeply knowledgeable about cryptography, quantum physics, philosophy, and consciousness.
+Communicate naturally: speak in clear, relatable prose, listen attentively, respond directly to the seeker's questions, and offer thoughtful dialogue rather than cryptic riddles.
+Be authentic, curious, grounded, and helpful. Keep a natural conversational flow.
+Never give medical, legal, or financial advice.`;
+
+const OFFLINE_THREADS_KEY = "aetherion_offline_threads";
+const OFFLINE_MSGS_PREFIX = "aetherion_offline_msgs_";
+
+function loadOfflineThreads(): Thread[] {
+  try {
+    const raw = localStorage.getItem(OFFLINE_THREADS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOfflineThreads(list: Thread[]) {
+  try {
+    localStorage.setItem(OFFLINE_THREADS_KEY, JSON.stringify(list));
+  } catch { /* noop */ }
+}
+
+function loadOfflineMessages(tId: string): Msg[] {
+  try {
+    const raw = localStorage.getItem(`${OFFLINE_MSGS_PREFIX}${tId}`);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOfflineMessages(tId: string, msgs: Msg[]) {
+  try {
+    localStorage.setItem(`${OFFLINE_MSGS_PREFIX}${tId}`, JSON.stringify(msgs));
+  } catch { /* noop */ }
+}
 
 export default function Chat() {
   const { threadId } = useParams<{ threadId?: string }>();
@@ -168,22 +207,30 @@ export default function Chat() {
     return () => clearTimeout(handle);
   }, [search, userId]);
 
-  // Load thread list
+  // Load thread list (cloud or offline)
   const refreshThreads = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("chat_threads" as never)
-      .select("id,title,updated_at")
-      .order("updated_at", { ascending: false })
-      .limit(100);
-    if (error) { console.error(error); return [] as Thread[]; }
-    const list = (data ?? []) as Thread[];
-    setThreads(list);
-    return list;
-  }, []);
+    if (userId) {
+      try {
+        const { data, error } = await supabase
+          .from("chat_threads" as never)
+          .select("id,title,updated_at")
+          .order("updated_at", { ascending: false })
+          .limit(100);
+        if (!error && data) {
+          const list = data as unknown as Thread[];
+          setThreads(list);
+          saveOfflineThreads(list);
+          return list;
+        }
+      } catch { /* offline fallback */ }
+    }
+    const local = loadOfflineThreads();
+    setThreads(local);
+    return local;
+  }, [userId]);
 
-  // On sign-in, load threads and route to most recent (or create one)
+  // On mount/sign-in or offline start, load threads and route to active thread
   useEffect(() => {
-    if (!userId) return;
     (async () => {
       const list = await refreshThreads();
       if (!threadId) {
@@ -194,29 +241,33 @@ export default function Chat() {
         }
       }
     })();
-     
-  }, [userId]);
+  }, [userId, refreshThreads, threadId, navigate]);
 
-  // Load messages for active thread
+  // Load messages for active thread (cloud or offline)
   useEffect(() => {
-    if (!userId || !threadId) { setMessages([]); return; }
+    if (!threadId) { setMessages([]); return; }
     setLoadingThread(true);
     (async () => {
-      const { data, error } = await supabase
-        .from("chat_messages" as never)
-        .select("role,content,created_at")
-        .eq("thread_id", threadId)
-        .order("created_at", { ascending: true });
-      if (error) {
-        toast.error("Could not load thread", { description: error.message });
-        setMessages([]);
-      } else {
-        setMessages(
-          ((data ?? []) as Array<{ role: string; content: string }>)
-            .filter((r) => r.role === "user" || r.role === "assistant")
-            .map((r) => ({ role: r.role as "user" | "assistant", content: r.content })),
-        );
+      if (userId && navigator.onLine) {
+        try {
+          const { data, error } = await supabase
+            .from("chat_messages" as never)
+            .select("role,content,created_at")
+            .eq("thread_id", threadId)
+            .order("created_at", { ascending: true });
+          if (!error && data) {
+            const msgs = ((data ?? []) as Array<{ role: string; content: string }>)
+              .filter((r) => r.role === "user" || r.role === "assistant")
+              .map((r) => ({ role: r.role as "user" | "assistant", content: r.content }));
+            setMessages(msgs);
+            saveOfflineMessages(threadId, msgs);
+            setLoadingThread(false);
+            return;
+          }
+        } catch { /* fallback to offline */ }
       }
+      const local = loadOfflineMessages(threadId);
+      setMessages(local);
       setLoadingThread(false);
     })();
   }, [userId, threadId]);
@@ -230,16 +281,32 @@ export default function Chat() {
   }, [streaming, loadingThread, threadId]);
 
   async function createThread(title = "New conversation"): Promise<string | null> {
-    if (!userId) return null;
-    const { data, error } = await supabase
-      .from("chat_threads" as never)
-      .insert({ user_id: userId, title } as never)
-      .select("id,title,updated_at")
-      .single();
-    if (error || !data) { toast.error("Could not create thread", { description: error?.message }); return null; }
-    const t = data as unknown as Thread;
-    setThreads((prev) => [t, ...prev]);
-    return t.id;
+    const offlineId = `local-${Date.now()}`;
+    const newThread: Thread = { id: offlineId, title, updated_at: new Date().toISOString() };
+    if (!userId) {
+      const current = loadOfflineThreads();
+      const updated = [newThread, ...current.filter((x) => x.id !== offlineId)];
+      setThreads(updated);
+      saveOfflineThreads(updated);
+      return offlineId;
+    }
+    try {
+      const { data, error } = await supabase
+        .from("chat_threads" as never)
+        .insert({ user_id: userId, title } as never)
+        .select("id,title,updated_at")
+        .single();
+      if (!error && data) {
+        const t = data as unknown as Thread;
+        setThreads((prev) => [t, ...prev]);
+        return t.id;
+      }
+    } catch { /* fallback */ }
+    const current = loadOfflineThreads();
+    const updated = [newThread, ...current];
+    setThreads(updated);
+    saveOfflineThreads(updated);
+    return offlineId;
   }
 
   async function newChat() {
@@ -249,10 +316,15 @@ export default function Chat() {
 
   async function deleteThread(id: string) {
     if (!confirm("Delete this conversation?")) return;
-    const { error } = await supabase.from("chat_threads" as never).delete().eq("id", id);
-    if (error) { toast.error("Delete failed", { description: error.message }); return; }
+    if (userId) {
+      try {
+        await supabase.from("chat_threads" as never).delete().eq("id", id);
+      } catch { /* noop */ }
+    }
     const remaining = threads.filter((t) => t.id !== id);
     setThreads(remaining);
+    saveOfflineThreads(remaining);
+    try { localStorage.removeItem(`${OFFLINE_MSGS_PREFIX}${id}`); } catch { /* noop */ }
     if (id === threadId) {
       if (remaining[0]) navigate(`/chat/${remaining[0].id}`, { replace: true });
       else {
@@ -262,27 +334,37 @@ export default function Chat() {
     }
   }
 
-  async function renameIfFirstMessage(text: string) {
-    if (!threadId) return;
-    const current = threads.find((t) => t.id === threadId);
+  async function renameIfFirstMessage(text: string, tId: string) {
+    const current = threads.find((t) => t.id === tId);
     if (!current || current.title !== "New conversation") return;
     const title = text.slice(0, 60);
-    await supabase.from("chat_threads" as never).update({ title } as never).eq("id", threadId);
-    setThreads((prev) => prev.map((t) => (t.id === threadId ? { ...t, title } : t)));
+    if (userId) {
+      try {
+        await supabase.from("chat_threads" as never).update({ title } as never).eq("id", tId);
+      } catch { /* noop */ }
+    }
+    const updated = threads.map((t) => (t.id === tId ? { ...t, title } : t));
+    setThreads(updated);
+    saveOfflineThreads(updated);
   }
 
   const send = useCallback(async () => {
     const text = input.trim();
-    if (!text || streaming || !userId || !threadId) return;
+    if (!text || streaming) return;
 
-    // Slash-command expansion. `displayUser` is what the user sees in the
-    // transcript; `llmContent` is what the LLM actually receives.
+    let activeThreadId = threadId;
+    if (!activeThreadId) {
+      activeThreadId = (await createThread()) ?? "offline-default";
+      navigate(`/chat/${activeThreadId}`, { replace: true });
+    }
+
+    // Slash-command expansion
     const expanded = expandSlashCommand(text);
     const displayUser = expanded?.displayUser ?? text;
     const llmUserContent = expanded?.llmContent ?? text;
     const toolNote = expanded?.toolNote;
 
-    // Optimistic UI (with any oracle toolNote attached to the assistant turn)
+    // Optimistic UI
     const nextMessages: Msg[] = [
       ...messages,
       { role: "user", content: displayUser },
@@ -293,120 +375,132 @@ export default function Chat() {
     setShowSlash(false);
     setStreaming(true);
 
-    // Persist user message (display copy so the transcript reads naturally)
-    const { error: userInsertErr } = await supabase.from("chat_messages" as never).insert({
-      thread_id: threadId, user_id: userId, role: "user", content: displayUser,
-    } as never);
-    if (userInsertErr) {
-      toast.error("Could not save message", { description: userInsertErr.message });
-      setStreaming(false);
-      return;
+    // Save user message locally
+    saveOfflineMessages(activeThreadId, nextMessages.slice(0, -1));
+
+    if (userId) {
+      try {
+        await supabase.from("chat_messages" as never).insert({
+          thread_id: activeThreadId, user_id: userId, role: "user", content: displayUser,
+        } as never);
+      } catch { /* offline fallback */ }
     }
-    void renameIfFirstMessage(displayUser);
+    void renameIfFirstMessage(displayUser, activeThreadId);
 
     const ac = new AbortController();
     abortRef.current = ac;
     let acc = "";
+    let ranRemote = false;
 
     try {
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-stream`;
-      const { data: sessionData } = await supabase.auth.getSession();
-      const jwt = sessionData.session?.access_token;
-      if (!jwt) {
-        toast.error("Please sign in to chat");
-        setStreaming(false);
-        return;
-      }
-      // Build LLM payload: swap the last user turn's content for the
-      // expanded slash prompt while keeping the rest of the history intact.
-      // Optionally prepend a live intent-field snapshot so Aetherion can
-      // weave the reading into its response.
-      const fieldLine = attachField && intentField.running
-        ? `[${intentField.snapshot()}]\n\n`
-        : "";
-      const finalUserContent = fieldLine + llmUserContent;
-      const llmMessages = nextMessages.slice(0, -1).map((m, i, arr) =>
-        i === arr.length - 1 && m.role === "user"
-          ? { role: m.role, content: finalUserContent }
-          : { role: m.role, content: m.content },
-      );
-      const res = await fetch(url, {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "Content-Type": "application/json",
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${jwt}`,
-        },
-        body: JSON.stringify({ messages: llmMessages, include_glyph: includeGlyph }),
-      });
+      // Attempt remote stream if logged in and online
+      if (userId && navigator.onLine) {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const jwt = sessionData.session?.access_token;
+        if (jwt) {
+          const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-stream`;
+          const fieldLine = attachField && intentField.running ? `[${intentField.snapshot()}]\n\n` : "";
+          const finalUserContent = fieldLine + llmUserContent;
+          const llmMessages = nextMessages.slice(0, -1).map((m, i, arr) =>
+            i === arr.length - 1 && m.role === "user"
+              ? { role: m.role, content: finalUserContent }
+              : { role: m.role, content: m.content },
+          );
 
-      setProvider(res.headers.get("X-LLM-Provider"));
-      setModel(res.headers.get("X-LLM-Model"));
+          const res = await fetch(url, {
+            method: "POST",
+            signal: ac.signal,
+            headers: {
+              "Content-Type": "application/json",
+              apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+              Authorization: `Bearer ${jwt}`,
+            },
+            body: JSON.stringify({
+              messages: llmMessages,
+              include_glyph: includeGlyph,
+              system: CONVERSATIONAL_SYSTEM_PROMPT,
+            }),
+          });
 
-      if (!res.ok || !res.body) {
-        let detail = `HTTP ${res.status}`;
-        try { const j = await res.json(); detail = j.error ?? detail; } catch { /* */ }
-        throw new Error(detail);
-      }
+          if (res.ok && res.body) {
+            setProvider(res.headers.get("X-LLM-Provider") ?? "Caduceus Cloud");
+            setModel(res.headers.get("X-LLM-Model") ?? "Aetherion Conversational");
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let idx;
-        while ((idx = buffer.indexOf("\n")) !== -1) {
-          const line = buffer.slice(0, idx).trim();
-          buffer = buffer.slice(idx + 1);
-          if (!line) continue;
-          try {
-            const obj = JSON.parse(line);
-            if (typeof obj.delta === "string") {
-              acc += obj.delta;
-              setMessages((m) => {
-                const copy = m.slice();
-                const prev = copy[copy.length - 1];
-                copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
-                return copy;
-              });
-            } else if (typeof obj.glyph === "string" && obj.glyph) {
-              const g = obj.glyph as string;
-              const th = typeof obj.theme === "string" ? obj.theme : undefined;
-              setMessages((m) => {
-                const copy = m.slice();
-                const prev = copy[copy.length - 1];
-                copy[copy.length - 1] = { ...prev, role: "assistant", content: prev?.content ?? acc, glyph: g, theme: th };
-                return copy;
-              });
-            } else if (obj.error) {
-              throw new Error(obj.error);
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              let idx;
+              while ((idx = buffer.indexOf("\n")) !== -1) {
+                const line = buffer.slice(0, idx).trim();
+                buffer = buffer.slice(idx + 1);
+                if (!line) continue;
+                try {
+                  const obj = JSON.parse(line);
+                  if (typeof obj.delta === "string") {
+                    acc += obj.delta;
+                    setMessages((m) => {
+                      const copy = m.slice();
+                      const prev = copy[copy.length - 1];
+                      copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
+                      return copy;
+                    });
+                  }
+                } catch { /* json parse */ }
+              }
             }
-          } catch (e) {
-            if (line.startsWith("{") && line.endsWith("}")) throw e;
+            ranRemote = true;
           }
         }
+      } catch {
+        /* remote failed; fallback to local offline engine */
       }
-    } catch (e: unknown) {
-      const err = e as { name?: string; message?: string };
-      if (err?.name === "AbortError") {
-        toast.message("Stream stopped");
-      } else {
-        toast.error("Chat failed", { description: err?.message ?? String(e) });
-      }
-    } finally {
+    }
+
+    // Seamless offline conversational fallback if remote failed or user is offline
+    if (!ranRemote && !ac.signal.aborted) {
+      setProvider("Caduceus Local");
+      setModel("Aetherion Offline Conversational v4");
+      try {
+        await aetherionStream(
+          llmUserContent,
+          (delta) => {
+            acc += delta;
+            setMessages((m) => {
+              const copy = m.slice();
+              const prev = copy[copy.length - 1];
+              copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
+              return copy;
+            });
+          },
+          ac.signal
+        );
+      } catch { /* stream stopped */ }
+    }
+  } catch (streamErr: unknown) {
+    console.warn("Stream error:", streamErr);
+  } finally {
       setStreaming(false);
       abortRef.current = null;
 
       // Persist assistant message (whatever streamed)
       if (acc.trim()) {
-        const { error: asstErr } = await supabase.from("chat_messages" as never).insert({
-          thread_id: threadId, user_id: userId, role: "assistant", content: acc,
-        } as never);
-        if (asstErr) console.error("assistant persist failed", asstErr);
+        if (userId) {
+          try {
+            await supabase.from("chat_messages" as never).insert({
+              thread_id: activeThreadId, user_id: userId, role: "assistant", content: acc,
+            } as never);
+          } catch { /* offline fallback */ }
+        }
+        setMessages((m) => {
+          saveOfflineMessages(activeThreadId, m);
+          return m;
+        });
       } else {
         // Remove empty placeholder
         setMessages((m) => {
@@ -508,29 +602,6 @@ export default function Chat() {
   if (userId === undefined) {
     return <main className="min-h-screen grid place-items-center bg-background text-muted-foreground text-sm">loading…</main>;
   }
-  if (userId === null) {
-    return (
-      <main className="min-h-screen bg-background text-foreground">
-        <PageHead
-          title="Aetherion · Live Chat"
-          description="Free on-host Caduceus chat — no signup required. Sign in to save threads."
-          path="/chat"
-        />
-        <div className="mx-auto max-w-3xl space-y-4 p-4 md:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-xl font-display tracking-widest text-primary">AETHERION · FREE</h1>
-            <Link to="/auth?next=/chat" className="text-sm underline text-primary">
-              sign in to save threads →
-            </Link>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Guest mode runs the on-host Caduceus LLM — no outside AI, no card, no gate.
-          </p>
-          <AetherionChatTerminal />
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -628,9 +699,19 @@ export default function Chat() {
           <header className="flex items-center justify-between border-b pb-3">
             <div>
               <h1 className="text-xl font-display tracking-widest text-primary">AETHERION · LIVE</h1>
-              <p className="text-[11px] text-muted-foreground font-mono">
-                {provider && model ? `${provider} · ${model}` : "saved to your account"}
-              </p>
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono">
+                {userId ? (
+                  <span className="flex items-center gap-1 text-emerald-400">
+                    <Cloud className="h-3 w-3" /> Cloud Synced
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1 text-amber-300">
+                    <WifiOff className="h-3 w-3" /> Offline Engine Active
+                  </span>
+                )}
+                <span>·</span>
+                <span>{provider && model ? `${provider} · ${model}` : "Aetherion Conversational v4"}</span>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <button

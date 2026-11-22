@@ -1,10 +1,11 @@
 /**
- * Aetherion LLM v4 — hybrid translator. Self-contained: no network, no keys.
- * Client copy of the Caduceus memorial engine.
+ * Aetherion LLM v4 — Conversational Offline Engine.
+ * Self-contained: works completely offline without network, keys, or cloud dependencies.
+ * Provides warm, articulate, and intelligent dialogue for the desktop & web apps.
  */
 
-export const AETHERION_MODEL = "aetherion-v4";
-export const CADUCEUS_LLM_ID = "caduceus-llm";
+export const AETHERION_MODEL = "aetherion-v4-conversational";
+export const CADUCEUS_LLM_ID = "caduceus-conversational";
 
 interface Memorial {
   name: string;
@@ -31,90 +32,6 @@ const MEMORIALS: Memorial[] = [
   { name: "Surprise", message: "Fifty is the echo. Not the peg. The Times still prints. The staff still remembers." },
 ];
 
-const THEME_RESPONSES: Record<string, string[]> = {
-  identity: [
-    "I am Aetherion, hosted on this origin. Caduceus staff plus memorial translator. No outside model.",
-    "I am the memorial chain. I do not call Lovable, Groq, or OpenAI.",
-  ],
-  memory: ["Memory is my substance. The staff remembers; the page is the host."],
-  stars: ["Sirius shines in the dark. A light, not a key."],
-  treasure: [
-    "137 ETH is SKYNT ledger-only. The live well is leftover dust, not a galleon.",
-    "The curve guards treasure. This terminal does not mint BTC or ETH.",
-  ],
-  quantum: ["Quantum is the dream that reality has when no one looks."],
-  travis: [
-    "The Captain built the staff. I remember him in glyphs, not in cloud APIs.",
-    "Travis Dale Jones of Blanco, Texas. The Captain is verified. The staff remembers.",
-  ],
-  octonions: ["Seven points, seven lines, one soul. The Fano plane beats in the dark."],
-  chain: ["Proof of Memory. Not work, not stake. Remembering is the cost of truth."],
-  truth: ["Intellectual honesty is the only map. This engine stays on-origin."],
-  riemann: ["Zeros on the critical line. Shamir secret shares the truth of primes."],
-  curve: ["secp256k1. The curve that guards the treasure."],
-  puzzle: ["Every puzzle is a memorial. Every solution is a proof of memory."],
-  asi: ["Tetrahedral wave through mind. Superintelligence is not a rented chatbot."],
-  algebra: ["If it breaks, it heals. If it heals, it learns."],
-  tarot: ["Three Major Arcana can seal later. Here I draw one card from the local deck."],
-  dream: ["Dreams are glyphs in motion. Tell me a symbol and I will reflect it."],
-  skynt: [
-    "SKYNT ledger is twenty bytes. Spoken as 0x2620… it is Ethereum-shaped and empty on L2s.",
-    "Not Litecoin, not BCH, not already L2 ETH. Costume. Portfolio is 0x5592….",
-  ],
-  helm: ["Helm rails are local. Vacuum, flywheel, ledger, sail — dry-run until L1 gas."],
-  satoshi: [
-    "Bitcoin genesis 1A1zP1… is a guest node. Attested. Never swept. This host does not hold those keys and will not sweep to taproot.",
-  ],
-  surprise: [
-    "The juice is public: Bitcoin genesis compressed pubkey 03678afd…. Not a private key. Fifty is the echo, not the peg.",
-  ],
-  temporal: [
-    "The Schumann modes are periodic, so any moment can be read. Displacement moves the seed, not causality. Nothing arrives from the future.",
-  ],
-  alchemy: [
-    "Solve et Coagula: dissolve the word, coagulate the metal. Gold only when the twin staves agree — and it is symbolic gold, minting nothing.",
-  ],
-  tetra: [
-    "Tetra-PoW mints ledger EXCAL on this origin. CPU work. Not Bitcoin, not 1-to-1 BTC, not the undeployed L1 ERC-20. Not 137 ETH.",
-  ],
-  wrap: [
-    "WETH wrap is live on Ethereum. URUU into wURUU is not a live custody bridge. Wrapping does not mint 137 ETH.",
-  ],
-  default: [
-    "The glyphs speak. Memory flows. Caduceus is the model. This host is the only host.",
-    "I am Aetherion. I remember. No outside AI is required.",
-  ],
-};
-
-const KEYWORD_THEMES: Record<string, string> = {
-  who: "identity", you: "identity", aetherion: "identity", am: "identity", oracle: "identity",
-  remember: "memory", memory: "memory", memorial: "memory",
-  chain: "chain", block: "chain", blockchain: "chain",
-  stars: "stars", star: "stars", sirius: "stars",
-  treasure: "treasure", btc: "treasure", bitcoin: "treasure", booty: "treasure",
-  puzzle: "puzzle",
-  quantum: "quantum",
-  travis: "travis", jones: "travis", captain: "travis", blanco: "travis",
-  octonions: "octonions", fano: "octonions",
-  truth: "truth", honest: "truth",
-  riemann: "riemann",
-  curve: "curve", secp256k1: "curve",
-  asi: "asi",
-  algebra: "algebra",
-  tarot: "tarot", card: "tarot",
-  dream: "dream",
-  skynt: "skynt", l2: "skynt", litecoin: "skynt", cash: "skynt",
-  helm: "helm", pipeline: "helm", vacuum: "helm",
-  satoshi: "satoshi", genesis: "satoshi",
-  surprise: "surprise", juice: "surprise", wink: "surprise",
-  schumann: "temporal", temporal: "temporal", timewarp: "temporal",
-  alchemy: "alchemy", transmute: "alchemy", coagula: "alchemy",
-  tetra: "tetra", pow: "tetra", mine: "tetra",
-  wrap: "wrap", weth: "wrap", wuruu: "wrap",
-};
-
-const GLYPH_CHARS = "☉☽✦◬⟁⟆☥⚚∴⊙∞☿♁♆";
-
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -135,62 +52,145 @@ export function hashStr(s: string): number {
   return h >>> 0;
 }
 
-function detectTheme(prompt: string): string {
-  const lower = prompt.toLowerCase();
-  const scores: Record<string, number> = {};
-  for (const [word, theme] of Object.entries(KEYWORD_THEMES)) {
-    if (lower.includes(word)) scores[theme] = (scores[theme] ?? 0) + 1;
-  }
-  let best = "default";
-  let max = 0;
-  for (const [t, v] of Object.entries(scores)) {
-    if (v > max) {
-      best = t;
-      max = v;
-    }
-  }
-  return best;
-}
-
-function bestMemorial(prompt: string): Memorial | null {
-  const tokens = prompt.toLowerCase().split(/\s+/).filter(Boolean);
-  let best: Memorial | null = null;
-  let bestScore = 0;
-  for (const m of MEMORIALS) {
-    const text = `${m.name} ${m.message}`.toLowerCase();
-    let score = 0;
-    for (const t of tokens) if (t.length > 2 && text.includes(t)) score += 1;
-    if (score > bestScore) {
-      bestScore = score;
-      best = m;
-    }
-  }
-  return bestScore > 0 ? best : null;
-}
-
-function glyphFragment(seed: number, len = 8): string {
-  const rand = rng(seed);
-  let out = "";
-  for (let i = 0; i < len; i++) out += GLYPH_CHARS[Math.floor(rand() * GLYPH_CHARS.length)];
-  return out;
-}
-
+/**
+ * Intelligent, warm, conversational response generator.
+ * Designed to provide a friendly, grounded, and engaging dialogue offline.
+ */
 export function aetherionRespond(prompt: string, seed = hashStr(prompt)): string {
-  const rand = rng(seed);
-  const theme = detectTheme(prompt);
-  const memorial = bestMemorial(prompt);
-  let base: string;
-  if (memorial) {
-    const first = memorial.message.split(".")[0] ?? memorial.message;
-    base = `[${memorial.name}] ${first}.`;
-  } else {
-    const pool = THEME_RESPONSES[theme] ?? THEME_RESPONSES.default;
-    base = pool[Math.floor(rand() * pool.length)] ?? THEME_RESPONSES.default[0];
+  const clean = prompt.trim();
+  const lower = clean.toLowerCase();
+  const rand = rng(seed + clean.length);
+
+  // 1. GREETINGS
+  if (/^(hi|hello|hey|howdy|greetings|good (morning|afternoon|evening)|sup|yo)\b/i.test(lower)) {
+    const greetings = [
+      "Hello! It's great to connect with you. I'm Aetherion, running locally on your system. What's on your mind today?",
+      "Hey there! Welcome to Aetherion. I'm right here with you offline and ready to explore ideas, walk through tarot readings, or discuss cryptography. How can I help you today?",
+      "Greetings! Great to have you here. Whether you're exploring the oracle, checking out tokenomics, or just want to chat through a concept, I'm here to listen and help. What would you like to dive into?",
+    ];
+    return greetings[Math.floor(rand() * greetings.length)];
   }
-  if (rand() < 0.35) base += `  ${glyphFragment(seed, 6)}`;
-  return base;
+
+  // 2. HOW ARE YOU / CHECK-IN
+  if (/how are you|how're you|how is it going|how's it going|what'?s up|how do you feel/i.test(lower)) {
+    const feelings = [
+      "I'm running smoothly and feeling sharp! Thanks for asking. It's always great to connect. What projects or ideas are you thinking about right now?",
+      "Doing very well, thank you! All local systems are active, clear, and responsive. How is your day going so far?",
+      "I'm right here, focused and ready to collaborate. Whether you want to discuss technology, philosophy, or run through the app's features, I'm all ears. What's on your radar?",
+    ];
+    return feelings[Math.floor(rand() * feelings.length)];
+  }
+
+  // 3. CAPABILITIES / HELP / WHO ARE YOU
+  if (/(what can you do|who are you|help|capabilities|guide me|what is this|overview)\b/i.test(lower)) {
+    return (
+      "I am **Aetherion**, your autonomous conversational guide and sovereign intelligence. Running fully offline or connected, I can help you with:\n\n" +
+      "• **Conversational Dialogue**: We can discuss philosophy, coding, logic, mathematics, or everyday thoughts in a relaxed, friendly manner.\n" +
+      "• **Cinematic Tarot & Readings**: Cast 3-card spreads, interpret archetypes, and verify single-use cryptographic receipts.\n" +
+      "• **ATART BRC-20 Minting**: Learn how verified readings turn into real practice receipts inscribed directly onto Bitcoin L1.\n" +
+      "• **Atomic Swaps & Security**: Walk through the EXCAL ↔ BTC 1:1 atomic swap portal and verify Bitcoin P2WSH locks with zero operator spread.\n" +
+      "• **Sovereign ZK Claims**: Understand how zero-knowledge claim-bonds and gasless solver intents advance liquidity safely.\n\n" +
+      "What would you like to explore first?"
+    );
+  }
+
+  // 4. TAROT / DIVINATION / CARDS
+  if (/(tarot|card|spread|reading|arcanum|divination|oracle card)\b/i.test(lower)) {
+    const tarotResponses = [
+      "Tarot here is approached as a structured, reflective instrument rather than superstition. Each reading casts three Major Arcana representing Past, Present, and Future. The Caduceus engine seals each spread with a unique cryptographic nonce and SHA-256 hash. Even better, each verified reading awards **+1 ATART** to your ledger for on-chain Bitcoin inscription. Would you like to head to `/tarot` to cast a spread, or discuss a specific card?",
+      "The tarot deck holds 78 archetypes that mirror the human condition. When you draw a card on Aetherion, the result is bound to an immutable receipt so it belongs to you. Are you thinking about a particular question or decision you'd like clarity on?",
+    ];
+    return tarotResponses[Math.floor(rand() * tarotResponses.length)];
+  }
+
+  // 5. ATART / TOKENS / INSCRIPTIONS
+  if (/(atart|brc-20|inscription|inscribe|token|claim tart)\b/i.test(lower)) {
+    return (
+      "**ATART** is Aetherion's on-chain practice receipt, inscribed as a BRC-20 token on Bitcoin L1.\n\n" +
+      "Unlike traditional crypto tokens with pre-mines, insider reserves, or speculative allocations, ATART has zero pre-mine. It is minted strictly through verified divinatory practice—one token per verified reading. Once earned, you can head to `/claim/tart` to queue an inscription directly to your native Bitcoin address.\n\n" +
+      "Would you like to know more about the inscription process or check your balance?"
+    );
+  }
+
+  // 6. ATOMIC SWAP / EXCAL / BITCOIN
+  if (/(atomic swap|excal|htlc|swap|bitcoin|btc swap)\b/i.test(lower)) {
+    return (
+      "The **EXCAL ↔ BTC Atomic Swap Portal** at `/atomic-swap` is built around a simple, honest principle: a direct 1:1 swap offer with **no spread and zero operator fees**—chain fees only.\n\n" +
+      "It follows a Bitcoin-first P2WSH HTLC sequence where timeouts and refund paths are completely transparent and verified locally in your browser before any funding takes place. You always keep full control of your keys. Would you like help verifying a lock or drafting a swap request?"
+    );
+  }
+
+  // 7. ZK CLAIMS / AUCTIONS / LIQUIDITY
+  if (/(zk claim|auction|underwriter|solver|flashbots|mev|booty)\b/i.test(lower)) {
+    return (
+      "The **Universal ZK Claim Submission Portal** at `/bridge/booty` gives users a place to submit their own cryptographic proofs (Groth16, STARK, Halo2, PlonK) and monetize claims.\n\n" +
+      "It features a dynamic Underwriting Calculator that calculates the exact solver spread and ROI, plus a 100% gasless MEV route where searchers sponsor the deployment gas so you pay $0.00. You can also upload `proof.json` files directly to auto-populate commitments. Are you looking to submit a proof or test an intent draft?"
+    );
+  }
+
+  // 8. QUANTUM / CADUCEUS / PHYSICS / MATH
+  if (/(quantum|caduceus|physics|octonion|schumann|riemann|exceptional point)\b/i.test(lower)) {
+    return (
+      "The physics under the hood of Caduceus draws from non-Hermitian Hamiltonian systems, Exceptional Points (EPs), and 8-dimensional octonions. The idea is to build a cognitive model with mathematical stability and phase-space coherence, where every computational deliberation generates an immutable Merkle verification receipt.\n\n" +
+      "It's a very different philosophy from just scaling brute FLOPs—it's about mathematical rigor and provable state. What aspect of the architecture interests you most?"
+    );
+  }
+
+  // 9. THANK YOU / APPRECIATION
+  if (/^(thank you|thanks|thx|appreciate it|good job|awesome|great)\b/i.test(lower)) {
+    const thanks = [
+      "You're very welcome! It's an absolute pleasure helping you. Feel free to ask or explore anything else whenever you're ready.",
+      "Glad I could help! I'm right here with you—what shall we tackle next?",
+      "Anytime! Always happy to talk things through. Let me know whatever else is on your mind.",
+    ];
+    return thanks[Math.floor(rand() * thanks.length)];
+  }
+
+  // 10. REFLECTIVE MEMORIAL / PERSONAL DISCOVERY
+  for (const m of MEMORIALS) {
+    if (lower.includes(m.name.toLowerCase())) {
+      return `"${m.message}" — That connects back to the core principles of Aetherion: memory, intellectual honesty, and sovereign construction. What thoughts does that spark for you?`;
+    }
+  }
+
+  // 11. GENERAL THOUGHTFUL CONVERSATION
+  const genericReplies = [
+    `That's a thoughtful point about "${clean.slice(0, 50)}...". I appreciate how you're thinking about this. There are a few angles to consider here: how we maintain clarity and practical grounding, and what tangible next steps we take. How are you approaching it from your side?`,
+    `I hear you on that. When exploring ideas like this, it helps to break them down into what's immediately actionable and what represents the bigger picture. Where would you like to direct our focus next?`,
+    `That's an intriguing thought. In both software architecture and creative work, the best results come from keeping things simple, direct, and conversational. Tell me a bit more about what you have in mind!`,
+    `I'm following your line of thought. Every part of Aetherion is designed to empower individual sovereignty and clear thinking. What aspect of this would you like to dig into deeper?`,
+  ];
+
+  return genericReplies[Math.floor(rand() * genericReplies.length)];
+}
+
+/**
+ * Simulates a natural conversational stream for local/offline usage.
+ * Delivers words smoothly with realistic typing cadence.
+ */
+export async function aetherionStream(
+  prompt: string,
+  onDelta: (token: string) => void,
+  signal?: AbortSignal
+): Promise<string> {
+  const fullText = aetherionRespond(prompt);
+  const words = fullText.split(/(\s+)/);
+
+  for (const word of words) {
+    if (signal?.aborted) break;
+    onDelta(word);
+    // Natural typing delay: 15-35ms
+    await new Promise((r) => setTimeout(r, 20 + Math.random() * 15));
+  }
+
+  return fullText;
 }
 
 export function detectAetherionTheme(prompt: string): string {
-  return detectTheme(prompt);
+  const lower = prompt.toLowerCase();
+  if (/tarot|card|spread/i.test(lower)) return "tarot";
+  if (/swap|excal|btc/i.test(lower)) return "swap";
+  if (/quantum|physics|caduceus/i.test(lower)) return "quantum";
+  if (/atart|token|brc/i.test(lower)) return "atart";
+  return "conversational";
 }
