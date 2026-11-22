@@ -23,6 +23,7 @@ import {
   RotateCcw,
   Sparkles,
   Wallet,
+  Coins,
 } from "lucide-react";
 import { parseEther, isAddress, type Hex, keccak256, toHex } from "viem";
 
@@ -503,6 +504,18 @@ export default function ZkClaimAuctionDeployCard() {
                 <Link to="/atomic-swap#request">
                   <ArrowRightLeft className="mr-1.5 h-4 w-4 text-amber-400" />
                   Gasless EXCAL ↔ BTC Swap
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-purple-700/50 text-xs py-2.5 h-auto hover:bg-purple-950/30">
+                <Link to="/tarot">
+                  <Sparkles className="mr-1.5 h-4 w-4 text-purple-400" />
+                  Tarot Reading (+1 ATART)
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-amber-700/50 text-xs py-2.5 h-auto hover:bg-amber-950/30">
+                <Link to="/claim/tart">
+                  <Coins className="mr-1.5 h-4 w-4 text-amber-400" />
+                  Mint ATART (BRC-20)
                 </Link>
               </Button>
             </div>

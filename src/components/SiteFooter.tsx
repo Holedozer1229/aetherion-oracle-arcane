@@ -83,6 +83,8 @@ export default function SiteFooter({ className = "" }: Props) {
           <h3 className="font-display uppercase tracking-widest text-[10px] text-primary mb-3">Tarot</h3>
           <ul className="space-y-1.5 text-[12px]">
             <li><Link to="/tarot" className="text-foreground/90 hover:text-primary">Cinematic reading</Link></li>
+            <li><Link to="/claim/tart" className="text-primary hover:underline font-medium">Claim & Inscribe ATART (Bitcoin BRC-20)</Link></li>
+            <li><Link to="/oracle/card" className="text-foreground/90 hover:text-primary">ATART Oracle Card</Link></li>
             <li><Link to="/tarot/meanings" className="text-foreground/90 hover:text-primary">All 78 card meanings</Link></li>
             <li><Link to="/tarot/yes-no" className="text-foreground/90 hover:text-primary">Yes / no draw</Link></li>
             <li><Link to="/tarot/guide" className="text-foreground/90 hover:text-primary">Beginner's guide</Link></li>

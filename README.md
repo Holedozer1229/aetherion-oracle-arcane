@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/Release-v0.1.0-brightgreen.svg" alt="Release v0.1.0" /></a>
+  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/Release-v0.4.0-brightgreen.svg" alt="Release v0.4.0" /></a>
   <a href="src/server/caduceusEngine.mjs"><img src="https://img.shields.io/badge/CaduceusLLM-v5--2.4B-blueviolet.svg" alt="CaduceusLLM v5" /></a>
   <a href="src/server/prometheusExporter.mjs"><img src="https://img.shields.io/badge/Prometheus-OpenMetrics-orange.svg" alt="Prometheus" /></a>
   <a href="src/server/quantumSkyNet.mjs"><img src="https://img.shields.io/badge/SkyNet%20P2P-Quantum%20Mesh-cyan.svg" alt="SkyNet P2P" /></a>
@@ -20,6 +20,8 @@
 
 ## 📑 Table of Contents
 
+- [🃏 Cinematic Tarot Reading & ATART BRC-20 Minting](#-cinematic-tarot-reading--atart-brc-20-minting)
+- [🛡️ Sovereign ZK Claim Submission & Liquidity Portal](#-sovereign-zk-claim-submission--liquidity-portal)
 - [🛡️ Sovereign Hardware: Aetherion Lex & Pocket Oracle (APO-01)](#️-sovereign-hardware-aetherion-lex--pocket-oracle-apo-01)
 - [🧠 Aetherion CaduceusLLM: Self-Building Engine on Database](#-aetherion-caduceusllm-self-building-engine-on-database)
 - [🌐 Aetherion Handheld Quantum SkyNet P2P Mesh](#-aetherion-handheld-quantum-skynet-p2p-mesh)
@@ -29,6 +31,28 @@
 - [🧭 Solana Compass & Mainnet-Beta Verification](#-solana-compass--mainnet-beta-verification)
 - [⚡ Quantum Assembly VM & Developer CLI](#-quantum-assembly-vm--developer-cli)
 - [🌐 GitHub Pages Documentation Portal](#-github-pages-documentation-portal)
+
+---
+
+## 🃏 Cinematic Tarot Reading & ATART BRC-20 Minting
+
+Aetherion fuses ancient divinatory mechanics with verified cryptographic proofs. Every reading is generated on-origin via the Caduceus engine and sealed with an immutable SHA-256 Merkle receipt:
+
+- **Cinematic Spread (`/tarot`)**: 3-card spread (Past, Present, Future) with full 78-card codex interpretations.
+- **On-Chain Practice Receipts**: Every verified reading mints **+1 ATART** to the seeker's ledger.
+- **Bitcoin BRC-20 Inscription (`/claim/tart`)**: Convert off-chain divinatory balance into an on-chain BRC-20 inscription on Bitcoin L1.
+- **ATART Oracle Card (`/oracle/card`)**: Generate and share cryptographic oracle cards with unique visual sigils.
+
+---
+
+## 🛡️ Sovereign ZK Claim Submission & Liquidity Portal
+
+An open, multi-tenant ZK claim underwriting gateway at [`/bridge/booty`](http://localhost:8080/bridge/booty):
+
+- **Universal Proof Gateway**: Ingest Circom, SnarkJS (`proof.json`, `public.json`), Cairo / STARK, and Halo2 commitments.
+- **Dynamic Underwriting Calculator**: Live yield spread, floor asks, and underwriter ROI benchmarks.
+- **Gasless MEV Solver Intents ($0 Gas)**: Export local Flashbots/MEV relay intents where solvers sponsor 100% of execution gas.
+- **Direct MetaMask Broadcast**: Deploy custom Dutch auction clearing contracts (`contracts/ZkClaimBondAuction.sol`) via client-side Web3 signing.
 
 ---
 
