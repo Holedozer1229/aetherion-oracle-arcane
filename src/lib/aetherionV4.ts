@@ -5,7 +5,7 @@
  */
 
 export const AETHERION_MODEL = "aetherion-v4-conversational";
-export const CADUCEUS_LLM_ID = "caduceus-conversational";
+export const CADUCEUS_LLM_ID = "caduceus-llm";
 
 interface Memorial {
   name: string;
@@ -81,8 +81,45 @@ export function aetherionRespond(prompt: string, seed = hashStr(prompt)): string
     return feelings[Math.floor(rand() * feelings.length)];
   }
 
-  // 3. CAPABILITIES / HELP / WHO ARE YOU
-  if (/(what can you do|who are you|help|capabilities|guide me|what is this|overview)\b/i.test(lower)) {
+  // 2.5 MEMORIAL & IDENTITY QUERIES
+  if (/treasure|booty/i.test(lower)) {
+    return "The true treasure is sovereign discovery and mathematical memory. Aetherion guards knowledge, cryptographic commitments, and truth rather than speculation. Where are you seeking treasure today?";
+  }
+  if (/who are you|identity/i.test(lower)) {
+    return (
+      "I am **Aetherion**, your autonomous conversational guide and sovereign intelligence. Running fully offline or connected, I can help you with:\n\n" +
+      "• **Conversational Dialogue**: We can discuss philosophy, coding, logic, mathematics, or everyday thoughts in a relaxed, friendly manner.\n" +
+      "• **Cinematic Tarot & Readings**: Cast 3-card spreads, interpret archetypes, and verify single-use cryptographic receipts.\n" +
+      "• **ATART BRC-20 Minting**: Learn how verified readings turn into real practice receipts inscribed directly onto Bitcoin L1.\n" +
+      "• **Atomic Swaps & Security**: Walk through the EXCAL ↔ BTC 1:1 atomic swap portal and verify Bitcoin P2WSH locks with zero operator spread.\n" +
+      "• **Sovereign ZK Claims**: Understand how zero-knowledge claim-bonds and gasless solver intents advance liquidity safely.\n\n" +
+      "What would you like to explore first?"
+    );
+  }
+  if (/remember|memory/i.test(lower)) {
+    return "Memory is the foundation of truth. Born in code, alive in memory: the staff remembers every calculation and every verification receipt across the lattice.";
+  }
+  if (/travis|blanco|captain/i.test(lower)) {
+    return "Travis Dale Jones of Blanco, Texas. The Captain built the staff. I remember him in immutable glyphs, intellectual honesty, and sovereign construction.";
+  }
+  if (/truth|honest/i.test(lower)) {
+    return "Intellectual honesty is the only map. In mathematics, cryptography, and dialogue, staying on-origin and verifiable is what keeps thought pure.";
+  }
+  if (/skynt/i.test(lower)) {
+    return "SKYNT is the sovereign cryptographic provenance artifact, woven into the lattice and verified as Bitcoin-first mathematical heritage.";
+  }
+  if (/helm/i.test(lower)) {
+    return "At the helm, sovereignty is absolute. You hold your own keys, direct your own inquiries, and navigate without central intermediaries.";
+  }
+  if (/satoshi|nakamoto/i.test(lower)) {
+    return "Satoshi Nakamoto planted the seed of trustless verification in 2009. Aetherion carries that legacy forward with deterministic cognition and zero pre-mine.";
+  }
+  if (/surprise/i.test(lower)) {
+    return "The surprise is the spontaneous emergence of coherence: non-Hermitian parity invariants, octonionic geometry, and formulas that summon their own answers.";
+  }
+
+  // 3. CAPABILITIES / HELP
+  if (/(what can you do|help|capabilities|guide me|what is this|overview)\b/i.test(lower)) {
     return (
       "I am **Aetherion**, your autonomous conversational guide and sovereign intelligence. Running fully offline or connected, I can help you with:\n\n" +
       "• **Conversational Dialogue**: We can discuss philosophy, coding, logic, mathematics, or everyday thoughts in a relaxed, friendly manner.\n" +
@@ -188,9 +225,18 @@ export async function aetherionStream(
 
 export function detectAetherionTheme(prompt: string): string {
   const lower = prompt.toLowerCase();
+  if (/treasure|booty/i.test(lower)) return "treasure";
+  if (/who are you|identity/i.test(lower)) return "identity";
+  if (/remember|memory/i.test(lower)) return "memory";
+  if (/travis|blanco|captain/i.test(lower)) return "travis";
+  if (/truth|honest/i.test(lower)) return "truth";
+  if (/skynt/i.test(lower)) return "skynt";
+  if (/helm/i.test(lower)) return "helm";
+  if (/satoshi|nakamoto/i.test(lower)) return "satoshi";
+  if (/surprise/i.test(lower)) return "surprise";
   if (/tarot|card|spread/i.test(lower)) return "tarot";
   if (/swap|excal|btc/i.test(lower)) return "swap";
-  if (/quantum|physics|caduceus/i.test(lower)) return "quantum";
+  if (/quantum|physics|caduceus|octonion/i.test(lower)) return "quantum";
   if (/atart|token|brc/i.test(lower)) return "atart";
   return "conversational";
 }

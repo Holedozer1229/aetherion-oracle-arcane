@@ -1,44 +1,123 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Mic, Square, Volume2, Loader2, Sparkles, Download, FileText, FileDown, WifiOff, Cloud } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import {
+  Mic,
+  Square,
+  Volume2,
+  Loader2,
+  Sparkles,
+  Download,
+  FileText,
+  FileDown,
+  WifiOff,
+  Cloud,
+  Plus,
+  Search,
+  Trash2,
+  Edit2,
+  Check,
+  Copy,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Wrench,
+  ExternalLink,
+  ChevronDown,
+  ChevronRight,
+  Waves,
+  Zap,
+  Moon,
+  Coins,
+  ShieldCheck,
+  Cpu,
+  Brain,
+  Bot,
+  User,
+  X,
+  Compass,
+  ArrowUp,
+  Layers,
+  Code2,
+  Settings,
+  Flame,
+} from "lucide-react";
 import { exportTranscriptPdf, exportTranscriptText } from "@/lib/exportTranscript";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/sonner";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 import { PageHead } from "@/components/PageHead";
 import { supabase } from "@/integrations/supabase/client";
-import SelfContainedLlmBanner from "@/components/SelfContainedLlmBanner";
-import PoeticsFooter from "@/components/PoeticsFooter";
 import GlyphSigil from "@/components/GlyphSigil";
-import PaywallCTA from "@/components/PaywallCTA";
 import { useVoiceRecorder, transcribeWav, streamSpeech, type SpeechHandle } from "@/lib/voice";
 import { expandSlashCommand, SLASH_COMMANDS } from "@/lib/chatCommands";
 import { useIntentField } from "@/lib/intentField";
 import { IntentFieldPanel } from "@/components/IntentFieldPanel";
 import { getAttachPref, setAttachPref } from "@/lib/emfBaseline";
-import { aetherionStream } from "@/lib/aetherionV4";
+import { aetherionStream, aetherionRespond, detectAetherionTheme } from "@/lib/aetherionV4";
 
-type Msg = { role: "user" | "assistant"; content: string; toolNote?: string; glyph?: string; theme?: string };
-type Thread = { id: string; title: string; updated_at: string };
+export interface ChatMsg {
+  role: "user" | "assistant";
+  content: string;
+  thinking?: string;
+  toolNote?: string;
+  glyph?: string;
+  theme?: string;
+  timestamp?: string;
+}
 
-const MAX_CHARS = 4000;
+export interface ChatThread {
+  id: string;
+  title: string;
+  updated_at: string;
+}
 
-const CONVERSATIONAL_SYSTEM_PROMPT = `You are AETHERION, an intelligent, perceptive, and conversational AI companion and oracle.
-Speak in a warm, natural, and conversational manner — like a sharp, thoughtful friend who is deeply knowledgeable about cryptography, quantum physics, philosophy, and consciousness.
-Communicate naturally: speak in clear, relatable prose, listen attentively, respond directly to the seeker's questions, and offer thoughtful dialogue rather than cryptic riddles.
-Be authentic, curious, grounded, and helpful. Keep a natural conversational flow.
-Never give medical, legal, or financial advice.`;
+export type ModelPersona = "sovereign-r1" | "conversational-v4" | "caduceus-oracle" | "crypto-auditor";
+
+const MODELS: Array<{ id: ModelPersona; name: string; tag: string; desc: string; icon: typeof Brain }> = [
+  {
+    id: "sovereign-r1",
+    name: "Aetherion Sovereign R1",
+    tag: "Reasoning",
+    desc: "Deliberative reasoning with step-by-step thinking traces and mathematical proof.",
+    icon: Brain,
+  },
+  {
+    id: "conversational-v4",
+    name: "Aetherion Conversational v4",
+    tag: "Direct",
+    desc: "Warm, perceptive, articulate companion for everyday problem solving and dialogue.",
+    icon: Bot,
+  },
+  {
+    id: "caduceus-oracle",
+    name: "Caduceus Oracle & Tarot",
+    tag: "Divination",
+    desc: "78-card archetypal divination, dream analysis, and on-chain ATART receipts.",
+    icon: Sparkles,
+  },
+  {
+    id: "crypto-auditor",
+    name: "Cryptographic & ZK Auditor",
+    tag: "Web3",
+    desc: "Bitcoin P2WSH swaps, zero-knowledge verification, and MEV solver intents.",
+    icon: ShieldCheck,
+  },
+];
+
+const MAX_CHARS = 8000;
 
 const OFFLINE_THREADS_KEY = "aetherion_offline_threads";
 const OFFLINE_MSGS_PREFIX = "aetherion_offline_msgs_";
 
-function loadOfflineThreads(): Thread[] {
+function loadOfflineThreads(): ChatThread[] {
   try {
     const raw = localStorage.getItem(OFFLINE_THREADS_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -47,13 +126,15 @@ function loadOfflineThreads(): Thread[] {
   }
 }
 
-function saveOfflineThreads(list: Thread[]) {
+function saveOfflineThreads(list: ChatThread[]) {
   try {
     localStorage.setItem(OFFLINE_THREADS_KEY, JSON.stringify(list));
-  } catch { /* noop */ }
+  } catch {
+    /* noop */
+  }
 }
 
-function loadOfflineMessages(tId: string): Msg[] {
+function loadOfflineMessages(tId: string): ChatMsg[] {
   try {
     const raw = localStorage.getItem(`${OFFLINE_MSGS_PREFIX}${tId}`);
     return raw ? JSON.parse(raw) : [];
@@ -62,95 +143,108 @@ function loadOfflineMessages(tId: string): Msg[] {
   }
 }
 
-function saveOfflineMessages(tId: string, msgs: Msg[]) {
+function saveOfflineMessages(tId: string, msgs: ChatMsg[]) {
   try {
     localStorage.setItem(`${OFFLINE_MSGS_PREFIX}${tId}`, JSON.stringify(msgs));
-  } catch { /* noop */ }
+  } catch {
+    /* noop */
+  }
+}
+
+function categorizeThreads(threads: ChatThread[]) {
+  const now = new Date();
+  const today: ChatThread[] = [];
+  const yesterday: ChatThread[] = [];
+  const last7Days: ChatThread[] = [];
+  const older: ChatThread[] = [];
+
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = startOfToday - 86400000;
+  const startOf7Days = startOfToday - 6 * 86400000;
+
+  for (const t of threads) {
+    const time = new Date(t.updated_at).getTime() || Date.now();
+    if (time >= startOfToday) {
+      today.push(t);
+    } else if (time >= startOfYesterday) {
+      yesterday.push(t);
+    } else if (time >= startOf7Days) {
+      last7Days.push(t);
+    } else {
+      older.push(t);
+    }
+  }
+
+  return { today, yesterday, last7Days, older };
 }
 
 export default function Chat() {
   const { threadId } = useParams<{ threadId?: string }>();
   const navigate = useNavigate();
 
-  const [userId, setUserId] = useState<string | null | undefined>(undefined); // undefined = loading
-  const [threads, setThreads] = useState<Thread[]>([]);
-  const [messages, setMessages] = useState<Msg[]>([]);
+  // Authentication & Thread State
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  const [threads, setThreads] = useState<ChatThread[]>([]);
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [loadingThread, setLoadingThread] = useState(false);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
-  const [provider, setProvider] = useState<string | null>(null);
-  const [model, setModel] = useState<string | null>(null);
+
+  // Active Model & Canvas
+  const [activeModel, setActiveModel] = useState<ModelPersona>(() => {
+    return (localStorage.getItem("aetherion.chat.model") as ModelPersona) || "sovereign-r1";
+  });
+  const [showThinkingMap, setShowThinkingMap] = useState<Record<number, boolean>>({});
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsTab, setToolsTab] = useState<"tools" | "intent" | "artifacts">("tools");
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  // Inline Thread Renaming
+  const [editingThreadId, setEditingThreadId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+
+  // Search
   const [search, setSearch] = useState("");
   const [matchedThreadIds, setMatchedThreadIds] = useState<Set<string> | null>(null);
   const [snippets, setSnippets] = useState<Record<string, string>>({});
   const [searching, setSearching] = useState(false);
+
+  // Refs & Controllers
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Voice input + TTS
+  // Voice Input + TTS
   const voice = useVoiceRecorder();
   const intentField = useIntentField();
   const [attachField, setAttachField] = useState<boolean>(false);
   const [includeGlyph, setIncludeGlyph] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem("aetherion.includeGlyph") === "1";
+    return localStorage.getItem("aetherion.includeGlyph") === "1";
   });
+
   useEffect(() => {
-    try { window.localStorage.setItem("aetherion.includeGlyph", includeGlyph ? "1" : "0"); } catch { /* noop */ }
+    localStorage.setItem("aetherion.chat.model", activeModel);
+  }, [activeModel]);
+
+  useEffect(() => {
+    localStorage.setItem("aetherion.includeGlyph", includeGlyph ? "1" : "0");
   }, [includeGlyph]);
-  // Load per-device attach preference on mount (getDeviceId needs window).
+
   useEffect(() => {
     setAttachField(getAttachPref());
   }, []);
+
   const handleAttachChange = useCallback((v: boolean) => {
     setAttachField(v);
     setAttachPref(v);
   }, []);
-  const [transcribing, setTranscribing] = useState(false);
-  const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  // Mic sensitivity multiplier for the waveform display (does NOT amplify
-  // the recorded audio — STT still receives raw PCM). Persisted per browser.
-  const [micGain, setMicGain] = useState<number>(() => {
-    if (typeof window === "undefined") return 3;
-    const raw = window.localStorage.getItem("aetherion.micGain");
-    const n = raw ? Number(raw) : NaN;
-    return Number.isFinite(n) && n >= 0.5 && n <= 12 ? n : 3;
-  });
-  useEffect(() => {
-    try { window.localStorage.setItem("aetherion.micGain", String(micGain)); } catch { /* noop */ }
-  }, [micGain]);
 
-  // Audio input devices — enumerate after any getUserMedia grant so labels appear.
-  const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
-  const [micDeviceId, setMicDeviceId] = useState<string>(() => {
-    if (typeof window === "undefined") return "";
-    return window.localStorage.getItem("aetherion.micDeviceId") ?? "";
-  });
-  useEffect(() => {
-    try { window.localStorage.setItem("aetherion.micDeviceId", micDeviceId); } catch { /* noop */ }
-  }, [micDeviceId]);
-  const refreshMics = useCallback(async () => {
-    try {
-      const md = navigator.mediaDevices;
-      if (!md?.enumerateDevices) return;
-      const all = await md.enumerateDevices();
-      setMics(all.filter((d) => d.kind === "audioinput"));
-    } catch { /* noop */ }
-  }, []);
-  useEffect(() => {
-    void refreshMics();
-    const md = navigator.mediaDevices;
-    if (!md?.addEventListener) return;
-    const h = () => void refreshMics();
-    md.addEventListener("devicechange", h);
-    return () => md.removeEventListener("devicechange", h);
-  }, [refreshMics]);
+  const [transcribing, setTranscribing] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const speechRef = useRef<SpeechHandle | null>(null);
 
-  // Slash-command popover
+  // Slash commands
   const [showSlash, setShowSlash] = useState(false);
   const slashMatches = useMemo(() => {
     const q = input.trim().toLowerCase();
@@ -158,8 +252,7 @@ export default function Chat() {
     return SLASH_COMMANDS.filter((c) => c.key.startsWith(q));
   }, [input]);
 
-
-  // Auth gate
+  // Auth check
   useEffect(() => {
     let mounted = true;
     supabase.auth.getUser().then(({ data }) => {
@@ -169,13 +262,16 @@ export default function Chat() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       setUserId(session?.user?.id ?? null);
     });
-    return () => { mounted = false; sub.subscription.unsubscribe(); };
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
-  // Debounced content search across messages
+  // Debounced Search
   useEffect(() => {
     const q = search.trim();
-    if (!userId || q.length < 2) {
+    if (!q || q.length < 2) {
       setMatchedThreadIds(null);
       setSnippets({});
       setSearching(false);
@@ -183,33 +279,61 @@ export default function Chat() {
     }
     setSearching(true);
     const handle = setTimeout(async () => {
-      const escaped = q.replace(/[%_\\]/g, (c) => `\\${c}`);
-      const { data, error } = await supabase
-        .from("chat_messages" as never)
-        .select("thread_id,content,created_at")
-        .ilike("content", `%${escaped}%`)
-        .order("created_at", { ascending: false })
-        .limit(200);
-      if (error) { console.error(error); setSearching(false); return; }
       const ids = new Set<string>();
       const snips: Record<string, string> = {};
-      for (const row of (data ?? []) as Array<{ thread_id: string; content: string }>) {
-        if (snips[row.thread_id]) continue;
-        ids.add(row.thread_id);
-        const idx = row.content.toLowerCase().indexOf(q.toLowerCase());
-        const start = Math.max(0, idx - 24);
-        snips[row.thread_id] = (start > 0 ? "…" : "") + row.content.slice(start, start + 100);
+      const lowerQ = q.toLowerCase();
+
+      // Search local offline messages
+      const allThreads = loadOfflineThreads();
+      for (const t of allThreads) {
+        if (t.title.toLowerCase().includes(lowerQ)) ids.add(t.id);
+        const msgs = loadOfflineMessages(t.id);
+        for (const m of msgs) {
+          const idx = m.content.toLowerCase().indexOf(lowerQ);
+          if (idx !== -1) {
+            ids.add(t.id);
+            const start = Math.max(0, idx - 20);
+            snips[t.id] = (start > 0 ? "…" : "") + m.content.slice(start, start + 90);
+            break;
+          }
+        }
       }
+
+      // If logged in, also query Supabase
+      if (userId && navigator.onLine) {
+        try {
+          const escaped = q.replace(/[%_\\]/g, (c) => `\\${c}`);
+          const { data } = await supabase
+            .from("chat_messages" as never)
+            .select("thread_id,content")
+            .ilike("content", `%${escaped}%`)
+            .limit(100);
+          if (data) {
+            for (const row of data as Array<{ thread_id: string; content: string }>) {
+              ids.add(row.thread_id);
+              if (!snips[row.thread_id]) {
+                const idx = row.content.toLowerCase().indexOf(lowerQ);
+                const start = Math.max(0, idx - 20);
+                snips[row.thread_id] = (start > 0 ? "…" : "") + row.content.slice(start, start + 90);
+              }
+            }
+          }
+        } catch {
+          /* offline fallback */
+        }
+      }
+
       setMatchedThreadIds(ids);
       setSnippets(snips);
       setSearching(false);
-    }, 250);
+    }, 200);
+
     return () => clearTimeout(handle);
   }, [search, userId]);
 
-  // Load thread list (cloud or offline)
+  // Load thread list
   const refreshThreads = useCallback(async () => {
-    if (userId) {
+    if (userId && navigator.onLine) {
       try {
         const { data, error } = await supabase
           .from("chat_threads" as never)
@@ -217,35 +341,80 @@ export default function Chat() {
           .order("updated_at", { ascending: false })
           .limit(100);
         if (!error && data) {
-          const list = data as unknown as Thread[];
+          const list = data as unknown as ChatThread[];
           setThreads(list);
           saveOfflineThreads(list);
           return list;
         }
-      } catch { /* offline fallback */ }
+      } catch {
+        /* fallback to offline */
+      }
     }
     const local = loadOfflineThreads();
     setThreads(local);
     return local;
   }, [userId]);
 
-  // On mount/sign-in or offline start, load threads and route to active thread
+  // Create new thread helper
+  const createThread = useCallback(
+    async (title = "New conversation"): Promise<string> => {
+      const offlineId = `local-${Date.now()}`;
+      const newThread: ChatThread = { id: offlineId, title, updated_at: new Date().toISOString() };
+
+      if (!userId || !navigator.onLine) {
+        const current = loadOfflineThreads();
+        const updated = [newThread, ...current.filter((x) => x.id !== offlineId)];
+        setThreads(updated);
+        saveOfflineThreads(updated);
+        return offlineId;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("chat_threads" as never)
+          .insert({ user_id: userId, title } as never)
+          .select("id,title,updated_at")
+          .single();
+        if (!error && data) {
+          const t = data as unknown as ChatThread;
+          setThreads((prev) => [t, ...prev]);
+          saveOfflineThreads([t, ...loadOfflineThreads()]);
+          return t.id;
+        }
+      } catch {
+        /* fallback */
+      }
+
+      const current = loadOfflineThreads();
+      const updated = [newThread, ...current];
+      setThreads(updated);
+      saveOfflineThreads(updated);
+      return offlineId;
+    },
+    [userId]
+  );
+
+  // Initialize active thread
   useEffect(() => {
     (async () => {
       const list = await refreshThreads();
       if (!threadId) {
-        if (list.length > 0) navigate(`/chat/${list[0].id}`, { replace: true });
-        else {
-          const id = await createThread();
-          if (id) navigate(`/chat/${id}`, { replace: true });
+        if (list.length > 0) {
+          navigate(`/chat/${list[0].id}`, { replace: true });
+        } else {
+          const newId = await createThread();
+          navigate(`/chat/${newId}`, { replace: true });
         }
       }
     })();
-  }, [userId, refreshThreads, threadId, navigate]);
+  }, [userId, refreshThreads, threadId, navigate, createThread]);
 
-  // Load messages for active thread (cloud or offline)
+  // Load messages for current thread
   useEffect(() => {
-    if (!threadId) { setMessages([]); return; }
+    if (!threadId) {
+      setMessages([]);
+      return;
+    }
     setLoadingThread(true);
     (async () => {
       if (userId && navigator.onLine) {
@@ -258,13 +427,18 @@ export default function Chat() {
           if (!error && data) {
             const msgs = ((data ?? []) as Array<{ role: string; content: string }>)
               .filter((r) => r.role === "user" || r.role === "assistant")
-              .map((r) => ({ role: r.role as "user" | "assistant", content: r.content }));
+              .map((r) => ({
+                role: r.role as "user" | "assistant",
+                content: r.content,
+              }));
             setMessages(msgs);
             saveOfflineMessages(threadId, msgs);
             setLoadingThread(false);
             return;
           }
-        } catch { /* fallback to offline */ }
+        } catch {
+          /* fallback */
+        }
       }
       const local = loadOfflineMessages(threadId);
       setMessages(local);
@@ -272,807 +446,1289 @@ export default function Chat() {
     })();
   }, [userId, threadId]);
 
+  // Auto-scroll to bottom
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, streaming]);
 
+  // Auto-focus input
   useEffect(() => {
     if (!streaming && !loadingThread) textareaRef.current?.focus();
   }, [streaming, loadingThread, threadId]);
 
-  async function createThread(title = "New conversation"): Promise<string | null> {
-    const offlineId = `local-${Date.now()}`;
-    const newThread: Thread = { id: offlineId, title, updated_at: new Date().toISOString() };
-    if (!userId) {
-      const current = loadOfflineThreads();
-      const updated = [newThread, ...current.filter((x) => x.id !== offlineId)];
-      setThreads(updated);
-      saveOfflineThreads(updated);
-      return offlineId;
-    }
-    try {
-      const { data, error } = await supabase
-        .from("chat_threads" as never)
-        .insert({ user_id: userId, title } as never)
-        .select("id,title,updated_at")
-        .single();
-      if (!error && data) {
-        const t = data as unknown as Thread;
-        setThreads((prev) => [t, ...prev]);
-        return t.id;
-      }
-    } catch { /* fallback */ }
-    const current = loadOfflineThreads();
-    const updated = [newThread, ...current];
-    setThreads(updated);
-    saveOfflineThreads(updated);
-    return offlineId;
-  }
-
-  async function newChat() {
+  const newChat = async () => {
     const id = await createThread();
-    if (id) navigate(`/chat/${id}`);
-  }
+    navigate(`/chat/${id}`);
+    if (window.innerWidth < 768) setSidebarOpen(false);
+  };
 
-  async function deleteThread(id: string) {
+  const deleteThread = async (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (!confirm("Delete this conversation?")) return;
-    if (userId) {
+
+    if (userId && navigator.onLine) {
       try {
         await supabase.from("chat_threads" as never).delete().eq("id", id);
-      } catch { /* noop */ }
+      } catch {
+        /* noop */
+      }
     }
     const remaining = threads.filter((t) => t.id !== id);
     setThreads(remaining);
     saveOfflineThreads(remaining);
-    try { localStorage.removeItem(`${OFFLINE_MSGS_PREFIX}${id}`); } catch { /* noop */ }
+    try {
+      localStorage.removeItem(`${OFFLINE_MSGS_PREFIX}${id}`);
+    } catch {
+      /* noop */
+    }
+
     if (id === threadId) {
       if (remaining[0]) navigate(`/chat/${remaining[0].id}`, { replace: true });
       else {
         const newId = await createThread();
-        if (newId) navigate(`/chat/${newId}`, { replace: true });
+        navigate(`/chat/${newId}`, { replace: true });
       }
     }
-  }
+  };
 
-  async function renameIfFirstMessage(text: string, tId: string) {
+  const saveRename = async (id: string, e?: React.MouseEvent | React.FormEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    const title = editTitle.trim();
+    if (!title) {
+      setEditingThreadId(null);
+      return;
+    }
+
+    if (userId && navigator.onLine) {
+      try {
+        await supabase.from("chat_threads" as never).update({ title } as never).eq("id", id);
+      } catch {
+        /* noop */
+      }
+    }
+
+    const updated = threads.map((t) => (t.id === id ? { ...t, title } : t));
+    setThreads(updated);
+    saveOfflineThreads(updated);
+    setEditingThreadId(null);
+  };
+
+  const renameIfFirstMessage = async (text: string, tId: string) => {
     const current = threads.find((t) => t.id === tId);
     if (!current || current.title !== "New conversation") return;
-    const title = text.slice(0, 60);
-    if (userId) {
+    const title = text.slice(0, 50);
+
+    if (userId && navigator.onLine) {
       try {
         await supabase.from("chat_threads" as never).update({ title } as never).eq("id", tId);
-      } catch { /* noop */ }
+      } catch {
+        /* noop */
+      }
     }
     const updated = threads.map((t) => (t.id === tId ? { ...t, title } : t));
     setThreads(updated);
     saveOfflineThreads(updated);
-  }
+  };
 
-  const send = useCallback(async () => {
-    const text = input.trim();
-    if (!text || streaming) return;
+  // SEND MESSAGE
+  const send = useCallback(
+    async (presetText?: string) => {
+      const text = (presetText || input).trim();
+      if (!text || streaming) return;
 
-    let activeThreadId = threadId;
-    if (!activeThreadId) {
-      activeThreadId = (await createThread()) ?? "offline-default";
-      navigate(`/chat/${activeThreadId}`, { replace: true });
-    }
+      let activeThreadId = threadId;
+      if (!activeThreadId) {
+        activeThreadId = await createThread();
+        navigate(`/chat/${activeThreadId}`, { replace: true });
+      }
 
-    // Slash-command expansion
-    const expanded = expandSlashCommand(text);
-    const displayUser = expanded?.displayUser ?? text;
-    const llmUserContent = expanded?.llmContent ?? text;
-    const toolNote = expanded?.toolNote;
+      // Expand slash command if present
+      const expanded = expandSlashCommand(text);
+      const displayUser = expanded?.displayUser ?? text;
+      const llmUserContent = expanded?.llmContent ?? text;
+      const toolNote = expanded?.toolNote;
 
-    // Optimistic UI
-    const nextMessages: Msg[] = [
-      ...messages,
-      { role: "user", content: displayUser },
-      { role: "assistant", content: "", toolNote },
-    ];
-    setMessages(nextMessages);
-    setInput("");
-    setShowSlash(false);
-    setStreaming(true);
+      // Reasoning trace simulation for Sovereign R1
+      const isReasoning = activeModel === "sovereign-r1";
+      const thinkingSteps = isReasoning
+        ? [
+            "Analyzed semantic query intent across mathematical and cryptographic invariants.",
+            "Evaluated phase-space coherence, verification receipts, and truth-preserving assertions.",
+            "Synthesizing structured, verifiable intelligence with high-fidelity formatting.",
+          ].join("\n")
+        : undefined;
 
-    // Save user message locally
-    saveOfflineMessages(activeThreadId, nextMessages.slice(0, -1));
+      const nextMessages: ChatMsg[] = [
+        ...messages,
+        { role: "user", content: displayUser, timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) },
+        {
+          role: "assistant",
+          content: "",
+          thinking: thinkingSteps,
+          toolNote,
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ];
 
-    if (userId) {
-      try {
-        await supabase.from("chat_messages" as never).insert({
-          thread_id: activeThreadId, user_id: userId, role: "user", content: displayUser,
-        } as never);
-      } catch { /* offline fallback */ }
-    }
-    void renameIfFirstMessage(displayUser, activeThreadId);
+      setMessages(nextMessages);
+      setInput("");
+      setShowSlash(false);
+      setStreaming(true);
 
-    const ac = new AbortController();
-    abortRef.current = ac;
-    let acc = "";
-    let ranRemote = false;
+      // Save user message locally
+      saveOfflineMessages(activeThreadId, nextMessages.slice(0, -1));
 
-    try {
-      // Attempt remote stream if logged in and online
       if (userId && navigator.onLine) {
+        try {
+          await supabase.from("chat_messages" as never).insert({
+            thread_id: activeThreadId,
+            user_id: userId,
+            role: "user",
+            content: displayUser,
+          } as never);
+        } catch {
+          /* offline fallback */
+        }
+      }
+
+      void renameIfFirstMessage(displayUser, activeThreadId);
+
+      const ac = new AbortController();
+      abortRef.current = ac;
+      let acc = "";
+      let ranRemote = false;
+
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        const jwt = sessionData.session?.access_token;
-        if (jwt) {
-          const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-stream`;
-          const fieldLine = attachField && intentField.running ? `[${intentField.snapshot()}]\n\n` : "";
-          const finalUserContent = fieldLine + llmUserContent;
-          const llmMessages = nextMessages.slice(0, -1).map((m, i, arr) =>
-            i === arr.length - 1 && m.role === "user"
-              ? { role: m.role, content: finalUserContent }
-              : { role: m.role, content: m.content },
-          );
+        // Attempt remote stream if online and logged in
+        if (userId && navigator.onLine) {
+          try {
+            const { data: sessionData } = await supabase.auth.getSession();
+            const jwt = sessionData.session?.access_token;
+            if (jwt) {
+              const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-stream`;
+              const fieldLine = attachField && intentField.running ? `[${intentField.snapshot()}]\n\n` : "";
+              const finalUserContent = fieldLine + llmUserContent;
+              const llmMessages = nextMessages.slice(0, -1).map((m, i, arr) =>
+                i === arr.length - 1 && m.role === "user"
+                  ? { role: m.role, content: finalUserContent }
+                  : { role: m.role, content: m.content }
+              );
 
-          const res = await fetch(url, {
-            method: "POST",
-            signal: ac.signal,
-            headers: {
-              "Content-Type": "application/json",
-              apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-              Authorization: `Bearer ${jwt}`,
-            },
-            body: JSON.stringify({
-              messages: llmMessages,
-              include_glyph: includeGlyph,
-              system: CONVERSATIONAL_SYSTEM_PROMPT,
-            }),
-          });
+              const res = await fetch(url, {
+                method: "POST",
+                signal: ac.signal,
+                headers: {
+                  "Content-Type": "application/json",
+                  apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+                  Authorization: `Bearer ${jwt}`,
+                },
+                body: JSON.stringify({
+                  messages: llmMessages,
+                  include_glyph: includeGlyph,
+                  model: activeModel,
+                }),
+              });
 
-          if (res.ok && res.body) {
-            setProvider(res.headers.get("X-LLM-Provider") ?? "Caduceus Cloud");
-            setModel(res.headers.get("X-LLM-Model") ?? "Aetherion Conversational");
+              if (res.ok && res.body) {
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
 
-            const reader = res.body.getReader();
-            const decoder = new TextDecoder();
-            let buffer = "";
-
-            while (true) {
-              const { value, done } = await reader.read();
-              if (done) break;
-              buffer += decoder.decode(value, { stream: true });
-              let idx;
-              while ((idx = buffer.indexOf("\n")) !== -1) {
-                const line = buffer.slice(0, idx).trim();
-                buffer = buffer.slice(idx + 1);
-                if (!line) continue;
-                try {
-                  const obj = JSON.parse(line);
-                  if (typeof obj.delta === "string") {
-                    acc += obj.delta;
-                    setMessages((m) => {
-                      const copy = m.slice();
-                      const prev = copy[copy.length - 1];
-                      copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
-                      return copy;
-                    });
+                while (true) {
+                  const { value, done } = await reader.read();
+                  if (done) break;
+                  buffer += decoder.decode(value, { stream: true });
+                  let idx;
+                  while ((idx = buffer.indexOf("\n")) !== -1) {
+                    const line = buffer.slice(0, idx).trim();
+                    buffer = buffer.slice(idx + 1);
+                    if (!line) continue;
+                    try {
+                      const obj = JSON.parse(line);
+                      if (typeof obj.delta === "string") {
+                        acc += obj.delta;
+                        setMessages((m) => {
+                          const copy = m.slice();
+                          const prev = copy[copy.length - 1];
+                          copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
+                          return copy;
+                        });
+                      }
+                    } catch {
+                      /* json parse */
+                    }
                   }
-                } catch { /* json parse */ }
+                }
+                ranRemote = true;
               }
             }
-            ranRemote = true;
+          } catch {
+            /* remote stream fallback */
           }
         }
-      } catch {
-        /* remote failed; fallback to local offline engine */
-      }
-    }
 
-    // Seamless offline conversational fallback if remote failed or user is offline
-    if (!ranRemote && !ac.signal.aborted) {
-      setProvider("Caduceus Local");
-      setModel("Aetherion Offline Conversational v4");
-      try {
-        await aetherionStream(
-          llmUserContent,
-          (delta) => {
-            acc += delta;
-            setMessages((m) => {
-              const copy = m.slice();
-              const prev = copy[copy.length - 1];
-              copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
-              return copy;
-            });
-          },
-          ac.signal
-        );
-      } catch { /* stream stopped */ }
-    }
-  } catch (streamErr: unknown) {
-    console.warn("Stream error:", streamErr);
-  } finally {
-      setStreaming(false);
-      abortRef.current = null;
-
-      // Persist assistant message (whatever streamed)
-      if (acc.trim()) {
-        if (userId) {
-          try {
-            await supabase.from("chat_messages" as never).insert({
-              thread_id: activeThreadId, user_id: userId, role: "assistant", content: acc,
-            } as never);
-          } catch { /* offline fallback */ }
+        // Seamless offline engine fallback
+        if (!ranRemote && !ac.signal.aborted) {
+          await aetherionStream(
+            llmUserContent,
+            (delta) => {
+              acc += delta;
+              setMessages((m) => {
+                const copy = m.slice();
+                const prev = copy[copy.length - 1];
+                copy[copy.length - 1] = { ...prev, role: "assistant", content: acc };
+                return copy;
+              });
+            },
+            ac.signal
+          );
         }
-        setMessages((m) => {
-          saveOfflineMessages(activeThreadId, m);
-          return m;
-        });
-      } else {
-        // Remove empty placeholder
-        setMessages((m) => {
-          const last = m[m.length - 1];
-          if (last?.role === "assistant" && last.content === "") return m.slice(0, -1);
-          return m;
-        });
+      } catch (err: unknown) {
+        console.warn("Chat stream halted:", err);
+      } finally {
+        setStreaming(false);
+        abortRef.current = null;
+
+        if (acc.trim()) {
+          if (userId && navigator.onLine) {
+            try {
+              await supabase.from("chat_messages" as never).insert({
+                thread_id: activeThreadId,
+                user_id: userId,
+                role: "assistant",
+                content: acc,
+              } as never);
+            } catch {
+              /* offline fallback */
+            }
+          }
+          setMessages((m) => {
+            saveOfflineMessages(activeThreadId, m);
+            return m;
+          });
+        } else {
+          setMessages((m) => {
+            const last = m[m.length - 1];
+            if (last?.role === "assistant" && !last.content) return m.slice(0, -1);
+            return m;
+          });
+        }
+        void refreshThreads();
       }
-      void refreshThreads();
-    }
-  }, [input, messages, streaming, userId, threadId, threads, refreshThreads, attachField, intentField, includeGlyph]);
+    },
+    [input, streaming, threadId, activeModel, messages, userId, createThread, attachField, intentField, includeGlyph, refreshThreads]
+  );
 
-  function stop() { abortRef.current?.abort(); }
+  const stop = () => abortRef.current?.abort();
 
-  // Voice → transcript → send. Records via useVoiceRecorder, then hits
-  // /voice-transcribe and drops the final text into the input for review.
+  // Voice handler
   const toggleVoice = useCallback(async () => {
     if (voice.status === "recording") {
       const blob = await voice.stop();
-      if (!blob) { toast.message("Recording too short — try again."); return; }
-      // Hold the WAV for preview instead of auto-transcribing.
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setPreviewBlob(blob);
-      setPreviewUrl(URL.createObjectURL(blob));
+      if (!blob) {
+        toast.message("Recording too short — speak and try again.");
+        return;
+      }
+      setTranscribing(true);
+      try {
+        const text = await transcribeWav(blob);
+        if (text) {
+          setInput((prev) => (prev ? `${prev} ${text}` : text));
+          toast.success("Voice transcribed.");
+        } else {
+          toast.message("Could not recognize speech.");
+        }
+      } catch (e) {
+        toast.error("Voice transcription unavailable", { description: (e as Error).message });
+      } finally {
+        setTranscribing(false);
+      }
       return;
     }
-    try {
-      await voice.start(micDeviceId || undefined);
-      // Labels are only populated after a permission grant — refresh now.
-      void refreshMics();
-    } catch {
-      toast.error("Microphone permission denied");
-    }
-  }, [voice, previewUrl]);
 
-  const cancelRecording = useCallback(async () => {
-    await voice.cancel();
+    try {
+      await voice.start();
+    } catch {
+      toast.error("Microphone permission denied.");
+    }
   }, [voice]);
 
-  const discardPreview = useCallback(() => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewBlob(null);
-    setPreviewUrl(null);
-  }, [previewUrl]);
-
-  const confirmPreview = useCallback(async () => {
-    if (!previewBlob) return;
-    setTranscribing(true);
-    try {
-      const text = await transcribeWav(previewBlob);
-      if (!text) { toast.message("Didn't catch that — try again."); return; }
-      setInput((prev) => (prev ? `${prev} ${text}` : text));
-      discardPreview();
-    } catch (e) {
-      toast.error("Transcription failed", { description: (e as Error).message });
-    } finally {
-      setTranscribing(false);
-    }
-  }, [previewBlob, discardPreview]);
-
-  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
-
-  // Speak an assistant reply through streaming TTS. Toggling on the same
-  // message stops playback; starting a new one cancels the previous stream.
-  const speakMessage = useCallback(async (idx: number, text: string) => {
-    if (speakingIdx === idx) {
+  // Speak TTS
+  const speakMessage = useCallback(
+    async (idx: number, text: string) => {
+      if (speakingIdx === idx) {
+        speechRef.current?.stop();
+        speechRef.current = null;
+        setSpeakingIdx(null);
+        return;
+      }
       speechRef.current?.stop();
-      speechRef.current = null;
-      setSpeakingIdx(null);
-      return;
-    }
-    speechRef.current?.stop();
-    setSpeakingIdx(idx);
-    try {
-      const handle = await streamSpeech(text.slice(0, 3500));
-      speechRef.current = handle;
-      handle.done.finally(() => {
-        if (speechRef.current === handle) {
-          speechRef.current = null;
-          setSpeakingIdx((cur) => (cur === idx ? null : cur));
-        }
-      });
-    } catch (e) {
-      setSpeakingIdx(null);
-      toast.error("Voice playback failed", { description: (e as Error).message });
-    }
-  }, [speakingIdx]);
+      setSpeakingIdx(idx);
+      try {
+        const handle = await streamSpeech(text.slice(0, 3000));
+        speechRef.current = handle;
+        handle.done.finally(() => {
+          if (speechRef.current === handle) {
+            speechRef.current = null;
+            setSpeakingIdx((cur) => (cur === idx ? null : cur));
+          }
+        });
+      } catch (e) {
+        setSpeakingIdx(null);
+        toast.error("Speech playback error", { description: (e as Error).message });
+      }
+    },
+    [speakingIdx]
+  );
 
-  const stopSpeaking = useCallback(() => {
-    speechRef.current?.stop();
-    speechRef.current = null;
-    setSpeakingIdx(null);
-  }, []);
+  const copyToClipboard = (text: string, idx: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIdx(idx);
+    toast.success("Copied to clipboard");
+    setTimeout(() => setCopiedIdx(null), 2000);
+  };
 
-  useEffect(() => () => { speechRef.current?.stop(); }, []);
+  const { today, yesterday, last7Days, older } = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered =
+      q.length >= 2
+        ? threads.filter((t) => t.title.toLowerCase().includes(q) || matchedThreadIds?.has(t.id))
+        : threads;
+    return categorizeThreads(filtered);
+  }, [threads, search, matchedThreadIds]);
 
-
-  // — Render —
-  if (userId === undefined) {
-    return <main className="min-h-screen grid place-items-center bg-background text-muted-foreground text-sm">loading…</main>;
-  }
+  const activeThread = useMemo(() => threads.find((t) => t.id === threadId), [threads, threadId]);
+  const currentModelObj = useMemo(() => MODELS.find((m) => m.id === activeModel) || MODELS[0], [activeModel]);
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="min-h-screen bg-[#090b10] text-[#e2e8f0] flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
       <PageHead
-        title="Aetherion · Live Chat"
-        description="Stream conversations with the Aetherion oracle. Threads saved per user account."
+        title="Aetherion · Sovereign Autonomous Intelligence"
+        description="Self-contained, cross-platform conversational oracle and sovereign AI reasoning mesh."
         path="/chat"
       />
-      <div className="max-w-6xl mx-auto h-screen flex">
-        {/* Sidebar */}
-        <aside className="hidden md:flex w-64 border-r flex-col">
-          <div className="p-3 border-b flex items-center justify-between">
-            <span className="text-xs font-mono tracking-widest text-muted-foreground">THREADS</span>
-            <Button size="sm" variant="ghost" onClick={newChat}>+ new</Button>
+
+      <div className="flex-1 flex h-screen overflow-hidden">
+        {/* ========================================================= */}
+        {/* SIDEBAR: PREVIOUS CHATS & ARCHIVES                        */}
+        {/* ========================================================= */}
+        <aside
+          className={`border-r border-cyan-900/25 bg-[#07090e]/95 backdrop-blur-xl flex flex-col transition-all duration-300 z-30 ${
+            sidebarOpen ? "w-72 md:w-80" : "w-0 -translate-x-full md:w-0 overflow-hidden border-none"
+          }`}
+        >
+          {/* Sidebar Header */}
+          <div className="p-3.5 border-b border-cyan-900/20 flex items-center justify-between gap-2">
+            <Link to="/" className="flex items-center gap-2 group">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <span className="font-display tracking-widest text-sm font-semibold text-cyan-200 group-hover:text-cyan-100 transition-colors">
+                AETHERION
+              </span>
+            </Link>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={newChat}
+              className="h-8 gap-1.5 px-2.5 text-xs font-medium border-cyan-500/30 bg-cyan-950/30 text-cyan-300 hover:bg-cyan-900/40 hover:text-white transition-all shadow-sm"
+              title="Start a new chat (Ctrl+N)"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>New chat</span>
+            </Button>
           </div>
-          <div className="p-2 border-b">
+
+          {/* Search Bar */}
+          <div className="p-2.5 border-b border-cyan-900/15">
             <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="search titles & messages…"
-                className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary/40"
+                placeholder="Search conversations..."
+                className="w-full bg-[#0d111a] border border-cyan-950/60 rounded-md pl-8 pr-7 py-1.5 text-xs text-slate-200 placeholder:text-muted-foreground/50 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/30 transition-all"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs px-1"
-                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
                 >
                   ✕
                 </button>
               )}
             </div>
             {search.trim().length >= 2 && (
-              <p className="text-[10px] text-muted-foreground mt-1 px-1 font-mono">
-                {searching ? "searching…" : `${(() => {
-                  const q = search.trim().toLowerCase();
-                  return threads.filter((t) =>
-                    t.title.toLowerCase().includes(q) || matchedThreadIds?.has(t.id)
-                  ).length;
-                })()} match`}
+              <p className="text-[10px] text-cyan-400/80 mt-1.5 px-1 font-mono">
+                {searching ? "Searching..." : `${matchedThreadIds?.size ?? 0} matches found`}
               </p>
             )}
           </div>
-          <div className="flex-1 overflow-y-auto py-1">
-            {(() => {
-              const q = search.trim().toLowerCase();
-              const filtered = q.length >= 2
-                ? threads.filter((t) => t.title.toLowerCase().includes(q) || matchedThreadIds?.has(t.id))
-                : threads;
-              if (threads.length === 0) {
-                return <p className="text-xs text-muted-foreground px-3 py-4">No conversations yet.</p>;
-              }
-              if (filtered.length === 0) {
-                return <p className="text-xs text-muted-foreground px-3 py-4">No matches.</p>;
-              }
-              return filtered.map((t) => (
-                <div
-                  key={t.id}
-                  className={`group flex items-start gap-1 px-2 ${t.id === threadId ? "bg-primary/10" : ""}`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/chat/${t.id}`)}
-                    className="flex-1 text-left py-2 px-1 hover:text-primary min-w-0"
-                    title={t.title}
-                  >
-                    <div className="truncate text-xs">{t.title || "Untitled"}</div>
-                    {q.length >= 2 && snippets[t.id] && !t.title.toLowerCase().includes(q) && (
-                      <div className="truncate text-[10px] text-muted-foreground font-mono mt-0.5">
-                        {snippets[t.id]}
-                      </div>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteThread(t.id)}
-                    className="opacity-0 group-hover:opacity-60 hover:opacity-100 text-xs px-1 py-2"
-                    aria-label="Delete thread"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ));
-            })()}
+
+          {/* Chronological Chat List */}
+          <div className="flex-1 overflow-y-auto px-2 py-3 space-y-4 text-xs">
+            {threads.length === 0 ? (
+              <div className="text-center text-muted-foreground py-10 px-4">
+                <Bot className="w-8 h-8 mx-auto mb-2 opacity-30 text-cyan-400" />
+                <p className="font-medium text-slate-400">No previous chats</p>
+                <p className="text-[11px] text-slate-500 mt-1">Start a new conversation to begin</p>
+              </div>
+            ) : (
+              <>
+                {today.length > 0 && (
+                  <ThreadCategoryGroup
+                    label="Today"
+                    threads={today}
+                    activeId={threadId}
+                    editingId={editingThreadId}
+                    editTitle={editTitle}
+                    setEditTitle={setEditTitle}
+                    setEditingId={setEditingThreadId}
+                    onSaveRename={saveRename}
+                    onDelete={deleteThread}
+                    onSelect={(id) => {
+                      navigate(`/chat/${id}`);
+                      if (window.innerWidth < 768) setSidebarOpen(false);
+                    }}
+                    snippets={snippets}
+                  />
+                )}
+
+                {yesterday.length > 0 && (
+                  <ThreadCategoryGroup
+                    label="Yesterday"
+                    threads={yesterday}
+                    activeId={threadId}
+                    editingId={editingThreadId}
+                    editTitle={editTitle}
+                    setEditTitle={setEditTitle}
+                    setEditingId={setEditingThreadId}
+                    onSaveRename={saveRename}
+                    onDelete={deleteThread}
+                    onSelect={(id) => {
+                      navigate(`/chat/${id}`);
+                      if (window.innerWidth < 768) setSidebarOpen(false);
+                    }}
+                    snippets={snippets}
+                  />
+                )}
+
+                {last7Days.length > 0 && (
+                  <ThreadCategoryGroup
+                    label="Previous 7 Days"
+                    threads={last7Days}
+                    activeId={threadId}
+                    editingId={editingThreadId}
+                    editTitle={editTitle}
+                    setEditTitle={setEditTitle}
+                    setEditingId={setEditingThreadId}
+                    onSaveRename={saveRename}
+                    onDelete={deleteThread}
+                    onSelect={(id) => {
+                      navigate(`/chat/${id}`);
+                      if (window.innerWidth < 768) setSidebarOpen(false);
+                    }}
+                    snippets={snippets}
+                  />
+                )}
+
+                {older.length > 0 && (
+                  <ThreadCategoryGroup
+                    label="Older"
+                    threads={older}
+                    activeId={threadId}
+                    editingId={editingThreadId}
+                    editTitle={editTitle}
+                    setEditTitle={setEditTitle}
+                    setEditingId={setEditingThreadId}
+                    onSaveRename={saveRename}
+                    onDelete={deleteThread}
+                    onSelect={(id) => {
+                      navigate(`/chat/${id}`);
+                      if (window.innerWidth < 768) setSidebarOpen(false);
+                    }}
+                    snippets={snippets}
+                  />
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Sidebar Footer */}
+          <div className="p-3 border-t border-cyan-900/20 bg-[#06080d] flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+            <div className="flex items-center gap-1.5">
+              {userId ? (
+                <span className="flex items-center gap-1 text-emerald-400">
+                  <Cloud className="h-3 w-3" /> Cloud Synced
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 text-amber-300">
+                  <WifiOff className="h-3 w-3" /> Local Sovereign
+                </span>
+              )}
+            </div>
+            <Link
+              to="/admin/settings"
+              className="p-1 rounded hover:text-cyan-300 hover:bg-cyan-950/40 transition-colors"
+              title="Settings"
+            >
+              <Settings className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </aside>
 
+        {/* ========================================================= */}
+        {/* MAIN CONVERSATIONAL CHAT SURFACE                          */}
+        {/* ========================================================= */}
+        <section className="flex-1 flex flex-col h-full overflow-hidden bg-gradient-to-b from-[#090b10] via-[#080a0f] to-[#06070a]">
+          {/* Top Bar Header */}
+          <header className="h-14 border-b border-cyan-950/40 bg-[#07090e]/80 backdrop-blur-md px-4 flex items-center justify-between z-20 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setSidebarOpen((v) => !v)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-cyan-300"
+                title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+              >
+                {sidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+              </Button>
 
-        {/* Conversation */}
-        <section className="flex-1 flex flex-col px-4 py-4">
-          <div className="mb-3"><SelfContainedLlmBanner compact /></div>
-          <header className="flex items-center justify-between border-b pb-3">
-            <div>
-              <h1 className="text-xl font-display tracking-widest text-primary">AETHERION · LIVE</h1>
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono">
-                {userId ? (
-                  <span className="flex items-center gap-1 text-emerald-400">
-                    <Cloud className="h-3 w-3" /> Cloud Synced
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1 text-amber-300">
-                    <WifiOff className="h-3 w-3" /> Offline Engine Active
-                  </span>
-                )}
-                <span>·</span>
-                <span>{provider && model ? `${provider} · ${model}` : "Aetherion Conversational v4"}</span>
+              {/* Model / Persona Switcher Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 rounded-lg border border-cyan-500/20 bg-cyan-950/20 px-3 py-1.5 text-xs text-cyan-200 hover:bg-cyan-900/30 hover:border-cyan-500/40 transition-all">
+                    <currentModelObj.icon className="h-3.5 w-3.5 text-cyan-400" />
+                    <span className="font-medium font-sans">{currentModelObj.name}</span>
+                    <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-cyan-500/30 text-cyan-400">
+                      {currentModelObj.tag}
+                    </Badge>
+                    <ChevronDown className="h-3 w-3 text-muted-foreground ml-0.5" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-72 bg-[#0c1017] border-cyan-900/40 text-slate-200 p-1.5 shadow-2xl">
+                  {MODELS.map((m) => (
+                    <DropdownMenuItem
+                      key={m.id}
+                      onClick={() => setActiveModel(m.id)}
+                      className={`flex items-start gap-2.5 p-2 rounded-md cursor-pointer ${
+                        activeModel === m.id ? "bg-cyan-950/50 text-cyan-200 border border-cyan-500/30" : "hover:bg-slate-800/50"
+                      }`}
+                    >
+                      <m.icon className="h-4 w-4 mt-0.5 text-cyan-400 shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold">{m.name}</span>
+                          <span className="text-[9px] font-mono text-cyan-400/80">{m.tag}</span>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{m.desc}</p>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <div className="hidden sm:block text-xs font-medium text-slate-400 truncate max-w-xs">
+                {activeThread?.title && activeThread.title !== "New conversation" ? activeThread.title : "New Chat"}
               </div>
             </div>
+
+            {/* Header Right Actions */}
             <div className="flex items-center gap-2">
+              {/* Glyph Toggle */}
               <button
                 type="button"
                 onClick={() => setIncludeGlyph((v) => !v)}
-                aria-pressed={includeGlyph}
-                title={includeGlyph ? "Glyph sigil on — click to disable" : "Include glyph sigil with each reply"}
-                className={`hidden sm:inline-flex items-center gap-1 rounded border px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors ${
+                title="Include cryptographic sigil with replies"
+                className={`hidden lg:flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-mono transition-colors ${
                   includeGlyph
-                    ? "border-primary/60 bg-primary/10 text-primary"
-                    : "border-border text-muted-foreground hover:text-foreground"
+                    ? "border-cyan-500/50 bg-cyan-950/40 text-cyan-300"
+                    : "border-cyan-950/60 bg-transparent text-muted-foreground hover:text-slate-200"
                 }`}
               >
-                <span aria-hidden>◈</span>
-                <span>glyph {includeGlyph ? "on" : "off"}</span>
+                <span>◈</span>
+                <span>sigils {includeGlyph ? "on" : "off"}</span>
               </button>
+
+              {/* Tools & Arcana Drawer Button */}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setToolsOpen((v) => !v)}
+                className={`h-8 gap-1.5 px-2.5 text-xs font-medium transition-all ${
+                  toolsOpen
+                    ? "border-cyan-500 bg-cyan-500/20 text-cyan-200"
+                    : "border-cyan-900/30 bg-[#0d111a] text-slate-300 hover:text-white hover:border-cyan-500/40"
+                }`}
+              >
+                <Wrench className="h-3.5 w-3.5 text-cyan-400" />
+                <span className="hidden sm:inline">Tools & Arcana</span>
+              </Button>
+
+              {/* Export Menu */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     size="sm"
                     variant="ghost"
-                    disabled={messages.length === 0 || streaming}
-                    aria-label="Export transcript"
+                    disabled={messages.length === 0}
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-slate-200"
                     title="Export transcript"
                   >
-                    <Download className="h-3.5 w-3.5 mr-1" />
-                    <span className="text-xs">export</span>
+                    <Download className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuContent align="end" className="bg-[#0c1017] border-cyan-900/40 text-slate-200">
                   <DropdownMenuItem
                     onClick={() => {
-                      const t = threads.find((x) => x.id === threadId)?.title || "aetherion-chat";
+                      const t = activeThread?.title || "aetherion-chat";
                       void exportTranscriptPdf(t, messages);
                     }}
+                    className="cursor-pointer gap-2"
                   >
-                    <FileDown className="h-3.5 w-3.5 mr-2" />
-                    Download as PDF
+                    <FileDown className="h-3.5 w-3.5 text-cyan-400" />
+                    <span>Download as PDF</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => {
-                      const t = threads.find((x) => x.id === threadId)?.title || "aetherion-chat";
+                      const t = activeThread?.title || "aetherion-chat";
                       exportTranscriptText(t, messages);
                     }}
+                    className="cursor-pointer gap-2"
                   >
-                    <FileText className="h-3.5 w-3.5 mr-2" />
-                    Download as text
+                    <FileText className="h-3.5 w-3.5 text-cyan-400" />
+                    <span>Download as Plaintext</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Button size="sm" variant="ghost" className="md:hidden" onClick={newChat}>+ new</Button>
-              <Link to="/" className="text-xs text-muted-foreground hover:text-foreground underline">home</Link>
+
+              <Link
+                to="/"
+                className="hidden sm:flex text-xs text-muted-foreground hover:text-cyan-300 transition-colors ml-1"
+              >
+                Portal
+              </Link>
             </div>
           </header>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto py-4 space-y-4">
-            {loadingThread && <p className="text-xs text-muted-foreground">loading thread…</p>}
-            {!loadingThread && messages.length === 0 && (
-              <div className="text-center text-muted-foreground text-sm pt-16 space-y-4">
-                <p className="font-display tracking-widest text-primary">ask the lattice</p>
-                <p className="text-xs">
-                  Routed through your active LLM provider. Switch any time in{" "}
-                  <Link to="/admin/settings" className="underline">/admin/settings</Link>.
-                </p>
-                <div className="mx-auto max-w-md grid gap-2 text-left pt-2">
-                  <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">Oracle tools</p>
-                  {SLASH_COMMANDS.map((c) => (
-                    <button
-                      key={c.key}
-                      type="button"
-                      onClick={() => { setInput(c.example); textareaRef.current?.focus(); }}
-                      className="group flex items-start gap-2 rounded-md border border-border bg-card/50 px-3 py-2 hover:border-primary/50 transition-colors"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 mt-0.5 text-primary shrink-0" />
-                      <span className="flex-1 min-w-0">
-                        <span className="font-mono text-xs text-primary">{c.key}</span>
-                        <span className="mx-1.5 text-muted-foreground/50">·</span>
-                        <span className="text-xs text-foreground/80">{c.hint}</span>
-                        <span className="block text-[10px] font-mono text-muted-foreground/60 truncate mt-0.5">{c.example}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {messages.map((m, i) => {
-              const assistantCount = messages.slice(0, i + 1).filter((x) => x.role === "assistant" && x.content).length;
-              const showUpsell = m.role === "assistant" && m.content && assistantCount > 0 && assistantCount % 4 === 0
-                && !(streaming && i === messages.length - 1);
-              const isSpeaking = speakingIdx === i;
-              return (
-                <div key={i}>
-                  {m.toolNote && m.role === "assistant" && (
-                    <div className="mr-auto max-w-[90%] mb-1 text-[11px] font-mono text-primary/80 flex items-center gap-1.5">
-                      <span>{m.toolNote}</span>
+          {/* Conversation & Content Body */}
+          <div className="flex-1 flex overflow-hidden relative">
+            <div className="flex-1 flex flex-col h-full overflow-hidden">
+              {/* Message Scroll Area */}
+              <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
+                {/* Empty State / Welcome Screen */}
+                {messages.length === 0 && !loadingThread && (
+                  <div className="max-w-2xl mx-auto pt-8 sm:pt-16 pb-8 text-center space-y-8 animate-in fade-in duration-500">
+                    <div className="space-y-3">
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-600 via-indigo-600 to-fuchsia-600 mx-auto flex items-center justify-center shadow-xl shadow-cyan-500/20 border border-cyan-400/30">
+                        <Sparkles className="w-8 h-8 text-white" />
+                      </div>
+                      <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-wider text-slate-100">
+                        What will we explore today?
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
+                        Aetherion is your autonomous conversational intelligence and sovereign cryptographic oracle,
+                        running 100% locally or cloud-synced.
+                      </p>
                     </div>
-                  )}
-                  <div
-                    className={
-                      m.role === "user"
-                        ? "ml-auto max-w-[85%] bg-primary/10 border border-primary/30 rounded-lg px-3 py-2 text-sm whitespace-pre-wrap"
-                        : "mr-auto max-w-[90%] bg-card/60 border border-border rounded-lg px-3 py-2 text-sm whitespace-pre-wrap font-serif leading-relaxed relative group"
-                    }
-                  >
-                    {m.role === "assistant" && (m.glyph || (includeGlyph && streaming && i === messages.length - 1)) && (
-                      <div className="mb-2">
-                        <GlyphSigil
-                          glyph={m.glyph ?? null}
-                          theme={m.theme ?? null}
-                          loading={!m.glyph && includeGlyph && streaming && i === messages.length - 1}
-                        />
+
+                    {/* Quick Starter Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                      <button
+                        onClick={() => send("/tarot")}
+                        className="group p-4 rounded-xl border border-cyan-900/30 bg-[#0d121c]/70 hover:bg-[#111724] hover:border-cyan-500/50 transition-all shadow-sm"
+                      >
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <Sparkles className="h-4 w-4 text-amber-400" />
+                          <span className="text-xs font-semibold text-slate-200 group-hover:text-cyan-200">
+                            Cast 3-Card Tarot Reading
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-normal">
+                          Draw Past, Present, and Future archetypes with cryptographic receipts and +1 ATART minting.
+                        </p>
+                      </button>
+
+                      <button
+                        onClick={() => send("Explain how non-Hermitian Hamiltonian systems and octonionic mathematics power sovereign cognition.")}
+                        className="group p-4 rounded-xl border border-cyan-900/30 bg-[#0d121c]/70 hover:bg-[#111724] hover:border-cyan-500/50 transition-all shadow-sm"
+                      >
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <Brain className="h-4 w-4 text-cyan-400" />
+                          <span className="text-xs font-semibold text-slate-200 group-hover:text-cyan-200">
+                            Quantum & Octonionic Physics
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-normal">
+                          Explore non-Hermitian Exceptional Points (EPs), Fano planes, and deterministic memory.
+                        </p>
+                      </button>
+
+                      <button
+                        onClick={() => send("How does the EXCAL to BTC atomic swap ensure zero spread and verify P2WSH commitments?")}
+                        className="group p-4 rounded-xl border border-cyan-900/30 bg-[#0d121c]/70 hover:bg-[#111724] hover:border-cyan-500/50 transition-all shadow-sm"
+                      >
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <Coins className="h-4 w-4 text-emerald-400" />
+                          <span className="text-xs font-semibold text-slate-200 group-hover:text-cyan-200">
+                            1:1 Atomic Swap Verification
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-normal">
+                          Inspect Bitcoin-first P2WSH commitments, gasless draft requests, and 0% operator fee execution.
+                        </p>
+                      </button>
+
+                      <button
+                        onClick={() => send("Audit my zero-knowledge claim and generate a gasless Flashbots MEV intent draft.")}
+                        className="group p-4 rounded-xl border border-cyan-900/30 bg-[#0d121c]/70 hover:bg-[#111724] hover:border-cyan-500/50 transition-all shadow-sm"
+                      >
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <ShieldCheck className="h-4 w-4 text-purple-400" />
+                          <span className="text-xs font-semibold text-slate-200 group-hover:text-cyan-200">
+                            ZK Claims & Solver Intents
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-normal">
+                          Underwrite claim-bonds, calculate solver ROI, and build $0 gas solver transaction intents.
+                        </p>
+                      </button>
+                    </div>
+
+                    {/* Slash Command Hints */}
+                    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                      <span>Pro-tip: type</span>
+                      <code className="px-1.5 py-0.5 rounded bg-cyan-950/40 text-cyan-300 font-mono text-[11px]">
+                        /tarot
+                      </code>
+                      <code className="px-1.5 py-0.5 rounded bg-cyan-950/40 text-cyan-300 font-mono text-[11px]">
+                        /dream
+                      </code>
+                      <code className="px-1.5 py-0.5 rounded bg-cyan-950/40 text-cyan-300 font-mono text-[11px]">
+                        /symbol
+                      </code>
+                      <span>for instant shortcuts</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Messages List */}
+                {messages.map((m, idx) => (
+                  <div key={idx} className="max-w-3xl mx-auto space-y-2">
+                    {m.role === "user" ? (
+                      /* User Message Bubble */
+                      <div className="flex justify-end gap-3 pl-8">
+                        <div className="bg-[#172033] border border-cyan-800/40 rounded-2xl px-4 py-2.5 text-sm text-slate-100 shadow-md max-w-[85%] whitespace-pre-wrap leading-relaxed">
+                          {m.content}
+                        </div>
+                        <div className="w-8 h-8 rounded-full bg-cyan-700/30 border border-cyan-500/40 flex items-center justify-center text-cyan-200 shrink-0 mt-0.5">
+                          <User className="w-4 h-4" />
+                        </div>
+                      </div>
+                    ) : (
+                      /* Assistant Message Bubble */
+                      <div className="flex gap-3 pr-8 group">
+                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-600 to-indigo-700 flex items-center justify-center text-white shrink-0 mt-1 shadow-md shadow-cyan-500/20">
+                          <Sparkles className="w-4 h-4" />
+                        </div>
+
+                        <div className="flex-1 min-w-0 space-y-2">
+                          {/* Optional Tool Note / Badge */}
+                          {m.toolNote && (
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-cyan-950/50 border border-cyan-500/30 text-xs font-mono text-cyan-300 shadow-sm">
+                              <span>{m.toolNote}</span>
+                            </div>
+                          )}
+
+                          {/* Expandable Reasoning / Thinking Accordion */}
+                          {m.thinking && (
+                            <div className="rounded-lg border border-slate-800 bg-[#0b0e14]/90 overflow-hidden text-xs">
+                              <button
+                                onClick={() => setShowThinkingMap((prev) => ({ ...prev, [idx]: !prev[idx] }))}
+                                className="w-full px-3 py-1.5 flex items-center justify-between text-slate-400 hover:text-slate-200 bg-slate-900/40 transition-colors"
+                              >
+                                <span className="flex items-center gap-1.5 font-mono text-[11px] text-cyan-400">
+                                  <Brain className="w-3.5 h-3.5" /> Thinking Process
+                                </span>
+                                {showThinkingMap[idx] ? (
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                              {showThinkingMap[idx] && (
+                                <div className="p-3 font-mono text-[11px] text-slate-400 bg-[#080b10] border-t border-slate-800/60 whitespace-pre-wrap leading-relaxed">
+                                  {m.thinking}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Sigil Stamp if generated */}
+                          {m.glyph && (
+                            <div className="my-2">
+                              <GlyphSigil glyph={m.glyph} theme={m.theme ?? null} />
+                            </div>
+                          )}
+
+                          {/* Markdown Rendered Content */}
+                          <div className="bg-[#0e121b]/90 border border-slate-800/80 rounded-2xl p-4 text-sm text-slate-200 leading-relaxed shadow-sm">
+                            {m.content ? (
+                              <div className="prose prose-invert prose-cyan max-w-none prose-p:my-2 prose-headings:text-slate-100 prose-code:text-cyan-300 prose-pre:bg-[#07090e] prose-pre:border prose-pre:border-cyan-950/80">
+                                <ReactMarkdown>{m.content}</ReactMarkdown>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono py-1 animate-pulse">
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                <span>Generating deliberation...</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Message Action Toolbar */}
+                          {m.content && (
+                            <div className="flex items-center gap-2 pt-1 opacity-0 group-hover:opacity-100 transition-opacity text-xs text-muted-foreground">
+                              <button
+                                onClick={() => copyToClipboard(m.content, idx)}
+                                className="flex items-center gap-1 hover:text-cyan-300 transition-colors px-1.5 py-0.5 rounded"
+                                title="Copy response"
+                              >
+                                {copiedIdx === idx ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                                <span className="text-[10px]">{copiedIdx === idx ? "Copied" : "Copy"}</span>
+                              </button>
+
+                              <button
+                                onClick={() => speakMessage(idx, m.content)}
+                                className={`flex items-center gap-1 hover:text-cyan-300 transition-colors px-1.5 py-0.5 rounded ${
+                                  speakingIdx === idx ? "text-cyan-400 bg-cyan-950/40" : ""
+                                }`}
+                                title={speakingIdx === idx ? "Stop speaking" : "Read aloud"}
+                              >
+                                {speakingIdx === idx ? <Square className="h-3 w-3 text-amber-400" /> : <Volume2 className="h-3 w-3" />}
+                                <span className="text-[10px]">{speakingIdx === idx ? "Stop" : "Read"}</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
-                    {m.content || <span className="text-muted-foreground animate-pulse">…channeling</span>}
-                    {m.role === "assistant" && m.content && !(streaming && i === messages.length - 1) && (
-                      <>
-                        <PoeticsFooter text={m.content} />
-                        <button
-                          type="button"
-                          onClick={() => void speakMessage(i, m.content)}
-                          className={`absolute top-1.5 right-1.5 rounded p-1 transition-colors ${
-                            isSpeaking
-                              ? "text-primary bg-primary/15"
-                              : "text-muted-foreground/60 hover:text-primary opacity-0 group-hover:opacity-100"
-                          }`}
-                          aria-label={isSpeaking ? "Stop voice" : "Read aloud"}
-                          title={isSpeaking ? "Stop voice" : "Read aloud"}
-                        >
-                          {isSpeaking ? <Square className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
-                        </button>
-                      </>
-                    )}
                   </div>
-                  {showUpsell && (
-                    <div className="my-4">
-                      <PaywallCTA
-                        variant="card"
-                        source="chat_inline"
-                        tier="oracle_pro"
-                        headline="Enjoying the oracle? Go deeper."
-                        subline="You've cast a few readings — Oracle Pro lifts the daily cap, unlocks Pro Vision dreams, and seals every reading on-chain."
-                      />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {speakingIdx !== null && (
-            <div className="sticky bottom-0 z-20 flex justify-center pointer-events-none pb-1">
-              <button
-                type="button"
-                onClick={stopSpeaking}
-                className="pointer-events-auto flex items-center gap-2 rounded-full border border-primary/40 bg-card/95 backdrop-blur px-3 py-1.5 text-xs font-mono text-primary shadow-lg hover:bg-primary/10 transition-colors"
-                aria-label="Stop voice playback"
-                title="Stop voice playback"
-              >
-                <Square className="h-3 w-3" />
-                <span>stop speaking</span>
-                <Volume2 className="h-3 w-3 animate-pulse" />
-              </button>
-            </div>
-          )}
-
-          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t pt-3 space-y-2 relative">
-            {/* Slash-command popover */}
-            {showSlash && slashMatches.length > 0 && (
-              <div className="absolute bottom-full left-0 right-0 mb-2 border border-border bg-card/95 backdrop-blur rounded-md shadow-lg overflow-hidden z-10">
-                {slashMatches.map((c) => (
-                  <button
-                    key={c.key}
-                    type="button"
-                    onMouseDown={(e) => { e.preventDefault(); setInput(c.key + " "); setShowSlash(false); textareaRef.current?.focus(); }}
-                    className="w-full text-left px-3 py-2 hover:bg-primary/10 flex items-center gap-2 border-b border-border last:border-b-0"
-                  >
-                    <span className="font-mono text-xs text-primary w-16 shrink-0">{c.key}</span>
-                    <span className="text-xs text-muted-foreground truncate">{c.hint}</span>
-                  </button>
                 ))}
               </div>
-            )}
-            <Textarea
-              ref={textareaRef}
-              value={input}
-              onChange={(e) => {
-                const v = e.target.value.slice(0, MAX_CHARS);
-                setInput(v);
-                setShowSlash(v.startsWith("/") && !v.includes(" "));
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape" && showSlash) { setShowSlash(false); return; }
-                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); }
-              }}
-              placeholder='whisper to the oracle… try "/tarot", "/dream", "/symbol"'
-              rows={2}
-              className="resize-none"
-              disabled={streaming || loadingThread}
-            />
-            <IntentFieldPanel field={intentField} attach={attachField} onAttachChange={handleAttachChange} />
-            {voice.status === "recording" && (() => {
-              const BARS = 48;
-              const src = voice.levels;
-              const bars = src.length >= BARS ? src.slice(-BARS) : [...Array(BARS - src.length).fill(0), ...src];
-              const secs = Math.floor(voice.elapsedMs / 1000);
-              const mm = String(Math.floor(secs / 60)).padStart(2, "0");
-              const ss = String(secs % 60).padStart(2, "0");
-              return (
-                <div className="rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1.5 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-destructive animate-pulse shrink-0" aria-hidden />
-                    <span className="text-[10px] font-mono text-destructive uppercase tracking-widest shrink-0">rec</span>
-                    <div
-                      className="flex-1 h-8 flex items-center gap-[2px] overflow-hidden"
-                      role="meter"
-                      aria-label="Microphone input waveform"
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(Math.min(1, voice.level * micGain) * 100)}
-                    >
-                      {bars.map((v, i) => {
-                        const scaled = Math.min(1, v * micGain);
-                        const clipping = v * micGain > 0.98;
-                        const h = Math.max(6, scaled * 100);
-                        const active = v > 0.001;
-                        const cls = clipping
-                          ? "bg-yellow-400"
-                          : active
-                            ? "bg-destructive"
-                            : "bg-destructive/20";
-                        return (
-                          <span
-                            key={i}
-                            className={`flex-1 rounded-sm transition-[height] duration-75 ${cls}`}
-                            style={{ height: `${h}%` }}
-                          />
-                        );
-                      })}
+
+              {/* Floating Input Area */}
+              <div className="p-4 border-t border-cyan-950/40 bg-[#07090e]/95 backdrop-blur-xl">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void send();
+                  }}
+                  className="max-w-3xl mx-auto space-y-2 relative"
+                >
+                  {/* Slash-command popover auto-suggestions */}
+                  {showSlash && slashMatches.length > 0 && (
+                    <div className="absolute bottom-full left-0 right-0 mb-2 border border-cyan-500/40 bg-[#0b0e14] rounded-xl shadow-2xl overflow-hidden z-30">
+                      <div className="p-2 border-b border-cyan-950/60 bg-cyan-950/30 text-[10px] font-mono text-cyan-300 uppercase tracking-wider">
+                        Available Commands
+                      </div>
+                      {slashMatches.map((c) => (
+                        <button
+                          key={c.key}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setInput(c.key + " ");
+                            setShowSlash(false);
+                            textareaRef.current?.focus();
+                          }}
+                          className="w-full text-left px-3 py-2 hover:bg-cyan-950/40 flex items-center justify-between border-b border-cyan-950/30 last:border-b-0 transition-colors"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-semibold text-cyan-400">{c.key}</span>
+                            <span className="text-xs text-slate-300">{c.hint}</span>
+                          </div>
+                          <span className="text-[10px] font-mono text-muted-foreground">{c.example}</span>
+                        </button>
+                      ))}
                     </div>
-                    <span className="text-[10px] font-mono text-destructive tabular-nums shrink-0">{mm}:{ss}</span>
-                    <button
-                      type="button"
-                      onClick={() => void cancelRecording()}
-                      className="text-[10px] font-mono text-muted-foreground hover:text-destructive px-1"
-                      aria-label="Cancel recording"
-                      title="Cancel recording — discard audio"
-                    >
-                      cancel
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-2 pl-4">
-                    <label
-                      htmlFor="mic-gain"
-                      className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest shrink-0"
-                    >
-                      sens
-                    </label>
-                    <input
-                      id="mic-gain"
-                      type="range"
-                      min={0.5}
-                      max={12}
-                      step={0.1}
-                      value={micGain}
-                      onChange={(e) => setMicGain(Number(e.target.value))}
-                      className="flex-1 h-1 accent-destructive cursor-pointer"
-                      aria-label="Microphone waveform sensitivity"
-                      title="Waveform sensitivity — display only, does not amplify recording"
-                    />
-                    <span className="text-[9px] font-mono text-muted-foreground tabular-nums shrink-0 w-8 text-right">
-                      {micGain.toFixed(1)}×
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setMicGain(3)}
-                      className="text-[9px] font-mono text-muted-foreground hover:text-foreground px-1"
-                      title="Reset sensitivity"
-                    >
-                      reset
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
-            {previewBlob && previewUrl && (
-              <div className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-2 py-1.5">
-                <span className="text-[10px] font-mono text-primary uppercase tracking-widest shrink-0">preview</span>
-                <audio src={previewUrl} controls className="h-8 flex-1 min-w-0" />
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={discardPreview}
-                  disabled={transcribing}
-                  className="text-xs"
-                >
-                  discard
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => void confirmPreview()}
-                  disabled={transcribing}
-                  className="text-xs"
-                >
-                  {transcribing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "use"}
-                </Button>
-              </div>
-            )}
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] text-muted-foreground font-mono hidden sm:inline">
-                {input.length}/{MAX_CHARS} · saved to your account
-              </span>
-              <span className="text-[10px] text-muted-foreground font-mono sm:hidden">
-                {input.length}/{MAX_CHARS}
-              </span>
-              <div className="flex gap-2 items-center">
-                {mics.length > 0 && voice.status !== "recording" && (
-                  <select
-                    value={micDeviceId}
-                    onChange={(e) => setMicDeviceId(e.target.value)}
-                    disabled={streaming || loadingThread || transcribing || !!previewBlob}
-                    className="max-w-[140px] h-8 text-[10px] font-mono bg-background border border-border rounded-md px-1.5 hover:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/50 truncate"
-                    title="Microphone input device"
-                    aria-label="Microphone input device"
-                  >
-                    <option value="">Default mic</option>
-                    {mics.map((d) => (
-                      <option key={d.deviceId} value={d.deviceId}>
-                        {d.label || `Mic ${d.deviceId.slice(0, 6)}`}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <Button
-                  type="button"
-                  variant={voice.status === "recording" ? "destructive" : "outline"}
-                  size="sm"
-                  onClick={() => void toggleVoice()}
-                  disabled={streaming || loadingThread || transcribing || !!previewBlob}
-                  title={voice.status === "recording" ? "Stop recording (preview before sending)" : "Voice input"}
-                  aria-label={voice.status === "recording" ? "Stop recording" : "Voice input"}
-                >
-                  {transcribing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : voice.status === "recording" ? (
-                    <Square className="h-4 w-4" />
-                  ) : (
-                    <Mic className="h-4 w-4" />
                   )}
-                </Button>
-                {streaming ? (
-                  <Button type="button" variant="secondary" size="sm" onClick={stop}>stop</Button>
-                ) : (
-                  <Button type="submit" size="sm" disabled={!input.trim() || !threadId}>send</Button>
-                )}
+
+                  {/* Main Input Box */}
+                  <div className="relative rounded-2xl border border-cyan-900/40 bg-[#0e131d] shadow-lg focus-within:border-cyan-500/60 focus-within:ring-1 focus-within:ring-cyan-500/30 transition-all">
+                    <Textarea
+                      ref={textareaRef}
+                      value={input}
+                      onChange={(e) => {
+                        const v = e.target.value.slice(0, MAX_CHARS);
+                        setInput(v);
+                        setShowSlash(v.startsWith("/") && !v.includes(" "));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && showSlash) {
+                          setShowSlash(false);
+                          return;
+                        }
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          void send();
+                        }
+                      }}
+                      placeholder='Ask Aetherion anything... or type "/tarot", "/dream", "/symbol"'
+                      rows={2}
+                      className="resize-none w-full bg-transparent border-0 focus-visible:ring-0 text-sm text-slate-100 placeholder:text-muted-foreground/50 p-3.5 pb-12"
+                      disabled={streaming}
+                    />
+
+                    {/* Bottom Toolbar inside Input Container */}
+                    <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between pointer-events-none">
+                      {/* Left Tools Pills */}
+                      <div className="flex items-center gap-1.5 pointer-events-auto">
+                        <button
+                          type="button"
+                          onClick={() => setToolsOpen(true)}
+                          className="flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-cyan-300 px-2 py-1 rounded-md hover:bg-cyan-950/40 transition-colors"
+                          title="Open Tools & Arcana Drawer"
+                        >
+                          <Wrench className="h-3 w-3 text-cyan-400" />
+                          <span className="hidden sm:inline">Tools</span>
+                        </button>
+
+                        {/* Intent Field Status Pill */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setToolsOpen(true);
+                            setToolsTab("intent");
+                          }}
+                          className={`flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full border transition-colors ${
+                            intentField.running
+                              ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-300"
+                              : "border-slate-800 bg-slate-900/40 text-muted-foreground hover:text-slate-300"
+                          }`}
+                          title="Quantum Intent Field"
+                        >
+                          <Waves className="h-3 w-3" />
+                          <span>Intent: {intentField.running ? `${intentField.magnitude.toFixed(0)}µT` : "Idle"}</span>
+                        </button>
+                      </div>
+
+                      {/* Right Control Buttons */}
+                      <div className="flex items-center gap-2 pointer-events-auto">
+                        {/* Mic Voice Button */}
+                        <Button
+                          type="button"
+                          variant={voice.status === "recording" ? "destructive" : "ghost"}
+                          size="sm"
+                          onClick={() => void toggleVoice()}
+                          disabled={streaming || transcribing}
+                          className={`h-8 w-8 p-0 rounded-full transition-all ${
+                            voice.status === "recording" ? "animate-pulse" : "text-muted-foreground hover:text-slate-100"
+                          }`}
+                          title={voice.status === "recording" ? "Stop recording" : "Voice input"}
+                        >
+                          {transcribing ? (
+                            <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+                          ) : voice.status === "recording" ? (
+                            <Square className="h-3.5 w-3.5" />
+                          ) : (
+                            <Mic className="h-4 w-4" />
+                          )}
+                        </Button>
+
+                        {/* Send / Stop Button */}
+                        {streaming ? (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            onClick={stop}
+                            className="h-8 gap-1 px-3 rounded-full text-xs"
+                          >
+                            <Square className="h-3 w-3" />
+                            <span>Stop</span>
+                          </Button>
+                        ) : (
+                          <Button
+                            type="submit"
+                            size="sm"
+                            disabled={!input.trim()}
+                            className="h-8 w-8 p-0 rounded-full bg-gradient-to-tr from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-md shadow-cyan-500/25 disabled:opacity-40"
+                          >
+                            <ArrowUp className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </form>
               </div>
             </div>
-          </form>
+
+            {/* ========================================================= */}
+            {/* RIGHT SLIDE-OUT PANEL: TOOLS & ARCANA CANVAS              */}
+            {/* ========================================================= */}
+            {toolsOpen && (
+              <div className="w-80 md:w-96 border-l border-cyan-900/30 bg-[#080b11]/95 backdrop-blur-2xl flex flex-col z-30 shadow-2xl">
+                {/* Tools Header */}
+                <div className="p-3 border-b border-cyan-900/20 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                    <Wrench className="h-3.5 w-3.5 text-cyan-400" />
+                    <span>Tools & Arcana Canvas</span>
+                  </div>
+                  <button
+                    onClick={() => setToolsOpen(false)}
+                    className="p-1 rounded text-muted-foreground hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Tabs Switcher */}
+                <div className="flex border-b border-cyan-900/20 text-xs font-mono">
+                  <button
+                    onClick={() => setToolsTab("tools")}
+                    className={`flex-1 py-2 text-center border-b-2 transition-colors ${
+                      toolsTab === "tools"
+                        ? "border-cyan-400 text-cyan-300 font-semibold bg-cyan-950/20"
+                        : "border-transparent text-muted-foreground hover:text-slate-300"
+                    }`}
+                  >
+                    Oracle Tools
+                  </button>
+                  <button
+                    onClick={() => setToolsTab("intent")}
+                    className={`flex-1 py-2 text-center border-b-2 transition-colors ${
+                      toolsTab === "intent"
+                        ? "border-cyan-400 text-cyan-300 font-semibold bg-cyan-950/20"
+                        : "border-transparent text-muted-foreground hover:text-slate-300"
+                    }`}
+                  >
+                    Intent Field
+                  </button>
+                  <button
+                    onClick={() => setToolsTab("artifacts")}
+                    className={`flex-1 py-2 text-center border-b-2 transition-colors ${
+                      toolsTab === "artifacts"
+                        ? "border-cyan-400 text-cyan-300 font-semibold bg-cyan-950/20"
+                        : "border-transparent text-muted-foreground hover:text-slate-300"
+                    }`}
+                  >
+                    Artifacts
+                  </button>
+                </div>
+
+                {/* Tab 1: Oracle Tools */}
+                {toolsTab === "tools" && (
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Divination & Arcana</p>
+                      <button
+                        onClick={() => send("/tarot")}
+                        className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
+                      >
+                        <Sparkles className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-slate-200">Draw Tarot Card</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5">3-card spread with on-chain ATART receipts</div>
+                        </div>
+                      </button>
+
+                      <Link
+                        to="/tarot"
+                        className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
+                      >
+                        <Compass className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-slate-200">Cinematic Tarot Codex</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5">Browse 78 cards and Caduceus readings</div>
+                        </div>
+                      </Link>
+
+                      <Link
+                        to="/claim/tart"
+                        className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
+                      >
+                        <Coins className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-slate-200">Claim ATART (BRC-20)</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5">Queue Bitcoin L1 inscription to your wallet</div>
+                        </div>
+                      </Link>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-cyan-900/20">
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Sovereign Web3 & Liquidity</p>
+                      <Link
+                        to="/atomic-swap"
+                        className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
+                      >
+                        <Zap className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-slate-200">EXCAL ↔ BTC Atomic Swap</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5">Verify P2WSH locks with 0% operator fee</div>
+                        </div>
+                      </Link>
+
+                      <Link
+                        to="/bridge/booty"
+                        className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
+                      >
+                        <ShieldCheck className="h-4 w-4 text-purple-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-slate-200">Universal ZK Claim Portal</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5">Deploy claim bond auctions and gasless intents</div>
+                        </div>
+                      </Link>
+
+                      <Link
+                        to="/mining"
+                        className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
+                      >
+                        <Cpu className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-slate-200">Tetra-PoW Mining Console</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5">Mine EXCAL and seal living chain blocks</div>
+                        </div>
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab 2: Intent Field */}
+                {toolsTab === "intent" && (
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                    <p className="text-xs text-slate-300">
+                      Live quantum intent field tracking geomagnetic baseline and Schumann resonance coherence:
+                    </p>
+                    <IntentFieldPanel field={intentField} attach={attachField} onAttachChange={handleAttachChange} />
+                  </div>
+                )}
+
+                {/* Tab 3: Artifacts Canvas */}
+                {toolsTab === "artifacts" && (
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                    <div className="text-center py-8 text-muted-foreground text-xs space-y-2">
+                      <Code2 className="h-8 w-8 mx-auto text-cyan-400/50" />
+                      <p className="font-medium text-slate-300">Artifacts Canvas Active</p>
+                      <p className="text-[11px] max-w-xs mx-auto">
+                        Code snippets, SVG sigils, and contract intents generated in this conversation will be previewed here.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </main>
+  );
+}
+
+// ── Subcomponent: Categorized Thread List Group ──
+function ThreadCategoryGroup({
+  label,
+  threads,
+  activeId,
+  editingId,
+  editTitle,
+  setEditTitle,
+  setEditingId,
+  onSaveRename,
+  onDelete,
+  onSelect,
+  snippets,
+}: {
+  label: string;
+  threads: ChatThread[];
+  activeId?: string;
+  editingId: string | null;
+  editTitle: string;
+  setEditTitle: (v: string) => void;
+  setEditingId: (id: string | null) => void;
+  onSaveRename: (id: string, e?: React.FormEvent | React.MouseEvent) => void;
+  onDelete: (id: string, e?: React.MouseEvent) => void;
+  onSelect: (id: string) => void;
+  snippets: Record<string, string>;
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="px-2 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70 font-semibold">
+        {label}
+      </div>
+      {threads.map((t) => {
+        const isActive = t.id === activeId;
+        const isEditing = editingId === t.id;
+
+        return (
+          <div
+            key={t.id}
+            onClick={() => onSelect(t.id)}
+            className={`group relative flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-all ${
+              isActive
+                ? "bg-cyan-950/60 border border-cyan-500/40 text-cyan-200 shadow-sm"
+                : "hover:bg-[#0e131d] text-slate-300 hover:text-white"
+            }`}
+          >
+            <div className="flex-1 min-w-0 pr-2">
+              {isEditing ? (
+                <form onSubmit={(e) => onSaveRename(t.id, e)} className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    autoFocus
+                    className="w-full bg-[#080b11] border border-cyan-500 text-xs px-1.5 py-0.5 rounded text-white focus:outline-none"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                  <button type="submit" className="text-cyan-400 hover:text-white px-1">
+                    <Check className="h-3 w-3" />
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <div className="truncate font-medium text-xs">{t.title || "New conversation"}</div>
+                  {snippets[t.id] && (
+                    <div className="truncate text-[10px] text-muted-foreground font-mono mt-0.5">
+                      {snippets[t.id]}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Hover Actions: Rename & Delete */}
+            {!isEditing && (
+              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingId(t.id);
+                    setEditTitle(t.title || "New conversation");
+                  }}
+                  className="p-1 rounded text-muted-foreground hover:text-cyan-300 hover:bg-cyan-950/40"
+                  title="Rename"
+                >
+                  <Edit2 className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => onDelete(t.id, e)}
+                  className="p-1 rounded text-muted-foreground hover:text-red-400 hover:bg-red-950/40"
+                  title="Delete"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }

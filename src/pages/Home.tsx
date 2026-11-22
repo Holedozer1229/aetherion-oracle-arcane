@@ -9,6 +9,7 @@ import OnboardingOverlay from "@/components/OnboardingOverlay";
 import { Sparkles, Bot, Radio, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+const Chat = lazy(() => import("./Chat"));
 const AgenticAssemblyChat = lazy(() => import("./AgenticAssemblyChat"));
 const Index = lazy(() => import("./Index"));
 const PublicHome = lazy(() => import("@/components/PublicHome"));
@@ -39,12 +40,11 @@ export default function Home() {
   const [session, setSession] = useState<Session | null | undefined>(() => (isDesktop ? null : undefined));
   const [showIntro, setShowIntro] = useState(false);
 
-  // Determine view: desktop and direct users default to chat interface
-  const [viewMode, setViewMode] = useState<"agentic" | "oracle" | "landing">(() => {
-    if (isDesktop) return "agentic";
+  // Determine view: default to flagship conversational chat oracle
+  const [viewMode, setViewMode] = useState<"chat" | "agentic" | "oracle" | "landing">(() => {
     const saved = localStorage.getItem("aetherion.home.mode");
-    if (saved === "oracle" || saved === "agentic" || saved === "landing") return saved;
-    return "landing";
+    if (saved === "chat" || saved === "oracle" || saved === "agentic" || saved === "landing") return saved;
+    return "chat";
   });
 
   useEffect(() => {
@@ -110,6 +110,21 @@ export default function Home() {
 
         <button
           onClick={() => {
+            setViewMode("chat");
+            localStorage.setItem("aetherion.home.mode", "chat");
+          }}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+            viewMode === "chat"
+              ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Sparkles className="h-3 w-3 text-cyan-400" />
+          <span>Oracle Chat</span>
+        </button>
+
+        <button
+          onClick={() => {
             setViewMode("agentic");
             localStorage.setItem("aetherion.home.mode", "agentic");
           }}
@@ -135,7 +150,7 @@ export default function Home() {
           }`}
         >
           <Radio className="h-3 w-3" />
-          <span>Oracle Divination</span>
+          <span>Divination Codex</span>
         </button>
 
         {!isDesktop && (
@@ -158,6 +173,7 @@ export default function Home() {
 
       {/* Main Content Area */}
       <Suspense fallback={<BootFallback />}>
+        {viewMode === "chat" && <Chat />}
         {viewMode === "agentic" && <AgenticAssemblyChat />}
         {viewMode === "oracle" && <Index />}
         {viewMode === "landing" && (

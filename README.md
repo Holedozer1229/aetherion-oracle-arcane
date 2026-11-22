@@ -178,12 +178,12 @@ Compiled and packaged production distributions:
 
 | Platform / Target | Package Format | Status / Location | Size | SHA-256 Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| **Windows (x64)** | NSIS Installer Executable | `release/Aetherion-Oracle-Setup-0.5.0.exe` | **100.03 MB** | `cfd3f1a653a7dd7d55ed03d04eb458c981fb5c11342a6039ce12e03d07add23b` |
-| **Windows (x64)** | Standalone Portable Executable | `release/Aetherion-Oracle-0.5.0-x64.exe` | **90.54 MB** | `bf7b27f439826e63ed84f270374b7957b16f2eef304132e303f655eeaa6bf864` |
-| **Windows EXCAL Node** | Chain Node Installer | `installer/AetherionEXCAL-Setup-3.0.0.exe` | **76.00 MB** | — |
-| **macOS (Apple Silicon arm64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.1.0-mac-arm64.zip` | **280.66 MB** | — |
-| **macOS (Intel x64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.1.0-mac-x64.zip` | **296.03 MB** | — |
-| **Linux (x64)** | Unpacked ASAR Archive | `release/win-unpacked/resources/app.asar` | **86.04 MB** | — |
+| **Windows (x64)** | NSIS Installer Executable | `release/Aetherion-Oracle-Setup-0.5.0.exe` | **100.04 MB** | `b149fd834c7026f036e3edb76fb2c8e09ccaf131df0c0a8339700540f9b6fc5f` |
+| **Windows (x64)** | Standalone Portable Executable | `release/Aetherion-Oracle-0.5.0-x64.exe` | **90.55 MB** | `459ecd835f3137a643e7167248746bf2445597eb2949dba2eb1a2ed298d61f07` |
+| **macOS (Apple Silicon arm64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.5.0-mac-arm64.zip` | **182.13 MB** | — |
+| **macOS (Intel x64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.5.0-mac-x64.zip` | **196.78 MB** | — |
+| **Android (Capacitor Native)** | Complete Native Android Package | `release/Aetherion-Oracle-0.5.0-android.zip` | **24.00 MB** | — |
+| **iOS (Capacitor Native)** | Complete Native Xcode Package | `release/Aetherion-Oracle-0.5.0-ios.zip` | **23.89 MB** | — |
 
 ### Build Commands
 

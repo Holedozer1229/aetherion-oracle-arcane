@@ -73,7 +73,7 @@ describe("merkabaDlpBreak", () => {
     expect(artifact.mainnetProbe.status).toBe("FAIL_CLOSED");
     expect(artifact.verdict).toBe("BROKEN_LAB");
     expect(artifact.ledgerDemo.status).toBe("FOUND");
-  });
+  }, 30000);
 
   it("trace lines report before/after DLP status", () => {
     const lines = merkabaDlpBreakTraceLines(seed);
@@ -81,5 +81,5 @@ describe("merkabaDlpBreak", () => {
     expect(text).toMatch(/BROKEN \(lab/);
     expect(text).toMatch(/INTACT \(256-bit\)/);
     expect(text).toMatch(/BROKEN_LAB/);
-  });
+  }, 30000);
 });

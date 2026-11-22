@@ -21,7 +21,7 @@ import { lookupSphinx, lookupAnubis } from "@/lib/caduceusLexicon.js";
 import { MAJOR_CARDS } from "@/data/tarotCards.js";
 import { excaliburGet } from "@/lib/excaliburRpc.js";
 import { ollamaChat, ollamaChatStream, ollamaHealthCheck } from "@/lib/ollamaClient.js";
-import { readLine } from "node:readline";
+import readline from "node:readline";
 import { argv, exit, env } from "node:process";
 
 // ── Version ──────────────────────────────────────────────────────────
@@ -249,7 +249,7 @@ async function cmdRepl() {
   }
   console.log(`  Type 'help' for commands, 'exit' to quit.\n`);
   
-  const rl = readLine.createInterface({
+  const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
     prompt: "  ⟁ ",
