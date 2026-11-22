@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  # 1. 24/7 Ethereum / Flashbots MEV Settlement Watcher
+  mev-watcher:
+    build:
+      context: ../..
+      dockerfile: deploy/allnodes/Dockerfile.node
+    container_name: aetherion-mev-watcher
+    restart: always
+    environment:
+      - ETH_RPC_URL=${ETH_RPC_URL:-https://ethereum.publicnode.com}
+      - POLL_INTERVAL_MS=12000
+      - NODE_ENV=production
+    command: ["node", "./scripts/watch-underwriter-settlement.mjs", "--daemon"]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # 2. Caduceus Soft Silicon & Verifiable Cognition Server
+  caduceus-server:
+    build:
+      context: ../..
+      dockerfile: deploy/allnodes/Dockerfile.node
+    container_name: aetherion-caduceus-server
+    restart: always
+    ports:
+      - "8765:8765"
+    environment:
+      - PORT=8765
+      - CADUCEUS_SECRET_SALT=${CADUCEUS_SECRET_SALT:-arcane-caduceus-allnodes}
+      - NODE_ENV=production
+    command: ["node", "./server/caduceus-server.mjs"]
+
+  # 3. Tetra-PoW EXCAL Continuous Mining Engine
+  tetra-miner:
+    build:
+      context: ../..
+      dockerfile: deploy/allnodes/Dockerfile.node
+    container_name: aetherion-tetra-miner
+    restart: always
+    environment:
+      - TETRA_THREADS=4
+      - NODE_ENV=production
+    command: ["npx", "tsx", "./scripts/tetra-mine.mjs", "--continuous"]

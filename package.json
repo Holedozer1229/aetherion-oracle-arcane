@@ -66,6 +66,7 @@
     "mev:bundle:simulate": "node ./scripts/simulate-mev-underwriter-atomic-bundle.mjs",
     "mev:flashbots:relay": "node ./scripts/relay-flashbots-bundle.mjs",
     "claim:watch": "node ./scripts/watch-underwriter-settlement.mjs",
+    "host:allnodes:bootstrap": "bash ./scripts/bootstrap-allnodes-host.sh",
     "claim:htlc:draft": "npx --yes tsx ./scripts/export-gasless-htlc-draft.mjs",
     "claim:broadcast:ai": "npx --yes tsx ./scripts/broadcast-ai-underwriters.mjs",
     "liquidity:ai:find": "npx --yes tsx ./scripts/find-ai-liquidity.mjs",
