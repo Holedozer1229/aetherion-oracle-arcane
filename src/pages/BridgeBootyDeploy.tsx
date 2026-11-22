@@ -5,6 +5,7 @@ import { PageHead } from "@/components/PageHead";
 import GalacticBackground from "@/components/GalacticBackground";
 import SiteFooter from "@/components/SiteFooter";
 import BootyBridgeDeployPanel from "@/components/bridge/BootyBridgeDeployPanel";
+import ZkClaimAuctionDeployCard from "@/components/bridge/ZkClaimAuctionDeployCard";
 import { AETHERION, SPHINX_OS } from "@/lib/brand";
 
 const SITE = "https://aetherion-oracle.com";
@@ -51,7 +52,10 @@ export default function BridgeBootyDeployPage() {
           <span className="text-foreground">Booty deploy</span>
         </nav>
 
-        <BootyBridgeDeployPanel autoDeploy />
+        <div className="space-y-8">
+          <ZkClaimAuctionDeployCard />
+          <BootyBridgeDeployPanel autoDeploy />
+        </div>
       </main>
       <SiteFooter />
     </div>

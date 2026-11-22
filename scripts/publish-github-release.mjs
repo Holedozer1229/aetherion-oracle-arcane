@@ -2,7 +2,7 @@
  * Publish GitHub Release and upload cross-platform installer binaries.
  */
 
-import { readFileSync, statSync, createReadStream } from "node:fs";
+import { readFileSync, statSync, createReadStream, existsSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import https from "node:https";
@@ -131,7 +131,15 @@ async function main() {
   try {
     console.log(`Checking if release ${TAG} exists...`);
     release = await apiRequest("GET", `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/tags/${TAG}`);
-    console.log(`Release ${TAG} found (id: ${release.id}).`);
+    console.log(`Release ${TAG} found (id: ${release.id}). Updating release body...`);
+    try {
+      await apiRequest("PATCH", `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/${release.id}`, {
+        body: releaseNotes,
+      });
+      console.log(`✓ Release notes updated.`);
+    } catch (e) {
+      console.warn(`Could not update release body:`, e.message);
+    }
   } catch {
     console.log(`Creating new release for ${TAG}...`);
     release = await apiRequest("POST", `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases`, {
@@ -151,12 +159,13 @@ async function main() {
   // 2. Locate installers in release/
   const artifacts = [
     join(ROOT, `release/Aetherion-Oracle-Setup-${VERSION}.exe`),
+    join(ROOT, `release/Aetherion-Oracle-InnoSetup-${VERSION}.exe`),
     join(ROOT, `release/Aetherion-Oracle-${VERSION}-x64.exe`),
     join(ROOT, `release/Aetherion-Oracle-${VERSION}-android.zip`),
     join(ROOT, `release/Aetherion-Oracle-${VERSION}-ios.zip`),
     join(ROOT, `release/Aetherion-Oracle-${VERSION}-mac-arm64.zip`),
     join(ROOT, `release/Aetherion-Oracle-${VERSION}-mac-x64.zip`),
-  ];
+  ].filter(p => existsSync(p));
 
   // Check existing assets on release
   const existingAssets = release.assets || [];

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-30T18:51:29.815Z",
+  "generatedAt": "2026-11-22T17:40:53.299Z",
   "mode": "dry_run",
   "ask": "$1.5M",
   "deckUrl": "https://www.excaliburcrypto.com/chipset",
@@ -8,32 +8,226 @@
   "verdict": "Best path: Soft Silicon revenue + NSF SBIR + angel/pre-seed SAFE → FPGA → MPW. Never own a fab.",
   "outreach": [
     {
-      "name": "Example Angel Deep Tech",
-      "type": "angel",
-      "status": "skipped_placeholder",
-      "email": null,
-      "reason": "Replace Example rows with real contacts before live send"
+      "name": "Lux Capital",
+      "type": "fund",
+      "segment": "semiconductor seed",
+      "email": "unverified: pitch@luxcapital.com (use official site form first)",
+      "check_size": "seed",
+      "subject": "Fabless VCS — Caduceus Soft→Hard continuity",
+      "body": "Lux Capital,\n\nCategory: Verified Cognition Silicon. Moat is architectural unity (seal + twin-pipe + skin/EP + PoM), not FLOPs. Soft Silicon opcode map matches planned die.\n\nTraction: live control plane + RTL package. Raise: $1.5M SAFE → FPGA seal demo + shuttle.\n\nMaterials: https://www.excaliburcrypto.com/chipset\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
     },
     {
-      "name": "Example Semi Seed",
+      "name": "Engine Ventures",
       "type": "fund",
       "status": "skipped_placeholder",
       "email": null,
       "reason": "Replace Example rows with real contacts before live send"
     },
     {
-      "name": "Example Crypto AI",
+      "name": "Foothill Ventures",
       "type": "fund",
       "status": "skipped_placeholder",
       "email": null,
       "reason": "Replace Example rows with real contacts before live send"
     },
     {
-      "name": "Example Defense Angel",
-      "type": "angel",
+      "name": "Celesta Capital",
+      "type": "fund",
       "status": "skipped_placeholder",
       "email": null,
       "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Anzu Partners",
+      "type": "fund",
+      "segment": "industrial deep tech",
+      "email": "info@anzupartners.com (verified on Anzu-hosted newsletters)",
+      "check_size": "seed/A",
+      "subject": "Fabless VCS — Caduceus Soft→Hard continuity",
+      "body": "Anzu Partners,\n\nCategory: Verified Cognition Silicon. Moat is architectural unity (seal + twin-pipe + skin/EP + PoM), not FLOPs. Soft Silicon opcode map matches planned die.\n\nTraction: live control plane + RTL package. Raise: $1.5M SAFE → FPGA seal demo + shuttle.\n\nMaterials: https://www.excaliburcrypto.com/chipset\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
+    },
+    {
+      "name": "Pillar VC",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "SOSV HAX",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Silicon Catalyst Ventures",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "imec.xpand",
+      "type": "fund",
+      "segment": "semiconductor early",
+      "email": "TOM@XPAND.BE (published)",
+      "check_size": "early",
+      "subject": "Fabless VCS — Caduceus Soft→Hard continuity",
+      "body": "imec.xpand,\n\nCategory: Verified Cognition Silicon. Moat is architectural unity (seal + twin-pipe + skin/EP + PoM), not FLOPs. Soft Silicon opcode map matches planned die.\n\nTraction: live control plane + RTL package. Raise: $1.5M SAFE → FPGA seal demo + shuttle.\n\nMaterials: https://www.excaliburcrypto.com/chipset\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
+    },
+    {
+      "name": "Root Ventures",
+      "type": "fund",
+      "segment": "deep tech pre-seed",
+      "email": "unverified: info@root.vc (third-party lists only)",
+      "check_size": "pre-seed",
+      "subject": "Fabless VCS — Caduceus Soft→Hard continuity",
+      "body": "Root Ventures,\n\nCategory: Verified Cognition Silicon. Moat is architectural unity (seal + twin-pipe + skin/EP + PoM), not FLOPs. Soft Silicon opcode map matches planned die.\n\nTraction: live control plane + RTL package. Raise: $1.5M SAFE → FPGA seal demo + shuttle.\n\nMaterials: https://www.excaliburcrypto.com/chipset\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
+    },
+    {
+      "name": "Cantos Ventures",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Embedded Ventures",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "DVC",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Innovation Endeavors",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Prime Movers Lab",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Paradigm",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Bain Capital Crypto",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "DCVC",
+      "type": "fund",
+      "segment": "deep tech seed/A",
+      "email": "unverified: info@dcvc.com (third-party lists only)",
+      "check_size": "seed/A",
+      "subject": "Fabless VCS — Caduceus Soft→Hard continuity",
+      "body": "DCVC,\n\nCategory: Verified Cognition Silicon. Moat is architectural unity (seal + twin-pipe + skin/EP + PoM), not FLOPs. Soft Silicon opcode map matches planned die.\n\nTraction: live control plane + RTL package. Raise: $1.5M SAFE → FPGA seal demo + shuttle.\n\nMaterials: https://www.excaliburcrypto.com/chipset\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
+    },
+    {
+      "name": "Founders Fund",
+      "type": "fund",
+      "segment": "deep tech seed/growth",
+      "email": "unverified: contact@foundersfund.com",
+      "check_size": "seed/growth",
+      "subject": "Fabless VCS — Caduceus Soft→Hard continuity",
+      "body": "Founders Fund,\n\nCategory: Verified Cognition Silicon. Moat is architectural unity (seal + twin-pipe + skin/EP + PoM), not FLOPs. Soft Silicon opcode map matches planned die.\n\nTraction: live control plane + RTL package. Raise: $1.5M SAFE → FPGA seal demo + shuttle.\n\nMaterials: https://www.excaliburcrypto.com/chipset\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
+    },
+    {
+      "name": "Samsung Catalyst Fund",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Intel Capital",
+      "type": "fund",
+      "status": "skipped_placeholder",
+      "email": null,
+      "reason": "Replace Example rows with real contacts before live send"
+    },
+    {
+      "name": "Wintermute OTC",
+      "type": "market_maker",
+      "segment": "ZK claim underwrite / MEV",
+      "email": "otc@wintermute.com",
+      "check_size": "$287.5k (115 ETH)",
+      "subject": "AETHERION QAI — seal-native AI silicon (Soft Silicon live)",
+      "body": "Hi Wintermute OTC,\n\nWe're building Verified Cognition Silicon — accelerators that prove what they ran. Caduceus Soft Silicon and the AQAI ISA are live at https://www.excaliburcrypto.com/chipset (design/simulation today; fabless MPW path next — we do not claim shipping die yet).\n\nAsk: $287.5k (115 ETH) toward a $1.5M pre-seed for FPGA + first MPW.\n\nLab: https://www.excaliburcrypto.com/chipset\nPitch deck: https://www.excaliburcrypto.com/chipset/pitch-deck.html\n\nIf verifiable inference is on your thesis, happy to send the one-pager and book 20 minutes.\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
+    },
+    {
+      "name": "Flow Traders OTC",
+      "type": "market_maker",
+      "segment": "ZK claim underwrite / MEV",
+      "email": "crypto@flowtraders.com",
+      "check_size": "$287.5k (115 ETH)",
+      "subject": "AETHERION QAI — seal-native AI silicon (Soft Silicon live)",
+      "body": "Hi Flow Traders OTC,\n\nWe're building Verified Cognition Silicon — accelerators that prove what they ran. Caduceus Soft Silicon and the AQAI ISA are live at https://www.excaliburcrypto.com/chipset (design/simulation today; fabless MPW path next — we do not claim shipping die yet).\n\nAsk: $287.5k (115 ETH) toward a $1.5M pre-seed for FPGA + first MPW.\n\nLab: https://www.excaliburcrypto.com/chipset\nPitch deck: https://www.excaliburcrypto.com/chipset/pitch-deck.html\n\nIf verifiable inference is on your thesis, happy to send the one-pager and book 20 minutes.\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
+    },
+    {
+      "name": "Galaxy Digital Trading",
+      "type": "market_maker",
+      "segment": "ZK claim underwrite / MEV",
+      "email": "trading@galaxy.com",
+      "check_size": "$287.5k (115 ETH)",
+      "subject": "AETHERION QAI — seal-native AI silicon (Soft Silicon live)",
+      "body": "Hi Galaxy Digital Trading,\n\nWe're building Verified Cognition Silicon — accelerators that prove what they ran. Caduceus Soft Silicon and the AQAI ISA are live at https://www.excaliburcrypto.com/chipset (design/simulation today; fabless MPW path next — we do not claim shipping die yet).\n\nAsk: $287.5k (115 ETH) toward a $1.5M pre-seed for FPGA + first MPW.\n\nLab: https://www.excaliburcrypto.com/chipset\nPitch deck: https://www.excaliburcrypto.com/chipset/pitch-deck.html\n\nIf verifiable inference is on your thesis, happy to send the one-pager and book 20 minutes.\n\n— AETHERION QAI",
+      "live": false,
+      "sent": false,
+      "channel": "dry_run",
+      "reason": "dry_run"
     }
   ],
   "grants": [
