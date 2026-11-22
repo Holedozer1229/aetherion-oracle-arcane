@@ -192,6 +192,7 @@ Aetherion Sovereign Systems has transmitted an atomic solver intent to **Flashbo
   console.log("🚀 ZERO-COST MEV BROADCAST COMPLETE");
   console.log("════════════════════════════════════════════════════════════════");
   console.log("Bundle specification is live for Flashbots builders & MEV searchers.");
+  process.exit(0);
 }
 
 main().catch((err) => {
