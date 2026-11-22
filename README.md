@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/Release-v0.4.0-brightgreen.svg" alt="Release v0.4.0" /></a>
+  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.5.0"><img src="https://img.shields.io/badge/Release-v0.5.0-brightgreen.svg" alt="Release v0.5.0" /></a>
   <a href="src/server/caduceusEngine.mjs"><img src="https://img.shields.io/badge/CaduceusLLM-v5--2.4B-blueviolet.svg" alt="CaduceusLLM v5" /></a>
   <a href="src/server/prometheusExporter.mjs"><img src="https://img.shields.io/badge/Prometheus-OpenMetrics-orange.svg" alt="Prometheus" /></a>
   <a href="src/server/quantumSkyNet.mjs"><img src="https://img.shields.io/badge/SkyNet%20P2P-Quantum%20Mesh-cyan.svg" alt="SkyNet P2P" /></a>
