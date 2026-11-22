@@ -61,6 +61,11 @@ jobs:
         env:
           SMOKE_CUSTOM_DOMAIN: https://www.excaliburcrypto.com
 
+      - name: Verify aetherion-oracle.com serves Aetherion SPA
+        run: bash ./scripts/verify-custom-domain.sh
+        env:
+          SMOKE_CUSTOM_DOMAIN: https://aetherion-oracle.com
+
       - uses: supabase/setup-cli@v1
 
       - name: Push Supabase migrations + edge functions
