@@ -32,8 +32,8 @@ export default function BridgeBootyDeployPage() {
     <div className="relative min-h-screen text-foreground">
       <GalacticBackground />
       <PageHead
-        title={`SphinxBootyBridge Deploy — ${SPHINX_OS} · ${AETHERION}`}
-        description="Wallet-connected auto-deploy for SphinxBootyBridge on Ethereum mainnet. Preflight chainId=1, balance, and bytecode — user pays gas. Links to zk claimStarkProof pipeline."
+        title={`ZK Claim Submission & Liquidity Portal — ${SPHINX_OS} · ${AETHERION}`}
+        description="Universal ZK claim submission and underwriting gateway. Submit Groth16, STARK, or Halo2 proofs, set your beneficiary address, and deploy custom auctions or gasless solver intents."
         path="/bridge/booty"
         ogType="website"
         jsonLd={jsonLd}
@@ -49,7 +49,7 @@ export default function BridgeBootyDeployPage() {
             Bridge
           </Link>
           <ChevronRight className="h-3 w-3" />
-          <span className="text-foreground">Booty deploy</span>
+          <span className="text-foreground">ZK Claim Submission</span>
         </nav>
 
         <div className="space-y-8">
