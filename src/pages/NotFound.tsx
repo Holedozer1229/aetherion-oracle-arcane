@@ -1,12 +1,26 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 
 const NotFound = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
+
+    // Auto-recover if desktop or file path landed on an unhandled route
+    const isDesktopOrFile =
+      typeof window !== "undefined" &&
+      (window.location.protocol === "file:" ||
+        location.pathname.endsWith(".html") ||
+        location.pathname.includes("index.html") ||
+        /^[a-zA-Z]:/.test(location.pathname) ||
+        navigator.userAgent.includes("Electron"));
+
+    if (isDesktopOrFile) {
+      navigate("/", { replace: true });
+    }
+  }, [location.pathname, navigate]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6 text-center">

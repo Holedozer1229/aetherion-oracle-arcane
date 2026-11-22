@@ -11,6 +11,7 @@ async function main() {
 
   page.on("console", (msg) => console.log(`[BROWSER CONSOLE ${msg.type()}]:`, msg.text()));
   page.on("pageerror", (err) => console.error(`[PAGE ERROR]:`, err.message));
+  page.on("requestfailed", (req) => console.error(`[REQUEST FAILED]: ${req.url()} - ${req.failure()?.errorText}`));
 
   const indexPath = path.resolve("dist/index.html");
   const fileUrl = `file://${indexPath.replace(/\\/g, "/")}`;

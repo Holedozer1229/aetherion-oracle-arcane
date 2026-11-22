@@ -7,7 +7,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const excaliburRpcUrl = env.EXCALIBUR_RPC_URL || "http://127.0.0.1:9432";
 
-  const isElectron = mode === "electron" || Boolean(process.env.ELECTRON_BUILD);
+  const isElectron =
+    mode === "electron" ||
+    Boolean(process.env.ELECTRON_BUILD) ||
+    Boolean(process.env.npm_lifecycle_event?.includes("electron"));
   return {
     base: process.env.VITE_BASE || (isElectron ? "./" : "/"),
     server: {

@@ -113,7 +113,7 @@ const createWindow = () => {
   } else {
     const targetFile = path.join(__dirname, "../dist/index.html");
     log(`Loading file: ${targetFile}`);
-    mainWindow.loadFile(targetFile);
+    mainWindow.loadFile(targetFile, { hash: "/" });
   }
 };
 

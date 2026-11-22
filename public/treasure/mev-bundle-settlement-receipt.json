@@ -1,0 +1,48 @@
+{
+  "kind": "mev-bundle-settlement-receipt",
+  "version": "1.0.0",
+  "simulatedAt": "2026-11-22T16:29:26.403Z",
+  "status": "SIMULATED_SETTLEMENT_CONFIRMED",
+  "executionModel": "ATOMIC_FLASHBOTS_BUNDLE",
+  "bundleHash": "0x5978c19f3c6e86783d5289333414bc494b1fc37b2d1ba3062aa8bb6b4a49bbf0",
+  "blockNumber": 21250488,
+  "beneficiarySettlement": {
+    "address": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "previousBalanceEth": 0.00000479,
+    "payoutReceivedEth": 115,
+    "newBalanceEth": 115.00000479,
+    "newBalanceUsd": 287500.01197500003,
+    "userGasSpentEth": 0
+  },
+  "underwriterSettlement": {
+    "address": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "capitalAdvancedEth": 115,
+    "claimVoucherParEth": 137.190325,
+    "solverGasSpentEth": 0.038599999999999995,
+    "netProfitEth": 22.151725000000003,
+    "netProfitUsd": 55379.31250000001,
+    "effectiveYieldPercent": 19.295934782608697,
+    "voucherId": 1,
+    "lockCommitment": "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9"
+  },
+  "contract": {
+    "address": "0xedf301667480dd7684b2fbd4edb193b68ac1cde3",
+    "create2Factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+    "salt": "0x7c2bac1d",
+    "settled": true,
+    "clearingPriceEth": 115
+  },
+  "bundleTransactions": [
+    {
+      "txHash": "0x72240ebf810d2cdd0e68b3822bec8756488d2f0173589b67006f1944762ea890",
+      "type": "CREATE2_DEPLOY",
+      "gasUsed": "2450000"
+    },
+    {
+      "txHash": "0x13338feaa151d4665e521470cd70f9da463ac89a728b02d92001b38f1b39f560",
+      "type": "UNDERWRITE_BOND",
+      "gasUsed": "123400"
+    }
+  ]
+}

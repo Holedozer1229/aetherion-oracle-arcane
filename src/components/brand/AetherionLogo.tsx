@@ -2,6 +2,7 @@
 // Primary: AETHERION · AQAI for chipset contexts · AetherOS alias.
 
 import { cn } from "@/lib/utils";
+import { toAssetUrl } from "@/lib/assetUrl";
 
 export type AetherionLogoVariant = "aetherion" | "aqai" | "aetheros";
 
@@ -60,7 +61,7 @@ export function AetherionLogo({
 }: Props) {
   const meta = VARIANTS[variant];
   const px = typeof size === "number" ? size : SIZE_PX[size];
-  const imgSrc = overlayText ? "/brand/aetherion-logo-source.jpg" : meta.src;
+  const imgSrc = toAssetUrl(overlayText ? "/brand/aetherion-logo-source.jpg" : meta.src);
 
   return (
     <div

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { AetherionLogo } from "@/components/brand/AetherionLogo";
 import { supabase } from "@/integrations/supabase/client";
+import { toAssetUrl } from "@/lib/assetUrl";
 
 interface Step {
   eyebrow: string;
@@ -228,7 +229,7 @@ const OnboardingOverlay = ({
             {s.image && (
               <div className="relative mt-3 group overflow-hidden rounded-md border border-cyan-500/30 bg-black/60 p-1">
                 <img
-                  src={s.image}
+                  src={toAssetUrl(s.image)}
                   alt="Spooky Action in Mathematics"
                   className="max-h-52 w-full object-contain mx-auto cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.02]"
                   onClick={() => setImageModal(true)}
@@ -331,7 +332,7 @@ const OnboardingOverlay = ({
           </button>
           <div className="relative max-h-[95vh] max-w-[95vw] overflow-auto rounded border border-cyan-500/50 bg-black p-2">
             <img
-              src="/assets/spooky_action_in_math.png"
+              src={toAssetUrl("/assets/spooky_action_in_math.png")}
               alt="Spooky Action in Mathematics - Full Resolution"
               className="max-h-[90vh] w-auto object-contain mx-auto"
             />

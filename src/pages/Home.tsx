@@ -27,9 +27,6 @@ function BootFallback() {
 }
 
 export default function Home() {
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [showIntro, setShowIntro] = useState(false);
-  
   const isDesktop =
     typeof window !== "undefined" &&
     (window.location.protocol === "file:" ||
@@ -38,6 +35,9 @@ export default function Home() {
         (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
           .Capacitor?.isNativePlatform?.()
       ));
+
+  const [session, setSession] = useState<Session | null | undefined>(() => (isDesktop ? null : undefined));
+  const [showIntro, setShowIntro] = useState(false);
 
   // Determine view: desktop and direct users default to chat interface
   const [viewMode, setViewMode] = useState<"agentic" | "oracle" | "landing">(() => {
@@ -49,14 +49,23 @@ export default function Home() {
 
   useEffect(() => {
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (alive) setSession(data.session);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (alive && data?.session) setSession(data.session);
+      })
+      .catch(() => {
+        if (alive) setSession(null);
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
-      setSession(s);
+      if (alive) setSession(s);
     });
+    const fallbackTimer = setTimeout(() => {
+      if (alive) setSession((s) => (s === undefined ? null : s));
+    }, 1500);
     return () => {
       alive = false;
+      clearTimeout(fallbackTimer);
       sub.subscription.unsubscribe();
     };
   }, []);

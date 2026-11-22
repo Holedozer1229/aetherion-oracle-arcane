@@ -1,0 +1,22 @@
+{
+  "type": "gasless-excal-htlc-draft",
+  "status": "Not submitted — local draft only",
+  "gasless": true,
+  "sponsorPolicy": "solver-sponsored-gas",
+  "contact": "@taker-pilot",
+  "btcReceivingAddress": "bc1qj37xg5qmyedwfe70cz0f385cxmf6642kcznjdg",
+  "excalReceivingAddress": "00947c64501b265ae4e7cfc09e989e9836d3ad5556",
+  "btcAmount": "0.05",
+  "excalAmount": "0.05",
+  "recordedAmount": "0.05",
+  "rate": "1:1 offer; not a market price",
+  "operatorFee": 0,
+  "spread": 0,
+  "gasSponsorship": "0 gas for taker; solver pays all L1/fork gas fees",
+  "secretHashHex": "518dbe0001c8973e39451a6237de30eb70e419dc32c0d372742b1e9d1088ece9",
+  "btcTimeoutBlocks": 144,
+  "excalTimeoutForkBlocks": 288,
+  "commitmentCheckNotice": "P2WSH commitment check only, not HTLC or chain validation, until an authoritative fork script specification is supplied.",
+  "secretPolicy": "Keep secret S offline. Do not share secret S with solver or relayer. Only reveal S when claiming on-chain.",
+  "note": "Gasless EXCAL ↔ BTC pilot test. Solver sponsors gas; secret S kept offline."
+}

@@ -1,0 +1,38 @@
+{
+  "market": "ZkClaimBond / WETH",
+  "underlyingAsset": "137.190325 ETH SKYNT Cryptographic Proof Title",
+  "askOrders": [
+    {
+      "orderId": "BOND-137-PAR",
+      "priceEth": 137.190325,
+      "discountBps": 0,
+      "clearingTime": "T+0",
+      "type": "DUTCH_AUCTION_ASK"
+    },
+    {
+      "orderId": "BOND-137-CURRENT",
+      "priceEth": 137.0270031845238,
+      "discountBps": 11,
+      "clearingTime": "CURRENT_EPOCH",
+      "type": "DUTCH_AUCTION_ASK"
+    },
+    {
+      "orderId": "BOND-137-FLOOR",
+      "priceEth": 109.75226,
+      "discountBps": 2000,
+      "clearingTime": "T+7D_FLOOR",
+      "type": "DUTCH_AUCTION_ASK"
+    }
+  ],
+  "htlcOrders": [
+    {
+      "orderId": "EXCAL-HTLC-PILOT-01",
+      "pair": "EXCAL / BTC",
+      "amount": "0.05",
+      "rate": "1.0",
+      "gasless": true,
+      "hashH": "518dbe0001c8973e39451a6237de30eb70e419dc32c0d372742b1e9d1088ece9"
+    }
+  ],
+  "updatedAt": "2026-11-22T16:12:17.527Z"
+}

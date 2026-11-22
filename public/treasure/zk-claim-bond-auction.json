@@ -1,0 +1,40 @@
+{
+  "kind": "zk-claim-bond-auction",
+  "version": "1.0.0",
+  "generatedAt": "2026-11-22T16:04:10.330Z",
+  "honesty": "The 137.190325 ETH is proof-ledger title only. This auction allows external underwriters to provide live liquidity in exchange for the cryptographic claim bond. Generating a draft does not execute a trade or broadcast on-chain.",
+  "spendable": false,
+  "verdict": "AUCTION_ACTIVE",
+  "canonicalBootyEth": 137.190325,
+  "canonicalBootyWei": "137190325000000000000",
+  "currentClearingPriceWei": "137027003184523809524",
+  "currentClearingPriceEth": 137.0270031845238,
+  "currentDiscountBps": 11,
+  "currentYieldPercent": 0.11,
+  "publicInputs": {
+    "stateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "lockCommitment": "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    "traceRoot": "0x1078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "nonce": 1814332222,
+    "vault": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "publicInputBinding": "0xf2f106aa8f18c55a6fb03deedd5b81fc6b825900d348dc1005f745634aca78cd"
+  },
+  "auctionTerms": {
+    "canonicalBootyWei": "137190325000000000000",
+    "canonicalBootyEth": 137.190325,
+    "expectedStateSig": "0x3edc98233f564b97755d305eb899ae481908ed50dec43e71d5399988d5fc79e9",
+    "lockCommitment": "0x15be724ae4b2d79a879c2bfc9cf30c873ea9610e1d9b0afae769d84651463794",
+    "traceRoot": "0x1078273c1d53844dbd884e219317da238da56586c40a55fd504d5b401778ffe4",
+    "claimNonce": 1814332222,
+    "proverTreasury": "0xc5a47c9adab637d1caa791cce193079d22c8cb20",
+    "startPriceWei": "137190325000000000000",
+    "floorPriceWei": "109752260000000000000",
+    "auctionStartTime": 1795359850,
+    "auctionDurationSeconds": 604800
+  },
+  "downloadableDraftTemplate": {
+    "ready": true,
+    "instructions": "Generate and download a localized underwrite bid draft using generateZkClaimBondDraft().",
+    "suggestedUnderwriterAddress": "0x0000000000000000000000000000000000000000"
+  }
+}

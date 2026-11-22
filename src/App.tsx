@@ -5,6 +5,7 @@ const isDesktopOrFile =
   typeof window !== "undefined" &&
   (window.location.protocol === "file:" ||
     window.location.pathname.endsWith(".html") ||
+    window.location.pathname.includes("index.html") ||
     Boolean((window as unknown as { electron?: { isElectron?: boolean } }).electron?.isElectron) ||
     navigator.userAgent.includes("Electron") ||
     Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()));
@@ -190,6 +191,7 @@ const App = () => (
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/index.html" element={<Home />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/reset-password" element={<ResetPassword />} />

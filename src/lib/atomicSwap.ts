@@ -45,3 +45,93 @@ export function createSwapRequest(input: { amount: string; contact: string; btcA
     note: input.note.trim(),
   };
 }
+
+export type GaslessExcalHtlcInput = {
+  amount: string;
+  contact: string;
+  btcAddress: string;
+  excalAddress: string;
+  hashHex?: string;
+  note?: string;
+  acknowledged: boolean;
+};
+
+export type GaslessExcalHtlcDraft = {
+  type: 'gasless-excal-htlc-draft';
+  status: 'Not submitted — local draft only';
+  gasless: true;
+  sponsorPolicy: 'solver-sponsored-gas';
+  contact: string;
+  btcReceivingAddress: string;
+  excalReceivingAddress: string;
+  btcAmount: string;
+  excalAmount: string;
+  recordedAmount: string;
+  rate: '1:1 offer; not a market price';
+  operatorFee: 0;
+  spread: 0;
+  gasSponsorship: '0 gas for taker; solver pays all L1/fork gas fees';
+  secretHashHex: string;
+  btcTimeoutBlocks: number;
+  excalTimeoutForkBlocks: number;
+  commitmentCheckNotice: string;
+  secretPolicy: string;
+  note: string;
+};
+
+export function generateHtlcSecretCommitment(preimageBytes?: Uint8Array): {
+  secretHex: string;
+  hashHex: string;
+} {
+  const secret = preimageBytes ?? (typeof crypto !== 'undefined' && crypto.getRandomValues
+    ? crypto.getRandomValues(new Uint8Array(32))
+    : new Uint8Array(32));
+  const hash = sha256(secret);
+  return {
+    secretHex: bytesToHex(secret),
+    hashHex: bytesToHex(hash),
+  };
+}
+
+export function createGaslessExcalHtlcDraft(input: GaslessExcalHtlcInput): GaslessExcalHtlcDraft {
+  const amount = swapAmount(input.amount);
+  if (!input.contact.trim() || !input.btcAddress.trim() || !input.excalAddress.trim()) {
+    throw new Error('Provide a contact and both public receiving addresses.');
+  }
+  if (!input.acknowledged) {
+    throw new Error('Acknowledge the swap terms before preparing a request.');
+  }
+
+  let hashHex = input.hashHex?.trim();
+  if (!hashHex) {
+    throw new Error('Provide a 32-byte secret hash (SHA-256 of secret S) for the HTLC.');
+  }
+  if (!/^[0-9a-fA-F]{64}$/.test(hashHex)) {
+    throw new Error('Secret hash must be exactly 64 hexadecimal characters (32 bytes).');
+  }
+
+  return {
+    type: 'gasless-excal-htlc-draft',
+    status: 'Not submitted — local draft only',
+    gasless: true,
+    sponsorPolicy: 'solver-sponsored-gas',
+    contact: input.contact.trim(),
+    btcReceivingAddress: input.btcAddress.trim(),
+    excalReceivingAddress: input.excalAddress.trim(),
+    btcAmount: amount.amount,
+    excalAmount: amount.amount,
+    recordedAmount: amount.amount,
+    rate: '1:1 offer; not a market price',
+    operatorFee: 0,
+    spread: 0,
+    gasSponsorship: '0 gas for taker; solver pays all L1/fork gas fees',
+    secretHashHex: hashHex.toLowerCase(),
+    btcTimeoutBlocks: SWAP.btcTimeout,
+    excalTimeoutForkBlocks: SWAP.excalTimeout,
+    commitmentCheckNotice:
+      'P2WSH commitment check only, not HTLC or chain validation, until an authoritative fork script specification is supplied.',
+    secretPolicy:
+      'Keep secret S offline. Do not share secret S with solver or relayer. Only reveal S when claiming on-chain.',
+    note: (input.note ?? '').trim(),
+  };
+}
