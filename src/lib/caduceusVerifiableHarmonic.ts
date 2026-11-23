@@ -35,7 +35,7 @@ function hashBytes(value: string): Uint8Array {
 }
 
 function canonical(value: unknown): string {
-  return JSON.stringify(value, (_key, item) => {
+  const encoded = JSON.stringify(value, (_key, item) => {
     if (typeof item === "bigint") return item.toString();
     if (item && typeof item === "object" && !Array.isArray(item)) {
       return Object.fromEntries(Object.keys(item).sort().map((key) => [key, (item as Record<string, unknown>)[key]]));
@@ -45,6 +45,8 @@ function canonical(value: unknown): string {
     }
     return item;
   });
+  if (encoded === undefined) throw new TypeError("Canonical serialization returned no JSON value.");
+  return encoded;
 }
 
 export function expandTernaryKernel(symbols: readonly number[]): number[] {
