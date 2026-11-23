@@ -38,7 +38,7 @@ function digest(value: unknown): string {
 }
 
 export interface CaduceusAvtaMetadata {
-  /** SHA-256 of the exact adapter source file bytes used for this run. */
+  /** SHA-256 of the exact reproducibility source-bundle bytes used for this run. */
   methodSourceSha256: string;
   issuedAt: number;
   expiresAt: number;
