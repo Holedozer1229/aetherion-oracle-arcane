@@ -19,6 +19,8 @@ describe("Caduceus verifiable harmonic adapter", () => {
     const a = phoneticHarmonicTransform(["K", "AE1", "D"]);
     expect(a.spectrum).toHaveLength(8);
     expect(a).toEqual(phoneticHarmonicTransform(["K", "AE1", "D"]));
+    const modulated = phoneticHarmonicTransform(["K", "AE1", "D"], [-1, 0, 1]);
+    expect(modulated.modulatedInput).not.toEqual(a.modulatedInput);
   });
 
   it("is deterministic and commits the complete result", () => {
