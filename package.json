@@ -42,6 +42,8 @@
     "prebuild": "bash ./scripts/sync-solana-to-public.sh",
     "stack:start": "bash ./scripts/start-local-stack.sh",
     "stack:postgres": "bash ./scripts/start-local-stack.sh postgres",
+    "deploy:production": "docker compose -f docker-compose.production.yml up -d --build",
+    "infrastructure:status": "python -m src.aetherion --status",
     "deploy:fullstack": "bash ./scripts/deploy-fullstack.sh",
     "deploy:runbook": "bash ./scripts/deploy-runbook.sh",
     "deploy:lattice-moon": "bash ./scripts/deploy-lattice-moon.sh",

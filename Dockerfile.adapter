@@ -1,0 +1,21 @@
+# Python Adapter & Status Daemon runtime
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml ./
+RUN pip install --no-cache-dir .
+
+COPY src/ ./src/
+
+ENV PYTHONUNBUFFERED=1
+ENV EXCALIBUR_RPC_URL="http://127.0.0.1:9432"
+ENV EXCALIBUR_STATUS_PORT=9434
+ENV EXCALIBUR_STATUS_HOST="0.0.0.0"
+ENV EXCALIBUR_READ_ONLY="1"
+
+EXPOSE 9434
+
+CMD ["python", "-m", "src.aetherion", "--host", "0.0.0.0", "--port", "9434"]

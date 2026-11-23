@@ -1,0 +1,69 @@
+# Production Infrastructure Stack: Aetherion Oracle Arcane + Excalibur Chain Adapters
+# Usage:
+#   docker compose -f docker-compose.production.yml up -d
+version: "3.8"
+
+services:
+  # 1. Frontend Web SPA & SSL/TLS Reverse Proxy
+  aetherion-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    container_name: aetherion-web-prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - aetherion-adapter
+    networks:
+      - aetherion-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # 2. Excalibur Python Adapter & Status Daemon
+  aetherion-adapter:
+    build:
+      context: .
+      dockerfile: Dockerfile.adapter
+    container_name: aetherion-adapter-prod
+    restart: unless-stopped
+    ports:
+      - "9434:9434"
+    environment:
+      - EXCALIBUR_RPC_URL=${EXCALIBUR_RPC_URL:-http://127.0.0.1:9432}
+      - EXCALIBUR_STATUS_PORT=9434
+      - EXCALIBUR_STATUS_HOST=0.0.0.0
+      - EXCALIBUR_READ_ONLY=${EXCALIBUR_READ_ONLY:-1}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - APP_ENV=production
+    networks:
+      - aetherion-net
+
+  # 3. Dedicated PostgreSQL 16 Store
+  postgres:
+    image: postgres:16-alpine
+    container_name: aetherion-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aetherion_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aetherion_secure_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-aetherion_production}
+    volumes:
+      - aetherion_prod_pgdata:/var/lib/postgresql/data
+    networks:
+      - aetherion-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aetherion_admin -d aetherion_production"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  aetherion_prod_pgdata:
+
+networks:
+  aetherion-net:
+    driver: bridge
