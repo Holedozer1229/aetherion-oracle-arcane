@@ -30,7 +30,7 @@ jobs:
         run: npm run oracle:test
 
       - name: Run Vitest unit tests
-        run: npx vitest run src/lib/userMemory.test.ts src/lib/aetherionCaduceusAgent.test.ts src/lib/atomicSwap.test.ts
+        run: npx vitest run src/lib/userMemory.test.ts src/lib/aetherionCaduceusAgent.test.ts src/lib/atomicSwap.test.ts src/lib/caduceusVerifiableHarmonic.test.ts
 
       - name: Build production bundle
         run: npm run build
