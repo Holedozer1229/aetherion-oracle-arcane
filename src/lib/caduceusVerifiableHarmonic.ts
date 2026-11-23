@@ -77,24 +77,31 @@ function phonemeBins(tokens: readonly string[]): number[] {
  * Deterministic 8-point finite DFT over integer phoneme-bin amplitudes.
  * This is a fixed-point harmonic feature transform, not a physical QFT.
  */
-export function phoneticHarmonicTransform(tokens: readonly string[]) {
+export function phoneticHarmonicTransform(tokens: readonly string[], kernel: readonly number[] = [1]) {
+  if (!kernel.length || kernel.some((v) => v !== -1 && v !== 0 && v !== 1)) {
+    throw new TypeError("Harmonic kernel must be a non-empty expanded trit vector {-1,0,+1}.");
+  }
   const input = phonemeBins(tokens);
+  const modulatedInput = input.map((v, i) => v * kernel[i % kernel.length]);
   const spectrum = Array.from({ length: 8 }, (_, k) => {
     let real = 0;
     let imag = 0;
     for (let n = 0; n < 8; n++) {
       const [c, s] = TWIDDLE_8[(k * n) & 7];
-      real += input[n] * c;
-      imag += input[n] * s;
+      real += modulatedInput[n] * c;
+      imag += modulatedInput[n] * s;
     }
+    const re = Math.round(real / Q);
+    const im = Math.round(imag / Q);
+    const energy = (BigInt(real) * BigInt(real) + BigInt(imag) * BigInt(imag)) / BigInt(Q * Q);
     return {
       bin: k,
-      real: Math.round(real / Q),
-      imag: Math.round(imag / Q),
-      magnitudeSquared: Math.round((real * real + imag * imag) / (Q * Q)),
+      real: re,
+      imag: im,
+      magnitudeSquared: Number(energy),
     };
   });
-  return { transform: "fixed-point-dft8", scale: Q, input, spectrum };
+  return { transform: "fixed-point-dft8", scale: Q, input, kernel: [...kernel], modulatedInput, spectrum };
 }
 
 function deterministicHexagram(seed: string) {
@@ -140,7 +147,7 @@ export function computeCaduceusHarmonic(input: CaduceusHarmonicInput) {
     input.lowerSeed ?? "0xbf58476d1ce4e5b9",
   );
   const phonemes = [...sphinx.phonemes, ...anubis.phonemes];
-  const harmonic = phoneticHarmonicTransform(phonemes);
+  const harmonic = phoneticHarmonicTransform(phonemes, kernel);
   const kernelSeed = kernel.join(",");
   const seed = `${normalized}|kernel:${kernelSeed}|${reflection.axis.toString()}`;
   const iching = deterministicHexagram(seed);
