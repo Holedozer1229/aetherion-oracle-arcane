@@ -100,6 +100,8 @@
     "caduceus:quaternion:solve": "python3 ./scripts/caduceus-quaternion-solver.py --mode solve",
     "dust:octonion": "python3 ./scripts/octonionic-dust-collect.py",
     "dust:octonion:test": "python3 ./scripts/test_octonionic_dust_collect.py",
+    "deploy:odust": "node ./scripts/deploy-octonionic-token.mjs",
+    "deploy:odust:live": "DEPLOY_LIVE=1 node ./scripts/deploy-octonionic-token.mjs",
     "find:dust": "npx --yes tsx ./scripts/find-all-dust.ts",
     "wrap:live": "npx --yes tsx ./scripts/wrap-live.mjs",
     "chronoloan:btc500": "npx --yes tsx ./scripts/chronoloan-btc500-evidence.mjs",

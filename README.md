@@ -20,6 +20,8 @@
 
 ## 📑 Table of Contents
 
+- [🧠 Sovereign User Memory, EXCAL/BTC Paywalls & 64-Hexagram I Ching Oracle](#-sovereign-user-memory-excalbtc-paywalls--64-hexagram-i-ching-oracle)
+- [⚡ Unified Architecture & Excalibur Python Integration Subsystem](#-unified-architecture--excalibur-python-integration-subsystem)
 - [🃏 Cinematic Tarot Reading & ATART BRC-20 Minting](#-cinematic-tarot-reading--atart-brc-20-minting)
 - [🛡️ Sovereign ZK Claim Submission & Liquidity Portal](#-sovereign-zk-claim-submission--liquidity-portal)
 - [🛡️ Sovereign Hardware: Aetherion Lex & Pocket Oracle (APO-01)](#️-sovereign-hardware-aetherion-lex--pocket-oracle-apo-01)
@@ -31,6 +33,63 @@
 - [🧭 Solana Compass & Mainnet-Beta Verification](#-solana-compass--mainnet-beta-verification)
 - [⚡ Quantum Assembly VM & Developer CLI](#-quantum-assembly-vm--developer-cli)
 - [🌐 GitHub Pages Documentation Portal](#-github-pages-documentation-portal)
+
+---
+
+## 🧠 Sovereign User Memory, EXCAL/BTC Paywalls & 64-Hexagram I Ching Oracle
+
+Aetherion v0.5.0 introduces autonomous self-learning cognition, persistent memory, and peer-to-peer crypto paywalls:
+
+- **Persistent User Memory & Cognitive Soul (`src/lib/userMemory.ts`)**:
+  - Automatically records user preferences, profile monikers, and custom thoughts into persistent storage.
+  - Optional seamless cross-device synchronization with Supabase user accounts while remaining 100% sovereign and functional offline.
+  - Full Memory & Soul Inspector canvas right inside the Chat drawer to view, inscribe, or purge memory items.
+- **Tiered Subscriptions & EXCAL/BTC Paywalls (`src/components/subscription/SubscriptionPaywallModal.tsx`)**:
+  - **Initiate (Free)**: Local offline conversational engine, 3-card Tarot readings, 10 daily queries.
+  - **Adept (100 EXCAL or 0.0005 BTC / month)**: Sovereign R1 deep reasoning, unlimited chat, 64-Hexagram I Ching Oracle, priority ATART L1 inscription queue.
+  - **Hierophant (500 EXCAL or 0.0020 BTC / year)**: Autonomous self-evolving oracle, infinite knowledge graph memory, ZK audit studio, VIP Tetra-PoW mining lane allocation.
+  - Native Bitcoin SegWit (`bc1q...`) and Excalibur (`0x...`) direct payment locks with zero custodial intermediaries.
+- **Autonomous Evolving Oracle & 64-Hexagram I Ching (`src/lib/autonomousOracleEngine.ts`)**:
+  - Complete 64 King Wen hexagram database with authentic 3-coin stochastic yarrow stalk algorithms, changing lines, and resulting hexagram transformations.
+  - Dynamic lexicon learning: autonomously extracts concepts from user dialogues and compounds associative resonance over time.
+  - Accessible via conversational dialogue, `/iching [inquiry]` slash command, or the Tools & Arcana canvas.
+
+---
+
+## ⚡ Unified Architecture & Excalibur Python Integration Subsystem
+
+The platform provides a modular integration between the Aetherion Oracle frontend and the Excalibur Chain protocol:
+
+```text
+src/
+└── aetherion/
+    ├── app/               # Platform service coordinator
+    ├── oracle/            # Caduceus bridge & receipt verifiers
+    ├── excalibur/
+    │   ├── adapters/      # NodeClient, VerifierClient, StatusAPI
+    │   ├── client.py      # High-level typed Excalibur client
+    │   ├── verifier.py    # BTC P2WSH commitment verifier
+    │   └── models.py      # Dataclasses for blocks, mempool, swaps
+    ├── ui/                # ANSI/ASCII status banner renderer
+    ├── config/            # Settings with safe read-only defaults
+    ├── security/          # Secret redactor & safe subprocess guard
+    └── logging/           # Structured logging with secret masking
+```
+
+### Running Test Suites
+```bash
+# Node & TypeScript tests (38 tests)
+npx vitest run src/lib/userMemory.test.ts src/lib/aetherionCaduceusAgent.test.ts src/lib/atomicSwap.test.ts
+
+# Oracle Language CLI tests (25 tests)
+npm run oracle:test
+
+# Python Architecture & Adapter tests (17 tests)
+python -m pytest tests -v
+
+# Python Linting
+python -m ruff check src/aetherion tests
+```
 
 ---
 

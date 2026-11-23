@@ -18,6 +18,8 @@ export interface SlashCommand {
 
 export const SLASH_COMMANDS: SlashCommand[] = [
   { key: "/tarot",  hint: "Draw a random card and read it",     example: "/tarot should I take the job?" },
+  { key: "/iching", hint: "Cast 64-hexagram I Ching divination", example: "/iching what forces govern this venture?" },
+  { key: "/memory", hint: "Inscribe persistent thought/memory", example: "/memory Focus on sovereign cryptography" },
   { key: "/dream",  hint: "Interpret a dream",                  example: "/dream I was flying over a city on fire" },
   { key: "/symbol", hint: "Look up a dream symbol",             example: "/symbol snake" },
 ];
@@ -38,6 +40,8 @@ export function expandSlashCommand(raw: string): ExpandedPrompt | null {
 
   switch (cmd) {
     case "tarot": return expandTarot(rest);
+    case "iching": return expandIChing(rest);
+    case "memory": return expandMemory(rest);
     case "dream": return expandDream(rest);
     case "symbol": return expandSymbol(rest);
     default: return null;
@@ -113,5 +117,28 @@ function expandSymbol(name: string): ExpandedPrompt {
       `Speak as AETHERION. Expand this into a 2–3 paragraph living reading — do not just recite the entry. `
       + `Invite the seeker to notice where this symbol is showing up in their waking life, and close with a single question they can carry into their next dream.`,
     ].join("\n"),
+  };
+}
+
+function expandIChing(question: string): ExpandedPrompt {
+  const q = question.trim() || "What forces govern this moment?";
+  return {
+    displayUser: question ? `/iching ${question}` : `/iching`,
+    toolNote: `☯ I Ching divination for "${q}"`,
+    llmContent: `/iching ${q}`,
+  };
+}
+
+function expandMemory(note: string): ExpandedPrompt {
+  const content = note.trim();
+  if (content) {
+    import("./userMemory").then(({ addMemoryItem }) => {
+      addMemoryItem(content, "custom");
+    }).catch(console.error);
+  }
+  return {
+    displayUser: `/memory ${content}`,
+    toolNote: `🧠 Memory inscribed into Caduceus lattice`,
+    llmContent: `The seeker inscribed a permanent memory into your persistent cognition: "${content}". Acknowledge this inscription, reflect on how it anchors their sovereign journey, and weave it into your living understanding of them.`,
   };
 }

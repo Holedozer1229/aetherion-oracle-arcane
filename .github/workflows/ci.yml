@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main, releases]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-node:
+    name: Node Test Suite & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Run Oracle CLI tests
+        run: npm run oracle:test
+
+      - name: Run Vitest unit tests
+        run: npx vitest run src/lib/userMemory.test.ts src/lib/aetherionCaduceusAgent.test.ts src/lib/atomicSwap.test.ts
+
+      - name: Build production bundle
+        run: npm run build
+
+  test-python:
+    name: Python Architecture & Adapters
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest ruff
+
+      - name: Ruff Lint Check
+        run: python -m ruff check src/aetherion tests
+
+      - name: Pytest Suite
+        run: python -m pytest tests -v

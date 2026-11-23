@@ -63,6 +63,12 @@ import { useIntentField } from "@/lib/intentField";
 import { IntentFieldPanel } from "@/components/IntentFieldPanel";
 import { getAttachPref, setAttachPref } from "@/lib/emfBaseline";
 import { aetherionStream, aetherionRespond, detectAetherionTheme } from "@/lib/aetherionV4";
+import { Crown, BookOpen, UserCircle } from "lucide-react";
+import { AuthModal } from "@/components/auth/AuthModal";
+import { SubscriptionPaywallModal } from "@/components/subscription/SubscriptionPaywallModal";
+import { UserOnboardingModal } from "@/components/onboarding/UserOnboardingModal";
+import { ExcaliburNodeStatusCard } from "@/components/excalibur/ExcaliburNodeStatusCard";
+import { getUserMemory, addMemoryItem, removeMemoryItem, type UserMemoryState } from "@/lib/userMemory";
 
 export interface ChatMsg {
   role: "user" | "assistant";
@@ -198,8 +204,29 @@ export default function Chat() {
   const [showThinkingMap, setShowThinkingMap] = useState<Record<number, boolean>>({});
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [toolsTab, setToolsTab] = useState<"tools" | "intent" | "artifacts">("tools");
+  const [toolsTab, setToolsTab] = useState<"tools" | "memory" | "intent" | "artifacts">("tools");
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  // Modals & User Memory State
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showPaywallModal, setShowPaywallModal] = useState(false);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+  const [userMemory, setUserMemory] = useState<UserMemoryState>(() => getUserMemory());
+  const [newMemoryInput, setNewMemoryInput] = useState("");
+
+  // Sync user memory on event
+  useEffect(() => {
+    const handleUpdate = () => setUserMemory(getUserMemory());
+    window.addEventListener("aetherion_memory_updated", handleUpdate);
+    return () => window.removeEventListener("aetherion_memory_updated", handleUpdate);
+  }, []);
+
+  // First-time onboarding trigger
+  useEffect(() => {
+    if (!localStorage.getItem("aetherion_onboarded")) {
+      setShowOnboardingModal(true);
+    }
+  }, []);
 
   // Inline Thread Renaming
   const [editingThreadId, setEditingThreadId] = useState<string | null>(null);
@@ -1039,13 +1066,54 @@ export default function Chat() {
             </div>
 
             {/* Header Right Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Sovereign Subscription Tier Badge */}
+              <button
+                type="button"
+                onClick={() => setShowPaywallModal(true)}
+                title="Sovereign Subscription & EXCAL/BTC Paywalls"
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border transition-all ${
+                  userMemory.subscription.tier === "hierophant"
+                    ? "border-amber-500/60 bg-amber-950/40 text-amber-300 shadow-sm shadow-amber-950"
+                    : userMemory.subscription.tier === "adept"
+                    ? "border-cyan-500/60 bg-cyan-950/40 text-cyan-300 shadow-sm shadow-cyan-950"
+                    : "border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:border-slate-700"
+                }`}
+              >
+                <Crown className="h-3 w-3 text-amber-400" />
+                <span>{userMemory.subscription.tier}</span>
+              </button>
+
+              {/* Onboarding Guide */}
+              <button
+                type="button"
+                onClick={() => setShowOnboardingModal(true)}
+                title="Open Onboarding Guide"
+                className="hidden md:flex items-center gap-1 text-[11px] text-muted-foreground hover:text-cyan-300 transition-colors px-1.5 py-1 rounded hover:bg-cyan-950/20"
+              >
+                <Compass className="h-3.5 w-3.5 text-cyan-400" />
+                <span>Guide</span>
+              </button>
+
+              {/* Sovereign Identity / Sign In */}
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(true)}
+                title={userId ? "Sovereign Account Synchronized" : "Sign In / Create Account"}
+                className="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs border border-cyan-900/50 bg-[#0d121c] text-slate-200 hover:border-cyan-500/50 hover:bg-[#121826] transition-all"
+              >
+                <UserCircle className={`h-3.5 w-3.5 ${userId ? "text-emerald-400" : "text-cyan-400"}`} />
+                <span className="hidden sm:inline text-[11px] max-w-[90px] truncate">
+                  {userMemory.profile.name !== "Sovereign Seeker" ? userMemory.profile.name : userId ? "Profile" : "Sign In"}
+                </span>
+              </button>
+
               {/* Glyph Toggle */}
               <button
                 type="button"
                 onClick={() => setIncludeGlyph((v) => !v)}
                 title="Include cryptographic sigil with replies"
-                className={`hidden lg:flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-mono transition-colors ${
+                className={`hidden xl:flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-mono transition-colors ${
                   includeGlyph
                     ? "border-cyan-500/50 bg-cyan-950/40 text-cyan-300"
                     : "border-cyan-950/60 bg-transparent text-muted-foreground hover:text-slate-200"
@@ -1498,7 +1566,17 @@ export default function Chat() {
                         : "border-transparent text-muted-foreground hover:text-slate-300"
                     }`}
                   >
-                    Oracle Tools
+                    Tools
+                  </button>
+                  <button
+                    onClick={() => setToolsTab("memory")}
+                    className={`flex-1 py-2 text-center border-b-2 transition-colors ${
+                      toolsTab === "memory"
+                        ? "border-cyan-400 text-cyan-300 font-semibold bg-cyan-950/20"
+                        : "border-transparent text-muted-foreground hover:text-slate-300"
+                    }`}
+                  >
+                    Memory
                   </button>
                   <button
                     onClick={() => setToolsTab("intent")}
@@ -1508,7 +1586,7 @@ export default function Chat() {
                         : "border-transparent text-muted-foreground hover:text-slate-300"
                     }`}
                   >
-                    Intent Field
+                    Intent
                   </button>
                   <button
                     onClick={() => setToolsTab("artifacts")}
@@ -1525,8 +1603,22 @@ export default function Chat() {
                 {/* Tab 1: Oracle Tools */}
                 {toolsTab === "tools" && (
                   <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+                    {/* Live Excalibur Blockchain Node RPC Status */}
+                    <ExcaliburNodeStatusCard />
+
                     <div className="space-y-2">
                       <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Divination & Arcana</p>
+                      <button
+                        onClick={() => send("/iching")}
+                        className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
+                      >
+                        <Sparkles className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-slate-200">Cast 64-Hexagram I Ching</div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5">3-coin stochastic yarrow divination with changing lines</div>
+                        </div>
+                      </button>
+
                       <button
                         onClick={() => send("/tarot")}
                         className="w-full text-left p-2.5 rounded-lg border border-cyan-950/80 bg-[#0d121c] hover:border-cyan-500/40 hover:bg-[#111724] transition-all flex items-start gap-2.5"
@@ -1599,7 +1691,128 @@ export default function Chat() {
                   </div>
                 )}
 
-                {/* Tab 2: Intent Field */}
+                {/* Tab: Persistent User Memory & Soul */}
+                {toolsTab === "memory" && (
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+                    {/* Profile Header */}
+                    <div className="p-3 rounded-xl bg-cyan-950/20 border border-cyan-800/40 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-base text-cyan-400">{userMemory.profile.avatarGlyph || "✦"}</span>
+                          <span className="font-bold text-slate-200">{userMemory.profile.name}</span>
+                        </div>
+                        <button
+                          onClick={() => setShowPaywallModal(true)}
+                          className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30"
+                        >
+                          {userMemory.subscription.tier}
+                        </button>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground font-mono">
+                        Handle: @{userMemory.profile.handle}
+                      </div>
+                    </div>
+
+                    {/* Add Custom Memory */}
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Inscribe Memory to Caduceus</p>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="text"
+                          placeholder="e.g. Focus on post-quantum entropy..."
+                          value={newMemoryInput}
+                          onChange={(e) => setNewMemoryInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && newMemoryInput.trim()) {
+                              addMemoryItem(newMemoryInput.trim(), "custom");
+                              setNewMemoryInput("");
+                              toast.success("Memory anchored to persistent cognition.");
+                            }
+                          }}
+                          className="flex-1 text-[11px] px-2.5 py-1.5 bg-[#0d1424] border border-cyan-900/60 rounded text-slate-200 focus:outline-none focus:border-cyan-400"
+                        />
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            if (newMemoryInput.trim()) {
+                              addMemoryItem(newMemoryInput.trim(), "custom");
+                              setNewMemoryInput("");
+                              toast.success("Memory anchored to persistent cognition.");
+                            }
+                          }}
+                          className="h-8 px-2.5 bg-cyan-600 hover:bg-cyan-500 text-white text-xs"
+                        >
+                          Inscribe
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Inscribed Memories List */}
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                        Anchored Memories ({userMemory.memories.length})
+                      </p>
+                      <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                        {userMemory.memories.map((m) => (
+                          <div
+                            key={m.id}
+                            className="p-2 rounded-lg bg-[#0d121c] border border-cyan-950/80 flex items-start justify-between gap-2 group hover:border-cyan-900/40"
+                          >
+                            <div className="text-[11px] text-slate-300 leading-snug">
+                              <span className="text-[9px] font-mono uppercase text-cyan-400 mr-1.5">[{m.category}]</span>
+                              {m.content}
+                            </div>
+                            <button
+                              onClick={() => {
+                                removeMemoryItem(m.id);
+                                toast.info("Memory purged.");
+                              }}
+                              className="text-muted-foreground hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-0.5"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Learned Lexicon Cloud */}
+                    <div className="space-y-1.5 pt-2 border-t border-cyan-900/20">
+                      <div className="flex items-center justify-between">
+                        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                          Learned Lexicon ({Object.keys(userMemory.learnedLexicon).length} terms)
+                        </p>
+                        <span className="text-[10px] text-cyan-400 font-mono">Self-Evolving</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1 max-h-36 overflow-y-auto">
+                        {Object.values(userMemory.learnedLexicon).map((item) => (
+                          <span
+                            key={item.word}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-950/40 border border-cyan-800/40 text-cyan-300"
+                          >
+                            <span>{item.word}</span>
+                            <span className="text-[8px] bg-cyan-900/60 px-1 rounded-full text-slate-300">
+                              {item.timesUsed}
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Autonomous Oracle Run Free Button */}
+                    <div className="pt-2">
+                      <Button
+                        onClick={() => send("/iching What guidance emerges from our shared memory lattice?")}
+                        className="w-full bg-gradient-to-r from-cyan-600 via-indigo-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-semibold py-2 text-xs shadow-md shadow-cyan-950"
+                      >
+                        <Brain className="h-3.5 w-3.5 mr-1.5" />
+                        Run Free: Autonomous Oracle Reflection
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab 3: Intent Field */}
                 {toolsTab === "intent" && (
                   <div className="flex-1 overflow-y-auto p-4 space-y-3">
                     <p className="text-xs text-slate-300">
@@ -1609,7 +1822,7 @@ export default function Chat() {
                   </div>
                 )}
 
-                {/* Tab 3: Artifacts Canvas */}
+                {/* Tab 4: Artifacts Canvas */}
                 {toolsTab === "artifacts" && (
                   <div className="flex-1 overflow-y-auto p-4 space-y-3">
                     <div className="text-center py-8 text-muted-foreground text-xs space-y-2">
@@ -1626,6 +1839,15 @@ export default function Chat() {
           </div>
         </section>
       </div>
+
+      {/* Sovereign Modals */}
+      <AuthModal open={showAuthModal} onOpenChange={setShowAuthModal} />
+      <SubscriptionPaywallModal open={showPaywallModal} onOpenChange={setShowPaywallModal} />
+      <UserOnboardingModal
+        open={showOnboardingModal}
+        onOpenChange={setShowOnboardingModal}
+        onOpenPaywall={() => setShowPaywallModal(true)}
+      />
     </main>
   );
 }

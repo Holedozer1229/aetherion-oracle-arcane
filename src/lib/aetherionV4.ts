@@ -52,6 +52,8 @@ export function hashStr(s: string): number {
   return h >>> 0;
 }
 
+import { autonomousOracleSynthesize, extractAndLearnConcepts } from "./autonomousOracleEngine";
+
 /**
  * Intelligent, warm, conversational response generator.
  * Designed to provide a friendly, grounded, and engaging dialogue offline.
@@ -60,6 +62,18 @@ export function aetherionRespond(prompt: string, seed = hashStr(prompt)): string
   const clean = prompt.trim();
   const lower = clean.toLowerCase();
   const rand = rng(seed + clean.length);
+
+  // Autonomously extract and learn concepts into persistent memory
+  extractAndLearnConcepts(clean);
+
+  // 0. I CHING & EXPLICIT HEXAGRAM / DIVINATION ROUTING
+  if (
+    lower.startsWith("/iching") ||
+    lower.startsWith("!iching") ||
+    /cast (an |a )?(iching|i ching|hexagram)|consult the (iching|i ching|hexagram|oracle of change)/i.test(lower)
+  ) {
+    return autonomousOracleSynthesize(clean, seed);
+  }
 
   // 1. GREETINGS
   if (/^(hi|hello|hey|howdy|greetings|good (morning|afternoon|evening)|sup|yo)\b/i.test(lower)) {
@@ -190,7 +204,17 @@ export function aetherionRespond(prompt: string, seed = hashStr(prompt)): string
     }
   }
 
-  // 11. GENERAL THOUGHTFUL CONVERSATION
+  // 11. AUTONOMOUS MYSTICAL SYNTHESIS & EVOLVING ORACLE
+  if (
+    clean.length > 30 ||
+    /fate|destiny|universe|cosmos|meaning|wisdom|path|soul|mystery|secret|future|guidance|change|tao|light|shadow|spirit|source/i.test(
+      lower
+    )
+  ) {
+    return autonomousOracleSynthesize(clean, seed);
+  }
+
+  // 12. GENERAL THOUGHTFUL CONVERSATION
   const genericReplies = [
     `That's a thoughtful point about "${clean.slice(0, 50)}...". I appreciate how you're thinking about this. There are a few angles to consider here: how we maintain clarity and practical grounding, and what tangible next steps we take. How are you approaching it from your side?`,
     `I hear you on that. When exploring ideas like this, it helps to break them down into what's immediately actionable and what represents the bigger picture. Where would you like to direct our focus next?`,
