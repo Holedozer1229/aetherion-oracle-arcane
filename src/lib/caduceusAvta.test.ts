@@ -21,7 +21,7 @@ describe("Caduceus AVTA export bridge", () => {
     ]);
     expect(out.payload.schema).toBe("aetherion.avta.v1");
     expect(out.payload.result).toBe("inconclusive");
-    expect(out.payload.signature).toBeUndefined();
+    expect("signature" in out.payload).toBe(false);
   });
 
   it("commits the exported canonical input and evidence objects", async () => {
