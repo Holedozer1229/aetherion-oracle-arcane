@@ -106,8 +106,8 @@ function AlbertE8SpectralCard({
   r: ReturnType<typeof reflect>;
 }) {
   const e8 = useMemo(() => {
-    const higherMeet = readingToOctonion(r.higher.sphinx);
-    const lowerMeet = readingToOctonion(r.lower.anubis);
+    const higherMeet = readingToOctonion({ state: r.higher.sphinx.state, hexagramNumber: r.higher.sphinx.hexagram.number, energy: r.higher.sphinx.wisdom });
+    const lowerMeet = readingToOctonion({ state: r.lower.anubis.state, hexagramNumber: r.lower.anubis.hexagram.number, energy: r.lower.anubis.chaos });
     const X = caduceusToAlbert({
       higherEnergy: r.higher.sphinx.wisdom,
       axisHarmonics: r.combinedHarmony * 10,

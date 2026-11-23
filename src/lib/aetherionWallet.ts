@@ -1,5 +1,4 @@
 import { generateMnemonic, mnemonicToSeedSync, validateMnemonic } from "@scure/bip39";
-// @ts-expect-error - subpath export present at runtime even if types don't expose it
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { HDKey } from "@scure/bip32";
 import * as btc from "@scure/btc-signer";

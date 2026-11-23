@@ -674,7 +674,7 @@ Travis Dale Jones · Blanco, Texas
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <PageHead title="Riemann Zero Synthesizer" description="Play the music of the critical line" />
+      <PageHead title="Riemann Zero Synthesizer" description="Play the music of the critical line" path="/riemann-synth" />
 
       {/* Header */}
       <header className="border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">

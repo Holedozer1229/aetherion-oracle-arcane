@@ -40,6 +40,7 @@ import {
   Code2,
   Settings,
   Flame,
+  ChevronUp,
 } from "lucide-react";
 import { exportTranscriptPdf, exportTranscriptText } from "@/lib/exportTranscript";
 import {

@@ -1130,7 +1130,7 @@ export default function AetherionOracleCPlus() {
                     If the non-trivial zeros of ζ(s) are the eigenvalues of a self-adjoint operator H,
                     then the Riemann Hypothesis follows automatically — every eigenvalue of a Hermitian
                     operator is real. The operator H = diag(γ₁, γ₂, ..., γₙ) is the "Hamiltonian of primes."
-                    The spectrum {γₖ} encodes the distribution of prime numbers through the explicit formulas.
+                    The spectrum {"{γₖ}"} encodes the distribution of prime numbers through the explicit formulas.
                   </p>
                 </CardContent>
               </Card>
