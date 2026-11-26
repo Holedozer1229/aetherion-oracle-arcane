@@ -1,0 +1,12 @@
+name: TriFold Native SHA256 Benchmark Smoke
+on:
+  push:
+    branches: [research/trifold-tesseract-369-native-v2]
+  pull_request:
+    branches: [main]
+jobs:
+  compile-and-equivalence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash research/trifold-tesseract-369-native-v2/smoke_test.sh
