@@ -1,12 +1,21 @@
-# Bounded Bitcoin SHA256d header scanner
+# Bounded Bitcoin SHA256d header scanner — experimental backend connected
 
-This is a bounded, offline nonce scanner for a real 80-byte Bitcoin header serialization. It validates compact targets and uses the little-endian numeric hash interpretation Bitcoin PoW requires.
+The nonce scanner now invokes the vendored TriFold/Tesseract/369 compression
+implementation for both SHA-256 passes by default. The `reference` backend uses
+Python `hashlib` for comparison.
 
-**Not yet a live miner:** no Stratum connection, extranonce/coinbase assembly, merkle calculation, job polling, or block submission. Hash backend is Python hashlib (reference), not the TriFold candidate. This deliberately avoids falsely claiming the experimental engine or live solo mining works.
+**Not a live miner:** no Stratum, job/coinbase assembly, merkle construction,
+or block submission. The integration is unvalidated until its differential
+tests run. It makes no performance claim; the experimental compression
+bookkeeping does not reorder SHA-256 rounds.
 
-## Run
-```sh
-python3 miner.py <76-byte-header-prefix-hex> --bits 1d00ffff --count 1000000
+## Run tests
+```
 python3 -m unittest -v
 ```
-Header prefix is exactly the first 76 serialized header bytes, excluding nonce. Candidate output is only a locally checked header hash; no reward is possible without a valid network job and submission path.
+
+## Run scanner
+```
+python3 miner.py <76-byte-header-prefix-hex> --bits 1d00ffff --count 1000
+python3 miner.py <76-byte-header-prefix-hex> --backend reference --count 1000
+```
