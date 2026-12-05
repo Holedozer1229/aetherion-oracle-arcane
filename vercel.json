@@ -5,6 +5,8 @@
   "framework": "vite",
   "regions": ["iad1"],
   "rewrites": [
+    { "source": "/explorer", "destination": "/explorer.html" },
+    { "source": "/explorer/", "destination": "/explorer.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "crons": [

@@ -31,7 +31,6 @@ import { SOLANA_DERIVED_EVM } from "../liveMainnetLedger";
 import { BRIDGE_DEPLOY_ARTIFACT_PATH } from "../bridgeAutoDeploy";
 import { AUTO_BOOTSTRAP_PATH } from "../autoBootstrap";
 import { POS_EVIDENCE_PATH } from "../qai/posEvidence";
-import { GENESIS_LOAN_PATH } from "../genesisLoanMechanisms";
 import { MAINNET_STATUS_PATH } from "../mainnetOperator";
 import { HELM_PIPELINES } from "../helmPipelines";
 
@@ -490,7 +489,6 @@ export const ACTIVATION_ARTIFACT_PATHS = [
   AETHERION_OS_ACTIVATION_PATH,
   AUTO_BOOTSTRAP_PATH,
   POS_EVIDENCE_PATH,
-  GENESIS_LOAN_PATH,
   MAINNET_STATUS_PATH,
   BRIDGE_DEPLOY_ARTIFACT_PATH,
   "/treasure/eip-conformance.json",

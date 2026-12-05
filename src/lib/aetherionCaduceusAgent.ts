@@ -247,7 +247,7 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       });
       parts.push(summarizeGenesisLoan(loan));
       parts.push(
-        `BIP-322 seal ${loan.bip322.seal.slice(0, 16)}… · BIP-173 ${loan.bip173.addresses[0]?.address ?? "—"}. Open /genesis-loan. Never sweep 1A1zP1…. EXCAL is not 1-to-1 BTC.`,
+        `BIP-322 seal ${loan.bip322.seal.slice(0, 16)}… · BIP-173 ${loan.bip173.addresses[0]?.address ?? "—"}. Never sweep 1A1zP1…. EXCAL is not 1-to-1 BTC.`,
       );
       continue;
     }

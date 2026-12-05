@@ -63,10 +63,9 @@ describe("windfallHunt", () => {
     expect(status.refreshCount).toBe(3);
   });
 
-  it("includes cross-refs to transmutation, chronoloan, and cross-chain mine", () => {
+  it("includes cross-refs to transmutation and cross-chain mine", () => {
     const hunt = buildWindfallHunt(baseProbe);
     expect(hunt.crossRefs.founderBootstrap).toBe("/founder-bootstrap");
-    expect(hunt.crossRefs.chronoloanBtc500).toBe("/caduceus/speculative/chronoloan-btc500");
     expect(hunt.crossRefs.transmutation137).toBe("/caduceus/speculative/transmutation");
     expect(hunt.crossRefs.crossChainMine).toBe("/treasure/cross-chain-mine.json");
     expect(hunt.crossRefs.manualClaimExport).toBe("/treasure/manual-claim-export.json");

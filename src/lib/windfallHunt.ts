@@ -148,7 +148,6 @@ export type WindfallHunt = {
     crossChainMine: typeof CROSS_CHAIN_MINE_PATH;
     aqaiFunding: "/treasure/aqai-funding-outreach.json";
     founderBootstrap: "/founder-bootstrap";
-    chronoloanBtc500: "/caduceus/speculative/chronoloan-btc500";
     transmutation137: typeof TRANSMUTATION137_PATH;
     zkStarknetClaim: typeof ZKSTARKNET_CLAIM_PATH;
     starkBridgeClaim: typeof STARK_BRIDGE_CLAIM_PATH;
@@ -747,7 +746,6 @@ export function buildWindfallHunt(input: WindfallProbe): WindfallHunt {
       crossChainMine: CROSS_CHAIN_MINE_PATH,
       aqaiFunding: "/treasure/aqai-funding-outreach.json",
       founderBootstrap: "/founder-bootstrap",
-      chronoloanBtc500: "/caduceus/speculative/chronoloan-btc500",
       transmutation137: TRANSMUTATION137_PATH,
       zkStarknetClaim: ZKSTARKNET_CLAIM_PATH,
       starkBridgeClaim: STARK_BRIDGE_CLAIM_PATH,

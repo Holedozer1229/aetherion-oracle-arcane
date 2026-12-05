@@ -325,9 +325,6 @@ export default function Windfall() {
                 <Link to={TRANSMUTATION137_PATH}>Transmutation 137</Link>
               </Button>
               <Button size="sm" variant="outline" asChild>
-                <Link to="/caduceus/speculative/chronoloan-btc500">ChronoLoan</Link>
-              </Button>
-              <Button size="sm" variant="outline" asChild>
                 <a href={MANUAL_CLAIM_EXPORT_PATH} target="_blank" rel="noreferrer">
                   Claim export JSON
                 </a>
@@ -719,14 +716,6 @@ export default function Windfall() {
             <Link to="/founder-bootstrap">
               Founder bootstrap <ExternalLink className="ml-1 h-3 w-3" />
             </Link>
-          </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/caduceus/speculative/chronoloan-btc500">
-              ChronoLoan BTC500 <ExternalLink className="ml-1 h-3 w-3" />
-            </Link>
-          </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/genesis-loan">Genesis loan</Link>
           </Button>
         </section>
 

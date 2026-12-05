@@ -60,7 +60,6 @@ const WrapLive = lazy(() => import("./pages/WrapLive.tsx"));
 const SurpriseSeal = lazy(() => import("./pages/SurpriseSeal.tsx"));
 const WordGlyphPage = lazy(() => import("./pages/WordGlyphPage.tsx"));
 const UnheardPotentialPage = lazy(() => import("./pages/UnheardPotentialPage.tsx"));
-const GenesisLoanPage = lazy(() => import("./pages/GenesisLoanPage.tsx"));
 const BountyBoard = lazy(() => import("./pages/BountyBoard.tsx"));
 const CheckoutReturn = lazy(() => import("./pages/CheckoutReturn.tsx"));
 const AetherionOracle = lazy(() => import("./pages/AetherionOracle.tsx"));
@@ -112,7 +111,6 @@ const Windfall = lazy(() => import("./pages/Windfall.tsx"));
 const QuantumTimeLoop = lazy(() => import("./pages/QuantumTimeLoop.tsx"));
 const WheelerBit = lazy(() => import("./pages/WheelerBit.tsx"));
 const RetrocausalSeal = lazy(() => import("./pages/RetrocausalSeal.tsx"));
-const ChronoloanBtc500 = lazy(() => import("./pages/ChronoloanBtc500.tsx"));
 const HexagramTetrahedron = lazy(() => import("./pages/HexagramTetrahedron.tsx"));
 const AethernetFusion = lazy(() => import("./pages/AethernetFusion.tsx"));
 const AtomicSwap = lazy(() => import("./pages/AtomicSwap.tsx"));
@@ -257,7 +255,6 @@ const App = () => (
               <Route path="/bridge/aetherion" element={<AetherionBridge />} />
               <Route path="/bridge/booty" element={<BridgeBootyDeploy />} />
               <Route path="/founder-bootstrap" element={<FounderBootstrap />} />
-              <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
               <Route path="/airdrop" element={<Airdrop />} />
               <Route path="/exs" element={<ExsTetraPow />} />
               <Route path="/camelot-fair" element={<CamelotFair />} />
@@ -271,7 +268,6 @@ const App = () => (
               <Route path="/surprise" element={<SurpriseSeal />} />
               <Route path="/glyph" element={<WordGlyphPage />} />
               <Route path="/potential" element={<UnheardPotentialPage />} />
-              <Route path="/genesis-loan" element={<GenesisLoanPage />} />
               <Route path="/bounty" element={<BountyBoard />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy" element={<Privacy />} />
@@ -301,7 +297,6 @@ const App = () => (
               <Route path="/riemann-synth" element={<RiemannSynth />} />
               <Route path="/oracle-cplus" element={<AetherionOracleCPlus />} />
               <Route path="/caduceus/speculative" element={<RetrocausalSeal />} />
-              <Route path="/caduceus/speculative/chronoloan-btc500" element={<ChronoloanBtc500 />} />
               <Route path="/caduceus/speculative/hexagram-tetra" element={<HexagramTetrahedron />} />
               <Route path="/chipset" element={<QaiChipset />} />
               <Route path="/aetherion-os/activate" element={<AetherionOSActivate />} />

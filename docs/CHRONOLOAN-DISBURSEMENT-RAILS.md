@@ -50,7 +50,7 @@ npx solc@0.8.20 --bin --abi contracts/ChronoloanDisbursementRegistry.sol -o buil
 ### Outputs
 
 - `public/treasure/chronoloan-disbursement-rails.json` — rail readiness, broadcast status, signed tx if unfunded
-- UI: `/caduceus/speculative/chronoloan-btc500` — live status panel + wallet actions
+- UI: removed 2026-12-05 — the `/caduceus/speculative/chronoloan-btc500` page was deleted per Lux (fake loan page); no live status panel remains.
 
 ## Claim preconditions
 

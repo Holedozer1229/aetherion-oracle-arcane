@@ -130,15 +130,6 @@ export const HELM_PIPELINES: HelmPipeline[] = [
     blurb: "$17.81 once, then $0/day until new leftover.",
   },
   {
-    id: "genesis-loan",
-    label: "Genesis loan",
-    path: "/genesis-loan",
-    feed: "/treasure/genesis-loan-status.json",
-    script: "npm run self-fund:genesis-loan",
-    status: "live-read",
-    blurb: "BIP-322 + BIP-173 · attestation credit + gas facility. Never sweeps 1A1zP1….",
-  },
-  {
     id: "inject",
     label: "L1 booty inject",
     path: "/black-pearl",

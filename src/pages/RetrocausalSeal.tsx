@@ -126,26 +126,6 @@ export default function RetrocausalSealPage() {
           </p>
         </header>
 
-        <Link
-          to="/caduceus/speculative/chronoloan-btc500"
-          className="mb-10 block rounded-lg border border-amber-500/35 bg-gradient-to-r from-amber-950/30 via-violet-950/20 to-transparent p-5 transition hover:border-amber-400/50"
-          data-testid="chronoloan-btc500-surprise-link"
-        >
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
-            <div>
-              <p className="font-display text-xs uppercase tracking-[0.22em] text-amber-300">Surprise · Chronoloan 500 BTC</p>
-              <p className="mt-1 font-serif text-sm text-[#c9c2b8]">
-                Verified evidence sealed — 500 BTC loan intent with guardian quorum.{" "}
-                <span className="text-amber-200/90">Not disbursed until L1/BTC rails.</span>
-              </p>
-              <p className="mt-2 font-mono text-[10px] text-[#8a8494]">
-                500 BTC Chronoloan evidence ready — disbursement requires L1/BTC rails →
-              </p>
-            </div>
-          </div>
-        </Link>
-
         <section
           className="mb-12 rounded border border-violet-900/30 bg-violet-950/10 px-5 py-4"
           data-testid="unity-seal-paragraph"
