@@ -2,7 +2,10 @@
 ; Generates clean installer for the Aetherion Oracle agentic chat desktop application
 
 #define AppName "Aetherion Oracle"
-#define AppVersion "0.3.0"
+#ifndef InstallerVersion
+  #define InstallerVersion 0.5.1
+#endif
+#define AppVersion InstallerVersion
 #define AppPublisher "Aetherion Oracle"
 #define AppURL "https://www.aetherion-oracle.com"
 #define AppExeName "Aetherion Oracle.exe"

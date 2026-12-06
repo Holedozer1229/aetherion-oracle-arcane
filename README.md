@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.5.0"><img src="https://img.shields.io/badge/Release-v0.5.0-brightgreen.svg" alt="Release v0.5.0" /></a>
+  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.5.1"><img src="https://img.shields.io/badge/Release-v0.5.1-brightgreen.svg" alt="Release v0.5.1" /></a>
   <a href="src/server/caduceusEngine.mjs"><img src="https://img.shields.io/badge/CaduceusLLM-v5--2.4B-blueviolet.svg" alt="CaduceusLLM v5" /></a>
   <a href="src/server/prometheusExporter.mjs"><img src="https://img.shields.io/badge/Prometheus-OpenMetrics-orange.svg" alt="Prometheus" /></a>
   <a href="src/server/quantumSkyNet.mjs"><img src="https://img.shields.io/badge/SkyNet%20P2P-Quantum%20Mesh-cyan.svg" alt="SkyNet P2P" /></a>
@@ -20,7 +20,7 @@
 
 ## 📑 Table of Contents
 
-- [🧠 Sovereign User Memory, EXCAL/BTC Paywalls & 64-Hexagram I Ching Oracle](#-sovereign-user-memory-excalbtc-paywalls--64-hexagram-i-ching-oracle)
+- [🧠 Sovereign User Memory, Account Plans & 64-Hexagram I Ching Oracle](#-sovereign-user-memory-account-plans--64-hexagram-i-ching-oracle)
 - [⚡ Unified Architecture & Excalibur Python Integration Subsystem](#-unified-architecture--excalibur-python-integration-subsystem)
 - [🃏 Cinematic Tarot Reading & ATART BRC-20 Minting](#-cinematic-tarot-reading--atart-brc-20-minting)
 - [🛡️ Sovereign ZK Claim Submission & Liquidity Portal](#-sovereign-zk-claim-submission--liquidity-portal)
@@ -36,19 +36,19 @@
 
 ---
 
-## 🧠 Sovereign User Memory, EXCAL/BTC Paywalls & 64-Hexagram I Ching Oracle
+## 🧠 Sovereign User Memory, Account Plans & 64-Hexagram I Ching Oracle
 
-Aetherion v0.5.0 introduces autonomous self-learning cognition, persistent memory, and peer-to-peer crypto paywalls:
+Aetherion v0.5.1 keeps local memory separate from account billing. The plan selector compares the configured tiers and routes paid selections to the app's supported checkout; it does not accept deposits or grant paid access locally.
 
 - **Persistent User Memory & Cognitive Soul (`src/lib/userMemory.ts`)**:
   - Automatically records user preferences, profile monikers, and custom thoughts into persistent storage.
   - Optional seamless cross-device synchronization with Supabase user accounts while remaining 100% sovereign and functional offline.
   - Full Memory & Soul Inspector canvas right inside the Chat drawer to view, inscribe, or purge memory items.
-- **Tiered Subscriptions & EXCAL/BTC Paywalls (`src/components/subscription/SubscriptionPaywallModal.tsx`)**:
-  - **Initiate (Free)**: Local offline conversational engine, 3-card Tarot readings, 10 daily queries.
-  - **Adept (100 EXCAL or 0.0005 BTC / month)**: Sovereign R1 deep reasoning, unlimited chat, 64-Hexagram I Ching Oracle, priority ATART L1 inscription queue.
-  - **Hierophant (500 EXCAL or 0.0020 BTC / year)**: Autonomous self-evolving oracle, infinite knowledge graph memory, ZK audit studio, VIP Tetra-PoW mining lane allocation.
-  - Native Bitcoin SegWit (`bc1q...`) and Excalibur (`0x...`) direct payment locks with zero custodial intermediaries.
+- **Tiered Subscriptions (`src/lib/tiers.ts`)**:
+  - **Seeker**: Free.
+  - **Founder**: $5.99 for the first month, then $49.99/month; the first-50 offer is subject to availability.
+  - **Oracle Pro**: $49.99/month.
+  - Billing and paid access use the supported account checkout and backend payment state. The chat plan dialog is informational and does not fabricate transactions or unlock tiers.
 - **Autonomous Evolving Oracle & 64-Hexagram I Ching (`src/lib/autonomousOracleEngine.ts`)**:
   - Complete 64 King Wen hexagram database with authentic 3-coin stochastic yarrow stalk algorithms, changing lines, and resulting hexagram transformations.
   - Dynamic lexicon learning: autonomously extracts concepts from user dialogues and compounds associative resonance over time.
@@ -239,6 +239,9 @@ Compiled and packaged production distributions:
 | :--- | :--- | :--- | :--- | :--- |
 | **Windows (x64)** | NSIS Installer Executable | `release/Aetherion-Oracle-Setup-0.5.0.exe` | **100.04 MB** | `b149fd834c7026f036e3edb76fb2c8e09ccaf131df0c0a8339700540f9b6fc5f` |
 | **Windows (x64)** | Standalone Portable Executable | `release/Aetherion-Oracle-0.5.0-x64.exe` | **90.55 MB** | `459ecd835f3137a643e7167248746bf2445597eb2949dba2eb1a2ed298d61f07` |
+| **Windows (x64)** | NSIS Installer Executable | `release/Aetherion-Oracle-Setup-0.5.1.exe` | **100.08 MiB** | `415e14ec8971864c02f38a8e61699e856cc3229e1e09f4ef5c9c7e0ac5431054` |
+| **Windows (x64)** | Standalone Portable Executable | `release/Aetherion-Oracle-0.5.1-x64.exe` | **99.37 MiB** | `b6d1ffe3e3440af6443da968cb5cc06245c82075aa6dfa3b5a8ac468fcbeae32` |
+| **Windows (x64)** | Inno Setup Installer | `release/Aetherion-Oracle-InnoSetup-0.5.1.exe` | **122.23 MiB** | `80b9422cb5efab2dae3338c9546328cf0676bd67c048548be9ec9c7ee0da9285` |
 | **macOS (Apple Silicon arm64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.5.0-mac-arm64.zip` | **182.13 MB** | — |
 | **macOS (Intel x64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.5.0-mac-x64.zip` | **196.78 MB** | — |
 | **Android (Capacitor Native)** | Complete Native Android Package | `release/Aetherion-Oracle-0.5.0-android.zip` | **24.00 MB** | — |
@@ -257,6 +260,7 @@ npm run electron:build:deps
 # Build Windows packages
 npm run electron:build:win
 npm run electron:build:win:portable
+npm run electron:build:win:release # NSIS + portable Electron packages and Inno Setup installer
 
 # Cross-package macOS bundles
 npm run electron:build:mac:cross

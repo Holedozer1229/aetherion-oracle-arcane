@@ -1,3 +1,27 @@
+# Aetherion Release v0.5.1 — Ternary Quantum Digital Physics Windows Edition
+
+**Release Tag:** `v0.5.1`
+**Date:** December 5, 2026
+**Status:** Windows x64 Electron and Inno Setup distribution build
+**Release automation:** Pushing the matching `v0.5.1` tag builds and attaches Windows installers to the GitHub release.
+
+---
+
+## What's New in v0.5.1
+
+- **Windows installers:** One versioned command builds the Electron NSIS installer, portable executable, and Inno Setup installer.
+- **Versioned releases:** The Windows release workflow checks that the tag matches `package.json` and uploads the generated installers to GitHub Releases.
+- **Subscription paywall:** The chat plan selector now displays the shared Seeker, Founder, and Oracle Pro catalog and sends paid selections to the existing checkout. It no longer presents a hard-coded wallet address or reports an unverified payment as active.
+- **Swap scope:** Documentation describes the BTC P2WSH commitment comparison and local request drafts without claiming HTLC safety, chain validation, or a 1:1 EXCAL/BTC peg.
+
+## Validation
+
+- Windows release command completed: Electron NSIS, portable, and Inno Setup 7.1.1 installers generated.
+- Targeted Vitest suites passed: 33 tests; app TypeScript check passed.
+- Windows installers are unsigned because code-signing credentials are not configured.
+
+---
+
 # Aetherion Release v0.5.0 — Sovereign Conversational AI & Open Liquidity Mesh
 
 **Release Tag:** `v0.5.0`  
@@ -58,7 +82,7 @@
 - **Bitcoin-First P2WSH Commitment Verification**:
   - Read-only, browser-only lock commitment verifier adhering strictly to `AGENTS.md`.
   - Downloadable local swap request drafts with zero signing or unauthorized broadcasting.
-  - Direct 1:1 swap offer with zero operator fee and zero spread.
+  - A commitment match does not establish HTLC safety, chain state, funding, confirmation, ownership, or swap completion; EXCAL is not claimed to be a 1:1 BTC peg.
 
 ---
 
