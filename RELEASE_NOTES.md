@@ -1,3 +1,26 @@
+# Aetherion Release v0.5.2 — Ternary Quantum Digital Physics Windows Edition
+
+**Release Tag:** `v0.5.2`
+**Date:** December 5, 2026
+**Status:** Corrected Windows x64 Electron and Inno Setup distribution build
+**Release automation:** Pushing the matching `v0.5.2` tag builds and attaches Windows installers to the GitHub release.
+
+---
+
+## What's New in v0.5.2
+
+- **Checkout-aligned subscription tiers:** The chat plan selector now exposes only Seeker and Founder, matching the plans supported by `UpgradeModal`; retired Oracle Pro is no longer advertised.
+- **Verified paid access:** Paid selections continue to the supported checkout; the chat dialog does not simulate payments or unlock tiers locally.
+- **Windows installers:** Electron NSIS, portable, and Inno Setup installers use the same release version and are attached by the tag-triggered GitHub workflow.
+
+## Validation
+
+- Windows release command completed: Electron NSIS, portable, and Inno Setup installers generated.
+- Targeted subscription regression test passed (1 test); app TypeScript check passed.
+- Windows installers are unsigned because code-signing credentials are not configured.
+
+---
+
 # Aetherion Release v0.5.1 — Ternary Quantum Digital Physics Windows Edition
 
 **Release Tag:** `v0.5.1`

@@ -13,6 +13,7 @@ interface SubscriptionPaywallModalProps {
 
 export const SubscriptionPaywallModal: React.FC<SubscriptionPaywallModalProps> = ({ open, onOpenChange }) => {
   const navigate = useNavigate();
+  const availableTiers = [TIERS.seeker, TIERS.acolyte];
 
   const choosePlan = (tier: TierId) => {
     onOpenChange(false);
@@ -40,7 +41,7 @@ export const SubscriptionPaywallModal: React.FC<SubscriptionPaywallModalProps> =
         </DialogHeader>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3">
-          {(Object.values(TIERS) as Array<(typeof TIERS)[TierId]>).map((tier) => {
+          {availableTiers.map((tier) => {
             const Icon = tier.id === "seeker" ? Sparkles : tier.id === "acolyte" ? Zap : Crown;
             return (
               <div key={tier.id} className="p-4 rounded-xl border border-slate-800 bg-[#0d1322] flex flex-col">

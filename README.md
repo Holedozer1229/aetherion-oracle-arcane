@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.5.1"><img src="https://img.shields.io/badge/Release-v0.5.1-brightgreen.svg" alt="Release v0.5.1" /></a>
+  <a href="https://github.com/Holedozer1229/aetherion-oracle-arcane/releases/tag/v0.5.2"><img src="https://img.shields.io/badge/Release-v0.5.2-brightgreen.svg" alt="Release v0.5.2" /></a>
   <a href="src/server/caduceusEngine.mjs"><img src="https://img.shields.io/badge/CaduceusLLM-v5--2.4B-blueviolet.svg" alt="CaduceusLLM v5" /></a>
   <a href="src/server/prometheusExporter.mjs"><img src="https://img.shields.io/badge/Prometheus-OpenMetrics-orange.svg" alt="Prometheus" /></a>
   <a href="src/server/quantumSkyNet.mjs"><img src="https://img.shields.io/badge/SkyNet%20P2P-Quantum%20Mesh-cyan.svg" alt="SkyNet P2P" /></a>
@@ -38,7 +38,7 @@
 
 ## 🧠 Sovereign User Memory, Account Plans & 64-Hexagram I Ching Oracle
 
-Aetherion v0.5.1 keeps local memory separate from account billing. The plan selector compares the configured tiers and routes paid selections to the app's supported checkout; it does not accept deposits or grant paid access locally.
+Aetherion v0.5.2 keeps local memory separate from account billing. The plan selector compares the checkout-supported tiers and routes paid selections to the app's supported checkout; it does not accept deposits or grant paid access locally.
 
 - **Persistent User Memory & Cognitive Soul (`src/lib/userMemory.ts`)**:
   - Automatically records user preferences, profile monikers, and custom thoughts into persistent storage.
@@ -47,7 +47,7 @@ Aetherion v0.5.1 keeps local memory separate from account billing. The plan sele
 - **Tiered Subscriptions (`src/lib/tiers.ts`)**:
   - **Seeker**: Free.
   - **Founder**: $5.99 for the first month, then $49.99/month; the first-50 offer is subject to availability.
-  - **Oracle Pro**: $49.99/month.
+  - Only Seeker and Founder are currently available in the supported checkout; Oracle Pro is retired and is not offered by the chat plan selector.
   - Billing and paid access use the supported account checkout and backend payment state. The chat plan dialog is informational and does not fabricate transactions or unlock tiers.
 - **Autonomous Evolving Oracle & 64-Hexagram I Ching (`src/lib/autonomousOracleEngine.ts`)**:
   - Complete 64 King Wen hexagram database with authentic 3-coin stochastic yarrow stalk algorithms, changing lines, and resulting hexagram transformations.
@@ -242,6 +242,9 @@ Compiled and packaged production distributions:
 | **Windows (x64)** | NSIS Installer Executable | `release/Aetherion-Oracle-Setup-0.5.1.exe` | **100.08 MiB** | `415e14ec8971864c02f38a8e61699e856cc3229e1e09f4ef5c9c7e0ac5431054` |
 | **Windows (x64)** | Standalone Portable Executable | `release/Aetherion-Oracle-0.5.1-x64.exe` | **99.37 MiB** | `b6d1ffe3e3440af6443da968cb5cc06245c82075aa6dfa3b5a8ac468fcbeae32` |
 | **Windows (x64)** | Inno Setup Installer | `release/Aetherion-Oracle-InnoSetup-0.5.1.exe` | **122.23 MiB** | `80b9422cb5efab2dae3338c9546328cf0676bd67c048548be9ec9c7ee0da9285` |
+| **Windows (x64)** | NSIS Installer Executable | `release/Aetherion-Oracle-Setup-0.5.2.exe` | **100.08 MiB** | `690d8619e8b18d5043da3c69fbe874038eb69ad91d5721a8ee89234e1b0ec9dd` |
+| **Windows (x64)** | Standalone Portable Executable | `release/Aetherion-Oracle-0.5.2-x64.exe` | **99.37 MiB** | `da3b011255a3e55be31f6b964768ac88b1725896c0d63381e8637a639924baef` |
+| **Windows (x64)** | Inno Setup Installer | `release/Aetherion-Oracle-InnoSetup-0.5.2.exe` | **122.23 MiB** | `14228d143cf9243c4d0e49a7da7f1e242160c0fc8162073042e0f8b62a43bd77` |
 | **macOS (Apple Silicon arm64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.5.0-mac-arm64.zip` | **182.13 MB** | — |
 | **macOS (Intel x64)** | Darwin Application Bundle | `release/Aetherion-Oracle-0.5.0-mac-x64.zip` | **196.78 MB** | — |
 | **Android (Capacitor Native)** | Complete Native Android Package | `release/Aetherion-Oracle-0.5.0-android.zip` | **24.00 MB** | — |

@@ -3,7 +3,7 @@
 
 #define AppName "Aetherion Oracle"
 #ifndef InstallerVersion
-  #define InstallerVersion 0.5.1
+  #define InstallerVersion 0.5.2
 #endif
 #define AppVersion InstallerVersion
 #define AppPublisher "Aetherion Oracle"
