@@ -1,7 +1,7 @@
 {
   "name": "aetherion-oracle",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.2",
   "main": "dist-electron/main.js",
   "description": "Aetherion Oracle - Autonomous Cryptographic Intelligence & Sovereign QAI Node",
   "author": "Aetherion Sovereign Systems",
@@ -20,6 +20,7 @@
     "electron:build": "npm run build:electron && npm run electron:build:deps && electron-builder --win --config electron-builder.config.cjs",
     "electron:build:win": "npm run build:electron && npm run electron:build:deps && electron-builder --win nsis --config electron-builder.config.cjs",
     "electron:build:win:portable": "npm run build:electron && npm run electron:build:deps && electron-builder --win portable --config electron-builder.config.cjs",
+    "electron:build:win:release": "npm run build:electron && npm run electron:build:deps && electron-builder --win --config electron-builder.config.cjs && node scripts/compile-inno-installer.mjs",
     "electron:build:mac": "npm run build:electron && npm run electron:build:deps && electron-builder --mac --config electron-builder.config.cjs",
     "electron:build:mac:cross": "npm run build:electron && node scripts/package-macos.mjs",
     "electron:build:all": "npm run electron:build:win && npm run electron:build:win:portable && npm run electron:build:mac:cross",
