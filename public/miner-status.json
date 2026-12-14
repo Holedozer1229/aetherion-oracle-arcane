@@ -4,26 +4,26 @@
   "mode": "pool",
   "pool": "solo.ckpool.org:3333",
   "coinbase": "bc1qnfd75mezay3xwqvxwv32z7sh248mwf6de67ce7",
-  "hashrate_hs": 4135737,
-  "hashes_this_run": 21629869184,
-  "chunks": 239,
+  "hashrate_hs": 4096133,
+  "hashes_this_run": 25074836480,
+  "chunks": 290,
   "submitted": 0,
   "accepted": 0,
   "rejected": 0,
   "blocks": 0,
-  "best_bits": 35,
+  "best_bits": 36,
   "counters_reset": false,
   "last_batch": {
-    "hashes": 300000000,
-    "secs": 69.7,
-    "rate_hs": 4304009
+    "hashes": 150000000,
+    "secs": 38.8,
+    "rate_hs": 3866851
   },
   "node": {
     "status": "syncing",
-    "blocks": 174162,
+    "blocks": 181578,
     "headers": 213416,
-    "progress": 0.001768897398474141
+    "progress": 0.00222538399546016
   },
-  "updated_at": "2026-12-14T09:17:15Z",
+  "updated_at": "2026-12-14T09:32:06Z",
   "log_age_secs": 1
 }
