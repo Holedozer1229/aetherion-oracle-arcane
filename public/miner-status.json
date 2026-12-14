@@ -1,20 +1,27 @@
 {
-  "status": "down",
+  "status": "live",
   "miner": "v11",
-  "mode": null,
+  "mode": "pool",
   "pool": "solo.ckpool.org:3333",
   "coinbase": "bc1qnfd75mezay3xwqvxwv32z7sh248mwf6de67ce7",
-  "hashrate_hs": null,
-  "hashes_this_run": null,
-  "chunks": null,
-  "submitted": null,
-  "accepted": null,
-  "rejected": null,
-  "blocks": null,
-  "best_bits": null,
-  "node": {
-    "status": "unavailable"
+  "hashrate_hs": 4930596,
+  "hashes_this_run": 3544967296,
+  "chunks": 41,
+  "submitted": 0,
+  "accepted": 0,
+  "rejected": 0,
+  "blocks": 0,
+  "best_bits": 30,
+  "counters_reset": false,
+  "last_batch": {
+    "hashes": 300000000,
+    "secs": 25.0,
+    "rate_hs": 12008441
   },
-  "updated_at": "2026-12-14T02:47:23Z",
-  "detail": "miner log not found"
+  "node": {
+    "status": "unavailable",
+    "detail": "rpc not ready"
+  },
+  "updated_at": "2026-12-14T03:02:15Z",
+  "log_age_secs": 2
 }
