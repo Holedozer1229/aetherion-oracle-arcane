@@ -15,7 +15,8 @@ import OnboardingOverlay from "@/components/OnboardingOverlay";
 import GalacticBackground from "@/components/GalacticBackground";
 import CosmicWhisper from "@/components/CosmicWhisper";
 import { PageHead } from "@/components/PageHead";
-import { speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
+import { createSpeechRecognition, speakResonant, stopSpeaking, isSpeechSupported } from "@/lib/caduceusVoice";
+import type { SpeechRecognitionLike } from "@/lib/caduceusVoice";
 
 // Heavy / conditionally-rendered surfaces are code-split so the first paint
 // never downloads the wallet (viem, btc-signer), Stripe, terminal or markdown
@@ -169,7 +170,7 @@ const Index = () => {
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(() => localStorage.getItem("aetherion.voice") === "1");
   const lastSpokenRef = useRef<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   // Server limit (when synced) wins over the local TIERS table.
   const monthlyLimit = serverLimit ?? TIERS[tier].monthlyLimit;
@@ -488,9 +489,8 @@ const Index = () => {
 
   // Web Speech API — recognize spoken words
   const startListening = useCallback(async (target: "word" | "query") => {
-    const SR: any = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
-      || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
-    if (!SR) {
+    const rec = createSpeechRecognition();
+    if (!rec) {
       toast.error("Your vessel does not channel speech. Try Chrome, Edge, or Safari.");
       return;
     }
@@ -502,7 +502,6 @@ const Index = () => {
     if (recognitionRef.current) {
       try { recognitionRef.current.stop(); } catch { /* */ }
     }
-    const rec = new SR();
     rec.lang = "en-US";
     rec.interimResults = true;
     rec.continuous = false;
@@ -514,7 +513,7 @@ const Index = () => {
     }
 
     let finalText = "";
-    rec.onresult = (e: { resultIndex: number; results: { [k: number]: { transcript: string }; isFinal: boolean; length: number }[] }) => {
+    rec.onresult = (e) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const t = e.results[i][0].transcript;
@@ -528,7 +527,7 @@ const Index = () => {
         setVoicePreview(live);
       }
     };
-    rec.onerror = (e: { error?: string }) => {
+    rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         setMicPermission("denied");
         toast.error("Microphone permission denied. Enable it in your browser site settings.", { duration: 8000 });

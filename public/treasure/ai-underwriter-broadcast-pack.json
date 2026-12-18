@@ -1,7 +1,7 @@
 {
   "kind": "ai-underwriter-broadcast-pack",
   "version": "1.0.0",
-  "broadcastAt": "2026-11-22T16:12:17.527Z",
+  "broadcastAt": "2026-12-06T03:25:41.006Z",
   "status": "ACTIVE_BROADCAST_OUTBOX",
   "honesty": "Dispatches prepared for algorithmic underwriters and solvers. This broadcast syndicates machine-readable orderbook drafts and auction specs; execution occurs when a solver deposits on-chain.",
   "auctionContract": {

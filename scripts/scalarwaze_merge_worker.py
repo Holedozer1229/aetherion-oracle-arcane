@@ -63,7 +63,9 @@ def randomx_batch_hash(nonce: int, ctx: Dict[str, Any]) -> str:
     height = int(ctx.get("height", 0) or 0)
     if not blob:
         raise ValueError("randomx context missing blob")
-    hash_hex, _real = randomx_hash_blob(blob, nonce, seed_hash=seed_hash, height=height)
+    hash_hex, real = randomx_hash_blob(blob, nonce, seed_hash=seed_hash, height=height)
+    if not real:
+        raise ValueError("RandomX unavailable; refusing to use the SHA-256 fallback for pool mining")
     return hash_hex
 
 
@@ -86,17 +88,22 @@ def hash_batch(request: Dict[str, Any]) -> Dict[str, Any]:
         return {"ok": False, "error": "missing algos"}
 
     results: Dict[str, List[str]] = {}
+    errors: Dict[str, str] = {}
     for algo in algos:
         fn = ALGO_MAP.get(algo)
         if fn is None:
             continue
         ctx = randomx_ctx if algo == "randomx" else generic_ctx
         hashes: List[str] = []
-        for nonce in nonces:
-            hashes.append(fn(nonce, ctx))
+        try:
+            for nonce in nonces:
+                hashes.append(fn(nonce, ctx))
+        except Exception as exc:
+            errors[algo] = str(exc)
+            continue
         results[algo] = hashes
 
-    return {"ok": True, "hashes": results}
+    return {"ok": bool(results), "hashes": results, "errors": errors}
 
 
 def _handle_client(conn: socket.socket, addr: Tuple[str, ...]) -> None:

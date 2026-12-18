@@ -105,7 +105,7 @@ export function aetherionRespond(prompt: string, seed = hashStr(prompt)): string
       "• **Conversational Dialogue**: We can discuss philosophy, coding, logic, mathematics, or everyday thoughts in a relaxed, friendly manner.\n" +
       "• **Cinematic Tarot & Readings**: Cast 3-card spreads, interpret archetypes, and verify single-use cryptographic receipts.\n" +
       "• **ATART BRC-20 Minting**: Learn how verified readings turn into real practice receipts inscribed directly onto Bitcoin L1.\n" +
-      "• **Atomic Swaps & Security**: Walk through the EXCAL ↔ BTC 1:1 atomic swap portal and verify Bitcoin P2WSH locks with zero operator spread.\n" +
+      "• **Atomic Swap Tools**: Prepare a local downloadable request draft or compare a public BTC witness script with its P2WSH output commitment in the browser. A match proves only the commitment—not HTLC safety, chain state, funding, confirmation, ownership, or swap completion. The portal does not sign or broadcast.\n" +
       "• **Sovereign ZK Claims**: Understand how zero-knowledge claim-bonds and gasless solver intents advance liquidity safely.\n\n" +
       "What would you like to explore first?"
     );
@@ -139,7 +139,7 @@ export function aetherionRespond(prompt: string, seed = hashStr(prompt)): string
       "• **Conversational Dialogue**: We can discuss philosophy, coding, logic, mathematics, or everyday thoughts in a relaxed, friendly manner.\n" +
       "• **Cinematic Tarot & Readings**: Cast 3-card spreads, interpret archetypes, and verify single-use cryptographic receipts.\n" +
       "• **ATART BRC-20 Minting**: Learn how verified readings turn into real practice receipts inscribed directly onto Bitcoin L1.\n" +
-      "• **Atomic Swaps & Security**: Walk through the EXCAL ↔ BTC 1:1 atomic swap portal and verify Bitcoin P2WSH locks with zero operator spread.\n" +
+      "• **Atomic Swap Tools**: Prepare a local downloadable request draft or compare a public BTC witness script with its P2WSH output commitment in the browser. A match proves only the commitment—not HTLC safety, chain state, funding, confirmation, ownership, or swap completion. The portal does not sign or broadcast.\n" +
       "• **Sovereign ZK Claims**: Understand how zero-knowledge claim-bonds and gasless solver intents advance liquidity safely.\n\n" +
       "What would you like to explore first?"
     );
@@ -166,8 +166,8 @@ export function aetherionRespond(prompt: string, seed = hashStr(prompt)): string
   // 6. ATOMIC SWAP / EXCAL / BITCOIN
   if (/(atomic swap|excal|htlc|swap|bitcoin|btc swap)\b/i.test(lower)) {
     return (
-      "The **EXCAL ↔ BTC Atomic Swap Portal** at `/atomic-swap` is built around a simple, honest principle: a direct 1:1 swap offer with **no spread and zero operator fees**—chain fees only.\n\n" +
-      "It follows a Bitcoin-first P2WSH HTLC sequence where timeouts and refund paths are completely transparent and verified locally in your browser before any funding takes place. You always keep full control of your keys. Would you like help verifying a lock or drafting a swap request?"
+      "The **Atomic Swap Portal** at `/atomic-swap` can prepare a local downloadable request draft and compare a public BTC witness script with a P2WSH output commitment in your browser. A match proves only the script commitment—not HTLC safety, chain state, funding, confirmation, ownership, or swap completion.\n\n" +
+      "The portal does not sign or broadcast, and a draft is not submitted anywhere. EXCAL is not a 1:1 BTC peg. No authoritative fork script specification is available, so timeout, refund, and HTLC behavior are not verified here. Would you like help comparing a BTC commitment or preparing a draft?"
     );
   }
 

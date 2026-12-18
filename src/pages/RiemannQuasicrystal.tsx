@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { computeRiemannWave } from "@/lib/riemannWave";
 
 // First 50 Riemann zeros (imaginary parts γₖ where ζ(½+iγₖ) = 0)
 const RIEMANN_ZEROS: number[] = [
@@ -132,14 +133,7 @@ export default function RiemannQuasicrystal() {
     return peaks;
   }, []);
 
-  // Compute wave displacement φ(t) = Σ cos(γₖ·t)/γₖ
-  const computeWave = useCallback((zeros: number[], t: number): number => {
-    let phi = 0;
-    for (const gamma of zeros) {
-      phi += Math.cos(gamma * t) / gamma;
-    }
-    return phi;
-  }, []);
+  const computeWave = useCallback(computeRiemannWave, []);
 
   // Main animation loop
   useEffect(() => {

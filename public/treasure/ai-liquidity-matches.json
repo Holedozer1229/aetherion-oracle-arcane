@@ -1,7 +1,7 @@
 {
   "kind": "ai-liquidity-matches",
   "version": "1.0.0",
-  "scannedAt": "2026-11-22T16:17:02.241Z",
+  "scannedAt": "2026-11-24T21:16:38.226Z",
   "honesty": "Automated liquidity avenues mapped from real on-chain probes, orderbook state, and CRM records. Algorithmic MEV solvers ingest public orderbooks; internal dust vacuum sweeps verified balances.",
   "totalIdentifiedLiquidity": {
     "programmaticProofClaimEth": 137.190325,

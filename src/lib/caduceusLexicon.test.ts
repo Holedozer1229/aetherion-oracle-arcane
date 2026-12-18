@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ANUBIS_THESAURUS,
+  buildLexiconConstellation,
   LEXICON_STATS,
   SPHINX_THESAURUS,
   graphemesToPhonemes,
@@ -14,6 +15,21 @@ describe("caduceusLexicon", () => {
   it("ships a full thesaurus, not a pocket glossary", () => {
     expect(LEXICON_STATS.sphinxWords).toBeGreaterThanOrEqual(100);
     expect(LEXICON_STATS.anubisWords).toBeGreaterThanOrEqual(70);
+  });
+
+  it("includes general reasoning and computing vocabulary", () => {
+    expect(lookupSphinx("computer").synonyms).toContain("processor");
+    expect(lookupSphinx("evidence").synonyms).toContain("proof");
+    expect(lookupSphinx("logic").synonyms).toContain("inference");
+    expect(lookupSphinx("technology").phonemes).toContain("JH");
+  });
+
+  it("builds a stable local constellation from lexicon relation rings", () => {
+    const first = buildLexiconConstellation("wisdom");
+    expect(buildLexiconConstellation("wisdom")).toEqual(first);
+    expect(first.nodes[0].word).toBe("wisdom");
+    expect(first.edges.some((edge) => edge.relation === "synonym")).toBe(true);
+    expect(first.edges.length).toBeLessThanOrEqual(8);
   });
 
   it("keeps every hand-set entry ARPABET-shaped with a synonym/antonym ring", () => {

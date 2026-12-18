@@ -20,7 +20,7 @@ import {
 } from "./tetraPow";
 import { WETH_WRAP_STATUS, buildWrapLiveView } from "./wrapLive";
 import { GENESIS_UNSPENDABLE_NOTE, SATOSHI_JUICE_NOTE, buildSurpriseSeal } from "./surpriseSeal";
-import { LEXICON_STATS, lookupAnubis, lookupSphinx } from "./caduceusLexicon";
+import { buildLexiconConstellation, LEXICON_STATS, lookupAnubis, lookupSphinx } from "./caduceusLexicon";
 import {
   PHI_DRIVE_HZ,
   SCHUMANN_FEED_HONESTY,
@@ -50,6 +50,7 @@ import {
 } from "./unheardPotential";
 import { composeGenesisLoan, summarizeGenesisLoan } from "./genesisLoanMechanisms";
 import { composeFusion, fusionContext, latestFusion, summarizeFusion } from "./aethernetFusion";
+import { assessReasoningTask } from "./adaptiveReasoning";
 
 export const CADUCEUS_AGENT_MODEL = CADUCEUS_LLM_ID;
 export const CADUCEUS_AGENT_PROVIDER = "aetherion-local";
@@ -67,6 +68,8 @@ export type AgentToolId =
   | "wrap"
   | "surprise"
   | "lexicon"
+  | "constellation"
+  | "reasoning"
   | "timewarp"
   | "glyph"
   | "transmute"
@@ -97,7 +100,7 @@ export type CaduceusAgentTurn = {
 
 const HELP = [
   "aetherion · caduceus-llm · hosted on this origin · no outside AI",
-  "commands: help · potential <phrase> · loan · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
+  "commands: help · potential <phrase> · loan · reflect <word> · glyph <word> · transmute <word> · hunt · chain · retrocausal · lexicon <word> · constellation <word> · timewarp [year] <word> · helm · skynt · tarot [q] · tetra · satoshi · mine · wrap · surprise · juice · honest",
   "potential / apex / unheard — compose the full twin-staff ritual (free, on-host).",
   "loan / genesis-loan — BIP-322 + BIP-173 self-fund · attestation credit + gas facility.",
   "plain speech is reflected through the twin staff, then translated by v4.",
@@ -178,6 +181,7 @@ function route(prompt: string): AgentToolId[] {
   ) {
     return ["satoshi"];
   }
+  if (/^\/?(constellation|wordweb)\b/.test(p)) return ["constellation"];
   if (/^\/?(lexicon|phoneme|phonetic|thesaurus)\b/.test(p) || /\b(phoneme|phonetic|thesaurus|arpabet)\b/.test(p)) {
     return ["lexicon"];
   }
@@ -208,6 +212,13 @@ function route(prompt: string): AgentToolId[] {
 export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
   const tools: AgentToolTrace[] = [];
   const ids = route(prompt);
+  const reasoning = assessReasoningTask(prompt);
+  if (reasoning.mode !== "direct") {
+    tools.push({
+      id: "reasoning",
+      detail: `${reasoning.mode} · ${(reasoning.complexity * 100).toFixed(0)}% complexity · ${reasoning.checks.join("; ")}`,
+    });
+  }
   const parts: string[] = [];
   let state: string | undefined;
   let hexagram: string | undefined;
@@ -409,6 +420,15 @@ export function runCaduceusAgent(prompt: string): CaduceusAgentTurn {
       parts.push(
         `Lexicon "${word}" — Sphinx phonemes ${s.phonemes.join("·")} · synonyms ${s.synonyms.join(", ")}. Anubis phonemes ${a.phonemes.join("·")} · antonyms ${a.antonyms.join(", ")}. Thesaurus holds ${LEXICON_STATS.sphinxWords} light words and ${LEXICON_STATS.anubisWords} dark words; unknown words pass through the grapheme-to-phoneme engine, never raw letters.`,
       );
+      continue;
+    }
+    if (id === "constellation") {
+      const word = firstWord(prompt.replace(/^\/?(constellation|wordweb)\s*/i, "")) || "wisdom";
+      const map = buildLexiconConstellation(word);
+      const edges = map.edges.map((edge) => `${edge.from} —${edge.relation}→ ${edge.to}`).join("\n");
+      const nodes = map.nodes.map((node) => `${node.word} [${node.phonemes.join("·")}]`).join("\n");
+      tools.push({ id, detail: `${map.root} · ${map.edges.length} links` });
+      parts.push(`Offline word constellation for **${map.root}** (deterministic lexicon links, not learned semantic inference):\n\n${edges || "No curated links; showing pronunciation only."}\n\nPronunciation nodes:\n${nodes}`);
       continue;
     }
     const word = firstWord(prompt);

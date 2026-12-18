@@ -10,7 +10,8 @@ use classic Bitcoin-style stratum when configured with ``protocol: bitcoin``.
 Consciousness uses ScalarWaze POC on hashrate telemetry (rank-1 T × Fano S).
 
 Usage:
-  # Desktop worker:
+  # Desktop worker (requires a compatible RandomX binding; the PyPI native
+  # extension currently fails to link with MSVC on Windows):
   pip install randomx
   python3 scripts/scalarwaze_merge_worker.py --port 9999
 

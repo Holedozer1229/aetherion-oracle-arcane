@@ -4,6 +4,7 @@
 import importlib.util
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +53,20 @@ class MergeWorkerHashTests(unittest.TestCase):
             {"nonces": [1], "algos": ["randomx"], "randomx": {}}
         )
         self.assertFalse(response["ok"])
+
+    def test_hash_batch_rejects_non_randomx_fallback(self) -> None:
+        with mock.patch.object(
+            merge_worker, "randomx_hash_blob", return_value=("ab" * 32, False)
+        ):
+            response = merge_worker.hash_batch(
+                {
+                    "nonces": [1],
+                    "algos": ["randomx"],
+                    "randomx": {"blob": "00" * 80},
+                }
+            )
+        self.assertFalse(response["ok"])
+        self.assertIn("randomx", response["errors"])
 
 
 class MergeMinerConfigTests(unittest.TestCase):

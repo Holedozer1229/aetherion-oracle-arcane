@@ -22,6 +22,20 @@ const POWER_WORDS = [
   "ouroboros", "aether", "sphinx", "anubis", "phoenix", "tesseract",
 ];
 
+async function withAuthTimeout<T>(request: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      request,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("The account service did not respond. Check your connection and try again.")), 20_000);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 const Auth = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signup");
@@ -78,11 +92,11 @@ const Auth = () => {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await withAuthTimeout(supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: `${window.location.origin}/` },
-        });
+        }));
         if (error) throw error;
         if (data.session) {
           toast.success("Construct awake — free access is open.");
@@ -92,7 +106,7 @@ const Auth = () => {
         toast.success("Check your inbox to confirm — or try signing in if the signal already landed.");
         setMode("signin");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await withAuthTimeout(supabase.auth.signInWithPassword({ email, password }));
         if (error) {
           const msg = error.message || "Sign-in failed.";
           if (/confirm|not confirmed|email not confirmed/i.test(msg)) {
