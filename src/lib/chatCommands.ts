@@ -5,6 +5,7 @@
 //   /tarot [question]        → draw a random card and ask AETHERION to read it
 //   /dream [description]     → dream interpretation with symbolic breakdown
 //   /symbol <name>           → look up a symbol from the DREAM_SYMBOLS corpus
+//   /learn <topic>            → search and save cited web excerpts locally
 //   /help                    → list commands (handled inline in the UI)
 
 import { TAROT_CARDS } from "@/data/tarotCards";
@@ -20,6 +21,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { key: "/tarot",  hint: "Draw a random card and read it",     example: "/tarot should I take the job?" },
   { key: "/iching", hint: "Cast 64-hexagram I Ching divination", example: "/iching what forces govern this venture?" },
   { key: "/memory", hint: "Inscribe persistent thought/memory", example: "/memory Focus on sovereign cryptography" },
+  { key: "/learn", hint: "Search the web and save cited excerpts", example: "/learn recent advances in post-quantum cryptography" },
   { key: "/dream",  hint: "Interpret a dream",                  example: "/dream I was flying over a city on fire" },
   { key: "/symbol", hint: "Look up a dream symbol",             example: "/symbol snake" },
 ];

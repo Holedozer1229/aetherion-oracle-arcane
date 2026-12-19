@@ -21,6 +21,7 @@ export interface OllamaChatOptions {
   temperature?: number;
   maxTokens?: number;
   system?: string;
+  signal?: AbortSignal;
 }
 
 export interface OllamaChatResult {
@@ -194,6 +195,7 @@ export async function ollamaChatStream(
       method: "POST",
       headers,
       body: JSON.stringify(body),
+      signal: options.signal,
     });
 
     if (!response.ok) {

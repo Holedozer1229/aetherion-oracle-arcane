@@ -148,8 +148,33 @@ Monero pools use the CryptoNote stratum dialect (`login` / `job` / `submit`), no
 Bitcoin coinbase stratum. Authorization sends **wallet only** by default (no
 ``.worker`` suffix) — required by supportxmr.com and similar pools.
 
+**Windows/MSVC:** The PyPI `randomx` source package currently fails to link in
+the MSVC build shown here (unresolved `JitCompilerX86` and Windows privilege API
+symbols). This is an upstream native-extension build issue; the ignored GCC
+flags and compiler warnings are not the cause, and this repository does not
+vendor that extension to patch its linker inputs. Use a compatible Linux
+environment for the Python worker, or use the official native XMRig Windows
+build for mining. XMRig is a separate miner, not a backend for this Python
+worker. Never use the worker's SHA-256 fallback for pool submissions.
+
+On Windows with Ubuntu WSL installed, start the worker from PowerShell in the
+repository root:
+
+```powershell
+.\scripts\start_randomx_worker_wsl.ps1
+```
+
+The first run installs Linux build prerequisites and `randomx` into a dedicated
+WSL virtual environment; later runs reuse it. Full-memory RandomX is enabled
+for performance and needs about 2.5 GiB RAM for its dataset; pass
+`-LightMemory` if WSL has limited memory. The default listener is `127.0.0.1`.
+To accept requests from another device, use `-ListenAddress 0.0.0.0` only on a
+trusted, firewall-restricted network: the worker has no authentication. WSL2
+may also need LAN networking and Windows firewall configuration for that
+device to connect.
+
 ```bash
-# Desktop — install RandomX bindings first
+# Desktop — install a compatible RandomX binding first
 pip install randomx
 python3 scripts/scalarwaze_randomx_worker.py --port 9999
 

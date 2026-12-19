@@ -1,0 +1,230 @@
+{
+  "kind": "octonionic-dust-collection",
+  "version": "1.0.0",
+  "seed_hex": "94758b37c7910483ac9858d4511251db",
+  "particles": 15,
+  "honesty": "Symbolic dust scores only \u2014 not spendable on-chain BTC.",
+  "method1": {
+    "method": "random_octonion_mixing",
+    "particles": [
+      {
+        "particle": 0,
+        "dust_sats": 175837570,
+        "residue_norm": 1.7583757008849072,
+        "state_hash": "1e2102d3d74cef8a"
+      },
+      {
+        "particle": 1,
+        "dust_sats": 190538661,
+        "residue_norm": 1.90538661277037,
+        "state_hash": "9e1a6f95898bf0f4"
+      },
+      {
+        "particle": 2,
+        "dust_sats": 174572150,
+        "residue_norm": 1.745721506623198,
+        "state_hash": "3e1c8d394594bce3"
+      },
+      {
+        "particle": 3,
+        "dust_sats": 173748460,
+        "residue_norm": 1.7374846095445178,
+        "state_hash": "9ff5ffd6c562e9da"
+      },
+      {
+        "particle": 4,
+        "dust_sats": 189015343,
+        "residue_norm": 1.8901534365793966,
+        "state_hash": "9ad61a5688e53504"
+      },
+      {
+        "particle": 5,
+        "dust_sats": 171213670,
+        "residue_norm": 1.712136703714972,
+        "state_hash": "d281ae4bc261b419"
+      },
+      {
+        "particle": 6,
+        "dust_sats": 156113461,
+        "residue_norm": 1.5611346143191558,
+        "state_hash": "c6258576eb7d811c"
+      },
+      {
+        "particle": 7,
+        "dust_sats": 138709561,
+        "residue_norm": 1.3870956135787915,
+        "state_hash": "26cd7b711bfee197"
+      },
+      {
+        "particle": 8,
+        "dust_sats": 142107528,
+        "residue_norm": 1.4210752831380304,
+        "state_hash": "793a0d09db46293f"
+      },
+      {
+        "particle": 9,
+        "dust_sats": 124092111,
+        "residue_norm": 1.2409211164955283,
+        "state_hash": "51cb17787715cf74"
+      },
+      {
+        "particle": 10,
+        "dust_sats": 182703749,
+        "residue_norm": 1.827037492176469,
+        "state_hash": "d1eea098cb944665"
+      },
+      {
+        "particle": 11,
+        "dust_sats": 190967104,
+        "residue_norm": 1.9096710458413104,
+        "state_hash": "3a47146ddf6145b5"
+      },
+      {
+        "particle": 12,
+        "dust_sats": 161487558,
+        "residue_norm": 1.6148755829570134,
+        "state_hash": "e38fe02ecf0614fb"
+      },
+      {
+        "particle": 13,
+        "dust_sats": 147631505,
+        "residue_norm": 1.4763150568031826,
+        "state_hash": "e3c5de939352196f"
+      },
+      {
+        "particle": 14,
+        "dust_sats": 180096106,
+        "residue_norm": 1.8009610621042151,
+        "state_hash": "3c1eb63d5de9f255"
+      }
+    ],
+    "total_dust_sats": 2498834537,
+    "associator": {
+      "max": 1.4633654764997501,
+      "min": 0.5305560535580044,
+      "mean": 1.015009972287569
+    },
+    "final_state_norm": 1.0
+  },
+  "method2": {
+    "method": "mixed_quaternion_triple_crossing",
+    "particles": [
+      {
+        "particle": 0,
+        "triples": "(1, 2, 3)-(1, 4, 5)-(1, 6, 7)",
+        "dust_sats": 158140921,
+        "associator_norm": 1.5814092151202566,
+        "state_hash": "f7bbf71a7eb3148a"
+      },
+      {
+        "particle": 1,
+        "triples": "(1, 4, 5)-(1, 6, 7)-(2, 4, 6)",
+        "dust_sats": 130652794,
+        "associator_norm": 1.306527947600854,
+        "state_hash": "91011b1f51995d2e"
+      },
+      {
+        "particle": 2,
+        "triples": "(1, 6, 7)-(2, 4, 6)-(2, 5, 7)",
+        "dust_sats": 98970539,
+        "associator_norm": 0.989705399846558,
+        "state_hash": "18950eeff2bcc56f"
+      },
+      {
+        "particle": 3,
+        "triples": "(2, 4, 6)-(2, 5, 7)-(3, 4, 7)",
+        "dust_sats": 152164895,
+        "associator_norm": 1.521648956109346,
+        "state_hash": "3b4d6eaa867eeacb"
+      },
+      {
+        "particle": 4,
+        "triples": "(2, 5, 7)-(3, 4, 7)-(3, 6, 5)",
+        "dust_sats": 168835920,
+        "associator_norm": 1.688359201845222,
+        "state_hash": "bd8b04fc0a2a4100"
+      },
+      {
+        "particle": 5,
+        "triples": "(3, 4, 7)-(3, 6, 5)-(1, 2, 3)",
+        "dust_sats": 156905811,
+        "associator_norm": 1.5690581137504602,
+        "state_hash": "36a18a8879940941"
+      },
+      {
+        "particle": 6,
+        "triples": "(3, 6, 5)-(1, 2, 3)-(1, 4, 5)",
+        "dust_sats": 148777905,
+        "associator_norm": 1.4877790574523313,
+        "state_hash": "1aa6d07f5ba62b7f"
+      },
+      {
+        "particle": 7,
+        "triples": "(1, 2, 3)-(1, 4, 5)-(1, 6, 7)",
+        "dust_sats": 158140921,
+        "associator_norm": 1.5814092151202566,
+        "state_hash": "3cc730ad787e43d0"
+      },
+      {
+        "particle": 8,
+        "triples": "(1, 4, 5)-(1, 6, 7)-(2, 4, 6)",
+        "dust_sats": 130652794,
+        "associator_norm": 1.306527947600854,
+        "state_hash": "7d99b6eef83d2558"
+      },
+      {
+        "particle": 9,
+        "triples": "(1, 6, 7)-(2, 4, 6)-(2, 5, 7)",
+        "dust_sats": 98970539,
+        "associator_norm": 0.989705399846558,
+        "state_hash": "4f807f024a332c05"
+      },
+      {
+        "particle": 10,
+        "triples": "(2, 4, 6)-(2, 5, 7)-(3, 4, 7)",
+        "dust_sats": 152164895,
+        "associator_norm": 1.521648956109346,
+        "state_hash": "eda577a1f20b2dd4"
+      },
+      {
+        "particle": 11,
+        "triples": "(2, 5, 7)-(3, 4, 7)-(3, 6, 5)",
+        "dust_sats": 168835920,
+        "associator_norm": 1.688359201845222,
+        "state_hash": "226726da0f11e4f0"
+      },
+      {
+        "particle": 12,
+        "triples": "(3, 4, 7)-(3, 6, 5)-(1, 2, 3)",
+        "dust_sats": 156905811,
+        "associator_norm": 1.5690581137504602,
+        "state_hash": "f3e3fd5b4e321c66"
+      },
+      {
+        "particle": 13,
+        "triples": "(3, 6, 5)-(1, 2, 3)-(1, 4, 5)",
+        "dust_sats": 148777905,
+        "associator_norm": 1.4877790574523313,
+        "state_hash": "1bf7bc9ad2ece169"
+      },
+      {
+        "particle": 14,
+        "triples": "(1, 2, 3)-(1, 4, 5)-(1, 6, 7)",
+        "dust_sats": 158140921,
+        "associator_norm": 1.5814092151202566,
+        "state_hash": "eb9311325916018a"
+      }
+    ],
+    "total_dust_sats": 2187038491,
+    "associator": {
+      "max": 1.688359201845222,
+      "min": 0.989705399846558,
+      "mean": 1.4580256665713542
+    }
+  },
+  "verification": {
+    "within_triple_123": 0.0,
+    "across_123_x_145": 0.0,
+    "three_way_123_x_145_x_267": 1.448992718038938
+  }
+}

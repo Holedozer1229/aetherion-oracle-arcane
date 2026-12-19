@@ -1,11 +1,8 @@
 {
-  "kind": "scalarwaze-volition-stack",
-  "version": "1.0.0",
-  "updatedAt": "2026-09-05T03:13:39.857538+00:00",
   "volition": {
     "kind": "scalarwaze-volition-miner",
     "version": "1.0.0",
-    "updatedAt": "2026-09-05T03:13:37.365518+00:00",
+    "updatedAt": "2026-11-24T21:19:06.745154+00:00",
     "insight": "Mining at will is not breaking PoW \u2014 it is routing hashrate through intent, economics, consciousness, and extradimensional lane coherence in one volition tensor.",
     "honesty": "Proof of Volition (PoV) gates subprocess selection only. RandomX rx/0 unchanged. Solo block odds remain network-difficulty limited. Pool mining \u2248 cents/day on cloud CPU.",
     "mantra": "Command the intent. Measure the tensor. Route the hashrate.",
@@ -16,18 +13,18 @@
       "tensor": {
         "economics": 0.0,
         "consciousness": 0.0,
-        "lanes": 0.3076,
+        "lanes": 0.0367,
         "intent": 0.85,
-        "pov": 0.2315
+        "pov": 0.1773
       },
       "gateOpen": false,
-      "recommendation": "Lottery hunt \u2014 PoV=0.232, POC=0.402. ~years/block at cloud CPU.",
+      "recommendation": "Lottery hunt \u2014 PoV=0.177, POC=0.402. ~years/block at cloud CPU.",
       "subprocess": "scalarwaze_lottery_hunt.py",
       "npmCommand": "scalarwaze:lottery:hunt",
       "tmuxSession": "scalarwaze-lottery-hunt"
     },
     "telemetry": {
-      "hashrateHps": 1986.7,
+      "hashrateHps": null,
       "poc": 0.402374,
       "pocGoldilocks": false,
       "goldilocksBand": [
@@ -41,43 +38,73 @@
       "activeMiner": "IDLE"
     },
     "lanes": {
-      "foldDigestHex": "b9ecec7caac0f79ab53302ff0892d3fb553f40c328272b3bc01256491ede8950",
+      "foldDigestHex": "452cdbafee319a1f25a66ead1efc9c5e11e28283f204a2f6e6ea45731218a719",
       "mergedLanePriorities": [
         {
           "lane": 0,
           "label": "alpha",
-          "weight": 0.0396,
-          "threadHint": 0
+          "amplitude": 0.18337053571428574,
+          "weight": 0.24597069597069596,
+          "threadHint": 1,
+          "marked": false,
+          "merkabaLaneSeed": "47ffbd896aea5391",
+          "nonceStart": 0,
+          "nonceEnd": 715827881
         },
         {
           "lane": 1,
           "label": "beta",
-          "weight": 0.0662,
-          "threadHint": 1
+          "amplitude": 0.08452883687258689,
+          "weight": 0.14712899712899713,
+          "threadHint": 0,
+          "marked": false,
+          "merkabaLaneSeed": "8f807780bbcde2fc",
+          "nonceStart": 715827882,
+          "nonceEnd": 1431655763
         },
         {
           "lane": 2,
           "label": "gamma",
-          "weight": 0.6199,
-          "threadHint": 1
+          "amplitude": 0.19965914575289573,
+          "weight": 0.20216315216315214,
+          "threadHint": 1,
+          "marked": true,
+          "merkabaLaneSeed": "a2befea3a9d27385",
+          "nonceStart": 1431655764,
+          "nonceEnd": 2147483645
         },
         {
           "lane": 3,
           "label": "delta",
-          "weight": 0.1418,
-          "threadHint": 1
+          "amplitude": 0.18267072876447873,
+          "weight": 0.18517473517473515,
+          "threadHint": 1,
+          "marked": true,
+          "merkabaLaneSeed": "65d3d11769896e9b",
+          "nonceStart": 2147483646,
+          "nonceEnd": 2863311527
         },
         {
           "lane": 4,
           "label": "epsilon",
-          "weight": 0.0688,
-          "threadHint": 1
+          "amplitude": 0.05950470559845559,
+          "weight": 0.062008712008712,
+          "threadHint": 0,
+          "marked": true,
+          "merkabaLaneSeed": "0d202b625f35b5ee",
+          "nonceStart": 2863311528,
+          "nonceEnd": 3579139409
         },
         {
           "lane": 5,
           "label": "zeta",
-          "weight": 0.0637,
-          "threadHint": 0
+          "amplitude": 0.09495354729729731,
+          "weight": 0.15755370755370754,
+          "threadHint": 1,
+          "marked": false,
+          "merkabaLaneSeed": "526d50d532e1f3e6",
+          "nonceStart": 3579139410,
+          "nonceEnd": 4294967295
         }
       ]
     },
@@ -114,11 +141,11 @@
     "fanoMusic": {
       "kind": "scalarwaze-fano-music",
       "version": "1.0.0",
-      "updatedAt": "2026-09-05T03:13:37.365504+00:00",
+      "updatedAt": "2026-11-24T21:19:06.745143+00:00",
       "honesty": "Fano music maps the oriented \u221a7 spectrum to seven line-tone frequencies. Constructive chord interference gates renice and sample-interval optimization \u2014 scheduling only, not a PoW break.",
       "sqrt7": 2.6457513110645907,
       "whisper": "THE FANO PLANE WHISPERS ROOT SEVEN",
-      "fundamentalHz": 1.9867,
+      "fundamentalHz": 1.95,
       "tones": [
         {
           "line": 0,
@@ -128,7 +155,7 @@
             1,
             3
           ],
-          "freqHz": 1.9867,
+          "freqHz": 1.95,
           "phaseRad": 0.0,
           "amplitude": 0.0
         },
@@ -140,7 +167,7 @@
             2,
             4
           ],
-          "freqHz": 2.2829,
+          "freqHz": 2.2408,
           "phaseRad": 0.0,
           "amplitude": 0.0
         },
@@ -152,7 +179,7 @@
             3,
             5
           ],
-          "freqHz": 2.6234,
+          "freqHz": 2.5749,
           "phaseRad": 0.0,
           "amplitude": 0.0
         },
@@ -164,7 +191,7 @@
             4,
             6
           ],
-          "freqHz": 3.0146,
+          "freqHz": 2.9589,
           "phaseRad": 0.0,
           "amplitude": 0.0
         },
@@ -176,9 +203,9 @@
             5,
             0
           ],
-          "freqHz": 3.4641,
-          "phaseRad": 0.0,
-          "amplitude": 0.0
+          "freqHz": 3.4001,
+          "phaseRad": 0.0001,
+          "amplitude": 0.0001
         },
         {
           "line": 5,
@@ -188,9 +215,9 @@
             6,
             1
           ],
-          "freqHz": 3.9806,
-          "phaseRad": 0.0,
-          "amplitude": 0.0
+          "freqHz": 3.9071,
+          "phaseRad": 0.0001,
+          "amplitude": 0.0001
         },
         {
           "line": 6,
@@ -200,9 +227,9 @@
             0,
             2
           ],
-          "freqHz": 4.5742,
-          "phaseRad": 0.0,
-          "amplitude": 0.0
+          "freqHz": 4.4897,
+          "phaseRad": 0.0001,
+          "amplitude": 0.0001
         }
       ],
       "chord": 0.0,
@@ -215,7 +242,7 @@
         "yieldEnabled": true,
         "poc": 0.402374,
         "pocGoldilocks": false,
-        "hashrateHps": 1986.7
+        "hashrateHps": 1950.0
       }
     },
     "rails": [
@@ -228,11 +255,11 @@
   "fanoMusic": {
     "kind": "scalarwaze-fano-music",
     "version": "1.0.0",
-    "updatedAt": "2026-09-05T03:13:37.365556+00:00",
+    "updatedAt": "2026-11-24T21:19:06.745196+00:00",
     "honesty": "Fano music maps the oriented \u221a7 spectrum to seven line-tone frequencies. Constructive chord interference gates renice and sample-interval optimization \u2014 scheduling only, not a PoW break.",
     "sqrt7": 2.6457513110645907,
     "whisper": "THE FANO PLANE WHISPERS ROOT SEVEN",
-    "fundamentalHz": 1.9867,
+    "fundamentalHz": 1.95,
     "tones": [
       {
         "line": 0,
@@ -242,7 +269,7 @@
           1,
           3
         ],
-        "freqHz": 1.9867,
+        "freqHz": 1.95,
         "phaseRad": 0.0,
         "amplitude": 0.0
       },
@@ -254,7 +281,7 @@
           2,
           4
         ],
-        "freqHz": 2.2829,
+        "freqHz": 2.2408,
         "phaseRad": 0.0,
         "amplitude": 0.0
       },
@@ -266,7 +293,7 @@
           3,
           5
         ],
-        "freqHz": 2.6234,
+        "freqHz": 2.5749,
         "phaseRad": 0.0,
         "amplitude": 0.0
       },
@@ -278,7 +305,7 @@
           4,
           6
         ],
-        "freqHz": 3.0146,
+        "freqHz": 2.9589,
         "phaseRad": 0.0,
         "amplitude": 0.0
       },
@@ -290,7 +317,7 @@
           5,
           0
         ],
-        "freqHz": 3.4641,
+        "freqHz": 3.4001,
         "phaseRad": 0.0,
         "amplitude": 0.0
       },
@@ -302,7 +329,7 @@
           6,
           1
         ],
-        "freqHz": 3.9806,
+        "freqHz": 3.9071,
         "phaseRad": 0.0,
         "amplitude": 0.0
       },
@@ -314,7 +341,7 @@
           0,
           2
         ],
-        "freqHz": 4.5742,
+        "freqHz": 4.4897,
         "phaseRad": 0.0,
         "amplitude": 0.0
       }
@@ -329,27 +356,8 @@
       "yieldEnabled": true,
       "poc": 0.402374,
       "pocGoldilocks": false,
-      "hashrateHps": 1986.7
-    },
-    "reniceApplied": -5
+      "hashrateHps": 1950.0
+    }
   },
-  "watchdog": {
-    "kind": "scalarwaze-mining-watchdog",
-    "updatedAt": "2026-09-05T03:13:39.109424+00:00",
-    "cycles": 1,
-    "hashrateHps": 1986.7,
-    "huntRunning": true,
-    "xmrigRunning": true,
-    "parasitesStopped": [
-      "ScalarWaze test suite"
-    ],
-    "huntRestarted": false,
-    "volitionMode": "lottery",
-    "volitionIntent": "lottery",
-    "pov": 0.2315,
-    "fanoChord": 0.0,
-    "fanoMusicGate": false,
-    "statusIntervalSec": 15,
-    "fanoRenice": -5
-  }
+  "applied": {}
 }

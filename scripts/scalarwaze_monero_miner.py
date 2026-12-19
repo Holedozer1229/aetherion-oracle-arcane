@@ -3,10 +3,11 @@
 WORKING MONERO MINER — proper CryptoNote stratum + RandomX + spooky nonce pairs.
 
 Uses MoneroStratumClient (login / job / submit), wallet-only auth by default,
-local RandomX when ``pip install randomx``, and SpookyNonceSearcher for
-arctan(2) phase-entangled primary + extra_nonce stepping.
+local RandomX when a compatible ``randomx`` binding is installed, and
+SpookyNonceSearcher for arctan(2) phase-entangled primary + extra_nonce stepping.
 
 Usage:
+  # The PyPI native extension currently fails to link with MSVC on Windows.
   pip install randomx
   python3 scripts/scalarwaze_monero_miner.py --wallet YOUR_WALLET
   python3 scripts/scalarwaze_monero_miner.py --pool pool.supportxmr.com --no-spooky
@@ -37,6 +38,7 @@ ARTIFACT = ROOT / "public/treasure/scalarwaze-monero-miner.json"
 DEFAULT_WALLET = (
     "47CWEnVq9pXMVaeq2Hig8aTFhkwfKsQi3UsnoEA8g2TdTSgLovCG9PJF8bWmuyab8E321p8YjsUkFPYRN5SW6jiD54W6g6y"
 )
+_RANDOMX_FALLBACK_WARNED = False
 
 
 def _utc() -> str:
@@ -49,10 +51,20 @@ def hash_blob_local(
     seed_hash: str = "",
     height: int = 0,
 ) -> Optional[str]:
+    global _RANDOMX_FALLBACK_WARNED
     try:
         from scripts.scalarwaze_randomx_worker import randomx_hash_blob
 
-        h, _real = randomx_hash_blob(blob, nonce, seed_hash=seed_hash, height=height)
+        h, real = randomx_hash_blob(blob, nonce, seed_hash=seed_hash, height=height)
+        if not real:
+            if not _RANDOMX_FALLBACK_WARNED:
+                print(
+                    "RandomX is unavailable; refusing to submit SHA-256 fallback hashes. "
+                    "Install the randomx package to mine.",
+                    file=sys.stderr,
+                )
+                _RANDOMX_FALLBACK_WARNED = True
+            return None
         return h
     except Exception as exc:
         print(f"Hash error: {exc}")
@@ -173,10 +185,15 @@ class WorkingMoneroMiner:
                 self.nonces_tested += 1
 
                 if meets_target(hash_hex, target):
-                    if self.client.submit_share(job_id, nonce_hex, hash_hex) is not None:
+                    request_id = self.client.submit_share(job_id, nonce_hex, hash_hex)
+                    if request_id is not None:
                         self.shares_submitted += 1
-                        self.shares_found += 1
-                        print(f"Share accepted nonce={nonce_hex} POC={self.consciousness:.3f}")
+                        response = self.client.wait_submit_response(request_id)
+                        if response["accepted"]:
+                            self.shares_found += 1
+                            print(f"Share accepted nonce={nonce_hex} POC={self.consciousness:.3f}")
+                        else:
+                            print(f"Share rejected nonce={nonce_hex}: {response['reason']}")
 
             if self.searcher:
                 spooky_state = self.searcher.state(blob, height=height, poc=self.consciousness)

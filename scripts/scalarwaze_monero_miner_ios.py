@@ -9,7 +9,8 @@ desktop worker running ``scalarwaze_randomx_worker.py``.
 Authorization fix: wallet-only login (no worker suffix) by default.
 
 Usage:
-  # Desktop:
+  # Desktop worker (requires a compatible RandomX binding; the PyPI native
+  # extension currently fails to link with MSVC on Windows):
   pip install randomx
   python3 scripts/scalarwaze_randomx_worker.py --port 9999
 
@@ -54,6 +55,7 @@ class WorkerClient:
         self.port = port
         self.timeout = timeout
         self.last_real_randomx: Optional[bool] = None
+        self._warned_non_randomx = False
 
     def hash_blob(
         self,
@@ -79,7 +81,12 @@ class WorkerClient:
             if not response.get("ok"):
                 print(f"Worker error: {response.get('error')}")
                 return None
-            self.last_real_randomx = bool(response.get("real_randomx", True))
+            self.last_real_randomx = bool(response.get("real_randomx", False))
+            if not self.last_real_randomx:
+                if not self._warned_non_randomx:
+                    print("Worker returned a non-RandomX fallback; refusing pool submission.")
+                    self._warned_non_randomx = True
+                return None
             return str(response["hash"])
         except Exception as exc:
             print(f"Worker connection error: {exc}")
@@ -211,11 +218,15 @@ class ScalarWazeMoneroMiner:
                 )
                 if ok is not None:
                     self.shares_submitted += 1
-                    self.shares_found += 1
-                    print(
-                        f"Share submitted nonce={nonce_hex} "
-                        f"consciousness={self.consciousness:.3f}"
-                    )
+                    response = self.client.wait_submit_response(ok)
+                    if response["accepted"]:
+                        self.shares_found += 1
+                        print(
+                            f"Share accepted nonce={nonce_hex} "
+                            f"consciousness={self.consciousness:.3f}"
+                        )
+                    else:
+                        print(f"Share rejected nonce={nonce_hex}: {response['reason']}")
 
             if self.nonces_tested % 1000 == 0:
                 elapsed = max(time.time() - self.start_time, 1e-9)

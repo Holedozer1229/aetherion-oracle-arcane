@@ -128,7 +128,27 @@ export const SPHINX_THESAURUS: Record<string, SphinxEntry> = {
   uruu: { phonemes: ["UH0", "R", "UW1"], synonyms: ["token", "zksync", "live"] },
   excal: { phonemes: ["EH1", "K", "S", "K", "AE0", "L"], synonyms: ["excalibur", "sword", "ledger"] },
   surprise: { phonemes: ["S", "ER0", "P", "R", "AY1", "Z"], synonyms: ["wonder", "twist", "gift"] },
-  juice: { phonemes: ["JH", "UW1", "S"], synonyms: ["essence", "nectar", "power"] },
+  juice: { phonemes: ["JH", "UW1", "S"], synonyms: ["essence", "nectar", "power"] },  answer: { phonemes: ["AE1", "N", "S", "ER0"], synonyms: ["response", "solution", "reply"] },
+  analyze: { phonemes: ["AE1", "N", "AH0", "L", "AY2", "Z"], synonyms: ["examine", "study", "inspect"] },
+  computer: { phonemes: ["K", "AH0", "M", "P", "Y", "UW1", "T", "ER0"], synonyms: ["machine", "processor", "device"] },
+  data: { phonemes: ["D", "EY1", "T", "AH0"], synonyms: ["information", "facts", "records"] },
+  evidence: { phonemes: ["EH1", "V", "AH0", "D", "AH0", "N", "S"], synonyms: ["proof", "support", "indication"] },
+  explain: { phonemes: ["IH0", "K", "S", "P", "L", "EY1", "N"], synonyms: ["clarify", "describe", "interpret"] },
+  language: { phonemes: ["L", "AE1", "NG", "G", "W", "AH0", "JH"], synonyms: ["speech", "tongue", "communication"] },
+  learn: { phonemes: ["L", "ER1", "N"], synonyms: ["study", "understand", "discover"] },
+  logic: { phonemes: ["L", "AA1", "JH", "IH0", "K"], synonyms: ["reason", "inference", "rationality"] },
+  model: { phonemes: ["M", "AA1", "D", "AH0", "L"], synonyms: ["system", "representation", "framework"] },
+  pattern: { phonemes: ["P", "AE1", "T", "ER0", "N"], synonyms: ["structure", "sequence", "design"] },
+  question: { phonemes: ["K", "W", "EH1", "S", "CH", "AH0", "N"], synonyms: ["query", "inquiry", "problem"] },
+  reason: { phonemes: ["R", "IY1", "Z", "AH0", "N"], synonyms: ["cause", "logic", "explanation"] },
+  science: { phonemes: ["S", "AY1", "AH0", "N", "S"], synonyms: ["research", "inquiry", "knowledge"] },
+  software: { phonemes: ["S", "AO1", "F", "T", "W", "EH2", "R"], synonyms: ["program", "application", "code"] },
+  system: { phonemes: ["S", "IH1", "S", "T", "AH0", "M"], synonyms: ["structure", "network", "method"] },
+  technology: { phonemes: ["T", "EH0", "K", "N", "AA1", "L", "AH0", "JH", "IY0"], synonyms: ["engineering", "tools", "innovation"] },
+  test: { phonemes: ["T", "EH1", "S", "T"], synonyms: ["check", "trial", "examination"] },
+  time: { phonemes: ["T", "AY1", "M"], synonyms: ["duration", "moment", "era"] },
+  understand: { phonemes: ["AH2", "N", "D", "ER0", "S", "T", "AE1", "N", "D"], synonyms: ["comprehend", "grasp", "know"] },
+  world: { phonemes: ["W", "ER1", "L", "D"], synonyms: ["earth", "life", "universe"] },
 };
 
 // ── Anubis thesaurus (dark staff: antonym rings) ────────────────────
@@ -210,6 +230,7 @@ export const ANUBIS_THESAURUS: Record<string, AnubisEntry> = {
   wound: { phonemes: ["W", "UW1", "N", "D"], antonyms: ["heal", "mend", "salve"] },
   wraith: { phonemes: ["R", "EY1", "TH"], antonyms: ["living", "body", "presence"] },
   wreck: { phonemes: ["R", "EH1", "K"], antonyms: ["salvage", "build", "launch"] },
+
 };
 
 // ── Grapheme-to-phoneme engine ──────────────────────────────────────
@@ -331,6 +352,32 @@ export function lookupAnubis(word: string): AnubisEntry {
     if (hit) return hit;
   }
   return { phonemes: graphemesToPhonemes(w), antonyms: [w] };
+}
+
+export interface LexiconConstellation {
+  root: string;
+  nodes: Array<{ word: string; phonemes: string[] }>;
+  edges: Array<{ from: string; to: string; relation: "synonym" | "antonym" }>;
+}
+
+/** Build a deterministic, bounded concept map from the local Sphinx/Anubis rings. */
+export function buildLexiconConstellation(word: string): LexiconConstellation {
+  const root = word.toLowerCase().replace(/[^a-z0-9-]/g, "").trim() || "caduceus";
+  const sphinx = lookupSphinx(root);
+  const anubis = lookupAnubis(root);
+  const edges = [
+    ...sphinx.synonyms.filter((item) => item.toLowerCase() !== root).map((to) => ({ from: root, to, relation: "synonym" as const })),
+    ...anubis.antonyms.filter((item) => item.toLowerCase() !== root).map((to) => ({ from: root, to, relation: "antonym" as const })),
+  ].slice(0, 8);
+  const related = [...new Set(edges.map((edge) => edge.to.toLowerCase()))];
+  return {
+    root,
+    nodes: [
+      { word: root, phonemes: sphinx.phonemes },
+      ...related.map((relatedWord) => ({ word: relatedWord, phonemes: lookupSphinx(relatedWord).phonemes })),
+    ],
+    edges,
+  };
 }
 
 export const LEXICON_STATS = {

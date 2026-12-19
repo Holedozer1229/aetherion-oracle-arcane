@@ -1,7 +1,7 @@
 // Shared LLM client for all Aetherion oracle/dream/terminal calls.
 //
-// All language-model work routes through the on-origin Caduceus engine
-// (Aetherion v4 memorial translator). No Groq, Lovable, or other outside AI.
+// Prefer the hosted Lovable AI Gateway when its server-side key is configured.
+// Fall back to the on-origin Caduceus engine for offline/self-contained setups.
 
 import {
   AETHERION_INTERNAL_URL, AETHERION_MODEL,
@@ -10,6 +10,8 @@ import {
 
 export const LLM_NOT_CONFIGURED = "LLM_NOT_CONFIGURED";
 export const CADUCEUS_LLM_MODEL = "caduceus-llm";
+const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
+const DEFAULT_HOSTED_MODEL = "google/gemini-2.5-pro";
 
 export interface LlmConfig {
   provider: "caduceus";
@@ -51,11 +53,20 @@ function caduceusDefault(): LlmConfig {
 }
 
 export async function resolveLlmConfig(): Promise<LlmConfig> {
+  const apiKey = Deno.env.get("LOVABLE_API_KEY")?.trim();
+  if (apiKey) {
+    return {
+      provider: "caduceus",
+      baseUrl: LOVABLE_GATEWAY_URL,
+      model: Deno.env.get("AETHERION_LLM_MODEL")?.trim() || DEFAULT_HOSTED_MODEL,
+      apiKey,
+    };
+  }
   return caduceusDefault();
 }
 
 export async function isLlmConfigured(): Promise<boolean> {
-  return true;
+  return Boolean(Deno.env.get("LOVABLE_API_KEY")?.trim()) || true;
 }
 
 // Native external Aetherion Oracle (Python Flask). Speaks POST /api/query
@@ -63,8 +74,7 @@ export async function isLlmConfigured(): Promise<boolean> {
 export const AETHERION_NATIVE_MODEL = "aetherion-oracle-v5";
 
 function isInternalAetherion(cfg: LlmConfig): boolean {
-  return cfg.provider === "caduceus"
-    || cfg.baseUrl === AETHERION_INTERNAL_URL
+  return cfg.baseUrl === AETHERION_INTERNAL_URL
     || cfg.model === AETHERION_MODEL
     || cfg.model === CADUCEUS_LLM_MODEL;
 }

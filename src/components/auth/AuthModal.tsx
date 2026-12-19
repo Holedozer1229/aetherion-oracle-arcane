@@ -7,6 +7,20 @@ import { toast } from "sonner";
 import { getUserMemory, saveUserMemory } from "@/lib/userMemory";
 import { ShieldCheck, UserCheck, LogIn, UserPlus, KeyRound, Check, LogOut, Sparkles } from "lucide-react";
 
+async function withAuthTimeout<T>(request: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      request,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("The account service did not respond. Check your connection and try again.")), 20_000);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 interface AuthModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,6 +54,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     if (!email || !password) {
       toast.error("Please provide both email and password.");
       return;
@@ -47,7 +62,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await withAuthTimeout(supabase.auth.signUp({
           email,
           password,
           options: {
@@ -55,9 +70,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
               handle: handle.trim() || email.split("@")[0],
             },
           },
-        });
+        }));
         if (error) throw error;
-        toast.success("Account initiated! Check your inbox for confirmation.");
+        toast.success(data.session
+          ? "Account created and signed in."
+          : "Account created. Check your inbox for the confirmation link.");
         if (data.user) {
           saveUserMemory({
             profile: {
@@ -67,9 +84,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
             },
           });
         }
-        onOpenChange(false);
+        if (data.session) onOpenChange(false);
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await withAuthTimeout(supabase.auth.signInWithPassword({ email, password }));
         if (error) throw error;
         toast.success("Welcome back, Sovereign Seeker.");
         if (data.user) {

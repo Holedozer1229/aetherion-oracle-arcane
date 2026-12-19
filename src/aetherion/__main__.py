@@ -11,12 +11,13 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+
+from src.aetherion.app.service import AetherionPlatformService
 from src.aetherion.config.settings import get_settings
-from src.aetherion.logging.logger import configure_logging, get_logger
 from src.aetherion.excalibur.adapters.node_client import NodeClient
 from src.aetherion.excalibur.adapters.status_api import StatusAPI
+from src.aetherion.logging.logger import configure_logging, get_logger
 from src.aetherion.ui.terminal import render_status_banner
-from src.aetherion.app.service import AetherionPlatformService
 
 
 def main() -> None:

@@ -9,6 +9,7 @@ import sys
 import threading
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,8 @@ def _load(name: str, rel: str):
 
 stratum = _load("scalarwaze_stratum", "scripts/scalarwaze_stratum.py")
 worker_mod = _load("scalarwaze_randomx_worker", "scripts/scalarwaze_randomx_worker.py")
+monero_miner = _load("scalarwaze_monero_miner", "scripts/scalarwaze_monero_miner.py")
+ios_miner = _load("scalarwaze_monero_miner_ios", "scripts/scalarwaze_monero_miner_ios.py")
 
 
 class WalletLoginTests(unittest.TestCase):
@@ -55,6 +58,108 @@ class WorkerHashTests(unittest.TestCase):
         h, real = worker_mod.randomx_hash_blob(blob, 42)
         self.assertEqual(len(h), 64)
         self.assertIsInstance(real, bool)
+
+    def test_hash_blob_uses_pypi_randomx_vm_api_and_seed(self) -> None:
+        seed_hash = "12" * 32
+        expected_digest = bytes.fromhex("ab" * 32)
+        calls: list[tuple[bytes, dict[str, bool]]] = []
+
+        class FakeRandomX:
+            def __init__(self, key: bytes, **options: bool) -> None:
+                calls.append((key, options))
+
+            def __call__(self, blob: bytes) -> bytes:
+                self.blob = blob
+                return expected_digest
+
+        with mock.patch.object(worker_mod, "_HAS_RANDOMX", True), mock.patch.object(
+            worker_mod, "randomx", mock.Mock(RandomX=FakeRandomX)
+        ), mock.patch.dict(worker_mod._CACHE, {}, clear=True):
+            hash_hex, real = worker_mod.randomx_hash_blob("00" * 80, 42, seed_hash=seed_hash)
+
+        self.assertEqual(hash_hex, expected_digest.hex())
+        self.assertTrue(real)
+        self.assertEqual(calls, [(bytes.fromhex(seed_hash), {
+            "full_mem": False,
+            "secure": True,
+            "large_pages": False,
+        })])
+
+    def test_hash_blob_can_use_full_memory_mode(self) -> None:
+        seed_hash = "34" * 32
+        calls: list[dict[str, bool]] = []
+
+        class FakeRandomX:
+            def __init__(self, _key: bytes, **options: bool) -> None:
+                calls.append(options)
+
+            def __call__(self, _blob: bytes) -> bytes:
+                return bytes.fromhex("cd" * 32)
+
+        with mock.patch.object(worker_mod, "_HAS_RANDOMX", True), mock.patch.object(
+            worker_mod, "randomx", mock.Mock(RandomX=FakeRandomX)
+        ), mock.patch.dict(worker_mod._CACHE, {}, clear=True), mock.patch.dict(
+            worker_mod.os.environ, {"SCALARWAZE_RANDOMX_FULL_MEM": "1"}
+        ):
+            _hash_hex, real = worker_mod.randomx_hash_blob("00" * 80, 42, seed_hash=seed_hash)
+
+        self.assertTrue(real)
+        self.assertEqual(calls, [{"full_mem": True, "secure": True, "large_pages": False}])
+
+    def test_hash_blob_replaces_cached_vm_when_seed_changes(self) -> None:
+        seeds = ("56" * 32, "78" * 32)
+        created: list[bytes] = []
+
+        class FakeRandomX:
+            def __init__(self, key: bytes, **_options: bool) -> None:
+                created.append(key)
+
+            def __call__(self, _blob: bytes) -> bytes:
+                return bytes.fromhex("ef" * 32)
+
+        with mock.patch.object(worker_mod, "_HAS_RANDOMX", True), mock.patch.object(
+            worker_mod, "randomx", mock.Mock(RandomX=FakeRandomX)
+        ), mock.patch.dict(worker_mod._CACHE, {}, clear=True):
+            for seed in seeds:
+                worker_mod.randomx_hash_blob("00" * 80, 42, seed_hash=seed)
+            self.assertEqual(list(worker_mod._CACHE), [seeds[-1]])
+
+        self.assertEqual(created, [bytes.fromhex(seed) for seed in seeds])
+
+    def test_hash_blob_rejects_missing_randomx_seed(self) -> None:
+        with mock.patch.object(worker_mod, "_HAS_RANDOMX", True), mock.patch.object(
+            worker_mod, "randomx", mock.Mock(RandomX=mock.Mock())
+        ), mock.patch.dict(worker_mod._CACHE, {}, clear=True):
+            with self.assertRaisesRegex(ValueError, "32-byte RandomX seed"):
+                worker_mod.randomx_hash_blob("00" * 80, 42)
+
+    def test_local_miner_rejects_non_randomx_fallback(self) -> None:
+        with mock.patch.object(worker_mod, "randomx_hash_blob", return_value=("ab" * 32, False)):
+            self.assertIsNone(monero_miner.hash_blob_local("00" * 80, 42))
+
+    def test_ios_worker_client_rejects_non_randomx_fallback(self) -> None:
+        class FakeSocket:
+            def settimeout(self, _timeout: float) -> None:
+                pass
+
+            def connect(self, _address: tuple[str, int]) -> None:
+                pass
+
+            def sendall(self, _data: bytes) -> None:
+                pass
+
+            def recv(self, _size: int) -> bytes:
+                return json.dumps(
+                    {"ok": True, "hash": "ab" * 32, "real_randomx": False}
+                ).encode("utf-8")
+
+            def close(self) -> None:
+                pass
+
+        client = ios_miner.WorkerClient("127.0.0.1", 9999)
+        with mock.patch.object(ios_miner.socket, "socket", return_value=FakeSocket()):
+            self.assertIsNone(client.hash_blob("00" * 80, 42))
+        self.assertFalse(client.last_real_randomx)
 
 
 class MockPoolServer:

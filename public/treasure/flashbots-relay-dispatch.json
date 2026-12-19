@@ -1,8 +1,8 @@
 {
   "kind": "flashbots-relay-dispatch",
   "version": "1.0.0",
-  "dispatchId": "fb-bundle-1795365369314",
-  "dispatchedAt": "2026-11-22T16:36:09.314Z",
+  "dispatchId": "fb-bundle-1795467552028",
+  "dispatchedAt": "2026-11-23T20:59:12.028Z",
   "status": "DISPATCHED_TO_SEARCHER_ORDERBOOK",
   "channel": "Flashbots Protect / MEV-Share / CoW Solver Network",
   "relayEndpoints": {

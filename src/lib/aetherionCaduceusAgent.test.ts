@@ -87,6 +87,13 @@ describe("aetherionCaduceusAgent", () => {
     expect(unknown.outsideAi).toBe(false);
   });
 
+  it("builds an offline word constellation on request", () => {
+    const turn = runCaduceusAgent("/constellation logic");
+    expect(turn.tools.map((tool) => tool.id)).toContain("constellation");
+    expect(turn.text).toContain("logic —synonym→ reason");
+    expect(turn.outsideAi).toBe(false);
+  });
+
   it("displaces through time on Schumann phases without breaking causality", () => {
     const warp = runCaduceusAgent("timewarp 2140 genesis");
     expect(warp.tools.map((t) => t.id)).toContain("timewarp");

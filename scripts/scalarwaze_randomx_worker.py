@@ -8,8 +8,12 @@ Listens for newline-delimited JSON:
 Returns:
   {"hash": "<hex>", "ok": true}
 
-Requires ``pip install randomx`` for real mainnet shares. Without it, falls
-back to SHA-256 (testing only — pools will reject those shares).
+Requires a compatible ``randomx`` Python binding for real pool shares. The
+PyPI native extension currently fails to link with MSVC on Windows; use a
+compatible Linux environment for this worker or a native miner such as XMRig
+on Windows. Without the binding, this worker falls back to SHA-256 for testing
+only — pools will reject those shares. Set ``SCALARWAZE_RANDOMX_FULL_MEM=1``
+to use the faster full dataset mode (about 2.5 GiB RAM); light mode is default.
 
 Usage:
   python3 scripts/scalarwaze_randomx_worker.py --host 0.0.0.0 --port 9999
@@ -20,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import socket
 import struct
 import threading
@@ -35,6 +40,7 @@ except ImportError:
 
 NONCE_OFFSET = 39
 _CACHE: Dict[str, Any] = {}
+_CACHE_LOCK = threading.Lock()
 
 
 def inject_nonce(blob_hex: str, nonce: int) -> bytes:
@@ -45,16 +51,35 @@ def inject_nonce(blob_hex: str, nonce: int) -> bytes:
     return bytes(blob)
 
 
-def _dataset_for_seed(seed_hash: str) -> Tuple[Any, bool]:
-    """Return (dataset, is_real_randomx)."""
+def _randomx_vm_for_seed(seed_hash: str) -> Tuple[Any, bool]:
+    """Return a RandomX VM for a 32-byte seed, if the binding is available."""
     if not _HAS_RANDOMX:
         return None, False
-    if seed_hash not in _CACHE:
-        key = bytes.fromhex(seed_hash) if seed_hash else b"monero"
-        cache = randomx.Cache(key)
-        dataset = randomx.Dataset(cache)
-        _CACHE[seed_hash] = dataset
-    return _CACHE[seed_hash], True
+    if len(seed_hash) != 64:
+        raise ValueError("expected a 32-byte RandomX seed in hex")
+    try:
+        key = bytes.fromhex(seed_hash)
+    except ValueError as exc:
+        raise ValueError("expected a 32-byte RandomX seed in hex") from exc
+    if len(key) != 32:
+        raise ValueError("expected a 32-byte RandomX seed in hex")
+    cache_key = key.hex()
+    with _CACHE_LOCK:
+        if cache_key not in _CACHE:
+            _CACHE.clear()
+            full_mem = os.environ.get("SCALARWAZE_RANDOMX_FULL_MEM", "0").strip().lower() in {
+                "1",
+                "true",
+                "yes",
+                "on",
+            }
+            _CACHE[cache_key] = randomx.RandomX(
+                key,
+                full_mem=full_mem,
+                secure=True,
+                large_pages=False,
+            )
+        return _CACHE[cache_key], True
 
 
 def randomx_hash_blob(
@@ -69,9 +94,11 @@ def randomx_hash_blob(
     Returns (hash_hex, is_real_randomx).
     """
     blob = inject_nonce(blob_hex, nonce)
-    dataset, real = _dataset_for_seed(seed_hash)
-    if real and dataset is not None:
-        digest = randomx.calculate_hash(dataset, blob)
+    vm, real = _randomx_vm_for_seed(seed_hash)
+    if real and vm is not None:
+        digest = vm(blob)
+        if not isinstance(digest, bytes) or len(digest) != 32:
+            raise RuntimeError("RandomX binding returned an invalid hash")
         return digest.hex(), True
     # Testing fallback — NOT valid for pool submission
     digest = hashlib.sha256(blob + struct.pack("<I", nonce)).digest()

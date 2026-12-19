@@ -250,18 +250,27 @@ export default function AdminSettings() {
 
   useEffect(() => {
     (async () => {
-      const { data: ses } = await supabase.auth.getSession();
+      const { data: ses, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) {
+        toast.error("Could not verify your session", { description: sessionError.message });
+        setLoading(false);
+        return;
+      }
       const uid = ses.session?.user.id;
       if (!uid) {
         setLoading(false);
         return;
       }
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", uid);
-      const admin = (roles ?? []).some((r: any) => r.role === "admin");
-      setIsAdmin(admin);
+      const { data: admin, error: roleError } = await supabase.rpc("has_role", {
+        _user_id: uid,
+        _role: "admin",
+      });
+      if (roleError) {
+        toast.error("Could not verify admin access", { description: roleError.message });
+        setLoading(false);
+        return;
+      }
+      setIsAdmin(Boolean(admin));
       if (admin) await refresh();
       setLoading(false);
     })();
