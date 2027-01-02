@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Bitcoin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Link } from "react-router-dom";
+import { saveSeal } from "@/lib/sealHistory";
 import { connect, detectWallets, inscribeText, type Wallet } from "@/lib/btcWallet";
 import type { FusionSnapshot } from "@/lib/aethernetFusion";
 
@@ -67,13 +69,17 @@ export default function BtcSealPanel({ snap }: { snap: FusionSnapshot }) {
   const [txid, setTxid] = useState<string | null>(() => localStorage.getItem(STORE));
   const [manual, setManual] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [historyMessage, setHistoryMessage] = useState<string | null>(null);
   const payload = buildBtcSealPayload(snap);
   const wallets = detectWallets();
   const status = useBtcTxStatus(txid);
 
   const track = (id: string) => {
-    setTxid(id);
-    localStorage.setItem(STORE, id);
+    const normalized = id.trim().toLowerCase();
+    setTxid(normalized);
+    localStorage.setItem(STORE, normalized);
+    setHistoryMessage("Saving to seal history…");
+    void saveSeal(normalized).then(() => setHistoryMessage("Saved to your private seal history.")).catch(e => setHistoryMessage(e.message));
   };
 
   const seal = async (w: Wallet) => {
@@ -138,6 +144,8 @@ export default function BtcSealPanel({ snap }: { snap: FusionSnapshot }) {
         </div>
       )}
       {msg && <p className="mt-3 text-xs text-destructive">{msg}</p>}
+      {historyMessage && <p role="status" className="mt-3 text-xs text-muted-foreground">{historyMessage}</p>}
+      <Link to="/seal-history" className="mt-3 inline-block text-xs text-primary underline">View Bitcoin seal history</Link>
     </section>
   );
 }

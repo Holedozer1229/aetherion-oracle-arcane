@@ -113,6 +113,40 @@ export type Database = {
         }
         Relationships: []
       }
+      bitcoin_seal_history: {
+        Row: {
+          block_height: number | null
+          checked_at: string | null
+          created_at: string
+          fee_sats: number | null
+          id: string
+          status: string
+          txid: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_height?: number | null
+          checked_at?: string | null
+          created_at?: string
+          fee_sats?: number | null
+          id?: string
+          status?: string
+          txid: string
+          user_id: string
+        }
+        Update: {
+          block_height?: number | null
+          checked_at?: string | null
+          created_at?: string
+          fee_sats?: number | null
+          id?: string
+          status?: string
+          txid?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       brc20_operations: {
         Row: {
           amount: number

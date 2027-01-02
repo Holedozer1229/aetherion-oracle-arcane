@@ -19,6 +19,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 
 const Home = lazy(() => import("./pages/Home.tsx"));
+const SphinxOS = lazy(() => import("./pages/SphinxOS.tsx"));
+const SealHistory = lazy(() => import("./pages/SealHistory.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback.tsx"));
@@ -198,6 +200,8 @@ const App = () => (
               <Route path="/p2p/forge" element={<P2pForge />} />
               <Route path="/p2p/cabal" element={<P2pCabal />} />
               <Route path="/aethernet" element={<AethernetFusion />} />
+              <Route path="/sphinxos" element={<SphinxOS />} />
+              <Route path="/seal-history" element={<SealHistory />} />
               <Route path="/atomic-swap" element={<AtomicSwap />} />
               <Route path="/oracle-agent" element={<OracleAgent />} />
               <Route path="/oracle-chat" element={<OracleChatDashboard />} />
