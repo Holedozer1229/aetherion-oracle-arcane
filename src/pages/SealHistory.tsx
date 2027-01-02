@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,6 +10,12 @@ export default function SealHistory() {
   const [txid, setTxid] = useState('');
   const [page, setPage] = useState(0);
   const client = useQueryClient();
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT' || event === 'SIGNED_IN') window.setTimeout(() => { void client.resetQueries({ queryKey: ['seal-history'] }); }, 0);
+    });
+    return () => subscription.unsubscribe();
+  }, [client]);
   const history = useQuery({ queryKey: ['seal-history', page], refetchInterval: 30000, queryFn: async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || user.is_anonymous) return { signedIn: false, rows: [] };

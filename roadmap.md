@@ -22,5 +22,5 @@
 - [ ] Match granted portal layout and original verifier/form exactly — blocked on missing excalibur-atomic-swap-portal.html and lovable-aetherion-oracle-portal-page-2026-11-03.md.
 
 ## Current requests
-- [ ] Add private Bitcoin seal history, saved transaction IDs and status updates.
-- [ ] Add isolated /sphinxos deterministic research laboratory and navigation; test all four experiments. Do not publish the project.
+- [x] Add private Bitcoin seal history, saved transaction IDs and status updates.
+- [x] Add isolated /sphinxos deterministic research laboratory and navigation; test all four experiments. Do not publish the project.
